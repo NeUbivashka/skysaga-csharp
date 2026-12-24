@@ -1,13 +1,15 @@
 namespace SkySaga.Game.Packets;
 
-public class SetMailBoostStatus : ISerializablePacket
+public static class SetMailBoostStatus
 {
-    public BitStream Serialize()
+    private const uint BoostStatusMax = 4;
+
+    public static bool Handle(PlayerConnection connection, BitStream bitStream)
     {
-        var bitStream = new BitStream();
+        if (!bitStream.ReadClientUuid(out var mailId)) return false;
+        if (!bitStream.ReadInt32(BoostStatusMax, out var status)) return false;
 
-        bitStream.WritePacketId(PacketId.SetMailBoostStatus);
-
-        return bitStream;
+        Mailbox.SetBoost(connection, mailId, (MailBoostStatus)status);
+        return true;
     }
 }

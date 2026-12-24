@@ -91,6 +91,8 @@ public static class WorldCatalog
             db.Worlds.Add(island);
             AddOreVeins(db, island, ReadTemplateFile(dataDirectory, template), true);
             db.SaveChanges();
+            InitialMailbox.AddToExisting(db, island, ReadTemplateFile(dataDirectory, template));
+            db.SaveChanges();
             return island;
         }
     }
@@ -119,6 +121,20 @@ public static class WorldCatalog
             InitialCaveDisplay.AddToExisting(db, island, TemplateContent(db, dataDirectory, island), InitialOreVeins.VeinLength);
             db.SaveChanges();
             Console.WriteLine($"[WorldCatalog] Island {island.Id}: cave display placed.");
+        }
+    }
+
+    public static void EnsureMailbox(SkySagaDbContext db, string dataDirectory, Guid worldId)
+    {
+        lock (CreateLock)
+        {
+            var island = db.Worlds.Single(w => w.Id == worldId);
+
+            if (island.Kind != WorldKind.Island || island.MailboxPlaced)
+                return;
+
+            InitialMailbox.AddToExisting(db, island, TemplateContent(db, dataDirectory, island));
+            db.SaveChanges();
         }
     }
 

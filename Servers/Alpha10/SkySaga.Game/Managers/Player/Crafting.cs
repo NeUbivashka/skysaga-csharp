@@ -9,7 +9,7 @@ public static class Crafting
         var player = connection.PlayerEntity;
 
         Console.WriteLine($"[Crafting] queue entity {entityId} variant {variant} scheme {colourScheme} x{count}, inputs "
-            + string.Join("; ", inputs.Select(input => $"{ItemTable.NameOf(input.Kind)} [{string.Join(",", input.Amounts)}] q={input.Quantity} uuid={input.ItemUuid}")));
+            + string.Join("; ", inputs.Select(input => $"{ItemTable.NameOf(input.Kind)} [{string.Join(",", input.Amounts)}] uuid={input.ItemUuid}")));
 
         if (Reject(connection, entityId, variant, count, out var recipe) is { } reason)
         {
@@ -109,8 +109,8 @@ public static class Crafting
 
         recipe = found;
 
-        if (!player.TryGetComponent<RecipeBookComponent>(out var book) || !book.Knows(recipe.WireIndex))
-            return $"{recipe.Name} not known";
+        if (!player.TryGetComponent<RecipeBookComponent>(out var book) || !book.Knows(recipe.WireIndex, variant))
+            return $"{recipe.Name} variant {variant} not known";
 
         if (!player.TryGetComponent<ClientCraftingComponent>(out var crafting) || crafting.CraftingSlots.Count >= crafting.MaxCraftingSlots)
             return "no free crafting slot";

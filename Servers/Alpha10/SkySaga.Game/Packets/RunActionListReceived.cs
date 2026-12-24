@@ -11,6 +11,7 @@ public static class RunActionListReceived
     private const float HandMiningPowerTier = 1;
     private const uint SwingPowerMax = 0x20;
     private const int FoodPerkMaterials = 1;
+    private const float LaunchOriginTolerance = 5f;
     private const byte Air = WorldChunk.Air;
 
     private static readonly (float Input, float Output)[] DigDamageLut = [(-20, 5), (-10, 13), (0, 38), (10, 63), (20, 125), (40, 500)];
@@ -22,8 +23,8 @@ public static class RunActionListReceived
         if (!bitStream.ReadFullWidthUInt32(out var entityId)) return false;
         if (!ReadOptionalUInt32(bitStream, out _)) return false;
         if (!ReadOptionalUInt32(bitStream, out _)) return false;
-        if (!ReadPosition(bitStream, out _)) return false;
-        if (!ReadDirection(bitStream, out _)) return false;
+        if (!ReadPosition(bitStream, out var origin)) return false;
+        if (!ReadDirection(bitStream, out var aim)) return false;
         if (!bitStream.ReadInt32(SwingPowerMax, out var swingPower)) return false;
 
         if (!bitStream.ReadInt32(1, out var hasVoxel)) return false;
@@ -36,7 +37,17 @@ public static class RunActionListReceived
 
         var voxel = new Vector3Int(voxelX, voxelY, voxelZ);
 
-        Console.WriteLine($"[RunActionList] list {actionListId} entity {entityId} voxel {(hasVoxel == 1 ? voxel.ToString() : "-")} target {targetEntityId} normal {hitNormal}");
+        Console.WriteLine($"[RunActionList] list {actionListId} entity {entityId} voxel {(hasVoxel == 1 ? voxel.ToString() : "-")} target {targetEntityId} normal {hitNormal} power {swingPower}");
+
+        if (entityId != connection.PlayerEntity.Id)
+        {
+            if (connection.Ai.Projectiles.ImpactOf(connection, (int)entityId) is { } impact)
+                ProjectileActions(connection, impact, actionListId, hasVoxel == 1 ? voxel : null, (int)targetEntityId, swingPower);
+            else
+                Console.WriteLine($"[RunActionList] entity {entityId} is neither player {connection.PlayerEntity.Id} nor a projectile of theirs; ignored");
+
+            return true;
+        }
 
         var usedItem = UsedItem(connection) is { } inHand && !ItemWear.IsBroken(inHand.Entity) ? UsedItem(connection) : null;
         var usedItemCrc = usedItem?.Crc;
@@ -53,6 +64,23 @@ public static class RunActionListReceived
         if (ActionListEatTable.TryGet(actionListId, out var eat))
         {
             Eat(connection, eat, usedItem);
+            return true;
+        }
+
+        if (ActionListLearnTable.TryGet(actionListId, out var learn))
+        {
+            if (usedItem is { } teacher && TeacherItems.Use(connection, learn, teacher.Entity))
+            {
+                ConsumeOne(connection, teacher.Entity);
+                connection.SaveState();
+            }
+
+            return true;
+        }
+
+        if (ActionListLaunchTable.TryGet(actionListId, out var launch))
+        {
+            Launch(connection, launch, usedItem, origin, aim);
             return true;
         }
 
@@ -90,7 +118,14 @@ public static class RunActionListReceived
                 voxel.Y + (int)MathF.Round(hitNormal.Y),
                 voxel.Z + (int)MathF.Round(hitNormal.Z));
 
-            SetWorldVoxel(connection, placeAt, (byte)placedBlock);
+            if (connection.WorldManager.IsDoorCell(placeAt))
+            {
+                Console.WriteLine($"[Voxel] {placeAt} belongs to a door; ignored");
+                ResendVoxel(connection, placeAt, (byte)placedBlock);
+                return true;
+            }
+
+            SetWorldVoxel(connection.WorldManager, placeAt, (byte)placedBlock);
 
             if (connection.WorldManager.InArea("OldCity_PuzzleBridge", placeAt))
                 JobChallengeProgress.Placed(connection, "OldCity_PuzzleBridge");
@@ -106,48 +141,91 @@ public static class RunActionListReceived
             return true;
         }
 
-        var voxelType = GetWorldVoxel(connection, voxel);
-
-        if (!VoxelTable.TryGet(voxelType, out var voxelStats) || !voxelStats.IsDiggable)
-            return true;
-
-        connection.Ai.Hear(connection.PlayerEntity, "Dig");
-
         var (digLevel, powerTier) = usedItemCrc is uint toolCrc && ToolStatTable.TryGet(toolCrc, out var tool)
             ? (tool.DigLevel, tool.MiningPowerTier)
             : (HandDigLevel, HandMiningPowerTier);
 
-        var strength = digLevel * swingPower / (float)SwingPowerMax;
+        DigVoxel(connection, voxel, digLevel * swingPower / SwingPowerMax, powerTier, usedItem?.Entity, true);
+        return true;
+    }
+
+    private static void ProjectileActions(PlayerConnection connection, Projectiles.PlayerImpact impact, uint actionListId, Vector3Int? voxel, int targetEntityId, int power)
+    {
+        var strikes = targetEntityId != 0 && !(voxel is not null && connection.WorldManager.IsDugEntity(targetEntityId));
+
+        if (strikes)
+        {
+            if (ActionListAttackTable.Get(actionListId).Count > 0 && impact.Take(targetEntityId, null))
+                Combat.PlayerProjectileHit(connection, actionListId, targetEntityId, impact);
+
+            return;
+        }
+
+        if (voxel is not { } block
+            || !ActionListVoxelActionTable.Has(actionListId, "DigAction")
+            || connection.CharacterId is not { } builder
+            || !WorldStore.CanBuild(connection.WorldManager.Info, builder)
+            || !impact.Take(0, block))
+            return;
+
+        DigVoxel(connection, block, impact.Launch.ImpactDigLevel * power / SwingPowerMax, impact.Launch.ImpactMiningPowerTier, null, false);
+    }
+
+    private static void DigVoxel(PlayerConnection connection, Vector3Int voxel, float strength, float powerTier, Entity? digger, bool collect)
+    {
+        var voxelType = GetWorldVoxel(connection, voxel);
+
+        if (!VoxelTable.TryGet(voxelType, out var voxelStats) || !voxelStats.IsDiggable)
+            return;
+
+        connection.Ai.Hear(connection.PlayerEntity, "Dig");
 
         if (powerTier < voxelStats.MiningToughnessTier)
         {
             Console.WriteLine($"[Voxel] {voxel} type {voxelType} needs mining tier {voxelStats.MiningToughnessTier}, tool has {powerTier}");
-            return true;
+            return;
         }
 
         var hitDamage = DigDamage(strength - voxelStats.Resistance);
-        connection.WorldManager.HitVoxel(voxel, DateTime.UtcNow);
 
-        if (usedItem is { } digger)
-            ItemWear.ToolHit(digger.Entity, hitDamage);
+        if (digger is not null)
+            ItemWear.ToolHit(digger, hitDamage);
 
-        var damage = connection.WorldManager.VoxelDamage.AddOrUpdate(voxel, hitDamage, (_, current) => current + hitDamage);
+        if (DamageVoxel(connection.WorldManager, connection.PlayerConnectionManager, connection.PlayerEntity.Id, voxel, voxelType, voxelStats.Durability, hitDamage))
+            ResourcePickups.SpawnFromVoxel(connection, voxel, voxelType, collect);
+    }
 
-        if (damage < voxelStats.Durability)
+    internal static void BlastVoxel(IWorldManager world, PlayerConnectionManager connections, int sourceId, Vector3Int voxel, float strength, float powerTier)
+    {
+        var voxelType = GetWorldVoxel(world, voxel);
+
+        if (!VoxelTable.TryGet(voxelType, out var voxelStats) || !voxelStats.IsDiggable || powerTier < voxelStats.MiningToughnessTier)
+            return;
+
+        if (DamageVoxel(world, connections, sourceId, voxel, voxelType, voxelStats.Durability, DigDamage(strength - voxelStats.Resistance)))
+            ResourcePickups.ClearVoxel(world, connections, voxel, voxelType);
+    }
+
+    private static bool DamageVoxel(IWorldManager world, PlayerConnectionManager connections, int sourceId, Vector3Int voxel, byte voxelType, float durability, float hitDamage)
+    {
+        world.HitVoxel(voxel, DateTime.UtcNow);
+
+        var damage = world.VoxelDamage.AddOrUpdate(voxel, hitDamage, (_, current) => current + hitDamage);
+
+        if (damage < durability)
         {
-            if (UpdateVoxelDamage.For(connection.WorldManager.Definition, voxel, voxelStats.Durability - damage, connection.PlayerEntity.Id) is { } update)
-                connection.PlayerConnectionManager.BroadcastToAll(update);
+            if (UpdateVoxelDamage.For(world.Definition, voxel, durability - damage, sourceId) is { } update)
+                connections.BroadcastToAll(update);
 
-            Console.WriteLine($"[Voxel] {voxel} type {voxelType} damage {damage}/{voxelStats.Durability} (+{hitDamage})");
-            return true;
+            Console.WriteLine($"[Voxel] {voxel} type {voxelType} damage {damage}/{durability} (+{hitDamage})");
+            return false;
         }
 
-        if (UpdateVoxelDamage.TryPackVoxelId(connection.WorldManager.Definition, voxel, out var voxelId))
-            connection.PlayerConnectionManager.BroadcastToAll(new RemoveVoxelDamage { VoxelId = voxelId });
-        connection.WorldManager.VoxelDamage.TryRemove(voxel, out _);
-        connection.WorldManager.VoxelRegeneration.TryRemove(voxel, out _);
-        SetWorldVoxel(connection, voxel, Air);
-        ResourcePickups.SpawnFromVoxel(connection, voxel, voxelType);
+        if (UpdateVoxelDamage.TryPackVoxelId(world.Definition, voxel, out var voxelId))
+            connections.BroadcastToAll(new RemoveVoxelDamage { VoxelId = voxelId });
+        world.VoxelDamage.TryRemove(voxel, out _);
+        world.VoxelRegeneration.TryRemove(voxel, out _);
+        SetWorldVoxel(world, voxel, Air);
 
         Console.WriteLine($"[Voxel] removed {voxel}");
         return true;
@@ -236,6 +314,37 @@ public static class RunActionListReceived
         Console.WriteLine($"[Eat] {eat.EatAction} +{healing} HP, now {health.SyncedFullHPValues}/{health.MaxHP}");
     }
 
+    private static void Launch(PlayerConnection connection, ListLaunch launch, (Entity Entity, uint Crc)? usedItem, Vector3 origin, Vector3 aim)
+    {
+        if (usedItem is not { } launcher
+            || !launch.Launchers.Contains(launcher.Crc)
+            || !CreatureAiTable.TryGetProjectile(launch.EquippedAction, out var projectile)
+            || Combat.PositionOf(connection.PlayerEntity) is not Vector3 position
+            || Vector3.Distance(position, origin) > LaunchOriginTolerance)
+        {
+            Console.WriteLine($"[Projectiles] player {connection.PlayerEntity.Id} may not run {launch.EquippedAction} from {origin}");
+            return;
+        }
+
+        var thrown = launcher.Crc == launch.Resource ? launcher.Entity : FindItem(connection, launch.Resource);
+
+        if (thrown is null)
+        {
+            Console.WriteLine($"[Projectiles] player {connection.PlayerEntity.Id} has no {ItemTable.NameOf(ItemTable.IndexOf(launch.Resource))} for {launch.EquippedAction}");
+            return;
+        }
+
+        if (connection.Ai.Projectiles.LaunchFromPlayer(connection, origin, aim, projectile, launch.Resource, ResourcePickups.MaterialsOf(thrown), launcher.Crc, launcher.Entity) && launch.ConsumesResource)
+            ConsumeOne(connection, thrown);
+    }
+
+    private static Entity? FindItem(PlayerConnection connection, uint crc)
+        => connection.PlayerEntity.TryGetComponent<ClientInventoryComponent>(out var inventory)
+            ? inventory.InventoryEntityList
+                .Select(id => id != 0 && connection.WorldManager.EntityManager.TryGetEntity(id, out var item) ? item : null)
+                .FirstOrDefault(item => item is not null && UsedCrc(item) == crc)
+            : null;
+
     private static void ConsumeOne(PlayerConnection connection, Entity itemEntity)
     {
         if (!itemEntity.TryGetComponent<InventoryItemComponent>(out var item)
@@ -259,7 +368,9 @@ public static class RunActionListReceived
 
         connection.WorldManager.EntityManager.RemoveEntity(itemEntity.Id);
         connection.PlayerConnectionManager.BroadcastRemovedAfterSync(itemEntity.Id);
-        connection.LastUsedItemId = null;
+
+        if (connection.LastUsedItemId == itemEntity.Id || connection.LastUsedItemId == slot)
+            connection.LastUsedItemId = null;
     }
 
     private static (Entity Entity, uint Crc)? UsedItem(PlayerConnection connection)
@@ -282,7 +393,9 @@ public static class RunActionListReceived
         return (itemEntity, crc);
     }
 
-    internal static byte GetWorldVoxel(PlayerConnection connection, Vector3Int voxel)
+    internal static byte GetWorldVoxel(PlayerConnection connection, Vector3Int voxel) => GetWorldVoxel(connection.WorldManager, voxel);
+
+    private static byte GetWorldVoxel(IWorldManager world, Vector3Int voxel)
     {
         if (voxel.X < 0 || voxel.Y < 0 || voxel.Z < 0)
             return Air;
@@ -290,10 +403,18 @@ public static class RunActionListReceived
         var chunk = new Vector3Int(voxel.X / ChunkSize, voxel.Y / ChunkSize, voxel.Z / ChunkSize);
         var local = new Vector3Int(voxel.X % ChunkSize, voxel.Y % ChunkSize, voxel.Z % ChunkSize);
 
-        return connection.WorldManager.ChunkManager.GetVoxel(chunk, local);
+        return world.ChunkManager.GetVoxel(chunk, local);
     }
 
-    private static void SetWorldVoxel(PlayerConnection connection, Vector3Int voxel, byte blockType)
+    private static void ResendVoxel(PlayerConnection connection, Vector3Int voxel, byte predicted)
+    {
+        var chunk = new Vector3Int(voxel.X / ChunkSize, voxel.Y / ChunkSize, voxel.Z / ChunkSize);
+        var local = new Vector3Int(voxel.X % ChunkSize, voxel.Y % ChunkSize, voxel.Z % ChunkSize);
+
+        connection.Send(MapChunkManager.GetPartialChunkEditSync(chunk, local, predicted, connection.WorldManager.ChunkManager.GetVoxel(voxel)));
+    }
+
+    private static void SetWorldVoxel(IWorldManager world, Vector3Int voxel, byte blockType)
     {
         if (voxel.X < 0 || voxel.Y < 0 || voxel.Z < 0)
             return;
@@ -301,7 +422,7 @@ public static class RunActionListReceived
         var chunk = new Vector3Int(voxel.X / ChunkSize, voxel.Y / ChunkSize, voxel.Z / ChunkSize);
         var local = new Vector3Int(voxel.X % ChunkSize, voxel.Y % ChunkSize, voxel.Z % ChunkSize);
 
-        connection.WorldManager.ChunkManager.SetVoxel(chunk, local, blockType);
+        world.ChunkManager.SetVoxel(chunk, local, blockType);
     }
 
     internal static bool ReadOptionalUInt32(BitStream bitStream, out uint? value)

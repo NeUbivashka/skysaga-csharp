@@ -57,6 +57,20 @@ public static class JobChallengeProgress
             && Text(challenge.Params, "CurrencySourceType") == source
             && Text(challenge.Params, "CurrencyType") == currency, (uint)Math.Max(amount, 0));
 
+    public static void TookFromMail(PlayerConnection connection, RewardMailType? rewardType, uint itemCrc)
+        => Advance(connection, "LootStorage", challenge => Text(challenge.Params, "FromMail") == "Yes"
+            && (Text(challenge.Params, "FromRewardMailType") is not { Length: > 0 } type || type == rewardType?.ToString())
+            && ItemMatches(Property(challenge.Params, "ItemSpec"), itemCrc), 1);
+
+    public static void MysteryBoxOpened(PlayerConnection connection, MysteryBoxRarity rarity)
+        => Advance(connection, "OpenMysteryBox", challenge => !Enum.TryParse<MysteryBoxRarity>(Text(challenge.Params, "MinimumRarity"), out var minimum)
+            || rarity >= minimum, 1);
+
+    public static void RecipeScrollUsed(PlayerConnection connection, string variant, bool alreadyKnown)
+        => Advance(connection, "LearnRecipe", challenge => Text(challenge.Params, "LearnMethod") == "Scroll"
+            && Flag(challenge.Params, "OnlyIfAlreadyKnown") == alreadyKnown
+            && (Text(challenge.Params, "RecipeVariant") is not { Length: > 0 } wanted || wanted == variant), 1);
+
     public static void Harvested(PlayerConnection connection, uint itemCrc, int count)
         => Advance(connection, Harvest, challenge => ItemMatches(Property(challenge.Params, "ItemSpec"), itemCrc), (uint)Math.Max(count, 0));
 
@@ -172,11 +186,14 @@ public static class JobChallengeProgress
         foreach (var drop in drops)
         {
             var name = ItemTable.NameOf(ItemTable.IndexOf(drop.ItemCrc));
-            var materials = drop.Materials.Select(material => material is null || material == LootTable.EntityMaterial ? (uint?)null : Util.ComputeCrc32(material)).ToArray();
+            var materials = LootTable.MaterialCrcs(drop.Materials);
 
-            Console.WriteLine(InventoryItems.Give(connection, drop.ItemCrc, drop.Count, materials)
-                ? $"[Challenge] {challenge.Name} loot {drop.Count} x {name}"
-                : $"[Challenge] {challenge.Name} loot {drop.Count} x {name} lost: inventory full");
+            if (InventoryItems.Give(connection, drop.ItemCrc, drop.Count, materials, drop.TeachItem))
+                Console.WriteLine($"[Challenge] {challenge.Name} loot {drop.Count} x {name}");
+            else
+                Console.WriteLine(Mailbox.SendItem(connection, "SHOP_SENTTOMAILPOPUP_TITLE", "SHOP_SENTTOMAILPOPUP_MESSAGE", drop.ItemCrc, drop.Count, materials, drop.TeachItem)
+                    ? $"[Challenge] {challenge.Name} loot {drop.Count} x {name} mailed: inventory full"
+                    : $"[Challenge] {challenge.Name} loot {drop.Count} x {name} lost");
         }
 
         if (drops.Count == 0)
@@ -232,6 +249,12 @@ public static class JobChallengeProgress
 
         JobExperience.Award(connection, (uint)Math.Max(challenge.Xp, 0), challenge.Index);
         GiveLoot(connection, challenge);
+
+        if (challenge.LearnRecipeVariant.Length > 0)
+            TeacherItems.LearnRecipe(connection, challenge.LearnRecipeVariant);
+
+        if (challenge.MailReward.Length > 0)
+            Mailbox.SendReward(connection, challenge.MailReward, challenge.Name);
 
         if (JobChallenges.IsOldCityEnd(challenge))
             JobChallenges.FinishOldCity(connection);

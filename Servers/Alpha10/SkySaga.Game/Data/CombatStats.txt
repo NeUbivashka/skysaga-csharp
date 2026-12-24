@@ -883,12 +883,15 @@ Entity LogicNetwork_Exploding_Barrel 2500 5.3 0 8 50 0 0
 Entity LogicNetwork_Exploding_Barrel_Titan 2500 5.3 0 8 50 0 0
 Entity LogicNetwork_Input_Target_Des 20 0 5 0 0 0 0
 Entity LogicNetwork_Input_Target_Des_Tudor 20 0 5 0 0 0 0
+Entity LogicNetwork_Output_DartTrap 1500 0 0 4 60 0 15
+Entity LogicNetwork_Output_DartTrap_02 1500 0 0 4 60 0 15
 Entity LogicNetwork_Output_Door 1000 0 25 0 0 0 0
 Entity LogicNetwork_Output_Platform_A 1000 0 25 0 0 0 0
 Entity LogicNetwork_Output_Platform_B 1000 0 25 0 0 0 0
 Entity LogicNetwork_Output_Platform_Tudor 1000 0 25 0 0 0 0
 Entity Loom 175 0 5 0 0 0 0
 Entity Lumo_Out_Door_Forest 1000 0 25 0 0 0 0
+Entity Lumo_Out_FireworkLauncher_Xu 1500 0 0 4 60 0 15
 Entity Manhole_Cover_A 175 0 20 0 0 0 0
 Entity Metal_Primary 175 0 10 0 0 0 0
 Entity Midwinter_Chicken 150 0 0 0 0 0 -10.9

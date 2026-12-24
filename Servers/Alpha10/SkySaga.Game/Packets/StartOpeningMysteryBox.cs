@@ -1,13 +1,12 @@
 namespace SkySaga.Game.Packets;
 
-public class StartOpeningMysteryBox : ISerializablePacket
+public static class StartOpeningMysteryBox
 {
-    public BitStream Serialize()
+    public static bool Handle(PlayerConnection connection, BitStream bitStream)
     {
-        var bitStream = new BitStream();
+        if (!bitStream.ReadFullWidthUInt32(out var boxEntityId)) return false;
 
-        bitStream.WritePacketId(PacketId.StartOpeningMysteryBox);
-
-        return bitStream;
+        MysteryBoxes.Open(connection, (int)boxEntityId);
+        return true;
     }
 }

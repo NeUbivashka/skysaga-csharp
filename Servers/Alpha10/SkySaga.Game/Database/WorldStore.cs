@@ -177,6 +177,12 @@ public static class WorldStore
         WorldCatalog.EnsureCaveDisplay(context, TemplateStore.DataDirectory, worldId);
     }
 
+    public static void EnsureMailbox(Guid worldId)
+    {
+        using var context = GameDatabase.Context();
+        WorldCatalog.EnsureMailbox(context, TemplateStore.DataDirectory, worldId);
+    }
+
     public static List<OreVein> LoadOreVeins(Guid worldId)
     {
         using var context = GameDatabase.Context();
@@ -220,7 +226,9 @@ public static class WorldStore
             Materials = d.Materials,
             Items = d.Items,
             Face = d.Face,
-            Yaw = d.Yaw
+            Yaw = d.Yaw,
+            DoorOpen = d.DoorOpen,
+            Logic = d.Logic
         }).ToList();
 
         GameDatabase.Enqueue(async context =>

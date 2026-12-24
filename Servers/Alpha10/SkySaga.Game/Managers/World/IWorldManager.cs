@@ -33,6 +33,11 @@ public interface IWorldManager
     bool FirstAreaEntry(string name);
     void OpenPressurePadDoors(PlayerConnection connection);
     string? CutTreeBlock(Vector3Int block);
+    bool CanUseDoor(Entity door, Guid? character);
+    bool CanInteract(Entity entity, Guid? character);
+    bool SetDoorOpen(Entity door, bool open, bool save = true);
+    LogicNetwork Logic { get; }
+    bool IsDoorCell(Vector3Int voxel);
     void DeviceInventoryChanged(Entity entity);
     bool IsOreVein(int entityId);
     Entity? TakeOreVein(Vector3Int block);

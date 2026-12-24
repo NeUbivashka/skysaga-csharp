@@ -37,6 +37,8 @@ public record JobChallengeInfo(
     public bool CanBeCancelled { get; init; }
     public string LootTable { get; init; } = "";
     public bool PutAwardsInInventory { get; init; }
+    public string MailReward { get; init; } = "";
+    public string LearnRecipeVariant { get; init; } = "";
 }
 
 public static class JobChallengeTable

@@ -3,11 +3,15 @@ using System.Linq;
 
 namespace SkySaga.Game;
 
-public readonly record struct LootDrop(uint ItemCrc, int Count, string?[] Materials);
+public readonly record struct LootBoost(uint ItemCrc, int Count, string?[] Materials, uint? TeachItem);
+
+public readonly record struct LootDrop(uint ItemCrc, int Count, string?[] Materials, uint? TeachItem, LootBoost Boost);
 
 public static class LootTable
 {
     private const int MaxDepth = 8;
+    private const int MaterialSlots = 4;
+    private const float DefaultBoostMultiplier = 2;
 
     private readonly record struct Biomes(bool Invert, string[] Names)
     {
@@ -20,7 +24,10 @@ public static class LootTable
 
     private readonly record struct TableEntry(bool IsList, string Name, int Quantity, float Percentage, Biomes Biomes);
 
-    private readonly record struct ListEntry(string Resource, int Quantity, float Frequency, Biomes Biomes, string?[] Materials);
+    private readonly record struct ListEntry(string Resource, int Quantity, float Frequency, Biomes Biomes, string?[] Materials, uint? TeachItem, LootBoost Boost)
+    {
+        public LootDrop Drop => new(Util.ComputeCrc32(Resource), Quantity, Materials, TeachItem, Boost);
+    }
 
     public const string EntityMaterial = "@entity";
 
@@ -40,6 +47,7 @@ public static class LootTable
 
         List<TableEntry>? table = null;
         LootList? list = null;
+        var multipliers = new Dictionary<string, float>(StringComparer.OrdinalIgnoreCase);
 
         foreach (var line in File.ReadLines(path))
         {
@@ -47,6 +55,9 @@ public static class LootTable
 
             switch (parts)
             {
+                case ["boost", var resource, var multiplier]:
+                    multipliers[resource] = Parse(multiplier);
+                    break;
                 case ["table", var name]:
                     tables[name] = table = [];
                     list = null;
@@ -58,9 +69,16 @@ public static class LootTable
                 case [var kind and ("list" or "table"), var name, var quantity, var percentage, var biomes] when table is not null:
                     table.Add(new TableEntry(kind == "list", name, int.Parse(quantity), Parse(percentage), Biomes.Parse(biomes)));
                     break;
-                case ["item", var resource, var quantity, var frequency, var biomes, .. var materials] when list is not null:
-                    list.Entries.Add(new ListEntry(resource, int.Parse(quantity), Parse(frequency), Biomes.Parse(biomes),
-                        [.. materials.Select(material => material == "-" ? null : material)]));
+                case ["item", var resource, var quantity, var frequency, var biomes, .. var rest] when list is not null:
+                    var count = int.Parse(quantity);
+                    var materials = ParseMaterials(rest.Take(MaterialSlots));
+                    var options = rest.Skip(MaterialSlots).ToArray();
+                    var teachItem = ParseTeachItem(options);
+                    var boost = options.SkipWhile(option => option != "boosted").ToArray() is ["boosted", var boostedResource, var boostedQuantity, .. var boostedMaterials]
+                        ? new LootBoost(Util.ComputeCrc32(boostedResource), int.Parse(boostedQuantity), ParseMaterials(boostedMaterials.Take(MaterialSlots)), ParseTeachItem(boostedMaterials.Skip(MaterialSlots)))
+                        : new LootBoost(Util.ComputeCrc32(resource), (int)(count * multipliers.GetValueOrDefault(resource, DefaultBoostMultiplier)), materials, teachItem);
+
+                    list.Entries.Add(new ListEntry(resource, count, Parse(frequency), Biomes.Parse(biomes), materials, teachItem, boost));
                     break;
                 case ["meat", var material]:
                     meats.Add(material);
@@ -70,6 +88,13 @@ public static class LootTable
 
         return (tables, lists, meats);
     }
+
+    private static uint? ParseTeachItem(IEnumerable<string> options) => options.ToArray() is ["teach", var name, ..] ? Util.ComputeCrc32(name) : null;
+
+    private static string?[] ParseMaterials(IEnumerable<string> materials) => [.. materials.Select(material => material == "-" ? null : material)];
+
+    public static uint?[] MaterialCrcs(string?[] materials)
+        => [.. materials.Select(material => material is null || material == EntityMaterial ? (uint?)null : Util.ComputeCrc32(material))];
 
     private static float Parse(string text) => float.Parse(text, CultureInfo.InvariantCulture);
 
@@ -117,7 +142,7 @@ public static class LootTable
 
         if (list.AddAll)
         {
-            drops.AddRange(valid.Select(entry => new LootDrop(Util.ComputeCrc32(entry.Resource), entry.Quantity, entry.Materials)));
+            drops.AddRange(valid.Select(entry => entry.Drop));
             return;
         }
 
@@ -130,7 +155,7 @@ public static class LootTable
 
             if (roll < 0)
             {
-                drops.Add(new LootDrop(Util.ComputeCrc32(entry.Resource), entry.Quantity, entry.Materials));
+                drops.Add(entry.Drop);
                 return;
             }
         }

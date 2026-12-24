@@ -13,11 +13,12 @@ def biomes(entry):
     return ("!" if values["Invert"] else "") + ",".join(names)
 
 
+DEFAULT_BOOST = 2
 SLOTS = ("Primary", "Secondary", "Tertiary", "Quaternary")
 
 
-def materials(entry):
-    specs = entry["ItemSpec"].get("Materials", {})
+def materials(spec):
+    specs = spec.get("Materials", {})
     fields = []
     for slot in SLOTS:
         spec = specs.get(slot, {}).get("MaterialOrDefault", {})
@@ -30,10 +31,27 @@ def materials(entry):
     return " ".join(fields)
 
 
+TEACH_KEYS = ("RecipeVariant", "MysteryBoxSpec", "Emote", "PlayerSigil", "MapSpec", "Adventure", "Job")
+
+
+def teach(spec):
+    item = spec.get("TeachItem") or {}
+    name = next((item[key] for key in TEACH_KEYS if item.get(key)), None)
+    return f" teach {name}" if name else ""
+
+
+def boosted(entry):
+    if entry["UseDefaultBoost"]:
+        return ""
+    spec = entry["BoostedItemSpec"]["ItemSpec"]
+    return f" boosted {spec['Resource']} {entry['BoostedQuantity']} {materials(spec)}{teach(spec)}"
+
+
 def main():
     with open(GEODATA, encoding="utf-8") as f:
         geo = json.load(f)
-    lines = []
+    lines = [f"boost {r['Name']} {r['DefaultBoost']['QuantityMultiplier']:g}" for r in geo["Resources"]
+             if r.get("DefaultBoost", {}).get("QuantityMultiplier", DEFAULT_BOOST) != DEFAULT_BOOST]
     for table in geo["LootTables"]:
         lines.append(f"table {table['Name']}")
         for entry in table["Entries"]:
@@ -48,7 +66,7 @@ def main():
             resource = entry["ItemSpec"].get("Resource")
             if not resource:
                 continue
-            lines.append(f"  item {resource} {entry['Quantity']} {entry.get('Frequency', 1):g} {biomes(entry)} {materials(entry)}")
+            lines.append(f"  item {resource} {entry['Quantity']} {entry.get('Frequency', 1):g} {biomes(entry)} {materials(entry['ItemSpec'])}{teach(entry['ItemSpec'])}{boosted(entry)}")
     for material in geo["Materials"]:
         if material.get("Category") == "Meat":
             lines.append(f"meat {material['Name']}")

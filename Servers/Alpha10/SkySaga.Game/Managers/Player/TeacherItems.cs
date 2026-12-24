@@ -1,0 +1,84 @@
+namespace SkySaga.Game.Managers.Player;
+
+public static class TeacherItems
+{
+    public static bool Use(PlayerConnection connection, string category, Entity item)
+    {
+        if (TeachItemOf(item) is not { } teaches)
+        {
+            Console.WriteLine($"[Learn] item {item.Id} teaches nothing");
+            return false;
+        }
+
+        return category switch
+        {
+            "LearnRecipeAction" => ReadScroll(connection, teaches),
+            "LearnEmoteAction" => LearnEmote(connection, teaches),
+            _ => false
+        };
+    }
+
+    public static bool NeedsTeachItem(string itemName)
+        => itemName.Equals("Recipe_Teacher", StringComparison.OrdinalIgnoreCase) || itemName.Equals("Emote_Teacher", StringComparison.OrdinalIgnoreCase);
+
+    public static bool CanTeach(string itemName, uint? teaches)
+        => teaches is { } crc && (itemName.Equals("Emote_Teacher", StringComparison.OrdinalIgnoreCase) ? EmoteTable.IndexOf(crc) != 0 : RecipeVariantTable.TryGet(crc, out _));
+
+    public static bool IsTeaching(PlayerConnection connection, ushort emote)
+        => connection.LastUsedItemId is { } usedId
+            && connection.PlayerEntity.TryGetComponent<ClientInventoryComponent>(out var inventory)
+            && inventory.InventoryEntityList.Contains(usedId)
+            && connection.WorldManager.EntityManager.TryGetEntity(usedId, out var item)
+            && TeachItemOf(item) is { } teaches
+            && EmoteTable.IndexOf(teaches) == emote;
+
+    public static uint? TeachItemOf(Entity item)
+        => item.TryGetComponent<InventoryItemComponent>(out var component) ? component.TeachItemCrc : null;
+
+    public static bool LearnRecipe(PlayerConnection connection, string variantName)
+        => TryLearn(connection, Util.ComputeCrc32(variantName), out _) is true;
+
+    private static bool ReadScroll(PlayerConnection connection, uint teaches)
+    {
+        if (TryLearn(connection, teaches, out var name) is not { } learned)
+            return false;
+
+        JobChallengeProgress.RecipeScrollUsed(connection, name, !learned);
+        return learned;
+    }
+
+    private static bool? TryLearn(PlayerConnection connection, uint teaches, out string name)
+    {
+        name = "";
+
+        if (!RecipeVariantTable.TryGet(teaches, out var variant)
+            || !RecipeTable.TryGetByVariant(variant.WireIndex, out var recipe)
+            || !connection.PlayerEntity.TryGetComponent<RecipeBookComponent>(out var book))
+        {
+            Console.WriteLine($"[Learn] 0x{teaches:X8} is not a recipe variant");
+            return null;
+        }
+
+        name = variant.Name;
+        var learned = book.Learn(recipe.WireIndex, [variant.WireIndex]);
+
+        Console.WriteLine($"[Learn] {variant.Name} {(learned ? "learned" : "already known")}");
+        return learned;
+    }
+
+    private static bool LearnEmote(PlayerConnection connection, uint teaches)
+    {
+        var emote = EmoteTable.IndexOf(teaches);
+
+        if (emote == 0 || !connection.PlayerEntity.TryGetComponent<ClientEmoteComponent>(out var emotes) || emotes.AvailableEmotes.Contains(emote))
+        {
+            Console.WriteLine($"[Learn] emote {(emote == 0 ? $"0x{teaches:X8} unknown" : $"{EmoteTable.NameOf(emote)} already known")}");
+            return false;
+        }
+
+        emotes.AvailableEmotes = [.. emotes.AvailableEmotes, emote];
+        Console.WriteLine($"[Learn] {EmoteTable.NameOf(emote)} learned");
+
+        return true;
+    }
+}

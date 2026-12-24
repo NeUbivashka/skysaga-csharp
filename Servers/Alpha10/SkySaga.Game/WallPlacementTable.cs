@@ -1,3 +1,5 @@
+using System.Linq;
+
 namespace SkySaga.Game;
 
 public static class WallPlacementTable
@@ -24,7 +26,11 @@ public static class WallPlacementTable
         return map;
     }
 
-    public static (float Pitch, float Yaw) ForFace(string entity, byte face)
+    private static readonly Lazy<List<string>> Names = new(() => [.. Rules.Value.Keys.Select(key => key.Entity).Distinct()]);
+
+    public static uint IndexOf(string? name) => name is null ? 0 : (uint)(Names.Value.IndexOf(name.ToLowerInvariant()) + 1);
+
+    public static (float Pitch, float Yaw) ForFace(string name, byte face)
     {
         var rule = face switch
         {
@@ -33,6 +39,6 @@ public static class WallPlacementTable
             _ => "PlaceAbove"
         };
 
-        return Rules.Value.GetValueOrDefault((entity.ToLowerInvariant(), rule));
+        return Rules.Value.GetValueOrDefault((name.ToLowerInvariant(), rule));
     }
 }

@@ -1,7 +1,7 @@
 import json
 import os
 
-from action_lists import ALPHA, equipped_action_lists, list_entries
+from action_lists import ALPHA, always_action_lists, equipped_action_lists, list_entries, projectile_action_lists
 from targets import GAME, GEODATA
 OUT = os.path.join(GAME, "Data", "ActionListAttacks.txt")
 
@@ -30,13 +30,19 @@ def main():
     attacks = {a["Name"]: a["AttackAction"] for a in table if a.get("AttackAction")}
     properties = {p["Name"]: p for p in geo["PhysicalProperties"]}
     rows = []
-    for list_id, _, action, actions in equipped_action_lists(geo):
+    lists = [(list_id, action["Name"], action.get("PhysicalProperties", ""), actions)
+             for list_id, _, action, actions in equipped_action_lists(geo)]
+    if ALPHA:
+        lists += [(list_id, action["Name"], "", actions) for list_id, action, actions in always_action_lists(geo)
+                  if action["Category"] == "TriggerAreaOfEffect"]
+        lists += [(list_id, data["Name"], stats, actions) for list_id, data, stats, actions in projectile_action_lists(geo)]
+    for list_id, owner, stats, actions in lists:
         for name in list_entries(actions, ("EntityActions", "ActionEntity")):
             attack = attacks.get(name)
             if attack is None:
                 continue
             zero = 1 if attack.get("ForceZeroDamage") else 0
-            rows.append((list_id, f"{list_id} {action['Name']} {name} {zero} {lut(attack)} {knockback(attack, properties.get(action.get('PhysicalProperties', '')))}"))
+            rows.append((list_id, f"{list_id} {owner} {name} {zero} {lut(attack)} {knockback(attack, properties.get(stats))}"))
     with open(OUT, "w", encoding="utf-8", newline="\n") as f:
         f.write("\n".join(row for _, row in sorted(rows, key=lambda r: r[0])) + "\n")
     print(f"{len(rows)} rows -> {OUT}")

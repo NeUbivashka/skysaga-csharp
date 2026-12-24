@@ -12,29 +12,45 @@ public static class ResourcePickups
     private const float FallSpeed = 3f;
     private const float CreatureDropHeight = 0.75f;
 
-    public static void SpawnFromVoxel(PlayerConnection connection, Vector3Int voxel, byte voxelType)
+    public static void SpawnFromVoxel(PlayerConnection connection, Vector3Int voxel, byte voxelType, bool collect = true)
     {
         if (connection.WorldManager.TakeOreVein(voxel) is { } vein)
         {
             connection.WorldManager.EntityManager.RemoveEntity(vein.Id);
             connection.PlayerConnectionManager.BroadcastToAll(new EntityRemoved { Id = vein.Id });
-            SpawnOreVeinLoot(connection, vein, voxel);
+
+            if (collect)
+                SpawnOreVeinLoot(connection, vein, voxel);
+
             return;
         }
 
         if (voxelType == TreeGrowth.TreeVoxel && connection.WorldManager.CutTreeBlock(voxel) is { } treeTable)
         {
-            foreach (var drop in LootTable.Roll(treeTable, ""))
+            foreach (var drop in collect ? LootTable.Roll(treeTable, "") : [])
                 Spawn(connection, drop.ItemCrc, drop.Count, new Vector3(voxel.X + 0.5f, voxel.Y + 0.5f, voxel.Z + 0.5f), voxel,
                     connection.PlayerEntity.Id);
 
             return;
         }
 
-        if (voxelType == WorldChunk.Air || BlockCrcMapping.GetItemCrc(voxelType) is not uint itemCrc)
+        if (!collect || voxelType == WorldChunk.Air || BlockCrcMapping.GetItemCrc(voxelType) is not uint itemCrc)
             return;
 
         Spawn(connection, itemCrc, 1, new Vector3(voxel.X + 0.5f, voxel.Y + 0.5f, voxel.Z + 0.5f), voxel, connection.PlayerEntity.Id);
+    }
+
+    public static void ClearVoxel(IWorldManager world, PlayerConnectionManager connections, Vector3Int voxel, byte voxelType)
+    {
+        if (world.TakeOreVein(voxel) is { } vein)
+        {
+            world.EntityManager.RemoveEntity(vein.Id);
+            connections.BroadcastToAll(new EntityRemoved { Id = vein.Id });
+            return;
+        }
+
+        if (voxelType == TreeGrowth.TreeVoxel)
+            world.CutTreeBlock(voxel);
     }
 
     public static void SpawnAt(PlayerConnection connection, uint itemCrc, int count, Vector3 position)
@@ -68,7 +84,7 @@ public static class ResourcePickups
                     ? index < device.Materials.Length ? device.Materials[index] : null
                     : material is null ? null : (uint?)Util.ComputeCrc32(material)).ToArray();
 
-                Spawn(connection, drop.ItemCrc, drop.Count, start, voxel, owner, materials);
+                Spawn(connection, drop.ItemCrc, drop.Count, start, voxel, owner, materials, teachItem: drop.TeachItem);
             }
         }
         else
@@ -76,10 +92,10 @@ public static class ResourcePickups
 
         foreach (var stored in device.Items)
             if (stored is not null)
-                Spawn(connection, stored.ItemCrc, stored.Count, start, voxel, owner, stored.Materials, stored.Durability);
+                Spawn(connection, stored.ItemCrc, stored.Count, start, voxel, owner, stored.Materials, stored.Durability, stored.TeachItem);
     }
 
-    public static void SpawnDropped(PlayerConnection connection, uint itemCrc, int count, uint?[] materials, uint? durability = null)
+    public static void SpawnDropped(PlayerConnection connection, uint itemCrc, int count, uint?[] materials, uint? durability = null, uint? teachItem = null)
     {
         if (!connection.PlayerEntity.TryGetComponent<SmoothedTransformComponent>(out var transform))
             return;
@@ -87,7 +103,7 @@ public static class ResourcePickups
         var position = transform.Position;
         var voxel = new Vector3Int((int)MathF.Floor(position.X), (int)MathF.Floor(position.Y) + 1, (int)MathF.Floor(position.Z));
 
-        Spawn(connection, itemCrc, count, position + new Vector3(0, CreatureDropHeight, 0), voxel, owner: 0, materials, durability);
+        Spawn(connection, itemCrc, count, position + new Vector3(0, CreatureDropHeight, 0), voxel, owner: 0, materials, durability, teachItem);
     }
 
     private static void SpawnOreVeinLoot(PlayerConnection connection, Entity vein, Vector3Int voxel)
@@ -123,7 +139,7 @@ public static class ResourcePickups
 
         foreach (var drop in drops)
             Spawn(connection, drop.ItemCrc, drop.Count, position + new Vector3(0, CreatureDropHeight, 0), voxel, owner: 0,
-                ResolveMaterials(drop, creature.Name));
+                ResolveMaterials(drop, creature.Name), teachItem: drop.TeachItem);
     }
 
     private static readonly Dictionary<string, string> SpeciesMeats = new(StringComparer.OrdinalIgnoreCase)
@@ -185,14 +201,14 @@ public static class ResourcePickups
             .Select(token => $"Base_{token}_LootTable")
             .FirstOrDefault(LootTable.Exists);
 
-    private static void Spawn(PlayerConnection connection, uint itemCrc, int count, Vector3 start, Vector3Int groundFrom, int owner, uint?[]? materials = null, uint? durability = null)
+    private static void Spawn(PlayerConnection connection, uint itemCrc, int count, Vector3 start, Vector3Int groundFrom, int owner, uint?[]? materials = null, uint? durability = null, uint? teachItem = null)
     {
         if (ItemTable.IndexOf(itemCrc) == 0)
             return;
 
         var entityManager = connection.WorldManager.EntityManager;
 
-        if (connection.PlayerInitializer.CreateInventoryItem(itemCrc, count, materialOverrides: materials, durability: durability) is not { } item)
+        if (connection.PlayerInitializer.CreateInventoryItem(itemCrc, count, materialOverrides: materials, durability: durability, teachItem: teachItem) is not { } item)
             return;
 
         if (!entityManager.TryCreateEntity("Pickup", out var pickup)
@@ -258,7 +274,13 @@ public static class ResourcePickups
         var slotData = itemComponent.InventorySlotData;
         var collected = false;
 
-        if (TryFindStack(entityManager, inventory, slotData.Name, MaterialsOf(item), slotData.Count, out var stack))
+        if (slotData.Name is uint currency && InventoryItems.CollectCurrency(connection, currency, slotData.Count))
+        {
+            Remove(connection, item.Id);
+            collected = true;
+            Console.WriteLine($"[Pickup] {pickupId} added to the wallet");
+        }
+        else if (TryFindStack(entityManager, inventory, slotData.Name, MaterialsOf(item), itemComponent.TeachItemCrc, slotData.Count, out var stack))
         {
             stack.InventorySlotData = stack.InventorySlotData.WithCount(stack.InventorySlotData.Count + slotData.Count);
             Remove(connection, item.Id);
@@ -301,10 +323,11 @@ public static class ResourcePickups
             return false;
 
         return inventory.InventoryEntityList.IndexOf(0, (int)ClientEquippedItemComponent.SlotCount) >= 0
-            || TryFindStack(connection.WorldManager.EntityManager, inventory, itemCrc, MaterialsOf(item), count, out _);
+            || InventoryItems.IsWalletCurrency(connection, itemCrc)
+            || TryFindStack(connection.WorldManager.EntityManager, inventory, itemCrc, MaterialsOf(item), TeacherItems.TeachItemOf(item), count, out _);
     }
 
-    internal static bool TryFindStack(IMapEntityManager entityManager, ClientInventoryComponent inventory, uint? name, uint?[] materials, int count, [NotNullWhen(true)] out InventoryItemComponent? stack)
+    internal static bool TryFindStack(IMapEntityManager entityManager, ClientInventoryComponent inventory, uint? name, uint?[] materials, uint? teachItem, int count, [NotNullWhen(true)] out InventoryItemComponent? stack)
     {
         foreach (var entityId in inventory.InventoryEntityList)
         {
@@ -312,6 +335,7 @@ public static class ResourcePickups
                 && entityManager.TryGetEntity(entityId, out var entity)
                 && entity.TryGetComponent<InventoryItemComponent>(out var candidate)
                 && candidate.InventorySlotData.Name == name
+                && candidate.TeachItemCrc == teachItem
                 && MaterialsOf(entity).SequenceEqual(materials)
                 && candidate.InventorySlotData.Count + count <= StackLimitTable.Get(name))
             {

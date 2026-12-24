@@ -1,13 +1,12 @@
 namespace SkySaga.Game.Packets;
 
-public class CompleteCollectionMysteryBox : ISerializablePacket
+public static class CompleteCollectionMysteryBox
 {
-    public BitStream Serialize()
+    public static bool Handle(PlayerConnection connection, BitStream bitStream)
     {
-        var bitStream = new BitStream();
+        if (!bitStream.ReadFullWidthUInt32(out var boxEntityId)) return false;
 
-        bitStream.WritePacketId(PacketId.CompleteCollectionMysteryBox);
-
-        return bitStream;
+        MysteryBoxes.Collect(connection, (int)boxEntityId);
+        return true;
     }
 }

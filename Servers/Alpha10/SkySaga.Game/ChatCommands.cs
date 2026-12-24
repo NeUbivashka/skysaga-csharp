@@ -55,12 +55,54 @@ public class ChatCommands(IWorldManager worldManager, PlayerConnectionManager pl
             "perk" => Perk(connection, args),
             "tree" => Tree(connection, args),
             "crack" => Crack(connection, args),
+            "mail" => SendMail(connection, args),
+            "amber" => Amber(connection, args),
+            "place" => Place(connection, args),
+            "wire" => Wire(connection, args),
+            "remove" => Remove(connection, args),
             _ => $"Unknown command {args[0]}. {Help()}"
         };
     }
 
     private static string Help()
-        => "Commands: !heal, !kill, !tp <x> <y> <z> [yaw], !give <item> [count] [material], !wear <armour set>, !wearout <percent left>, !spawn <creature> [count], !spawner <name> <spawn | despawn>, !ftue [done], !visit <player | home | hub>, !where, !adventure <name>, !quest <challenge>, !time [hh[:mm] | freeze | run], !xp <amount>, !recipe <name | all>, !mental <state> [radius], !charge <points>, !perk <entity action | clear>, !tree [type] [seed], !crack <health>";
+        => "Commands: !heal, !kill, !tp <x> <y> <z> [yaw], !give <item> [count] [material], !wear <armour set>, !wearout <percent left>, !spawn <creature> [count | x y z], !spawner <name> <spawn | despawn>, !ftue [done], !visit <player | home | hub>, !where, !adventure <name>, !quest <challenge>, !time [hh[:mm] | freeze | run], !xp <amount>, !recipe <name | all>, !mental <state> [radius], !charge <points>, !perk <entity action | clear>, !tree [type] [seed], !crack <health>, !mail <reward mail | item <item> [count] | text <words>>, !amber <item | claim>, !place <device> <x> <y> <z> [look yaw], !wire <from entity> <to entity> [input pin], !remove <entity | x y z>";
+
+    private static string Amber(PlayerConnection connection, string[] args)
+    {
+        if (args.Length < 2)
+            return "Usage: !amber <item | claim>";
+
+        if (args[1].Equals("claim", StringComparison.OrdinalIgnoreCase))
+        {
+            MysteryBoxes.Claim(connection);
+            return "Claimed.";
+        }
+
+        var crc = Util.ComputeCrc32(args[1]);
+        var entityManager = connection.WorldManager.EntityManager;
+
+        if (!connection.PlayerEntity.TryGetComponent<ClientInventoryComponent>(out var inventory)
+            || inventory.InventoryEntityList.FirstOrDefault(id => entityManager.TryGetEntity(id, out var item)
+                && item.TryGetComponent<InventoryItemComponent>(out var component) && component.InventorySlotData.Name == crc) is not (> 0 and var box))
+            return $"No {args[1]} in the inventory.";
+
+        MysteryBoxes.Open(connection, box);
+        return connection.OpeningMysteryBox is { } opening ? $"Opening {opening.Box.Item}, {opening.Prizes.Count} prizes." : "Rejected.";
+    }
+
+    private static string SendMail(PlayerConnection connection, string[] args)
+    {
+        var sent = args switch
+        {
+            [_, "text", .. { Length: > 0 } words] => Mailbox.Send(connection, new Mail(Guid.NewGuid(), DateTimeOffset.UtcNow, words[0], string.Join(' ', words), "", Localised: false), []),
+            [_, "item", var item, .. var rest] when ItemTable.IndexOf(item) != 0 => Mailbox.SendItem(connection, "SHOP_BUYBYMAIL_TITLE", "SHOP_BUYBYMAIL_BODY", Util.ComputeCrc32(item),
+                rest.Length > 0 && int.TryParse(rest[0], out var count) ? Math.Clamp(count, 1, 999) : 1),
+            [_, var name] when RewardMailTable.Names.Contains(name, StringComparer.OrdinalIgnoreCase) => Mailbox.SendReward(connection, name),
+            _ => false
+        };
+
+        return sent ? "Mail sent." : $"Usage: !mail <reward mail | item <item> [count] | text <words>>. Reward mails: {string.Join(", ", RewardMailTable.Names)}";
+    }
 
     private static string LearnRecipe(PlayerConnection connection, string[] args)
     {
@@ -73,11 +115,9 @@ public class ChatCommands(IWorldManager worldManager, PlayerConnectionManager pl
         if (recipes.Count == 0)
             return $"Unknown recipe {args[1]}.";
 
-        var learned = recipes.Where(entry => !book.Knows(entry.WireIndex)).ToList();
+        var learned = recipes.Count(entry => book.Learn(entry.WireIndex, entry.Variants));
 
-        book.RecipeList = [.. book.RecipeList, .. learned.Select(entry => new KnownRecipe(entry.WireIndex, entry.Variants))];
-
-        return all ? $"Learned {learned.Count} recipes." : $"Learned {recipes[0].Name}.";
+        return all ? $"Learned {learned} recipes." : $"Learned {recipes[0].Name}.";
     }
 
     private string MentalState(PlayerConnection connection, string[] args)
@@ -272,16 +312,20 @@ public class ChatCommands(IWorldManager worldManager, PlayerConnectionManager pl
     private string Give(PlayerConnection connection, string[] args)
     {
         if (args.Length < 2)
-            return "Usage: !give <item> [count] [material]";
+            return "Usage: !give <item> [count] [material | teach:<recipe variant, emote or box spec>]";
 
         var count = args.Length > 2 && int.TryParse(args[2], out var parsed) ? Math.Clamp(parsed, 1, 999) : 1;
 
         if (ItemTable.IndexOf(args[1]) == 0)
             return $"Unknown item {args[1]}.";
 
-        uint?[]? materials = args.Length > 3 ? [Util.ComputeCrc32(args[3])] : null;
+        uint?[]? materials = args.Length > 3 && !args[3].StartsWith("teach:") ? [Util.ComputeCrc32(args[3])] : null;
+        uint? teachItem = args.Length > 3 && args[3].StartsWith("teach:") ? Util.ComputeCrc32(args[3]["teach:".Length..]) : null;
 
-        if (!InventoryItems.Give(connection, Util.ComputeCrc32(args[1]), count, materials))
+        if (TeacherItems.NeedsTeachItem(args[1]) && !TeacherItems.CanTeach(args[1], teachItem))
+            return $"{args[1]} needs a valid teach:<name>.";
+
+        if (!InventoryItems.Give(connection, Util.ComputeCrc32(args[1]), count, materials, teachItem))
             return "The inventory is full.";
 
         return $"Gave {count} x {args[1]}{(args.Length > 3 ? $" ({args[3]})" : "")}.";
@@ -336,10 +380,11 @@ public class ChatCommands(IWorldManager worldManager, PlayerConnectionManager pl
     private string Spawn(PlayerConnection connection, string[] args)
     {
         if (args.Length < 2)
-            return "Usage: !spawn <creature> [count], !time [hh[:mm] | freeze | run]";
+            return "Usage: !spawn <creature> [count | x y z]";
 
-        var count = args.Length > 2 && int.TryParse(args[2], out var parsed) ? Math.Clamp(parsed, 1, MaxSpawnCount) : 1;
-        var position = LookTarget(connection);
+        var coordinates = args[2..].Select(arg => float.TryParse(arg, CultureInfo.InvariantCulture, out var number) ? number : (float?)null).OfType<float>().ToArray();
+        var count = args.Length == 3 && coordinates.Length == 1 ? Math.Clamp((int)coordinates[0], 1, MaxSpawnCount) : 1;
+        var position = coordinates.Length == 3 ? new Vector3(coordinates[0], coordinates[1], coordinates[2]) : LookTarget(connection);
 
         for (var i = 0; i < count; i++)
         {
@@ -353,6 +398,52 @@ public class ChatCommands(IWorldManager worldManager, PlayerConnectionManager pl
         }
 
         return $"Spawned {count} x {args[1]} at {position} (yaw {connection.LookYaw:0}, pitch {connection.LookPitch:0}).";
+    }
+
+    private string Place(PlayerConnection connection, string[] args)
+    {
+        if (args.Length < 5 || !int.TryParse(args[2], out var x) || !int.TryParse(args[3], out var y) || !int.TryParse(args[4], out var z)
+            || !DeviceTable.TryGet(Util.ComputeCrc32(args[1]), out var device))
+            return "Usage: !place <device> <x> <y> <z> [look yaw]";
+
+        var yaw = args.Length > 5 && float.TryParse(args[5], CultureInfo.InvariantCulture, out var parsed) ? parsed : 0f;
+        var itemCrc = Util.ComputeCrc32(args[1]);
+        var owner = connection.PlayerEntity.TryGetComponent<ClientOwnerComponent>(out var playerOwner) ? playerOwner.Owner : null;
+        var entities = worldManager.PlaceDevice(itemCrc, device, new Vector3Int(x, y, z), Vector3.UnitY, new Vector3(x + 0.5f, y, z + 0.5f), yaw, owner,
+            MaterialTable.TryGet(itemCrc, out var materials) ? [.. materials] : []);
+
+        foreach (var entity in entities)
+            Broadcast(entity);
+
+        return entities.Count == 0 ? $"No room for {args[1]} at {x} {y} {z}." : $"Placed {args[1]}#{entities[^1].Id}.";
+    }
+
+    private string Remove(PlayerConnection connection, string[] args)
+    {
+        if (args.Length is not (2 or 4) || args[1..].Any(arg => !int.TryParse(arg, out _)))
+            return "Usage: !remove <entity | x y z>";
+
+        var numbers = args[1..].Select(int.Parse).ToArray();
+        var entity = numbers.Length == 1
+            ? worldManager.EntityManager.TryGetEntity(numbers[0], out var found) ? found : null
+            : worldManager.EntityManager.Entities.FirstOrDefault(candidate => DeviceTable.TryGetByEntity(candidate.Name, out _)
+                && Combat.PositionOf(candidate) is Vector3 position
+                && (int)MathF.Floor(position.X) == numbers[0] && (int)MathF.Floor(position.Y) == numbers[1] && (int)MathF.Floor(position.Z) == numbers[2]);
+
+        return entity is not null && ResourcePickups.RemoveDevice(connection, entity, placedOnly: true)
+            ? $"Removed {entity.Name}#{entity.Id}."
+            : "No placed device there.";
+    }
+
+    private string Wire(PlayerConnection connection, string[] args)
+    {
+        if (args.Length < 3 || !uint.TryParse(args[1], out var source) || !uint.TryParse(args[2], out var target))
+            return "Usage: !wire <from entity> <to entity> [input pin]";
+
+        var pin = args.Length > 3 && uint.TryParse(args[3], out var parsed) ? parsed : 0;
+        worldManager.Logic.AddWire(connection, new LogicNetworkConnection { SourceEntityId = source, TargetEntityId = target, InputPin = pin }, 0);
+
+        return $"Wire {source} -> {target}:{pin} requested.";
     }
 
     private static string Adventure(PlayerConnection connection, string[] args)

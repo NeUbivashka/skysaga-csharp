@@ -47,6 +47,7 @@ public static class WorldTravel
     {
         var world = connection.Server.Worlds.Open(destination);
 
+        MysteryBoxes.Claim(connection);
         connection.SaveState();
         WorldStore.SetCurrentWorld(characterId, destination.Id);
 

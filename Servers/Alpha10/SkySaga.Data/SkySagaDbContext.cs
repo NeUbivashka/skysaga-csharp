@@ -11,6 +11,7 @@ public class SkySagaDbContext(DbContextOptions<SkySagaDbContext> options) : DbCo
     public DbSet<InventoryItem> InventoryItems => Set<InventoryItem>();
     public DbSet<CharacterJob> CharacterJobs => Set<CharacterJob>();
     public DbSet<ActiveChallenge> ActiveChallenges => Set<ActiveChallenge>();
+    public DbSet<CharacterMail> CharacterMails => Set<CharacterMail>();
     public DbSet<World> Worlds => Set<World>();
     public DbSet<MapTemplate> MapTemplates => Set<MapTemplate>();
     public DbSet<VoxelEdit> VoxelEdits => Set<VoxelEdit>();
@@ -70,10 +71,12 @@ public class SkySagaDbContext(DbContextOptions<SkySagaDbContext> options) : DbCo
                 settings.OwnsMany(s => s.Hotbar);
             });
             character.OwnsMany(c => c.KnownResources, known => known.ToJson());
+            character.Property(c => c.MysteryBoxPrizes).HasColumnType("jsonb").HasDefaultValue("[]");
             character.HasMany(c => c.Currencies).WithOne().HasForeignKey(c => c.CharacterId).OnDelete(DeleteBehavior.Cascade);
             character.HasMany(c => c.Inventory).WithOne().HasForeignKey(i => i.CharacterId).OnDelete(DeleteBehavior.Cascade);
             character.HasMany(c => c.Jobs).WithOne().HasForeignKey(j => j.CharacterId).OnDelete(DeleteBehavior.Cascade);
             character.HasMany(c => c.ActiveChallenges).WithOne().HasForeignKey(a => a.CharacterId).OnDelete(DeleteBehavior.Cascade);
+            character.HasMany(c => c.Mails).WithOne().HasForeignKey(m => m.CharacterId).OnDelete(DeleteBehavior.Cascade);
         });
 
         model.Entity<CharacterCurrency>().HasKey(c => new { c.CharacterId, c.NameHash });
@@ -81,6 +84,16 @@ public class SkySagaDbContext(DbContextOptions<SkySagaDbContext> options) : DbCo
         model.Entity<CharacterJob>().HasKey(j => new { j.CharacterId, j.Name });
         model.Entity<ActiveChallenge>().HasKey(a => new { a.CharacterId, a.Name });
         model.Entity<ActiveChallenge>().Property(a => a.TodoTimestamp).HasPrecision(20, 0);
+
+        model.Entity<CharacterMail>(mail =>
+        {
+            mail.Property(m => m.Id).ValueGeneratedNever();
+            mail.HasIndex(m => m.CharacterId);
+            mail.Property(m => m.Subject).HasMaxLength(256);
+            mail.Property(m => m.Sender).HasMaxLength(256);
+            mail.Property(m => m.JobChallenge).HasMaxLength(128);
+            mail.Property(m => m.Items).HasColumnType("jsonb");
+        });
 
         model.Entity<Photo>(photo =>
         {
@@ -199,6 +212,7 @@ public class SkySagaDbContext(DbContextOptions<SkySagaDbContext> options) : DbCo
         {
             device.HasIndex(d => d.WorldId);
             device.Property(d => d.Items).HasColumnType("jsonb");
+            device.Property(d => d.Logic).HasColumnType("jsonb").HasDefaultValue("{}");
             device.HasOne<World>().WithMany().HasForeignKey(d => d.WorldId).OnDelete(DeleteBehavior.Cascade);
         });
 

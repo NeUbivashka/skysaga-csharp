@@ -118,7 +118,8 @@ public sealed record AiCondition(bool Invert, string Kind, string Argument);
 
 public sealed record ProjectileLaunch(string Entity, uint DataIndex, uint DataCount, float Speed, float GravityFactor,
     float MinInaccuracy, float MaxInaccuracy, Vector3 Offset, float PitchOffset, float YawOffset, float Lifetime, float ImpactWeaponLevel, float ImpactCreatureLevel,
-    float HomingMaxAngle, float SplashRadius, string[] ImpactActions)
+    float HomingMaxAngle, float SplashRadius, string[] ImpactActions,
+    float ImpactDigLevel, float ImpactMiningPowerTier, float ImpactKnockbackDistance, float ImpactKnockbackStrength)
 {
     public float Range => GravityFactor > 0 ? Speed * Speed / (CreatureAiTable.WorldGravity * GravityFactor) : Speed * Lifetime;
 }
@@ -385,7 +386,8 @@ public static class CreatureAiTable
                         Number(f["speed"]), Number(f["gravity"]), Number(f["inaccmin"]), Number(f["inaccmax"]),
                         new Vector3(Number(f["offx"]), Number(f["offy"]), Number(f["offz"])), Number(f["pitch"]), Number(f["yaw"]),
                         Number(f["lifetime"]), Number(f["impactlevel"]), Number(f["impactcreature"]), Number(f["homing"]), Number(f["splash"]),
-                        f["impact"] == "-" ? [] : f["impact"].Split(','));
+                        f["impact"] == "-" ? [] : f["impact"].Split(','),
+                        Number(f["diglevel"]), Number(f["digtier"]), Number(f["kbdistance"]), Number(f["kbstrength"]));
                     break;
                 case ["selectiontable", var tableName, ..]:
                     data.SelectionTables[tableName] = [.. parts[2..].Select(rule => rule.Split(':')).Select(rule => new SelectionTableRule(rule[0], rule[1]))];

@@ -60,6 +60,7 @@ public static class PlayerSaveStore
             .Include(c => c.Inventory)
             .Include(c => c.Jobs)
             .Include(c => c.ActiveChallenges)
+            .Include(c => c.Mails)
             .AsSplitQuery()
             .SingleOrDefault(c => c.Id == characterId);
 
@@ -101,6 +102,7 @@ public static class PlayerSaveStore
         await context.InventoryItems.Where(i => i.CharacterId == id).ExecuteDeleteAsync();
         await context.CharacterJobs.Where(j => j.CharacterId == id).ExecuteDeleteAsync();
         await context.ActiveChallenges.Where(a => a.CharacterId == id).ExecuteDeleteAsync();
+        await context.CharacterMails.Where(m => m.CharacterId == id).ExecuteDeleteAsync();
 
         var character = await context.Characters.SingleAsync(c => c.Id == id);
         Apply(character, data);
@@ -134,6 +136,7 @@ public static class PlayerSaveStore
         character.KnownRecipes = data.KnownRecipes;
         character.KnownResources = [.. data.KnownResources.Select(r => new KnownResource { NameHash = r.NameHash, Materials = [.. r.Materials.Select(m => (long)m)] })];
         character.CompletedChallenges = data.CompletedChallenges;
+        character.MysteryBoxPrizes = JsonSerializer.Serialize(data.MysteryBoxPrizes);
 
         character.Currencies = [.. data.Currencies.Select(c => new CharacterCurrency { CharacterId = character.Id, NameHash = c.NameHash, Value = c.Value })];
         character.Inventory = [.. data.Inventory.Select(i => new InventoryItem
@@ -144,7 +147,8 @@ public static class PlayerSaveStore
             Count = i.Count,
             ItemUuid = i.ItemUuid,
             Materials = i.Materials?.Select(m => (long?)m).ToArray(),
-            Durability = i.Durability
+            Durability = i.Durability,
+            TeachItem = i.TeachItem
         })];
         character.Jobs = [.. data.Jobs.Select(j => new CharacterJob
         {
@@ -161,6 +165,27 @@ public static class PlayerSaveStore
             Name = a.Name,
             Progress = a.Progress,
             TodoTimestamp = a.TodoTimestamp
+        })];
+        character.Mails = [.. data.Mails.Select(m => new CharacterMail
+        {
+            Id = m.Id,
+            CharacterId = character.Id,
+            SentAt = m.SentAt,
+            Subject = m.Subject,
+            Message = m.Message,
+            Sender = m.Sender,
+            Localised = m.Localised,
+            Read = m.Read,
+            AutoOpen = m.AutoOpen,
+            AutoDelete = m.AutoDelete,
+            RewardType = (short?)m.RewardType,
+            BoostStatus = (short)m.BoostStatus,
+            BoostCost = m.BoostCost,
+            ForceBoost = m.ForceBoost,
+            JobChallenge = m.JobChallenge,
+            RewardCount = (short)m.RewardCount,
+            Slots = (short)m.Slots,
+            Items = JsonSerializer.Serialize(m.Items)
         })];
     }
 
@@ -187,6 +212,7 @@ public static class PlayerSaveStore
         KnownRecipes = character.KnownRecipes,
         KnownResources = [.. character.KnownResources.Select(r => new PlayerSaveData.KnownResourceEntry { NameHash = (uint)r.NameHash, Materials = [.. r.Materials.Select(m => (uint)m)] })],
         CompletedChallenges = character.CompletedChallenges,
+        MysteryBoxPrizes = JsonSerializer.Deserialize<List<PlayerSaveData.InventoryEntry>>(character.MysteryBoxPrizes) ?? [],
         Currencies = [.. character.Currencies.Select(c => new PlayerSaveData.CurrencyEntry { NameHash = (uint)c.NameHash, Value = c.Value })],
         Inventory = [.. character.Inventory.OrderBy(i => i.Slot).Select(i => new PlayerSaveData.InventoryEntry
         {
@@ -195,7 +221,8 @@ public static class PlayerSaveStore
             Count = i.Count,
             ItemUuid = i.ItemUuid,
             Materials = i.Materials?.Select(m => (uint?)m).ToArray(),
-            Durability = (uint?)i.Durability
+            Durability = (uint?)i.Durability,
+            TeachItem = (uint?)i.TeachItem
         })],
         Jobs = [.. character.Jobs.Select(j => new PlayerSaveData.JobEntry
         {
@@ -210,6 +237,26 @@ public static class PlayerSaveStore
             Name = a.Name,
             Progress = (uint)a.Progress,
             TodoTimestamp = (ulong)a.TodoTimestamp
+        })],
+        Mails = [.. character.Mails.OrderBy(m => m.SentAt).Select(m => new PlayerSaveData.MailEntry
+        {
+            Id = m.Id,
+            SentAt = m.SentAt,
+            Subject = m.Subject,
+            Message = m.Message,
+            Sender = m.Sender,
+            Localised = m.Localised,
+            Read = m.Read,
+            AutoOpen = m.AutoOpen,
+            AutoDelete = m.AutoDelete,
+            RewardType = m.RewardType,
+            BoostStatus = m.BoostStatus,
+            BoostCost = (uint)m.BoostCost,
+            ForceBoost = m.ForceBoost,
+            JobChallenge = m.JobChallenge,
+            RewardCount = m.RewardCount,
+            Slots = m.Slots,
+            Items = JsonSerializer.Deserialize<List<PlayerSaveData.InventoryEntry>>(m.Items) ?? []
         })]
     };
 
@@ -225,7 +272,7 @@ public static class PlayerSaveStore
         ControlFlag = settings.ControlFlag,
         LastActivatedSlot = settings.LastActivatedSlot,
         MiniMap = settings.MiniMap is null ? null : JsonSerializer.Serialize(settings.MiniMap),
-        Hotbar = settings.Hotbar?.Select(h => new HotbarSlot { Slot = h.Slot, Hand = h.Hand, Item = h.Item, ItemUuid = h.ItemUuid }).ToList()
+        Hotbar = settings.Hotbar?.Select(h => new HotbarSlot { Slot = h.Slot, Hand = h.Hand, Item = h.Item, ItemUuid = h.ItemUuid, TeachItem = h.TeachItem }).ToList()
     };
 
     private static PlayerSaveData.SettingsEntry ToSaveData(CharacterSettings settings) => new()
@@ -240,6 +287,6 @@ public static class PlayerSaveStore
         ControlFlag = settings.ControlFlag,
         LastActivatedSlot = (uint)settings.LastActivatedSlot,
         MiniMap = settings.MiniMap is null ? null : JsonSerializer.Deserialize<MiniMapSettings>(settings.MiniMap),
-        Hotbar = settings.Hotbar?.Select(h => new PlayerSaveData.HotbarEntry { Slot = (uint)h.Slot, Hand = (uint)h.Hand, Item = h.Item, ItemUuid = h.ItemUuid }).ToList()
+        Hotbar = settings.Hotbar?.Select(h => new PlayerSaveData.HotbarEntry { Slot = (uint)h.Slot, Hand = (uint)h.Hand, Item = h.Item, ItemUuid = h.ItemUuid, TeachItem = (uint?)h.TeachItem }).ToList()
     };
 }

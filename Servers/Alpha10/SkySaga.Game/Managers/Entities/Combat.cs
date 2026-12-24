@@ -35,24 +35,42 @@ public static class Combat
     {
         var attacks = ActionListAttackTable.Get(actionListId);
 
-        if (attacks.Count == 0)
-            return;
+        if (attacks.Count > 0)
+            PlayerStrike(connection, attacks, attacks.Max(attack => ActionStatTable.Get(attack.EquippedAction).WeaponLevelModifier), targetEntityId, usedItemCrc, usedItem, null, usedItemCrc, true);
+    }
 
+    public static void PlayerProjectileHit(PlayerConnection connection, uint actionListId, int targetEntityId, Projectiles.PlayerImpact impact)
+    {
+        List<ListAttack> attacks = [.. ActionListAttackTable.Get(actionListId).Select(attack => attack with
+        {
+            KnockbackDistance = impact.Launch.ImpactKnockbackDistance,
+            KnockbackStrength = impact.Launch.ImpactKnockbackStrength
+        })];
+
+        if (attacks.Count > 0)
+            PlayerStrike(connection, attacks, impact.Launch.ImpactWeaponLevel, targetEntityId, impact.LauncherCrc,
+                impact.LauncherCrc != impact.ItemCrc ? impact.Launcher : null, impact.Position, impact.ItemCrc, impact.Launch.SplashRadius <= 0);
+    }
+
+    private static void PlayerStrike(PlayerConnection connection, IReadOnlyList<ListAttack> attacks, float levelModifier, int targetEntityId, uint? usedItemCrc, Entity? usedItem, Vector3? blast,
+        uint? knockbackItemCrc, bool avoidable)
+    {
         var entityManager = connection.WorldManager.EntityManager;
 
         if (!entityManager.TryGetEntity(targetEntityId, out var target)
             || target.TryGetComponent<ClientPlayerAspectsComponent>(out _)
+            || connection.Ai.Devices.StrikeTarget(target)
             || !target.TryGetComponent<ClientHealthComponent>(out var health)
             || health.IsDead)
             return;
 
         var player = connection.PlayerEntity;
 
-        if (connection.Ai.TryDodge(target, player) || connection.Ai.TryBlock(target, player))
+        if (avoidable && (connection.Ai.TryDodge(target, player) || connection.Ai.TryBlock(target, player)))
             return;
 
         var hit = HitContext.Of(connection.WorldManager, player, target);
-        var weaponLevel = AttackLevel(entityManager, player, usedItemCrc, attacks.Max(attack => ActionStatTable.Get(attack.EquippedAction).WeaponLevelModifier), hit);
+        var weaponLevel = AttackLevel(entityManager, player, usedItemCrc, levelModifier, hit);
         var armourLevel = CharacterStats(target).ArmourLevel + EquipmentStats(entityManager, target, hit).ArmourLevel + CharacterStats(target).CreatureLevel;
 
         var damage = attacks.Sum(attack => attack.ForceZeroDamage
@@ -66,7 +84,7 @@ public static class Combat
         if (usedItem is not null)
             ItemWear.WeaponHit(usedItem, damage);
 
-        if (player.TryGetComponent<ClientChargeBarComponent>(out var chargeBar))
+        if (blast is null && player.TryGetComponent<ClientChargeBarComponent>(out var chargeBar))
             chargeBar.Gain(attacks.Max(attack => ChargeBarTable.HitGain(attack.EquippedAction, usedItemCrc)), DateTime.UtcNow);
 
         connection.PlayerConnectionManager.BroadcastToAll(new HitOccurred
@@ -90,11 +108,11 @@ public static class Combat
 
         if (!health.IsDead && target.TryGetComponent<ClientEnemyAiComponent>(out _))
         {
-            KnockBack(connection, player, target, attacks, usedItemCrc);
+            KnockBack(connection, player, target, attacks, knockbackItemCrc, blast);
             connection.Ai.Hit(target, player);
         }
 
-        if (!health.IsDead)
+        if (connection.Ai.Devices.StrikeBarrel(target) || !health.IsDead)
             return;
 
         if (ResourcePickups.RemoveDevice(connection, target, placedOnly: false))
@@ -120,17 +138,18 @@ public static class Combat
     }
 
     public static void CreatureProjectileHit(AiManager ai, PlayerConnectionManager connections, IWorldManager worldManager, Entity creature, Entity player, CreatureAbility ability, ProjectileLaunch launch)
-        => CreatureAttack(ai, connections, worldManager, creature, player, ability, launch.ImpactWeaponLevel, launch.ImpactCreatureLevel);
+        => CreatureAttack(ai, connections, worldManager, creature, player, ability, launch.ImpactWeaponLevel, launch.ImpactCreatureLevel,
+            damageLut: creature.TryGetComponent<ClientLogicComponent>(out _) ? LogicDevices.DartDamage : null);
 
     public static void CreatureAttack(AiManager ai, PlayerConnectionManager connections, IWorldManager worldManager, Entity creature, Entity player, CreatureAbility ability,
-        float? weaponLevelModifier = null, float? creatureLevelModifier = null)
+        float? weaponLevelModifier = null, float? creatureLevelModifier = null, (float Input, float Output)[]? damageLut = null, bool avoidable = true)
     {
         if (!player.TryGetComponent<ClientHealthComponent>(out var health) || health.IsDead)
             return;
 
         var creatureVictim = player.TryGetComponent<ClientEnemyAiComponent>(out _);
 
-        if (creatureVictim && (ai.TryDodge(player, creature) || ai.TryBlock(player, creature)))
+        if (avoidable && creatureVictim && (ai.TryDodge(player, creature) || ai.TryBlock(player, creature)))
             return;
 
         var action = ActionStatTable.Get(ability.Action);
@@ -139,7 +158,7 @@ public static class Combat
         var armourLevel = CharacterStats(player).ArmourLevel
             + EquipmentStats(worldManager.EntityManager, player, HitContext.Of(worldManager, creature, player)).ArmourLevel
             + (creatureVictim ? CharacterStats(player).CreatureLevel : 0);
-        var damage = (int)MathF.Round(Lookup(creatureVictim ? CreatureAiTable.CreatureDamageLut : CreatureAiTable.DamageLut, weaponLevel - armourLevel));
+        var damage = (int)MathF.Round(Lookup(damageLut ?? (creatureVictim ? CreatureAiTable.CreatureDamageLut : CreatureAiTable.DamageLut), weaponLevel - armourLevel));
 
         health.Damage(damage, HealthComponent.DamageReasonAttack, creature.Id);
 
@@ -184,18 +203,18 @@ public static class Combat
         Console.WriteLine($"[Combat] {player.Name}#{player.Id} killed by {creature.Name}#{creature.Id}");
     }
 
-    private static void KnockBack(PlayerConnection connection, Entity player, Entity target, IReadOnlyList<ListAttack> attacks, uint? usedItemCrc)
+    private static void KnockBack(PlayerConnection connection, Entity player, Entity target, IReadOnlyList<ListAttack> attacks, uint? usedItemCrc, Vector3? blast)
     {
         var entityManager = connection.WorldManager.EntityManager;
         var attack = attacks.MaxBy(entry => entry.KnockbackDistance * entry.KnockbackStrength);
 
-        if (attack.KnockbackDistance <= 0 || PositionOf(player) is not Vector3 attackerPosition)
+        if (attack.KnockbackDistance <= 0 || (blast ?? PositionOf(player)) is not Vector3 attackerPosition)
             return;
 
         var hit = HitContext.Of(connection.WorldManager, player, target);
         var tool = usedItemCrc is uint crc ? ItemCombatStatTable.Get(crc, hit) : ItemCombatStats.None;
-        var attacker = CharacterStats(player);
-        var attackerEquipment = EquipmentStats(entityManager, player, hit);
+        var attacker = blast is null ? CharacterStats(player) : default;
+        var attackerEquipment = blast is null ? EquipmentStats(entityManager, player, hit) : ItemCombatStats.None;
         var distance = (attacker.KnockbackDistance + attackerEquipment.KnockbackDistance + tool.KnockbackDistance) * attack.KnockbackDistance;
         var strength = (attacker.KnockbackStrength + attackerEquipment.KnockbackStrength + tool.KnockbackStrength) * attack.KnockbackStrength;
         var resistance = CharacterStats(target).KnockbackResistance + EquipmentStats(entityManager, target, hit).KnockbackResistance;
@@ -205,6 +224,15 @@ public static class Combat
             return;
 
         Console.WriteLine($"[Combat] {target.Name}#{target.Id} knocked back {travel:0.##} m (distance {distance:0.##}, strength {strength:0.##}, resistance {resistance:0.##}, pitch {attack.KnockbackPitch:0.##})");
+    }
+
+    internal static void PushAway(Entity source, Entity target, Vector3 from, float distanceFactor, float strengthFactor, float pitchDegrees)
+    {
+        var stats = CharacterStats(source);
+        var travel = Knockback.Distance(stats.KnockbackDistance * distanceFactor, stats.KnockbackStrength * strengthFactor, CharacterStats(target).KnockbackResistance);
+
+        if (Knockback.Apply(target, from, 0f, travel, pitchDegrees, 0f))
+            Console.WriteLine($"[Combat] {target.Name}#{target.Id} thrown {travel:0.##} m by {source.Name}#{source.Id}");
     }
 
     internal const float BodyHalfWidth = 0.5f;

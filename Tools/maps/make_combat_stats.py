@@ -56,7 +56,7 @@ def with_perks(properties, perk_names, perks, effects):
     stats = {name: value.get("Value", 0) for name, value in properties.get("Stat", {}).items()}
     picked = [effects.get(e["Effect"], {}) for name in perk_names
               for e in perks.get(name.lower(), {}).get("Effects", [])]
-    changes = [e.get("StatChange") for e in picked]
+    changes = [e.get("StatChange") for e in picked if not e.get("Condition", {}).get("Condition")]
     changes = [c for c in changes if c and c.get("Stat") in stats]
     for operation in ("Add", "Multiply", "Override"):
         for change in changes:
@@ -98,7 +98,8 @@ def main():
     effects = {e["Name"]: e for e in geo["PerkEffects"]}
     rows = []
     for entity in entities:
-        if "clienthealthcomponent" not in entity.get("client", {}).get("components", {}):
+        components = entity.get("client", {}).get("components", {})
+        if "clienthealthcomponent" not in components and not {"proximitycomponent", "clientlogiccomponent"} <= set(components):
             continue
         name = entity["parameters"].get("physicalproperties", {}).get("value")
         entity_properties = properties.get(name.lower()) if name else None

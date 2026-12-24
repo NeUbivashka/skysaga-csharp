@@ -35,11 +35,13 @@ public class Character
     public List<string>? KnownRecipes { get; set; }
     public List<string>? CompletedChallenges { get; set; }
     public List<KnownResource> KnownResources { get; set; } = [];
+    public string MysteryBoxPrizes { get; set; } = "[]";
 
     public List<CharacterCurrency> Currencies { get; set; } = [];
     public List<InventoryItem> Inventory { get; set; } = [];
     public List<CharacterJob> Jobs { get; set; } = [];
     public List<ActiveChallenge> ActiveChallenges { get; set; } = [];
+    public List<CharacterMail> Mails { get; set; } = [];
 }
 
 public class CharacterSettings
@@ -63,6 +65,7 @@ public class HotbarSlot
     public long Hand { get; set; }
     public string Item { get; set; } = "";
     public Guid? ItemUuid { get; set; }
+    public long? TeachItem { get; set; }
 }
 
 public class CharacterCurrency
@@ -81,6 +84,7 @@ public class InventoryItem
     public string? ItemUuid { get; set; }
     public long?[]? Materials { get; set; }
     public long? Durability { get; set; }
+    public long? TeachItem { get; set; }
 }
 
 public class CharacterJob

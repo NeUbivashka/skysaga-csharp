@@ -1,13 +1,12 @@
 namespace SkySaga.Game.Packets;
 
-public class DeleteMail : ISerializablePacket
+public static class DeleteMail
 {
-    public BitStream Serialize()
+    public static bool Handle(PlayerConnection connection, BitStream bitStream)
     {
-        var bitStream = new BitStream();
+        if (!bitStream.ReadClientUuid(out var mailId)) return false;
 
-        bitStream.WritePacketId(PacketId.DeleteMail);
-
-        return bitStream;
+        Mailbox.Delete(connection, mailId);
+        return true;
     }
 }

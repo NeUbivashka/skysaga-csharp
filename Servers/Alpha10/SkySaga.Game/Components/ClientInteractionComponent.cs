@@ -5,6 +5,16 @@ public class ClientInteractionComponent : Component
     private const uint QuestKeyRequirementListEscape = 0x20;
     private const uint KeyRequirementsPaidByEscape = 0x400;
 
+    public bool Enabled { get; set; } = true;
+
+    public bool OwnerOnly { get; set; }
+
+    public bool Sealed { get; set; }
+
+    public bool ArbitrarilySealed { get; set; }
+
+    public bool LogicConnectionPreventsManualInteraction { get; set; }
+
     public uint? KeyRequirementCrc { get; set => SetIfChanged(ref field, value, "keyrequirementcrc"); }
 
     public override bool TrySync(string parameterName, BitStream bitStream)

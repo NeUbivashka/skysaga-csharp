@@ -55,6 +55,10 @@ public class AiManager
     private readonly Random _random = new();
     private readonly Projectiles _projectiles;
 
+    public Projectiles Projectiles => _projectiles;
+
+    public LogicDevices Devices { get; }
+
     private DateTime _lastUpdate = DateTime.UtcNow;
     private readonly Dictionary<int, Vector3> _bodies = [];
     private readonly Dictionary<int, Entity> _targets = [];
@@ -125,6 +129,7 @@ public class AiManager
         _worldManager = worldManager ?? throw new ArgumentNullException(nameof(worldManager));
         _playerConnectionManager = playerConnectionManager ?? throw new ArgumentNullException(nameof(playerConnectionManager));
         _projectiles = new Projectiles(worldManager, playerConnectionManager, this);
+        Devices = new LogicDevices(worldManager, playerConnectionManager, this);
     }
 
     public void Hit(Entity creature, Entity attacker)
@@ -133,6 +138,9 @@ public class AiManager
             return;
 
         Wake(creature, brain, DateTime.UtcNow);
+
+        if (!attacker.TryGetComponent<ClientEnemyAiComponent>(out _) && !attacker.TryGetComponent<ClientPlayerAspectsComponent>(out _))
+            return;
 
         var reaction = attacker.TryGetComponent<ClientEnemyAiComponent>(out _) && CreatureAiTable.TryGet(attacker.Name, out var attackerAi)
             ? ai.RelationTo(attackerAi)?.OnHit ?? AiReaction.Ignore

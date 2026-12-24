@@ -23,11 +23,13 @@ public class ClientEquippedItemComponent : Component
 
     public uint?[][] EquippedItemMaterials { get; set => SetIfChanged(ref field, value, "EquippedItemSpecs"); } = new uint?[SlotCount][];
 
+    public uint?[] EquippedItemTeachItems { get; set => SetIfChanged(ref field, value, "EquippedItemSpecs"); } = new uint?[SlotCount];
+
     public bool AutoEquip { get; set => SetIfChanged(ref field, value); } = true;
 
     public string? LegActions { get; set => SetIfChanged(ref field, value); } = "Kick";
 
-    public void SetSlot(uint slot, ushort itemIndex, Guid? itemUuid, uint?[]? materials = null)
+    public void SetSlot(uint slot, ushort itemIndex, Guid? itemUuid, uint?[]? materials = null, uint? teachItem = null)
     {
         if (slot >= SlotCount)
             return;
@@ -36,10 +38,14 @@ public class ClientEquippedItemComponent : Component
         var uuids = (Guid?[])EquippedItemUuids.Clone();
         var materialLists = (uint?[][])EquippedItemMaterials.Clone();
 
+        var teachItems = (uint?[])EquippedItemTeachItems.Clone();
+
         items[slot] = itemIndex;
         uuids[slot] = itemIndex != 0 ? itemUuid : null;
         materialLists[slot] = itemIndex != 0 ? materials ?? [] : [];
+        teachItems[slot] = itemIndex != 0 ? teachItem : null;
 
+        EquippedItemTeachItems = teachItems;
         EquippedItemMaterials = materialLists;
         EquippedItemUuids = uuids;
         EquippedItems = items;
@@ -57,6 +63,7 @@ public class ClientEquippedItemComponent : Component
                 {
                     Kind = EquippedItems[i],
                     Amounts = EquippedItems[i] != 0 && EquippedItemMaterials[i] is { } materials ? [.. materials] : [],
+                    TeachItemCrc = EquippedItems[i] != 0 ? EquippedItemTeachItems[i] : null,
                     ItemUuid = EquippedItems[i] != 0 ? EquippedItemUuids[i] : null,
                 }.Encode(bitStream);
             }

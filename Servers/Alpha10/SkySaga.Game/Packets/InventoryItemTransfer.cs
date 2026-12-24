@@ -47,8 +47,17 @@ public static class InventoryItemTransfer
             || !target.TryGetComponent<ClientInventoryComponent>(out var to)
             || slot >= from.InventoryEntityList.Count
             || !entityManager.TryGetEntity(from.InventoryEntityList[slot], out var item)
-            || !item.TryGetComponent<InventoryItemComponent>(out var itemComponent))
+            || !item.TryGetComponent<InventoryItemComponent>(out var itemComponent)
+            || item.Id == connection.OpeningMysteryBox?.BoxEntityId)
             return;
+
+        var fromMail = Mailbox.IsAttachmentEntity(source);
+
+        if (Mailbox.IsAttachmentEntity(target) || fromMail && (target != connection.PlayerEntity || !Mailbox.CanTake(connection, source, slot)))
+        {
+            Console.WriteLine($"[Transfer] {source.Name}#{source.Id} slot {slot} -> {target.Name}#{target.Id} rejected");
+            return;
+        }
 
         var count = itemComponent.InventorySlotData.Count;
 
@@ -57,10 +66,24 @@ public static class InventoryItemTransfer
         var materials = ResourcePickups.MaterialsOf(item);
         var name = itemComponent.InventorySlotData.Name;
 
-        if (targetSlot < 0 && ResourcePickups.TryFindStack(entityManager, to, name, materials, moved, out var stack))
+        if (source != target && target == connection.PlayerEntity && name is uint currency && InventoryItems.CollectCurrency(connection, currency, moved))
+        {
+            TakeFromSource(connection, from, slot, item, itemComponent, moved);
+
+            if (fromMail)
+                Mailbox.AttachmentTaken(connection, source, currency);
+
+            return;
+        }
+
+        if (targetSlot < 0 && ResourcePickups.TryFindStack(entityManager, to, name, materials, itemComponent.TeachItemCrc, moved, out var stack))
         {
             stack.InventorySlotData = stack.InventorySlotData.WithCount(stack.InventorySlotData.Count + moved);
             TakeFromSource(connection, from, slot, item, itemComponent, moved);
+
+            if (fromMail && name is uint stacked)
+                Mailbox.AttachmentTaken(connection, source, stacked);
+
             return;
         }
 
@@ -86,7 +109,7 @@ public static class InventoryItemTransfer
         else
         {
             if (name is not uint crc
-                || PlayerInitializer.CreateInventoryItem(entityManager, crc, moved, materialOverrides: materials) is not { } split)
+                || PlayerInitializer.CreateInventoryItem(entityManager, crc, moved, materialOverrides: materials, teachItem: itemComponent.TeachItemCrc) is not { } split)
                 return;
 
             itemComponent.InventorySlotData = itemComponent.InventorySlotData.WithCount(count - moved);
@@ -104,6 +127,9 @@ public static class InventoryItemTransfer
         to.InventoryEntityList = targetList;
 
         Console.WriteLine($"[Transfer] {placed.Name}#{placed.Id} -> {target.Name}#{target.Id} slot {free}");
+
+        if (fromMail && name is uint taken)
+            Mailbox.AttachmentTaken(connection, source, taken);
     }
 
     private static void TakeFromSource(PlayerConnection connection, InventoryComponent from, int slot, Entity item, InventoryItemComponent itemComponent, int moved)

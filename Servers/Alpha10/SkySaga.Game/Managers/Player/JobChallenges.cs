@@ -296,7 +296,7 @@ public static class JobChallenges
 
         Console.WriteLine($"[Challenge] {challenge.Name} activated ({challenge.Action} x{challenge.Number}, {challenge.Xp} XP)");
 
-        if (IsOldCity(challenge.Name) && challenge.Action is "AcceptFriendRequest" or "LootStorage")
+        if (IsOldCity(challenge.Name) && challenge.Action == "AcceptFriendRequest")
         {
             Console.WriteLine($"[Challenge] {challenge.Name}: {challenge.Action} is not implemented, completed automatically");
             JobChallengeProgress.Finish(connection, challenge);

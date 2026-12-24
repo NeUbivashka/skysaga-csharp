@@ -28,6 +28,12 @@ public class PlayerInitializer(IWorldManager worldManager)
 
         var save = PlayerSaveStore.Load(characterId);
 
+        if (save is { MysteryBoxPrizes.Count: > 0 })
+        {
+            MysteryBoxes.Settle(save, (int)ClientEquippedItemComponent.SlotCount, BackpackSlots + (int)ClientEquippedItemComponent.SlotCount);
+            PlayerSaveStore.Save(characterId, save);
+        }
+
         if (player.TryGetComponent<ClientPlayernameComponent>(out var clientPlayernameComponent))
         {
             clientPlayernameComponent.Playername = !string.IsNullOrEmpty(save?.Playername)
@@ -83,7 +89,7 @@ public class PlayerInitializer(IWorldManager worldManager)
 
             foreach (var entry in saved.Hotbar ?? [])
                 settings.SetHotbarItem(entry.Slot, entry.Hand,
-                    new InventoryItemRef { Kind = ItemTable.IndexOf(entry.Item), ItemUuid = entry.ItemUuid });
+                    new InventoryItemRef { Kind = ItemTable.IndexOf(entry.Item), ItemUuid = entry.ItemUuid, TeachItemCrc = entry.TeachItem });
         }
 
         if (player.TryGetComponent<ClientHealthComponent>(out var clientHealthComponent))
@@ -174,11 +180,7 @@ public class PlayerInitializer(IWorldManager worldManager)
         }
 
         if (player.TryGetComponent<RecipeBookComponent>(out var recipeBook))
-            recipeBook.RecipeList = [.. (save?.KnownRecipes ?? [.. RecipeTable.All.Where(recipe => recipe.NewPlayers).Select(recipe => recipe.Name)])
-                .Select(name => RecipeTable.TryGetByName(name, out var recipe) ? recipe : null)
-                .OfType<RecipeInfo>()
-                .DistinctBy(recipe => recipe.WireIndex)
-                .Select(recipe => new KnownRecipe(recipe.WireIndex, recipe.Variants))];
+            recipeBook.Restore(save?.KnownRecipes ?? [.. RecipeTable.All.Where(recipe => recipe.NewPlayers).Select(recipe => recipe.Name)]);
 
         if (player.TryGetComponent<ClientJobRankComponent>(out var clientJobRankComponent))
         {
@@ -262,7 +264,7 @@ public class PlayerInitializer(IWorldManager worldManager)
                     if (entry.Slot < 0 || entry.Slot >= clientInventoryComponent.MaxInventorySlots)
                         continue;
 
-                    CreateAndEquipInventoryItem(clientInventoryComponent, entry.Slot, entry.NameHash, entry.Count, entry.ItemUuid, entry.Materials, entry.Durability);
+                    CreateAndEquipInventoryItem(clientInventoryComponent, entry.Slot, entry.NameHash, entry.Count, entry.ItemUuid, entry.Materials, entry.Durability, entry.TeachItem);
                 }
 
                 EnsureItem(clientInventoryComponent, save.Inventory, "Tool_Explorer_Generic_Pickaxe_1");
@@ -310,9 +312,11 @@ public class PlayerInitializer(IWorldManager worldManager)
                 if (save?.Settings?.Hotbar is null)
                     FillDefaultHotbar(clientInventoryComponent, hotbarSettings);
                 else
-                    AttachHotbarMaterials(clientInventoryComponent, hotbarSettings);
+                    AttachHotbarItems(clientInventoryComponent, hotbarSettings);
             }
         }
+
+        Mailbox.Restore(_entityManager, player, save?.Mails ?? []);
 
         if (save is null)
             PlayerSaveStore.Save(characterId, CaptureSaveData(player));
@@ -322,7 +326,7 @@ public class PlayerInitializer(IWorldManager worldManager)
     {
         ArgumentNullException.ThrowIfNull(player);
 
-        var data = new PlayerSaveData();
+        var data = new PlayerSaveData { Mails = Mailbox.Capture(_entityManager, player) };
 
         if (player.TryGetComponent<ClientPlayernameComponent>(out var clientPlayernameComponent))
             data.Playername = clientPlayernameComponent.Playername;
@@ -343,9 +347,7 @@ public class PlayerInitializer(IWorldManager worldManager)
         }
 
         if (player.TryGetComponent<RecipeBookComponent>(out var recipeBook))
-            data.KnownRecipes = [.. recipeBook.RecipeList
-                .Select(entry => RecipeTable.TryGetByWireIndex(entry.Recipe, out var recipe) ? recipe.Name : null)
-                .OfType<string>()];
+            data.KnownRecipes = recipeBook.Names();
 
         if (player.TryGetComponent<ClientKnowledgeComponent>(out var knowledge))
             data.KnownResources = [.. knowledge.ResourceKnowledgeList
@@ -374,6 +376,7 @@ public class PlayerInitializer(IWorldManager worldManager)
                         Hand = (uint)x.i % 2,
                         Item = ItemTable.NameOf(x.item!.Kind),
                         ItemUuid = x.item.ItemUuid,
+                        TeachItem = x.item.TeachItemCrc,
                     })],
             };
         }
@@ -459,7 +462,8 @@ public class PlayerInitializer(IWorldManager worldManager)
                     Materials = itemEntity.TryGetComponent<MaterialCompositionComponent>(out var composition) && composition.MaterialList.Length > 0
                         ? composition.MaterialList
                         : null,
-                    Durability = ItemWear.DurabilityOf(itemEntity)
+                    Durability = ItemWear.DurabilityOf(itemEntity),
+                    TeachItem = inventoryItemComponent.TeachItemCrc
                 });
             }
         }
@@ -503,26 +507,35 @@ public class PlayerInitializer(IWorldManager worldManager)
         }
     }
 
-    private void AttachHotbarMaterials(ClientInventoryComponent inventory, ClientSettingsComponent settings)
+    private void AttachHotbarItems(ClientInventoryComponent inventory, ClientSettingsComponent settings)
     {
-        var materialsByUuid = new Dictionary<Guid, uint?[]>();
+        var itemsByUuid = new Dictionary<Guid, (uint?[] Materials, uint? TeachItem)>();
 
         foreach (var entityId in inventory.InventoryEntityList)
         {
             if (entityId != 0
                 && _entityManager.TryGetEntity(entityId, out var itemEntity)
                 && itemEntity.TryGetComponent<InventoryItemComponent>(out var item)
-                && Guid.TryParse(item.InventorySlotData.ItemUUID, out var uuid)
-                && itemEntity.TryGetComponent<MaterialCompositionComponent>(out var composition))
-                materialsByUuid[uuid] = composition.MaterialList;
+                && Guid.TryParse(item.InventorySlotData.ItemUUID, out var uuid))
+                itemsByUuid[uuid] = (ResourcePickups.MaterialsOf(itemEntity), item.TeachItemCrc);
         }
 
         var items = (InventoryItemRef?[])settings.HotbarItems.Clone();
 
         for (var i = 0; i < items.Length; i++)
         {
-            if (items[i] is { ItemUuid: { } uuid } item && materialsByUuid.TryGetValue(uuid, out var materials))
-                item.Amounts = [.. materials];
+            if (items[i] is not { } item)
+                continue;
+
+            if (item.ItemUuid is { } uuid && itemsByUuid.TryGetValue(uuid, out var owned))
+            {
+                item.Amounts = [.. owned.Materials];
+                item.TeachItemCrc = owned.TeachItem;
+            }
+            else if (item.TeachItemCrc is null && TeacherItems.NeedsTeachItem(ItemTable.NameOf(item.Kind)))
+            {
+                items[i] = null;
+            }
         }
 
         settings.HotbarItems = items;
@@ -648,9 +661,9 @@ public class PlayerInitializer(IWorldManager worldManager)
     private void CreateAndEquipInventoryItem(ClientInventoryComponent inventory, int slot, string itemName, int count = 1)
         => CreateAndEquipInventoryItem(inventory, slot, Util.ComputeCrc32(itemName), count);
 
-    private Entity? CreateAndEquipInventoryItem(ClientInventoryComponent inventory, int slot, uint nameHash, int count = 1, string? itemUuid = null, uint?[]? materials = null, uint? durability = null)
+    private Entity? CreateAndEquipInventoryItem(ClientInventoryComponent inventory, int slot, uint nameHash, int count = 1, string? itemUuid = null, uint?[]? materials = null, uint? durability = null, uint? teachItem = null)
     {
-        var item = CreateInventoryItem(nameHash, count, itemUuid, materials, durability);
+        var item = CreateInventoryItem(nameHash, count, itemUuid, materials, durability, teachItem);
 
         if (item is not null)
             inventory.InventoryEntityList[slot] = item.Id;
@@ -658,21 +671,18 @@ public class PlayerInitializer(IWorldManager worldManager)
         return item;
     }
 
-    public Entity? CreateInventoryItem(uint nameHash, int count, string? itemUuid = null, uint?[]? materialOverrides = null, uint? durability = null)
-        => CreateInventoryItem(_entityManager, nameHash, count, itemUuid, materialOverrides, durability);
+    public Entity? CreateInventoryItem(uint nameHash, int count, string? itemUuid = null, uint?[]? materialOverrides = null, uint? durability = null, uint? teachItem = null)
+        => CreateInventoryItem(_entityManager, nameHash, count, itemUuid, materialOverrides, durability, teachItem);
 
-    public static Entity? CreateInventoryItem(IMapEntityManager entityManager, uint nameHash, int count, string? itemUuid = null, uint?[]? materialOverrides = null, uint? durability = null)
+    public static Entity? CreateInventoryItem(IMapEntityManager entityManager, uint nameHash, int count, string? itemUuid = null, uint?[]? materialOverrides = null, uint? durability = null, uint? teachItem = null)
     {
         var durable = DurabilityTable.TryGetMax(nameHash, out var durabilityMax);
         var materialsAllowed = Environment.GetEnvironmentVariable("SKYSAGA_NO_MATERIALS") != "1";
-        var materials = MaterialTable.TryGet(nameHash, out var defaults) ? defaults : [];
-
-        if (materialOverrides is not null)
-            materials = WithOverrides(materials, materialOverrides);
+        var materials = MaterialsFor(nameHash, materialOverrides);
 
         var hasMaterials = materials.Length > 0 && materialsAllowed;
 
-        var entityType = (durable, hasMaterials) switch
+        var entityType = ItemEntityTable.TryGet(nameHash, out var own) ? own.EntityType : (durable, hasMaterials) switch
         {
             (true, true) => "MaterialDurableInventoryItem",
             (false, true) => "MaterialBasedInventoryItem",
@@ -697,12 +707,20 @@ public class PlayerInitializer(IWorldManager worldManager)
             if (item.TryGetComponent<InventoryItemComponent>(out var inventoryItemComponent))
             {
                 inventoryItemComponent.InventorySlotData.Name = nameHash;
+                inventoryItemComponent.TeachItemCrc = RecipeVariantTable.Resolve(teachItem) ?? own?.TeachItemCrc;
                 inventoryItemComponent.InventorySlotData.Count = count;
                 inventoryItemComponent.InventorySlotData.ItemUUID = UnequippableTable.Contains(nameHash) ? null : itemUuid ?? Util.NewGuid();
             }
         }
 
         return item;
+    }
+
+    public static uint?[] MaterialsFor(uint nameHash, uint?[]? overrides)
+    {
+        var materials = MaterialTable.TryGet(nameHash, out var defaults) ? defaults : [];
+
+        return overrides is null ? materials : WithOverrides(materials, overrides);
     }
 
     private static uint?[] WithOverrides(uint?[] materials, uint?[] overrides)

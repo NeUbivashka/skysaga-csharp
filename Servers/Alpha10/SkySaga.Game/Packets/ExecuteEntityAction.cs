@@ -2,7 +2,7 @@
 
 public static class ExecuteEntityAction
 {
-    private static bool CanPickUp(PlayerConnection connection, Entity device)
+    public static bool CanPickUp(PlayerConnection connection, Entity device)
     {
         var kind = connection.WorldManager.Info.Kind;
 
@@ -72,6 +72,25 @@ public static class ExecuteEntityAction
             && connection.WorldManager.EntityManager.TryGetEntity((int)targetEntityId, out var target))
         {
             JobChallengeProgress.Interacted(connection, target.Name);
+
+            if (target.TryGetComponent<ClientDoorComponent>(out var door))
+            {
+                if (connection.WorldManager.CanUseDoor(target, connection.CharacterId)
+                    && connection.WorldManager.SetDoorOpen(target, !door.DoorOpen))
+                {
+                    Console.WriteLine($"[Door] {target.Name}#{target.Id} {(door.DoorOpen ? "opened" : "closed")} by player {srcEntityId}");
+                }
+
+                return true;
+            }
+
+            if (connection.WorldManager.Logic.IsSwitch(target))
+            {
+                if (connection.WorldManager.CanInteract(target, connection.CharacterId))
+                    connection.WorldManager.Logic.Toggle(target);
+
+                return true;
+            }
 
             if (connection.PlayerEntity.TryGetComponent<ClientUseEntityComponent>(out var useEntity))
                 useEntity.UsingEntityId = target.Id;

@@ -44,6 +44,31 @@ public class PlayerSaveData
 
     public List<ActiveChallengeEntry> ActiveChallenges { get; set; } = [];
 
+    public List<MailEntry> Mails { get; set; } = [];
+
+    public List<InventoryEntry> MysteryBoxPrizes { get; set; } = [];
+
+    public class MailEntry
+    {
+        public Guid Id { get; set; }
+        public DateTimeOffset SentAt { get; set; }
+        public string Subject { get; set; } = "";
+        public string Message { get; set; } = "";
+        public string Sender { get; set; } = "";
+        public bool Localised { get; set; }
+        public bool Read { get; set; }
+        public bool AutoOpen { get; set; }
+        public bool AutoDelete { get; set; }
+        public int? RewardType { get; set; }
+        public int BoostStatus { get; set; }
+        public uint BoostCost { get; set; }
+        public bool ForceBoost { get; set; }
+        public string? JobChallenge { get; set; }
+        public int RewardCount { get; set; }
+        public int Slots { get; set; }
+        public List<InventoryEntry> Items { get; set; } = [];
+    }
+
     public class ActiveChallengeEntry
     {
         public string Name { get; set; } = "";
@@ -88,6 +113,7 @@ public class PlayerSaveData
         public uint Hand { get; set; }
         public string Item { get; set; } = "";
         public Guid? ItemUuid { get; set; }
+        public uint? TeachItem { get; set; }
     }
 
     public class CurrencyEntry
@@ -104,5 +130,6 @@ public class PlayerSaveData
         public string? ItemUuid { get; set; }
         public uint?[]? Materials { get; set; }
         public uint? Durability { get; set; }
+        public uint? TeachItem { get; set; }
     }
 }

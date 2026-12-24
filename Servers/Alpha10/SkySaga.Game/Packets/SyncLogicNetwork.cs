@@ -6,7 +6,7 @@ public class SyncLogicNetwork : ISerializablePacket
 
     public ulong Timestamp;
 
-    public int NetworkId;
+    public uint OutputCount;
 
     public List<ulong> States = [];
 
@@ -17,7 +17,7 @@ public class SyncLogicNetwork : ISerializablePacket
 
         PvPWaitingInfo.WriteUInt64(bitStream, Timestamp);
 
-        InventoryItemRef.WriteUInt32(bitStream, (uint)NetworkId);
+        InventoryItemRef.WriteUInt32(bitStream, OutputCount);
 
         var count = (uint)States.Count;
 

@@ -19,4 +19,13 @@ public class AddLogicNetworkConnection : ISerializablePacket
 
         return bitStream;
     }
+
+    public static bool Handle(PlayerConnection connection, BitStream bitStream)
+    {
+        if (!LogicNetworkConnection.TryDecode(bitStream, out var wire) || !bitStream.ReadInt32(ReasonMax, out var reason))
+            return false;
+
+        connection.WorldManager.Logic.AddWire(connection, wire, (uint)reason);
+        return true;
+    }
 }

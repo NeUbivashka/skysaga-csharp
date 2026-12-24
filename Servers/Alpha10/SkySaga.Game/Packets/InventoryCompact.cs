@@ -30,6 +30,7 @@ public static class InventoryCompact
             {
                 if (!TryGetStack(entityManager, list[target], out var targetItem, out var targetStack)
                     || targetStack.InventorySlotData.Name != sourceStack.InventorySlotData.Name
+                    || targetStack.TeachItemCrc != sourceStack.TeachItemCrc
                     || !ResourcePickups.MaterialsOf(targetItem).SequenceEqual(ResourcePickups.MaterialsOf(sourceItem)))
                     continue;
 

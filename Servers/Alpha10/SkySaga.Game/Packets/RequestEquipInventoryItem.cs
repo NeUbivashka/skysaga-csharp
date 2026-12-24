@@ -45,14 +45,14 @@ public static class RequestEquipInventoryItem
 
             if (twoHanded)
             {
-                equipped.SetSlot((uint)ClientEquippedItemComponent.Slot.LeftHand, itemIndex, uuid, materials);
-                equipped.SetSlot((uint)ClientEquippedItemComponent.Slot.RightHand, itemIndex, uuid, materials);
+                equipped.SetSlot((uint)ClientEquippedItemComponent.Slot.LeftHand, itemIndex, uuid, materials, inventoryItemComponent.TeachItemCrc);
+                equipped.SetSlot((uint)ClientEquippedItemComponent.Slot.RightHand, itemIndex, uuid, materials, inventoryItemComponent.TeachItemCrc);
                 connection.LeftHandBlockId = blockID;
                 connection.RightHandBlockId = blockID;
             }
             else
             {
-                equipped.SetSlot((uint)location, itemIndex, uuid, materials);
+                equipped.SetSlot((uint)location, itemIndex, uuid, materials, inventoryItemComponent.TeachItemCrc);
 
                 if (isHand && TwoHandedTable.Contains(equipped.EquippedItems[otherHand]))
                 {

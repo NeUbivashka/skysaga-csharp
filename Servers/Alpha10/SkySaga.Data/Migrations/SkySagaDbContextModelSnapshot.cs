@@ -281,6 +281,13 @@ namespace SkySaga.Data.Migrations
                         .HasColumnType("real")
                         .HasColumnName("look_pitch");
 
+                    b.Property<string>("MysteryBoxPrizes")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("jsonb")
+                        .HasDefaultValue("[]")
+                        .HasColumnName("mystery_box_prizes");
+
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasMaxLength(64)
@@ -424,6 +431,96 @@ namespace SkySaga.Data.Migrations
                         .HasName("pk_character_jobs");
 
                     b.ToTable("character_jobs", (string)null);
+                });
+
+            modelBuilder.Entity("SkySaga.Data.Entities.CharacterMail", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<bool>("AutoDelete")
+                        .HasColumnType("boolean")
+                        .HasColumnName("auto_delete");
+
+                    b.Property<bool>("AutoOpen")
+                        .HasColumnType("boolean")
+                        .HasColumnName("auto_open");
+
+                    b.Property<long>("BoostCost")
+                        .HasColumnType("bigint")
+                        .HasColumnName("boost_cost");
+
+                    b.Property<short>("BoostStatus")
+                        .HasColumnType("smallint")
+                        .HasColumnName("boost_status");
+
+                    b.Property<Guid>("CharacterId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("character_id");
+
+                    b.Property<bool>("ForceBoost")
+                        .HasColumnType("boolean")
+                        .HasColumnName("force_boost");
+
+                    b.Property<string>("Items")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("items");
+
+                    b.Property<string>("JobChallenge")
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)")
+                        .HasColumnName("job_challenge");
+
+                    b.Property<bool>("Localised")
+                        .HasColumnType("boolean")
+                        .HasColumnName("localised");
+
+                    b.Property<string>("Message")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("message");
+
+                    b.Property<bool>("Read")
+                        .HasColumnType("boolean")
+                        .HasColumnName("read");
+
+                    b.Property<short>("RewardCount")
+                        .HasColumnType("smallint")
+                        .HasColumnName("reward_count");
+
+                    b.Property<short?>("RewardType")
+                        .HasColumnType("smallint")
+                        .HasColumnName("reward_type");
+
+                    b.Property<string>("Sender")
+                        .IsRequired()
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)")
+                        .HasColumnName("sender");
+
+                    b.Property<DateTimeOffset>("SentAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("sent_at");
+
+                    b.Property<short>("Slots")
+                        .HasColumnType("smallint")
+                        .HasColumnName("slots");
+
+                    b.Property<string>("Subject")
+                        .IsRequired()
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)")
+                        .HasColumnName("subject");
+
+                    b.HasKey("Id")
+                        .HasName("pk_character_mails");
+
+                    b.HasIndex("CharacterId")
+                        .HasDatabaseName("ix_character_mails_character_id");
+
+                    b.ToTable("character_mails", (string)null);
                 });
 
             modelBuilder.Entity("SkySaga.Data.Entities.Checkpoint", b =>
@@ -578,6 +675,10 @@ namespace SkySaga.Data.Migrations
                     b.Property<long>("NameHash")
                         .HasColumnType("bigint")
                         .HasColumnName("name_hash");
+
+                    b.Property<long?>("TeachItem")
+                        .HasColumnType("bigint")
+                        .HasColumnName("teach_item");
 
                     b.HasKey("CharacterId", "Slot")
                         .HasName("pk_inventory_items");
@@ -825,6 +926,10 @@ namespace SkySaga.Data.Migrations
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
 
+                    b.Property<bool>("DoorOpen")
+                        .HasColumnType("boolean")
+                        .HasColumnName("door_open");
+
                     b.Property<byte>("Face")
                         .HasColumnType("smallint")
                         .HasColumnName("face");
@@ -832,6 +937,13 @@ namespace SkySaga.Data.Migrations
                     b.Property<long>("ItemCrc")
                         .HasColumnType("bigint")
                         .HasColumnName("item_crc");
+
+                    b.Property<string>("Logic")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("jsonb")
+                        .HasDefaultValue("{}")
+                        .HasColumnName("logic");
 
                     b.Property<string>("Items")
                         .IsRequired()
@@ -1042,6 +1154,10 @@ namespace SkySaga.Data.Migrations
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("last_visited_at");
 
+                    b.Property<bool>("MailboxPlaced")
+                        .HasColumnType("boolean")
+                        .HasColumnName("mailbox_placed");
+
                     b.Property<string>("Name")
                         .HasMaxLength(128)
                         .HasColumnType("character varying(128)")
@@ -1194,6 +1310,8 @@ namespace SkySaga.Data.Migrations
 
                                     b2.Property<long>("Slot");
 
+                                    b2.Property<long?>("TeachItem");
+
                                     b2.HasKey("CharacterSettingsCharacterId", "__synthesizedOrdinal")
                                         .HasName("pk_characters");
 
@@ -1291,6 +1409,16 @@ namespace SkySaga.Data.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
                         .HasConstraintName("fk_character_jobs_characters_character_id");
+                });
+
+            modelBuilder.Entity("SkySaga.Data.Entities.CharacterMail", b =>
+                {
+                    b.HasOne("SkySaga.Data.Entities.Character", null)
+                        .WithMany("Mails")
+                        .HasForeignKey("CharacterId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_character_mails_characters_character_id");
                 });
 
             modelBuilder.Entity("SkySaga.Data.Entities.Checkpoint", b =>
@@ -1478,6 +1606,8 @@ namespace SkySaga.Data.Migrations
                     b.Navigation("Inventory");
 
                     b.Navigation("Jobs");
+
+                    b.Navigation("Mails");
                 });
 
             modelBuilder.Entity("SkySaga.Data.Entities.PlayerGroup", b =>

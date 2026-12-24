@@ -375,6 +375,8 @@ def main():
                 "lifetime": float(data.get("Lifetime", 0)),
                 "impactlevel": stat(impact, "WeaponLevelModifier"),
                 "impactcreature": stat(impact, "CreatureLevelModifier"),
+                "diglevel": stat(impact, "DigLevel"), "digtier": stat(impact, "MiningPowerTier"),
+                "kbdistance": stat(impact, "KnockbackDistance"), "kbstrength": stat(impact, "KnockbackStrength"),
                 "homing": float(launch.get("HomingMaxAngle", 0)),
                 "splash": float(splash),
                 "impact": ",".join(e["ActionEntity"] for e in (data.get("OnImpactActions") or {}).get("EntityActions") or []

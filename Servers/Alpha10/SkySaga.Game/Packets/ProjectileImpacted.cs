@@ -5,6 +5,17 @@ public class ProjectileImpacted : ISerializablePacket
     public int ProjectileId;
     public Vector3 Position;
 
+    public static bool Handle(PlayerConnection connection, BitStream bitStream)
+    {
+        if (!bitStream.ReadFullWidthUInt32(out var projectileId)) return false;
+        if (!RunActionListReceived.ReadPosition(bitStream, out var position)) return false;
+
+        if (!connection.Ai.Projectiles.ReportImpact(connection, (int)projectileId, position))
+            Console.WriteLine($"[Projectiles] player {connection.PlayerEntity.Id} reported a hit of {projectileId}, which is not in flight for them");
+
+        return true;
+    }
+
     public BitStream Serialize()
     {
         var bitStream = new BitStream();

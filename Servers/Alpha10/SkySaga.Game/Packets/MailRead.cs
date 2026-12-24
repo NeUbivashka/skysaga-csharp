@@ -1,13 +1,12 @@
 namespace SkySaga.Game.Packets;
 
-public class MailRead : ISerializablePacket
+public static class MailRead
 {
-    public BitStream Serialize()
+    public static bool Handle(PlayerConnection connection, BitStream bitStream)
     {
-        var bitStream = new BitStream();
+        if (!bitStream.ReadClientUuid(out var mailId)) return false;
 
-        bitStream.WritePacketId(PacketId.MailRead);
-
-        return bitStream;
+        Mailbox.MarkRead(connection, mailId);
+        return true;
     }
 }

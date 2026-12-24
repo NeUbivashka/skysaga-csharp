@@ -9,7 +9,7 @@ public static class SetCurrentEmote
 
         if (entityId != connection.PlayerEntity.Id
             || !connection.PlayerEntity.TryGetComponent<ClientEmoteComponent>(out var emotes)
-            || emote != 0 && !emotes.AvailableEmotes.Contains((ushort)emote))
+            || emote != 0 && !emotes.AvailableEmotes.Contains((ushort)emote) && !TeacherItems.IsTeaching(connection, (ushort)emote))
         {
             Console.WriteLine($"[Emote] {entityId} emote {EmoteTable.NameOf((ushort)emote)} rejected");
             return true;

@@ -17,12 +17,17 @@ public sealed class WorldManager : IWorldManager, IDisposable
     public IMapChunkManager ChunkManager => _chunkManager;
     public MapDefinition Definition { get; set; }
     public Entity? Airship { get; private set; }
+    public LogicNetwork Logic { get; }
 
-    public record StoredItem(uint ItemCrc, int Count, uint?[] Materials, uint? Durability = null);
+    public record StoredItem(uint ItemCrc, int Count, uint?[] Materials, uint? Durability = null, uint? TeachItem = null);
 
     public record PlacedDevice(uint ItemCrc, int X, int Y, int Z, Guid? Owner, uint?[] Materials, byte Face = 0, float Yaw = 0)
     {
         public List<StoredItem?> Items { get; set; } = [];
+
+        public bool DoorOpen { get; set; }
+
+        public LogicNetwork.StoredNode Logic { get; set; } = new();
     }
 
     private readonly Dictionary<int, PlacedDevice> _deviceEntities = [];
@@ -55,6 +60,9 @@ public sealed class WorldManager : IWorldManager, IDisposable
     private static readonly uint?[] CactusMaterials = [Util.ComputeCrc32("Plant_Green"), Util.ComputeCrc32("Plant_Pink")];
 
     private readonly List<PlacedDevice> _devices = [];
+
+    private HashSet<Vector3Int> _doorCells = [];
+    private HashSet<Vector3Int> _doorVoxels = [];
 
     private const int CheckpointSearchRadius = 4;
     private const int CheckpointClearance = 2;
@@ -90,6 +98,7 @@ public sealed class WorldManager : IWorldManager, IDisposable
         _playerConnectionManager = playerConnectionManager;
         EntityManager = new EntityManager();
         _chunkManager = new MapChunkManager(info, playerConnectionManager);
+        Logic = new LogicNetwork(this, playerConnectionManager);
         _checkpoints = info.IsPersistent ? WorldStore.LoadCheckpoints(info.Id) : [];
 
         InitializeWorld();
@@ -211,7 +220,10 @@ public sealed class WorldManager : IWorldManager, IDisposable
         }
 
         if (Info.IsPersistent)
+        {
             WorldStore.EnsureCaveDisplay(Info.Id);
+            WorldStore.EnsureMailbox(Info.Id);
+        }
 
         ChunkManager.LoadSavedEdits();
 
@@ -228,6 +240,7 @@ public sealed class WorldManager : IWorldManager, IDisposable
         foreach (var entity in EntityManager.Entities.ToList())
             PlaceLinkedVoxels(entity);
 
+        RefreshDoorCells();
         SpawnTimeOfDay();
         SpawnWorldComposition();
     }
@@ -310,7 +323,7 @@ public sealed class WorldManager : IWorldManager, IDisposable
         Console.WriteLine($"[WorldManager] Placed {voxelLink.Voxels.Count} linked voxels of {entity.Name}#{entity.Id}.");
     }
 
-    public bool CanPlaceDevice(DeviceInfo device, Vector3Int anchor, float yawDegrees = 0)
+    public bool CanPlaceDevice(DeviceInfo device, Vector3Int anchor, float yawDegrees = 0, Vector3Int? wall = null)
     {
         var origin = DeviceTable.Origin(device, anchor, yawDegrees);
         var mount = DeviceTable.MountOf(device.Entity);
@@ -319,14 +332,17 @@ public sealed class WorldManager : IWorldManager, IDisposable
         if (taken.Contains(ClientVoxelLinkComponent.WorldCell(origin, yawDegrees, new Vector3Int(0, 0, 0))))
             return false;
 
+        if (wall is { } support && mount.OnWall)
+            return ChunkManager.GetVoxel(anchor) == WorldChunk.Air && ChunkManager.GetVoxel(support) != WorldChunk.Air;
+
         foreach (var cell in device.Cells)
         {
             var position = ClientVoxelLinkComponent.WorldCell(origin, yawDegrees, cell);
             var isAir = ChunkManager.GetVoxel(position) == WorldChunk.Air;
 
-            var support = mount.OnWall || cell.Y < mount.Bottom || cell.Y >= mount.Top;
+            var isSupport = mount.OnWall || cell.Y < mount.Bottom || cell.Y >= mount.Top;
 
-            if (support ? isAir : !isAir || taken.Contains(position))
+            if (isSupport ? isAir : !isAir || taken.Contains(position))
                 return false;
         }
 
@@ -349,7 +365,79 @@ public sealed class WorldManager : IWorldManager, IDisposable
                     cells.Add(position);
         }
 
+        cells.UnionWith(_doorCells);
         return cells;
+    }
+
+    private static List<Vector3Int> LeafCellsOf(Entity door, bool open)
+        => DeviceTable.TryGetByEntity(door.Name, out var device)
+            && door.TryGetComponent<ClientDoorComponent>(out var component)
+            && door.TryGetComponent<TransformComponent>(out var transform)
+            ? [.. DoorLeaf.Cells(device, component.DoorType, open)
+                .Select(cell => ClientVoxelLinkComponent.WorldCell(transform.Position, transform.YawDegrees, cell))]
+            : [];
+
+    private void RefreshDoorCells()
+    {
+        var doors = EntityManager.Entities
+            .Select(entity => (Entity: entity, Door: entity.TryGetComponent<ClientDoorComponent>(out var door) ? door : null))
+            .Where(entry => entry.Door is not null)
+            .Select(entry => (Closed: LeafCellsOf(entry.Entity, false), Leaf: LeafCellsOf(entry.Entity, entry.Door!.DoorOpen)))
+            .ToList();
+
+        var leaves = doors.SelectMany(door => door.Leaf).ToHashSet();
+
+        foreach (var cell in _doorVoxels.Except(leaves).ToList())
+        {
+            _doorVoxels.Remove(cell);
+
+            if (ChunkManager.GetVoxel(cell) == DoorLeaf.EntityVoxel)
+                ChunkManager.SetVoxelUnsaved(cell, WorldChunk.Air);
+        }
+
+        foreach (var cell in leaves.Where(cell => ChunkManager.GetVoxel(cell) == WorldChunk.Air))
+        {
+            ChunkManager.SetVoxelUnsaved(cell, DoorLeaf.EntityVoxel);
+            _doorVoxels.Add(cell);
+        }
+
+        _doorCells = [.. doors.SelectMany(door => door.Closed), .. leaves];
+    }
+
+    public bool IsDoorCell(Vector3Int voxel) => _doorCells.Contains(voxel);
+
+    public bool CanUseDoor(Entity door, Guid? character)
+        => door.TryGetComponent<ClientDoorComponent>(out _) && CanInteract(door, character);
+
+    public bool CanInteract(Entity entity, Guid? character)
+        => entity.TryGetComponent<ClientInteractionComponent>(out var interaction)
+            && interaction is { Enabled: true, Sealed: false, ArbitrarilySealed: false }
+            && (!interaction.OwnerOnly || entity.TryGetComponent<ClientOwnerComponent>(out var owner) && owner.Owner is not null && owner.Owner == character)
+            && !(interaction.LogicConnectionPreventsManualInteraction && Logic.IsDriven(entity));
+
+    public bool SetDoorOpen(Entity door, bool open, bool save = true)
+    {
+        if (!door.TryGetComponent<ClientDoorComponent>(out var component) || component.DoorOpen == open)
+            return false;
+
+        if (LeafCellsOf(door, open).Except(LeafCellsOf(door, !open)).Any(cell => ChunkManager.GetVoxel(cell) != WorldChunk.Air))
+            return false;
+
+        component.DoorOpen = open;
+        RefreshDoorCells();
+
+        lock (_devicesLock)
+        {
+            if (_deviceEntities.TryGetValue(door.Id, out var placed))
+            {
+                placed.DoorOpen = open;
+
+                if (save)
+                    SaveDevices();
+            }
+        }
+
+        return true;
     }
 
     private static Vector3Int SnapEvenAxes(DeviceInfo device, Vector3Int anchor, Vector3 hitPoint, float yawDegrees)
@@ -405,7 +493,12 @@ public sealed class WorldManager : IWorldManager, IDisposable
             : mount.OnWall && face is not (2 or 3) ? fromNormal : FacingPlayer(lookYawDegrees);
         var anchor = againstWall ? voxel : SnapEvenAxes(device, AnchorFor(mount, voxel, face, againstWall), hitPoint, yaw);
 
-        if (!CanPlaceDevice(device, anchor, againstWall ? 0f : yaw))
+        var wall = new Vector3Int(
+            anchor.X - (int)MathF.Round(surfaceNormal.X),
+            anchor.Y - (int)MathF.Round(surfaceNormal.Y),
+            anchor.Z - (int)MathF.Round(surfaceNormal.Z));
+
+        if (!CanPlaceDevice(device, anchor, againstWall ? 0f : yaw, againstWall ? wall : null))
             return [];
 
         var placed = new PlacedDevice(itemCrc, anchor.X, anchor.Y, anchor.Z, owner, materials, face, yaw);
@@ -433,6 +526,8 @@ public sealed class WorldManager : IWorldManager, IDisposable
             SaveDevices();
         }
 
+        RefreshDoorCells();
+
         return entities;
     }
 
@@ -448,6 +543,8 @@ public sealed class WorldManager : IWorldManager, IDisposable
             if (placedOnly && !_deviceEntities.ContainsKey(entity.Id) && !_islandMapDevices.ContainsKey(entity.Id))
                 return [];
         }
+
+        Logic.Remove(entity.Id);
 
         if (entity.TryGetComponent<ClientVoxelLinkComponent>(out var voxelLink)
             && entity.TryGetComponent<TransformComponent>(out var transform))
@@ -490,6 +587,7 @@ public sealed class WorldManager : IWorldManager, IDisposable
         }
 
         EntityManager.RemoveEntity(entity.Id);
+        RefreshDoorCells();
         removed.Add(entity.Id);
         return removed;
     }
@@ -506,7 +604,7 @@ public sealed class WorldManager : IWorldManager, IDisposable
                 id != 0 && EntityManager.TryGetEntity(id, out var item)
                     && item.TryGetComponent<InventoryItemComponent>(out var component)
                     && component.InventorySlotData.Name is uint crc
-                    ? new StoredItem(crc, component.InventorySlotData.Count, ResourcePickups.MaterialsOf(item), ItemWear.DurabilityOf(item))
+                    ? new StoredItem(crc, component.InventorySlotData.Count, ResourcePickups.MaterialsOf(item), ItemWear.DurabilityOf(item), component.TeachItemCrc)
                     : null)];
 
             SaveDevices();
@@ -525,7 +623,7 @@ public sealed class WorldManager : IWorldManager, IDisposable
 
         if (entities[^1].TryGetComponent<ClientDynamicPlaceAgainstWallComponent>(out var placement))
         {
-            var rule = WallPlacementTable.ForFace(device.Entity, placed.Face);
+            var rule = WallPlacementTable.ForFace(placement.PlacementData ?? device.Entity, placed.Face);
 
             placement.PlacedOnFace = placed.Face;
             SetYaw(entities[^1], placed.Yaw + rule.Yaw);
@@ -545,11 +643,16 @@ public sealed class WorldManager : IWorldManager, IDisposable
         FillLinkedVoxels(entities[^1], device);
         _deviceEntities[entities[^1].Id] = placed;
 
+        if (entities[^1].TryGetComponent<ClientDoorComponent>(out var door))
+            door.DoorOpen = placed.DoorOpen;
+
+        Logic.Register(entities[^1], placed.Logic);
+
         if (placed.Items.Count > 0 && entities[^1].TryGetComponent<ClientInventoryComponent>(out var inventory))
         {
             var items = placed.Items
                 .Select(stored => stored is null ? 0
-                    : PlayerInitializer.CreateInventoryItem(EntityManager, stored.ItemCrc, stored.Count, materialOverrides: stored.Materials, durability: stored.Durability)?.Id ?? 0)
+                    : PlayerInitializer.CreateInventoryItem(EntityManager, stored.ItemCrc, stored.Count, materialOverrides: stored.Materials, durability: stored.Durability, teachItem: stored.TeachItem)?.Id ?? 0)
                 .Take(inventory.MaxInventorySlots)
                 .ToList();
 
@@ -595,9 +698,13 @@ public sealed class WorldManager : IWorldManager, IDisposable
             if (Info.IsPersistent)
                 _devices.AddRange(WorldStore.LoadDevices(Info.Id).Select(FromRecord));
 
+            Logic.Reset(_devices.Select(placed => placed.Logic));
+
             foreach (var placed in _devices)
                 if (DeviceTable.TryGet(placed.ItemCrc, out var device))
                     SpawnDevice(placed, device);
+
+            Logic.RestoreWires();
 
             Console.WriteLine($"[WorldManager] Loaded {_devices.Count} placed devices.");
         }
@@ -768,6 +875,12 @@ public sealed class WorldManager : IWorldManager, IDisposable
         return EntityManager.TryGetEntity(entityId, out var entity) ? entity : null;
     }
 
+    public void SaveLogic()
+    {
+        lock (_devicesLock)
+            SaveDevices();
+    }
+
     private void SaveDevices()
     {
         if (Info.IsPersistent)
@@ -784,13 +897,17 @@ public sealed class WorldManager : IWorldManager, IDisposable
         Materials = [.. device.Materials.Select(m => (long?)m)],
         Items = JsonSerializer.Serialize(device.Items),
         Face = device.Face,
-        Yaw = device.Yaw
+        Yaw = device.Yaw,
+        DoorOpen = device.DoorOpen,
+        Logic = JsonSerializer.Serialize(device.Logic)
     };
 
     private static PlacedDevice FromRecord(Data.Entities.PlacedDevice record)
         => new((uint)record.ItemCrc, record.X, record.Y, record.Z, record.OwnerCharacterId, [.. record.Materials.Select(m => (uint?)m)], record.Face, record.Yaw)
         {
-            Items = JsonSerializer.Deserialize<List<StoredItem?>>(record.Items) ?? []
+            Items = JsonSerializer.Deserialize<List<StoredItem?>>(record.Items) ?? [],
+            DoorOpen = record.DoorOpen,
+            Logic = JsonSerializer.Deserialize<LogicNetwork.StoredNode>(record.Logic) ?? new()
         };
 
     private const int ChunkSize = 32;
@@ -1148,6 +1265,8 @@ public sealed class WorldManager : IWorldManager, IDisposable
             _playerConnectionManager.BroadcastToAll(new EntityRemoved { Id = door.Id });
             Console.WriteLine($"[FtueScript] pressure pad opened {door.Name}#{door.Id}");
         }
+
+        RefreshDoorCells();
     }
 
     public string? CutTreeBlock(Vector3Int block)
@@ -1271,6 +1390,10 @@ public sealed class WorldManager : IWorldManager, IDisposable
                 foreach (var id in inventory.InventoryEntityList.Append(inventory.VaultInventoryEntity))
                     if (id != 0 && EntityManager.TryGetEntity(id, out var item))
                         Visit(item);
+
+            foreach (var id in Mailbox.EntitiesOf(entity))
+                if (EntityManager.TryGetEntity(id, out var attachments))
+                    Visit(attachments);
 
             ordered.Add(entity);
         }

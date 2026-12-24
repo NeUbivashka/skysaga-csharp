@@ -4,6 +4,7 @@ import os
 from targets import GAME, GEODATA
 
 OUT = os.path.join(GAME, "Data", "Recipes.txt")
+VARIANTS_OUT = os.path.join(GAME, "Data", "RecipeVariants.txt")
 SLOTS = ("Primary", "Secondary", "Tertiary", "Quaternary")
 
 
@@ -50,6 +51,10 @@ def main():
     with open(OUT, "w", encoding="utf-8", newline="\n") as f:
         f.write("\n".join(header + rows) + "\n")
     print(f"{len(rows)} recipes -> {OUT}")
+    ordered = sorted(geo["RecipeVariants"], key=lambda v: v["Index"])
+    with open(VARIANTS_OUT, "w", encoding="utf-8", newline="\n") as f:
+        f.write("\n".join(f"{v['Name']} {'*' if v['SelectRandomTier'] else v['RecipeTier']}" for v in ordered) + "\n")
+    print(f"{len(ordered)} variants -> {VARIANTS_OUT}")
 
 
 if __name__ == "__main__":

@@ -33,6 +33,8 @@ public class PlayerConnection
 
     public int? LastUsedItemId { get; set; }
 
+    public MysteryBoxOpening? OpeningMysteryBox { get; set; }
+
     public string? CurrentVideoFileName { get; set; }
 
     public Guid? ClientCharacterUuid { get; set; }
@@ -99,6 +101,18 @@ public class PlayerConnection
             }
         }
 
+        foreach (var mailId in Mailbox.EntitiesOf(PlayerEntity).ToList())
+        {
+            if (!WorldManager.EntityManager.TryGetEntity(mailId, out var mail) || !mail.TryGetComponent<ClientInventoryComponent>(out var attachments))
+                continue;
+
+            foreach (var id in attachments.InventoryEntityList.Where(id => id != 0).Append(mailId))
+            {
+                WorldManager.EntityManager.RemoveEntity(id);
+                PlayerConnectionManager.BroadcastToAll(new EntityRemoved { Id = id });
+            }
+        }
+
         WorldManager.EntityManager.RemoveEntity(PlayerEntity);
 
         var entityRemoved = new EntityRemoved
@@ -123,6 +137,7 @@ public class PlayerConnection
 
         data.YawDegrees = LookYaw;
         data.LookPitch = LookPitch;
+        MysteryBoxes.HideOpenedBox(this, data);
 
         PlayerSaveStore.Save(characterId, data);
     }
@@ -149,6 +164,8 @@ public class PlayerConnection
             PacketId.ClientInitialSyncFinished => ClientInitialSyncFinished.Handle(this, bitStream),
             PacketId.InventoryItemSwap => InventoryItemSwap.Handle(this, bitStream),
             PacketId.ExecuteEntityAction => ExecuteEntityAction.Handle(this, bitStream),
+            PacketId.AddLogicNetworkConnection => AddLogicNetworkConnection.Handle(this, bitStream),
+            PacketId.RemoveLogicNetworkConnection => RemoveLogicNetworkConnection.Handle(this, bitStream),
             PacketId.EndInteractionWithEntity => EndInteractionWithEntity.Handle(this, bitStream),
             PacketId.ActivateJobChallenge => ActivateJobChallenge.Handle(this, bitStream),
             PacketId.TodoListSetTaskTimestamp => TodoListSetTaskTimestamp.Handle(this, bitStream),
@@ -165,8 +182,17 @@ public class PlayerConnection
             PacketId.InventoryItemDestroy => InventoryItemDestroy.Handle(this, bitStream),
             PacketId.InventoryItemTransfer => InventoryItemTransfer.Handle(this, bitStream),
             PacketId.InventoryItemTransferToSlot => InventoryItemTransfer.HandleToSlot(this, bitStream),
+            PacketId.InventoryItemTransferAll => InventoryItemTransferAll.Handle(this, bitStream),
+            PacketId.MailRead => MailRead.Handle(this, bitStream),
+            PacketId.MailCheck => MailCheck.Handle(this, bitStream),
+            PacketId.DeleteMail => DeleteMail.Handle(this, bitStream),
+            PacketId.TakeMailAttachment => TakeMailAttachment.Handle(this, bitStream),
+            PacketId.SetMailBoostStatus => SetMailBoostStatus.Handle(this, bitStream),
             PacketId.NPCShopSell => NPCShopSell.Handle(this, bitStream),
             PacketId.RepairItem => RepairItem.Handle(this, bitStream),
+            PacketId.StartOpeningMysteryBox => StartOpeningMysteryBox.Handle(this, bitStream),
+            PacketId.SetFullBodyAnimationData => SetFullBodyAnimationData.Handle(this, bitStream),
+            PacketId.CompleteCollectionMysteryBox => CompleteCollectionMysteryBox.Handle(this, bitStream),
             PacketId.ShopPurchaseWithCurrency => ShopPurchaseWithCurrency.Handle(this, bitStream),
             PacketId.QueueRecipeOnEntity => QueueRecipeOnEntity.Handle(this, bitStream),
             PacketId.CollectCraftedItemInSlot => CollectCraftedItemInSlot.Handle(this, bitStream),
@@ -192,6 +218,8 @@ public class PlayerConnection
             PacketId.UISettingsSetHotbarSlotItemSpec => UISettingsSetHotbarSlotItemSpec.Handle(this, bitStream),
             PacketId.UISettingsSelectHotbarSlot => UISettingsSelectHotbarSlot.Handle(this, bitStream),
             PacketId.RunActionList => RunActionListReceived.Handle(this, bitStream),
+            PacketId.ProjectileImpacted => ProjectileImpacted.Handle(this, bitStream),
+            PacketId.AoETriggered => AoETriggered.Handle(this, bitStream),
             PacketId.AssignCollectionResourcePickup => AssignCollectionResourcePickup.Handle(this, bitStream),
             PacketId.FinalizeCollectionResourcePickup => FinalizeCollectionResourcePickup.Handle(this, bitStream),
             PacketId.EntityPerformedAbility => EntityPerformedAbilityReceived.Handle(this, bitStream),

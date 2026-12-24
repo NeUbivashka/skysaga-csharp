@@ -1,13 +1,10 @@
 namespace SkySaga.Game.Packets;
 
-public class MailCheck : ISerializablePacket
+public static class MailCheck
 {
-    public BitStream Serialize()
+    public static bool Handle(PlayerConnection connection, BitStream bitStream)
     {
-        var bitStream = new BitStream();
-
-        bitStream.WritePacketId(PacketId.MailCheck);
-
-        return bitStream;
+        Mailbox.Check(connection);
+        return true;
     }
 }

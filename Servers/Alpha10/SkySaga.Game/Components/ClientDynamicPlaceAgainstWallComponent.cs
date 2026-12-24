@@ -7,7 +7,7 @@ public class ClientDynamicPlaceAgainstWallComponent : Component
 
     public byte PlacedOnFace { get; set => SetIfChanged(ref field, value); }
 
-    public uint PlacementData { get; set => SetIfChanged(ref field, value); }
+    public string? PlacementData { get; set => SetIfChanged(ref field, value); }
 
     public static byte FaceOf(Vector3 normal)
     {
@@ -35,7 +35,7 @@ public class ClientDynamicPlaceAgainstWallComponent : Component
 
         if (parameterName.Equals(nameof(PlacementData), StringComparison.OrdinalIgnoreCase))
         {
-            bitStream.WriteRangedIndex(Math.Min(PlacementData, PlacementDataCount - 1), PlacementDataCount);
+            bitStream.WriteRangedIndex(WallPlacementTable.IndexOf(PlacementData), PlacementDataCount);
             return true;
         }
 

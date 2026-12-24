@@ -23,6 +23,14 @@ public class AoETriggered : ISerializablePacket
 
     public uint Radius;
 
+    public static bool Handle(PlayerConnection connection, BitStream bitStream)
+    {
+        if (connection.IsPlayerInitialized)
+            connection.PlayerConnectionManager.BroadcastToAllExcept(connection.Guid.g, bitStream);
+
+        return true;
+    }
+
     public BitStream Serialize()
     {
         var bitStream = new BitStream();

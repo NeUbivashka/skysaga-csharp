@@ -10,7 +10,12 @@ public class Projectiles(IWorldManager worldManager, PlayerConnectionManager pla
     private const float PlayerHeight = Combat.BodyHeight;
     private const float HomingAlignedDot = 0.95f;
 
+    private const float ImpactReach = 3f;
+
+    private static readonly TimeSpan ImpactLifetime = TimeSpan.FromSeconds(5);
+
     private readonly List<Flight> _flights = [];
+    private readonly Dictionary<int, PlayerImpact> _impacts = [];
     private readonly Random _random = new();
 
     private sealed class Flight
@@ -18,25 +23,40 @@ public class Projectiles(IWorldManager worldManager, PlayerConnectionManager pla
         public required Entity Projectile;
         public required Entity Owner;
         public required Entity? Target;
-        public required CreatureAbility Ability;
+        public required CreatureAbility? Ability;
+        public bool HitsAnyone;
+        public required PlayerConnection? Thrower;
         public required ProjectileLaunch Launch;
+        public required uint ItemCrc;
+        public uint LauncherCrc;
+        public Entity? Launcher;
         public required Vector3 Position;
         public required Vector3 Velocity;
         public required DateTime Expires;
     }
 
-    public void Launch(Entity owner, Entity? victim, Vector3 from, float yawDegrees, Vector3 target, CreatureAbility ability, ProjectileLaunch launch, DateTime now)
+    public void Launch(Entity owner, Entity? victim, Vector3 from, float yawDegrees, Vector3 target, CreatureAbility ability, ProjectileLaunch launch, DateTime now, bool hitsAnyone = false)
     {
-        if (!worldManager.EntityManager.TryCreateEntity(launch.Entity, out var projectile))
-            return;
-
         var yaw = yawDegrees * MathF.PI / 180f;
         var right = new Vector3(MathF.Cos(yaw), 0f, -MathF.Sin(yaw));
         var forward = new Vector3(MathF.Sin(yaw), 0f, MathF.Cos(yaw));
         var start = from + right * launch.Offset.X + Vector3.UnitY * launch.Offset.Y + forward * launch.Offset.Z;
 
-        var direction = Vector3.Normalize(target - start);
-        direction = Rotate(direction, launch.YawOffset, launch.PitchOffset);
+        var creatureVictim = victim is not null && victim.TryGetComponent<ClientEnemyAiComponent>(out _) ? victim : null;
+
+        Fly(owner, creatureVictim, start, target - start, ability, null, launch, Util.ComputeCrc32(launch.Entity), null, now, hitsAnyone);
+    }
+
+    public bool LaunchFromPlayer(PlayerConnection thrower, Vector3 from, Vector3 aim, ProjectileLaunch launch, uint itemCrc, IReadOnlyList<uint?>? materials, uint launcherCrc, Entity launcher)
+        => aim.LengthSquared() > 0.0001f && Fly(thrower.PlayerEntity, null, from, aim, null, thrower, launch, itemCrc, materials, DateTime.UtcNow, launcherCrc: launcherCrc, launcher: launcher);
+
+    private bool Fly(Entity owner, Entity? target, Vector3 start, Vector3 aim, CreatureAbility? ability, PlayerConnection? thrower,
+        ProjectileLaunch launch, uint itemCrc, IReadOnlyList<uint?>? materials, DateTime now, bool hitsAnyone = false, uint launcherCrc = 0, Entity? launcher = null)
+    {
+        if (!worldManager.EntityManager.TryCreateEntity(launch.Entity, out var projectile))
+            return false;
+
+        var direction = Rotate(Vector3.Normalize(aim), launch.YawOffset, launch.PitchOffset);
         direction = Scatter(direction, launch.MinInaccuracy + (float)_random.NextDouble() * (launch.MaxInaccuracy - launch.MinInaccuracy));
 
         var velocity = direction * launch.Speed;
@@ -47,16 +67,17 @@ public class Projectiles(IWorldManager worldManager, PlayerConnectionManager pla
             transform.Velocity = velocity;
         }
 
-        var itemCrc = Util.ComputeCrc32(launch.Entity);
-
         if (projectile.TryGetComponent<InventoryItemComponent>(out var item))
         {
             item.InventorySlotData.Name = itemCrc;
             item.InventorySlotData.Count = 1;
         }
 
-        if (MaterialTable.TryGet(itemCrc, out var materials) && projectile.TryGetComponent<MaterialCompositionComponent>(out var composition))
-            composition.MaterialList = materials;
+        if (materials is null or { Count: 0 } && MaterialTable.TryGet(itemCrc, out var defaults))
+            materials = defaults;
+
+        if (materials is not null && projectile.TryGetComponent<MaterialCompositionComponent>(out var composition))
+            composition.MaterialList = [.. materials];
 
         if (projectile.TryGetComponent<ClientProjectileComponent>(out var component))
         {
@@ -79,19 +100,52 @@ public class Projectiles(IWorldManager worldManager, PlayerConnectionManager pla
         {
             Projectile = projectile,
             Owner = owner,
-            Target = victim is not null && victim.TryGetComponent<ClientEnemyAiComponent>(out _) ? victim : null,
+            Target = target,
             Ability = ability,
+            HitsAnyone = hitsAnyone,
+            Thrower = thrower,
             Launch = launch,
+            ItemCrc = itemCrc,
+            LauncherCrc = launcherCrc,
+            Launcher = launcher,
             Position = start,
             Velocity = velocity,
             Expires = now.AddSeconds(launch.Lifetime)
         });
 
         Console.WriteLine($"[Projectiles] {owner.Name}#{owner.Id} launched {projectile.Name}#{projectile.Id} at {velocity.Length():0.#} m/s");
+        return true;
+    }
+
+    public sealed record PlayerImpact(PlayerConnection Thrower, ProjectileLaunch Launch, uint ItemCrc, uint LauncherCrc, Entity? Launcher, Vector3 Position, DateTime Expires)
+    {
+        private readonly HashSet<(int Entity, Vector3Int? Voxel)> _taken = [];
+
+        public bool Take(int entityId, Vector3Int? voxel)
+            => (voxel is not { } block || Vector3.Distance(new Vector3(block.X + 0.5f, block.Y + 0.5f, block.Z + 0.5f), Position) <= Launch.SplashRadius + ImpactReach)
+                && _taken.Add((entityId, voxel));
+    }
+
+    public PlayerImpact? ImpactOf(PlayerConnection thrower, int projectileId)
+        => _impacts.TryGetValue(projectileId, out var impact) && impact.Thrower == thrower ? impact : null;
+
+    public bool ReportImpact(PlayerConnection thrower, int projectileId, Vector3 position)
+    {
+        if (_flights.FirstOrDefault(flight => flight.Projectile.Id == projectileId && flight.Thrower == thrower) is not { } flight)
+            return false;
+
+        Console.WriteLine($"[Projectiles] {flight.Projectile.Name}#{projectileId} of player {thrower.PlayerEntity.Id} hit {position}");
+        _impacts[projectileId] = new PlayerImpact(thrower, flight.Launch, flight.ItemCrc, flight.LauncherCrc, flight.Launcher, position, DateTime.UtcNow + ImpactLifetime);
+        Remove(flight, position);
+        return true;
     }
 
     public void Update(DateTime now, float delta)
     {
+        foreach (var (projectileId, impact) in _impacts)
+            if (now >= impact.Expires)
+                _impacts.Remove(projectileId);
+
         if (_flights.Count == 0)
             return;
 
@@ -100,6 +154,10 @@ public class Projectiles(IWorldManager worldManager, PlayerConnectionManager pla
             .Where(player => player.TryGetComponent<ClientHealthComponent>(out var health) && !health.IsDead && Combat.PositionOf(player) is not null)
             .ToList();
 
+        var creatures = _flights.Any(flight => flight.HitsAnyone)
+            ? worldManager.EntityManager.Entities.Where(entity => entity.TryGetComponent<ClientEnemyAiComponent>(out _)).ToList()
+            : [];
+
         foreach (var flight in _flights.ToList())
         {
             if (now >= flight.Expires)
@@ -107,6 +165,9 @@ public class Projectiles(IWorldManager worldManager, PlayerConnectionManager pla
                 Remove(flight, impact: null);
                 continue;
             }
+
+            if (flight.Ability is not { } ability)
+                continue;
 
             for (var elapsed = 0f; elapsed < delta; elapsed += StepSeconds)
             {
@@ -117,20 +178,21 @@ public class Projectiles(IWorldManager worldManager, PlayerConnectionManager pla
                 var from = flight.Position;
                 flight.Position += flight.Velocity * step;
 
-                if (players.Append(flight.Target)
+                if (players.Append(flight.Target).Concat(flight.HitsAnyone ? creatures : [])
                         .FirstOrDefault(entity => entity is not null && entity.TryGetComponent<ClientHealthComponent>(out var health) && !health.IsDead
                             && Combat.PositionOf(entity) is Vector3 position && Crosses(from, flight.Position, position)) is { } victim)
                 {
-                    Combat.CreatureProjectileHit(ai, playerConnectionManager, worldManager, flight.Owner, victim, flight.Ability, flight.Launch);
+                    Combat.CreatureProjectileHit(ai, playerConnectionManager, worldManager, flight.Owner, victim, ability, flight.Launch);
                     Perks.ApplyImpact(victim, flight.Launch.ImpactActions, flight.Owner.Id);
-                    Splash(flight, players, victim);
+                    Splash(flight, ability, players, victim);
                     Remove(flight, flight.Position);
                     break;
                 }
 
                 if (SpawnFinder.IsSolidAt(worldManager.ChunkManager, flight.Position) || flight.Position.Y < 0f)
                 {
-                    Splash(flight, players, null);
+                    Console.WriteLine($"[Projectiles] {flight.Projectile.Name}#{flight.Projectile.Id} hit the world at {flight.Position}");
+                    Splash(flight, ability, players, null);
                     Remove(flight, flight.Position);
                     break;
                 }
@@ -171,7 +233,7 @@ public class Projectiles(IWorldManager worldManager, PlayerConnectionManager pla
         flight.Velocity = new Vector3(velocity.X * cos + velocity.Z * sin, velocity.Y, velocity.Z * cos - velocity.X * sin);
     }
 
-    private void Splash(Flight flight, List<Entity> players, Entity? struck)
+    private void Splash(Flight flight, CreatureAbility ability, List<Entity> players, Entity? struck)
     {
         if (flight.Launch.SplashRadius <= 0)
             return;
@@ -191,7 +253,7 @@ public class Projectiles(IWorldManager worldManager, PlayerConnectionManager pla
                 continue;
 
             Console.WriteLine($"[Projectiles] {flight.Projectile.Name}#{flight.Projectile.Id} splashes {entity.Id} at {Vector3.Distance(nearest, flight.Position):0.##} m");
-            Combat.CreatureProjectileHit(ai, playerConnectionManager, worldManager, flight.Owner, entity, flight.Ability, flight.Launch);
+            Combat.CreatureProjectileHit(ai, playerConnectionManager, worldManager, flight.Owner, entity, ability, flight.Launch);
         }
     }
 
@@ -238,7 +300,14 @@ public class Projectiles(IWorldManager worldManager, PlayerConnectionManager pla
         _flights.Remove(flight);
 
         if (impact is Vector3 position)
-            playerConnectionManager.BroadcastToAll(new ProjectileImpacted { ProjectileId = flight.Projectile.Id, Position = position });
+        {
+            var packet = new ProjectileImpacted { ProjectileId = flight.Projectile.Id, Position = position };
+
+            if (flight.Thrower is { } thrower)
+                playerConnectionManager.BroadcastToAllExcept(thrower.Guid.g, packet);
+            else
+                playerConnectionManager.BroadcastToAll(packet);
+        }
 
         worldManager.EntityManager.RemoveEntity(flight.Projectile);
         playerConnectionManager.BroadcastToAll(new EntityRemoved { Id = flight.Projectile.Id });

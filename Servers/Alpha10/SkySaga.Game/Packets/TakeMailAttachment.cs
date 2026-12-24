@@ -1,13 +1,13 @@
 namespace SkySaga.Game.Packets;
 
-public class TakeMailAttachment : ISerializablePacket
+public static class TakeMailAttachment
 {
-    public BitStream Serialize()
+    public static bool Handle(PlayerConnection connection, BitStream bitStream)
     {
-        var bitStream = new BitStream();
+        if (!bitStream.ReadClientUuid(out var mailId)) return false;
+        if (!bitStream.ReadClientUuid(out var itemId)) return false;
 
-        bitStream.WritePacketId(PacketId.TakeMailAttachment);
-
-        return bitStream;
+        Mailbox.ConfirmTaken(connection, mailId, itemId);
+        return true;
     }
 }

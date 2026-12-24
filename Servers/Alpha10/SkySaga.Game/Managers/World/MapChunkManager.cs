@@ -75,12 +75,6 @@ public class MapChunkManager(WorldInfo worldInfo, PlayerConnectionManager player
         return GetVoxel(chunkPosition, voxelPosition);
     }
 
-    public bool HasEdit(Vector3Int worldPosition)
-    {
-        lock (_editsLock)
-            return _edits.ContainsKey(worldPosition);
-    }
-
     private static (Vector3Int Chunk, Vector3Int Voxel) Split(Vector3Int world)
     {
         var chunk = new Vector3Int(FloorDiv(world.X), FloorDiv(world.Y), FloorDiv(world.Z));
@@ -159,6 +153,12 @@ public class MapChunkManager(WorldInfo worldInfo, PlayerConnectionManager player
     public void ClearAll()
     {
         _chunks.Clear();
+    }
+
+    public bool HasEdit(Vector3Int worldPosition)
+    {
+        lock (_editsLock)
+            return _edits.ContainsKey(worldPosition);
     }
 
     public ChunkSync GetChunkSyncData(Vector3Int chunkPosition)

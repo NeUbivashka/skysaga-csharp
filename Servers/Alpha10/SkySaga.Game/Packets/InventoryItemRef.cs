@@ -11,7 +11,7 @@ public class InventoryItemRef
 
     public List<uint?> Amounts = [];
 
-    public uint? Quantity;
+    public uint? TeachItemCrc;
 
     public Guid? ItemUuid;
 
@@ -38,7 +38,7 @@ public class InventoryItemRef
         foreach (var amount in Amounts)
             WriteOptionalUInt32(bitStream, amount);
 
-        WriteOptionalUInt32(bitStream, Quantity);
+        WriteOptionalUInt32(bitStream, TeachItemCrc);
         WriteOptionalUuid(bitStream, ItemUuid);
 
         var detailKind = Math.Min(DetailKind, DetailKindMax);
@@ -66,7 +66,7 @@ public class InventoryItemRef
             result.Amounts.Add(amount);
         }
 
-        if (!ReadOptionalUInt32(bitStream, out result.Quantity)) return false;
+        if (!ReadOptionalUInt32(bitStream, out result.TeachItemCrc)) return false;
         if (!bitStream.ReadClientUuid(out result.ItemUuid)) return false;
         if (!bitStream.ReadInt32(DetailKindMax, out var detailKind)) return false;
         result.DetailKind = (uint)detailKind;

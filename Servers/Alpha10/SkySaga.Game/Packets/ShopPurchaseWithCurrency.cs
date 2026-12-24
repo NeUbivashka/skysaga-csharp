@@ -26,14 +26,16 @@ public static class ShopPurchaseWithCurrency
             return true;
 
         var item = shops.ShopList[shopIndex].Items[itemIndex];
-        var count = Math.Max(1, quantity);
+        var count = (long)Math.Max(1, quantity);
         var currencies = wallet.WalletCurrency.CurrencyList.Select(entry => new WalletData.CurrencyData { NameHash = entry.NameHash, Value = entry.Value }).ToList();
 
-        foreach (var cost in item.Costs)
+        var costs = flag && item.SecondList.Count > 0 ? item.SecondList : item.Costs;
+
+        foreach (var cost in costs)
         {
             var currencyCrc = Util.ComputeCrc32(ItemTable.NameOf(cost.Item.Kind));
             var balance = currencies.FirstOrDefault(entry => entry.NameHash == currencyCrc);
-            var price = (int)(cost.Quantity * count);
+            var price = cost.Quantity * count;
 
             if (balance is null || balance.Value < price)
             {
@@ -41,15 +43,24 @@ public static class ShopPurchaseWithCurrency
                 return true;
             }
 
-            balance.Value -= price;
+            balance.Value -= (int)price;
         }
 
         var itemName = ItemTable.NameOf(item.Item.Item.Kind);
 
-        if (!InventoryItems.Give(connection, Util.ComputeCrc32(itemName), (int)(item.Item.Quantity * count)))
+        var bought = Util.ComputeCrc32(itemName);
+        var amount = (int)(item.Item.Quantity * count);
+
+        var teachItem = item.Item.Item.TeachItemCrc;
+        var left = InventoryItems.GiveStacks(connection, bought, amount, teachItem: teachItem);
+
+        if (left > 0)
         {
-            Console.WriteLine("[Shop] inventory full");
-            return true;
+            if (!Mailbox.SendItem(connection, "SHOP_BUYBYMAIL_TITLE", "SHOP_BUYBYMAIL_BODY", bought, left, teachItem: teachItem) && left == amount)
+                return true;
+
+            connection.Send(new ShopItemsSentToMailbox { EntityId = connection.PlayerEntity.Id });
+            Console.WriteLine("[Shop] inventory full, sent by mail");
         }
 
         wallet.WalletCurrency = new WalletData { CurrencyList = currencies };

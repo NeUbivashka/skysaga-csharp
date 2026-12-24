@@ -2,7 +2,7 @@ namespace SkySaga.Game.Managers.Player;
 
 public static class InventoryItems
 {
-    public readonly record struct Taken(uint NameCrc, int Count, uint?[] Materials, uint? Durability = null);
+    public readonly record struct Taken(uint NameCrc, int Count, uint?[] Materials, uint? Durability = null, uint? TeachItem = null);
 
     public static Taken? Take(PlayerConnection connection, int ownerId, int slot, int quantity)
     {
@@ -14,17 +14,19 @@ public static class InventoryItems
             || !entityManager.TryGetEntity(inventory.InventoryEntityList[slot], out var item)
             || !item.TryGetComponent<InventoryItemComponent>(out var component)
             || component.InventorySlotData.Name is not uint nameCrc
-            || quantity <= 0)
+            || quantity <= 0
+            || item.Id == connection.OpeningMysteryBox?.BoxEntityId)
             return null;
 
         var count = Math.Min(quantity, component.InventorySlotData.Count);
         var materials = ResourcePickups.MaterialsOf(item);
         var durability = ItemWear.DurabilityOf(item);
+        var teachItem = component.TeachItemCrc;
 
         if (component.InventorySlotData.Count > count)
         {
             component.InventorySlotData = component.InventorySlotData.WithCount(component.InventorySlotData.Count - count);
-            return new Taken(nameCrc, count, materials);
+            return new Taken(nameCrc, count, materials, TeachItem: teachItem);
         }
 
         List<int> list = [.. inventory.InventoryEntityList];
@@ -34,20 +36,50 @@ public static class InventoryItems
         entityManager.RemoveEntity(item.Id);
         connection.PlayerConnectionManager.BroadcastRemovedAfterSync(item.Id);
 
-        return new Taken(nameCrc, count, materials, durability);
+        return new Taken(nameCrc, count, materials, durability, teachItem);
     }
 
-    public static bool Give(PlayerConnection connection, uint nameCrc, int count, uint?[]? materials = null)
+    public static bool IsWalletCurrency(PlayerConnection connection, uint nameCrc)
+        => connection.PlayerEntity.TryGetComponent<ClientWalletComponent>(out var wallet)
+            && wallet.WalletCurrency.CurrencyList.Exists(entry => entry.NameHash == nameCrc);
+
+    public static bool CollectCurrency(PlayerConnection connection, uint nameCrc, int count)
     {
+        if (!IsWalletCurrency(connection, nameCrc) || !connection.PlayerEntity.TryGetComponent<ClientWalletComponent>(out var wallet))
+            return false;
+
+        wallet.Add(nameCrc, count);
+        return true;
+    }
+
+    public static int GiveStacks(PlayerConnection connection, uint nameCrc, int count, uint?[]? materials = null, uint? teachItem = null)
+    {
+        if (CollectCurrency(connection, nameCrc, count))
+            return 0;
+
+        var limit = Math.Max(1, StackLimitTable.Get(nameCrc));
+
+        for (var left = count; left > 0; left -= limit)
+            if (!Give(connection, nameCrc, Math.Min(left, limit), materials, teachItem))
+                return left;
+
+        return 0;
+    }
+
+    public static bool Give(PlayerConnection connection, uint nameCrc, int count, uint?[]? materials = null, uint? teachItem = null)
+    {
+        if (CollectCurrency(connection, nameCrc, count))
+            return true;
+
         if (!connection.PlayerEntity.TryGetComponent<ClientInventoryComponent>(out var inventory))
             return false;
 
         var entityManager = connection.WorldManager.EntityManager;
 
-        if (PlayerInitializer.CreateInventoryItem(entityManager, nameCrc, count, materialOverrides: materials) is not { } item)
+        if (PlayerInitializer.CreateInventoryItem(entityManager, nameCrc, count, materialOverrides: materials, teachItem: teachItem) is not { } item)
             return false;
 
-        if (ResourcePickups.TryFindStack(entityManager, inventory, nameCrc, ResourcePickups.MaterialsOf(item), count, out var stack))
+        if (ResourcePickups.TryFindStack(entityManager, inventory, nameCrc, ResourcePickups.MaterialsOf(item), TeacherItems.TeachItemOf(item), count, out var stack))
         {
             entityManager.RemoveEntity(item.Id);
             stack.InventorySlotData = stack.InventorySlotData.WithCount(stack.InventorySlotData.Count + count);

@@ -53,6 +53,8 @@ public sealed class WorldInstance : IDisposable
 
         Ai.Tick();
         Manager.RegenerateVoxels(DateTime.UtcNow);
+        Manager.Logic.Tick(DateTime.UtcNow);
+        Ai.Devices.Tick(DateTime.UtcNow);
         SyncEntities();
 
         foreach (var connection in Connections.GetAllConnections().ToList())

@@ -19,7 +19,12 @@ def collapse_thin_axes(occupancy, size):
 
 def mount(occupancy, bounds):
     on_wall = all(o["Z"] == -1 for o in occupancy) and WALL_BACK_Z[0] <= bounds["Min"]["Z"] and bounds["Max"]["Z"] <= WALL_BACK_Z[1]
-    return f"{'wall' if on_wall else 'free'} {round(bounds['Min']['Y'])} {round(bounds['Max']['Y'])}"
+    bottom, top = round(bounds['Min']['Y']), round(bounds['Max']['Y'])
+    if bottom == top == 0:
+        top = 1
+    elif bottom == top:
+        bottom = top - 1
+    return f"{'wall' if on_wall else 'free'} {bottom} {top}"
 
 
 def entity_creating_items(geo):
@@ -48,8 +53,8 @@ def main():
     placeable = entity_creating_items(geo)
     with open(os.path.join(BUNDLE, "Entities.json"), encoding="utf-8") as f:
         entities = {e["Name"]: e for e in json.load(f)["Entities"]}
-    entity_infos = {e["Name"]: e for e in geo["ExportedEntityInfos"]}
-    mesh_infos = {m["Name"]: m for m in geo["ExportedMeshInfos"]}
+    entity_infos = {e["Name"].lower(): e for e in geo["ExportedEntityInfos"]}
+    mesh_infos = {m["Name"].lower(): m for m in geo["ExportedMeshInfos"]}
     rows = []
     loot = []
     mounts = {}
@@ -57,10 +62,10 @@ def main():
         if (not str(resource.get("EquippedAction", "")).startswith("Create_") and resource["Name"] not in placeable
                 and resource["Name"] not in WORLD_ONLY):
             continue
-        entity = resource.get("EntityBlueprint") or resource["Name"]
+        entity = resource["Name"]
         if entity not in entities:
             continue
-        mesh = entity_infos.get(entity, {}).get("Mesh")
+        mesh = (entity_infos.get(entity.lower(), {}).get("Mesh") or "").lower()
         occupancy = mesh_infos.get(mesh, {}).get("VoxelOccupancy") or [{"X": 0, "Y": 0, "Z": 0}]
         occupancy = collapse_thin_axes(occupancy, mesh_infos.get(mesh, {}).get("Size", {}))
         xs, ys, zs = ([o[axis] for o in occupancy] for axis in "XYZ")

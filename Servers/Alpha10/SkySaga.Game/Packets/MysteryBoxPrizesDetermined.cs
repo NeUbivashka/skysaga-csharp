@@ -2,37 +2,28 @@ namespace SkySaga.Game.Packets;
 
 public class MysteryBoxPrizesDetermined : ISerializablePacket
 {
-    private const uint PrizeCountMax = 8;
-    private const uint SeedMax = 0x3C00;
+    private const uint PrizeListEscape = 8;
+    private const uint DelayMax = 0x3C00;
+    private const uint DelayUnitsPerSecond = 256;
 
-    public int BoxId;
+    public int BoxEntityId;
     public List<MysteryBoxPrize> Prizes = [];
-    public uint Seed;
-    public int Unnamed;
+    public uint DelayMilliseconds;
+    public int OpenerEntityId;
 
     public BitStream Serialize()
     {
         var bitStream = new BitStream();
         bitStream.WritePacketId(PacketId.MysteryBoxPrizesDetermined);
 
-        InventoryItemRef.WriteUInt32(bitStream, (uint)BoxId);
-
-        var count = (uint)Prizes.Count;
-
-        bitStream.WriteRanged(Math.Min(count, PrizeCountMax), PrizeCountMax);
-
-        if (count >= PrizeCountMax)
-        {
-            bitStream.Write1();
-            InventoryItemRef.WriteUInt32(bitStream, count);
-        }
+        InventoryItemRef.WriteUInt32(bitStream, (uint)BoxEntityId);
+        bitStream.WriteEscapedCount((uint)Prizes.Count, PrizeListEscape);
 
         foreach (var prize in Prizes)
             prize.Encode(bitStream);
 
-        bitStream.WriteRanged(Math.Min(Seed, SeedMax), SeedMax);
-
-        InventoryItemRef.WriteUInt32(bitStream, (uint)Unnamed);
+        bitStream.WriteRanged(Math.Min(DelayMilliseconds * DelayUnitsPerSecond / 1000, DelayMax), DelayMax);
+        InventoryItemRef.WriteUInt32(bitStream, (uint)OpenerEntityId);
 
         return bitStream;
     }

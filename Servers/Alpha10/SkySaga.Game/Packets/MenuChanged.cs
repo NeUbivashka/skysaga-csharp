@@ -20,6 +20,9 @@ public static class MenuChanged
         Console.WriteLine($"[Menu] {action} {name} ({menu})");
         JobChallengeProgress.Menu(connection, action, name);
 
+        if (action == "CloseMenu" && name == "NPCMysteryBox")
+            MysteryBoxes.Claim(connection);
+
         return true;
     }
 

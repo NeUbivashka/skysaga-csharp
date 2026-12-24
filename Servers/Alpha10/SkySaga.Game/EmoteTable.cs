@@ -22,6 +22,8 @@ public static class EmoteTable
 
     public static uint Max => (uint)Emotes.Value.Count;
 
+    public static ushort IndexOf(uint nameCrc) => (ushort)(Emotes.Value.FindIndex(emote => Util.ComputeCrc32(emote.Name) == nameCrc) + 1);
+
     public static ushort IndexOf(string name)
     {
         var index = Emotes.Value.FindIndex(emote => emote.Name.Equals(name, StringComparison.OrdinalIgnoreCase));

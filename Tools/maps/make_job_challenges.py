@@ -46,6 +46,8 @@ def challenge(c):
         "CanBeCancelled": bool(c.get("CanBeCancelled")),
         "LootTable": (c.get("Awards") or {}).get("LootTable", ""),
         "PutAwardsInInventory": bool(c.get("PutAwardsInInventory")),
+        "MailReward": (c.get("Awards") or {}).get("MailReward", ""),
+        "LearnRecipeVariant": (c.get("Awards") or {}).get("LearnRecipeVariant", ""),
         "Params": params,
     }
 

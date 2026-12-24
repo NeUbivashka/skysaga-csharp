@@ -32,6 +32,7 @@ public class World
     public DateTimeOffset CreatedAt { get; set; }
     public DateTimeOffset? LastVisitedAt { get; set; }
     public bool CaveDisplayPlaced { get; set; }
+    public bool MailboxPlaced { get; set; }
 }
 
 public class MapTemplate
@@ -80,6 +81,8 @@ public class PlacedDevice
     public string Items { get; set; } = "[]";
     public byte Face { get; set; }
     public float Yaw { get; set; }
+    public bool DoorOpen { get; set; }
+    public string Logic { get; set; } = "{}";
 }
 
 public class Checkpoint

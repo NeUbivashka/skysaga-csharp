@@ -37,6 +37,35 @@ def equipped_action_lists(geo):
             yield FIRST_EQUIPPED_ACTION_LIST_ID + 3 * rank + slot, slot, action, actions_list
 
 
+def _embedded_lists(value):
+    if isinstance(value, dict):
+        if all(key in value for key in ("AlwaysActions", "EntityActions", "VoxelActions")):
+            yield value
+        for child in value.values():
+            yield from _embedded_lists(child)
+    elif isinstance(value, list):
+        for child in value:
+            yield from _embedded_lists(child)
+
+
+def always_action_lists(geo):
+    lists = [(action, actions) for action in geo["AlwaysActions"] for actions in _embedded_lists(action)]
+    between = sum(len(list(_embedded_lists(geo[table]))) for table in ("AnimatedSequences", "Emotes"))
+    first = FIRST_EQUIPPED_ACTION_LIST_ID - between - len(lists)
+    for ordinal, (action, actions) in enumerate(lists):
+        yield first + ordinal, action, actions
+
+
+FIRST_PROJECTILE_ACTION_LIST_ID = 11311
+
+
+def projectile_action_lists(geo):
+    for data in geo["ProjectileComponentData"]:
+        for slot, (name, stats) in enumerate((("OnImpactActions", "OnImpactPhysicalProperties"),
+                                              ("OnLifetimeExpiredActions", "OnLifetimeExpiredPhysicalProperties"))):
+            yield FIRST_PROJECTILE_ACTION_LIST_ID + 2 * data["Index"] + slot, data, data[stats], data[name]
+
+
 def list_entries(actions_list, key):
     if ALPHA:
         return [entry[key[1]] for entry in actions_list.get(key[0], [])]
