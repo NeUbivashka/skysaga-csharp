@@ -12,7 +12,7 @@ public static class ExecuteEntityAction
         if (device.TryGetComponent<ClientOwnerComponent>(out var owner) && owner.Owner is not null && owner.Owner == connection.CharacterId)
             return true;
 
-        return kind == SkySaga.Data.Entities.WorldKind.Island
+        return kind is SkySaga.Data.Entities.WorldKind.Island or SkySaga.Data.Entities.WorldKind.GuildIsland
             && connection.PlayerEntity.TryGetComponent<ClientPlayerAspectsComponent>(out var aspects)
             && aspects.CanEditMap;
     }

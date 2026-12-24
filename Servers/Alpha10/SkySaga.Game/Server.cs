@@ -17,6 +17,7 @@ public class Server : IDisposable
     public Guid Id { get; } = Guid.NewGuid();
     public ushort Port { get; }
     public WorldDirectory Worlds { get; } = new();
+    public Action<string, string>? LeaveChatChannel { get; set; }
 
     public Server(string password = "Something about penguins\0", ushort port = 42069)
     {

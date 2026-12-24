@@ -7,6 +7,7 @@ public static class MapSettings
 {
     private const int BiomeSlot = 0;
     private const int RegionSlot = 1;
+    private const int DifficultySlot = 3;
     private const int PaletteSlot = 4;
     private const int TimeOfDayPresetSlot = 8;
     private const int TimeOfDayPresetListSlot = 9;
@@ -72,6 +73,25 @@ public static class MapSettings
 
         Set(spec, TimeOfDayPresetSlot, "TimeOfDayPresets", map.TimeOfDayPreset);
         Set(spec, TimeOfDayPresetListSlot, "TimeOfDayPresetLists", map.TimeOfDayPresetList);
+    }
+
+    public static MapSpec SpecOf(SkySaga.Data.MapSpecInfo info, uint seed)
+    {
+        var spec = new MapSpec { Seed = seed, FeatureName = info.RootFeature };
+
+        string[] tables =
+        [
+            "Biomes", "Regions", "Adventures", "", "BiomePalettes", "CreatureSets", "CreatureSets", "CreatureSets", "TimeOfDayPresets",
+            "TimeOfDayPresetLists", "MapSizeCategories", "MapSizes", "TerrainGenerators", "Events"
+        ];
+
+        for (var slot = 0; slot < tables.Length; slot++)
+            if (slot == DifficultySlot)
+                spec.Searchable[slot] = (uint)Math.Max(Array.IndexOf(Difficulties, info.Searchable[slot]), 0);
+            else if (info.Searchable[slot].Length > 0)
+                Set(spec, slot, tables[slot], info.Searchable[slot]);
+
+        return spec;
     }
 
     public static string BiomeOf(MapSpec spec)

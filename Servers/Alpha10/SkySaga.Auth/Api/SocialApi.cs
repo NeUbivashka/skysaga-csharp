@@ -11,6 +11,7 @@ public static class SocialApi
     private const string SessionHeader = "X-RWPVT";
     private const string Route = "/api/social-graph";
     private const int DefaultPageSize = 20;
+    private const int MaxGuildPageSize = 128;
 
     public static void MapSocialApi(this WebApplication app)
     {
@@ -36,11 +37,14 @@ public static class SocialApi
         app.MapPost($"{Route}/friendrequest/outgoing", OutgoingAsync);
         app.MapGet($"{Route}/character/{{id:guid}}/blocked", BlockedAsync);
 
+        app.MapGet($"{Route}/guilds/{{id:guid}}", GuildInfoAsync);
+        app.MapPost($"{Route}/guilds/members/list/info", GuildMembersAsync);
+
         app.MapPost("/api/persistent-record/groups/info", GroupInfoAsync);
         app.MapPost("/api/persistent-record/characters/_findWithOnlineInfo", FindWithOnlineInfoAsync);
     }
 
-    private static async Task<IResult> ProfileBatchAsync(HttpRequest request, IDbContextFactory<SkySagaDbContext> factory, GameTables tables)
+    private static async Task<IResult> ProfileBatchAsync(HttpRequest request, IDbContextFactory<SkySagaDbContext> factory, GameTables tables, GameData gameData)
     {
         var body = await BodyAsync(request);
         var recipients = Uuids(body, "recipients");
@@ -60,16 +64,32 @@ public static class SocialApi
                 c.OnlineWorldId,
                 c.CurrentSigil,
                 c.CustomisationData,
-                OnlineKind = db.Worlds.Where(w => w.Id == c.OnlineWorldId).Select(w => (WorldKind?)w.Kind).FirstOrDefault()
+                OnlineWorld = db.Worlds.Where(w => w.Id == c.OnlineWorldId).Select(w => new { w.Kind, w.MapSpec }).FirstOrDefault(),
+                Guild = db.GuildMembers.Where(m => m.CharacterId == c.Id)
+                    .Join(db.Guilds, m => m.GuildId, g => g.Id, (m, g) => new { g.Id, g.Name, g.LeaderId }).FirstOrDefault()
             })
             .ToListAsync();
 
-        var result = characters.Select(c => new
+        var catalog = MapSpecCatalog.For(gameData.Directory);
+
+        var result = characters.Select(c =>
         {
-            characterOnlineData = OnlineData(c.Id, c.Name, c.OnlineWorldId, c.OnlineKind, SigilList(tables, c.CurrentSigil),
-                tables.SignatureMaterial(c.CustomisationData)),
-            counts = new { follows = c.Follows, followedBy = c.FollowedBy, friends = c.Friends },
-            accountCreated = c.AccountCreated.ToUnixTimeSeconds()
+            var data = OnlineData(c.Id, c.Name, c.OnlineWorldId, c.OnlineWorld?.Kind, catalog.Find(c.OnlineWorld?.MapSpec), SigilList(tables, c.CurrentSigil),
+                tables.SignatureMaterial(c.CustomisationData));
+
+            if (c.Guild is { } guild)
+            {
+                data["guildUuid"] = guild.Id.ToString();
+                data["guildName"] = guild.Name;
+                data["guildRank"] = guild.LeaderId == c.Id ? 0 : 1;
+            }
+
+            return new
+            {
+                characterOnlineData = data,
+                counts = new { follows = c.Follows, followedBy = c.FollowedBy, friends = c.Friends },
+                accountCreated = c.AccountCreated.ToUnixTimeSeconds()
+            };
         });
 
         return Results.Json(new { result });
@@ -87,7 +107,7 @@ public static class SocialApi
         };
     }
 
-    private static Dictionary<string, object> OnlineData(Guid id, string name, Guid? worldId, WorldKind? kind, Dictionary<string, object> sigilList,
+    private static Dictionary<string, object> OnlineData(Guid id, string name, Guid? worldId, WorldKind? kind, MapSpecInfo? spec, Dictionary<string, object> sigilList,
         string? playerMaterial)
     {
         var data = new Dictionary<string, object>
@@ -111,6 +131,7 @@ public static class SocialApi
         {
             WorldKind.Island => ("Forest", "Home_Island_Adventure"),
             WorldKind.Hub => ("NPCfriend", "NPC_Friend_Adventure"),
+            WorldKind.GuildIsland when spec is not null => (spec.Biome, spec.Adventure),
             _ => null
         };
 
@@ -443,6 +464,64 @@ public static class SocialApi
             ? Results.Json(new { error = new { errorCode = 11093, message = "The group does not exist" } })
             : Results.Json(new { result = new { leader = new { characterUUID = leader.Id, characterName = leader.Name } } });
     }
+
+    private static async Task<IResult> GuildInfoAsync(Guid id, IDbContextFactory<SkySagaDbContext> factory)
+    {
+        await using var db = await factory.CreateDbContextAsync();
+
+        var guild = await db.Guilds.AsNoTracking().Where(g => g.Id == id)
+            .Select(g => new { g.LeaderId, g.CreatedAt, g.Name, g.Description, g.Tag, g.MemberLimit, MemberCount = g.Members.Count })
+            .SingleOrDefaultAsync();
+
+        return guild is null
+            ? Refuse(StatusCodes.Status404NotFound, "Guild not found")
+            : Results.Json(new
+            {
+                leader = guild.LeaderId.ToString(),
+                createdSeconds = guild.CreatedAt.ToUnixTimeSeconds(),
+                name = guild.Name,
+                description = guild.Description,
+                tag = guild.Tag,
+                memberCount = guild.MemberCount,
+                memberLimit = guild.MemberLimit
+            });
+    }
+
+    private static async Task<IResult> GuildMembersAsync(HttpRequest request, IDbContextFactory<SkySagaDbContext> factory)
+    {
+        var body = await BodyAsync(request);
+        var guild = Uuids(body, "guildUuid").FirstOrDefault();
+        var viewer = Uuids(body, "viewingCharacterUuid").FirstOrDefault();
+        var firstResult = Math.Max(0, Number(body, "firstResult") ?? 0);
+        var pageSize = Math.Clamp(Number(body, "pageSize") ?? MaxGuildPageSize, 1, MaxGuildPageSize);
+        var filter = body.ValueKind == JsonValueKind.Object && body.TryGetProperty("filter", out var value) ? value : default;
+        var prefix = Text(filter, "nameStartsWith") ?? "";
+
+        await using var db = await factory.CreateDbContextAsync();
+
+        var query = db.GuildMembers.AsNoTracking().Where(m => m.GuildId == guild && m.Character!.Name.ToLower().StartsWith(prefix.ToLower()));
+
+        if (Flag(filter, "online") is { } online)
+            query = query.Where(m => m.Character!.OnlineWorldId != null == online);
+
+        if (Flag(filter, "includeFriends") is false)
+            query = query.Where(m => !db.Friendships.Any(f => f.CharacterId == viewer && f.FriendId == m.CharacterId));
+
+        var total = await query.CountAsync();
+        var page = await query.OrderBy(m => m.JoinedAt).Skip(firstResult).Take(pageSize).Select(m => new { m.CharacterId, m.Character!.Name }).ToListAsync();
+
+        Console.WriteLine($"[Social] members of guild {guild}: {page.Count} of {total}, filter {(filter.ValueKind == JsonValueKind.Undefined ? "none" : filter.GetRawText())}");
+
+        return Results.Json(new { total, characterOnlineData = page.Select(m => Entry(m.CharacterId, m.Name)) });
+    }
+
+    private static bool? Flag(JsonElement body, string name)
+        => body.ValueKind != JsonValueKind.Object || !body.TryGetProperty(name, out var value) ? null : value.ValueKind switch
+        {
+            JsonValueKind.True => true,
+            JsonValueKind.False => false,
+            _ => null
+        };
 
     private static async Task<JsonElement> BodyAsync(HttpRequest request)
     {

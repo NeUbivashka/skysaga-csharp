@@ -194,7 +194,7 @@ public sealed class LiveMetrics(IDbContextFactory<SkySagaDbContext> dbFactory, G
             AccountStatus = Slices(status.Select(s => (s.Key, s.Count)), ["Active", "VIP", "Banned", "Locked", "No password"],
                 ["#34d399", "#fbbf24", "#f87171", "#fb923c", "#94a3b8"]),
             Roles = Slices(roles.Select(r => (r.Key.ToString(), r.Count)), Enum.GetNames<AccountRole>(), ["#38bdf8", "#a78bfa", "#f472b6"]),
-            WorldKinds = Slices(kinds.Select(k => (k.Key.ToString(), k.Count)), Enum.GetNames<WorldKind>(), ["#94a3b8", "#22d3ee", "#a78bfa", "#34d399", "#fbbf24"]),
+            WorldKinds = Slices(kinds.Select(k => (k.Key.ToString(), k.Count)), Enum.GetNames<WorldKind>(), ["#94a3b8", "#22d3ee", "#a78bfa", "#34d399", "#fbbf24", "#fb7185"]),
             EventKinds = [.. eventKinds.Select((k, i) => new Slice(k.Key, k.Count, Palette[i % Palette.Length]))],
             OnlineByWorld = [.. onlinePlayers.GroupBy(p => p.World).OrderByDescending(g => g.Count())
                 .Select((g, i) => new Slice(g.Key, g.Count(), Palette[i % Palette.Length]))],

@@ -13,6 +13,8 @@ public class IrcServerHostedService(
         _logger.LogInformation("Starting IRC server...");
         _ircServer.CommandHandler = server.RunCommandAsync;
         _ircServer.BlockersHandler = Database.SocialStore.BlockersOfAsync;
+        _ircServer.JoinHandler = Guilds.MayJoinChannelAsync;
+        server.LeaveChatChannel = _ircServer.RemoveFromChannel;
         _ = _ircServer.StartAsync();
         _logger.LogInformation("IRC server started");
 

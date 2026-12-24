@@ -1,13 +1,12 @@
 namespace SkySaga.Game.Packets;
 
-public class GuildLeave : ISerializablePacket
+public static class GuildLeave
 {
-    public BitStream Serialize()
+    public static bool Handle(PlayerConnection connection, BitStream bitStream)
     {
-        var bitStream = new BitStream();
+        if (!bitStream.ReadClientUuid(out var guild)) return false;
 
-        bitStream.WritePacketId(PacketId.GuildLeave);
-
-        return bitStream;
+        Guilds.Leave(connection, guild);
+        return true;
     }
 }

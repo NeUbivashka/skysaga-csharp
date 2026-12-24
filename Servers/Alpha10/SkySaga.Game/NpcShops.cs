@@ -1,4 +1,6 @@
 using System.Linq;
+using SkySaga.Data;
+using SkySaga.Game.Database;
 
 namespace SkySaga.Game;
 
@@ -11,6 +13,7 @@ public static class NpcShops
 
     private const string MysteryBoxShop = "HUB_NPC_MysteryBoxShop";
     private const int CoinsPerMark = 60;
+    private const string GuildIslandShop = "HUB_NPC_GuildShop";
 
     private static readonly string[] MysteryBoxStock =
     [
@@ -27,7 +30,9 @@ public static class NpcShops
         if (!entity.TryGetComponent<ClientShopComponent>(out var shop))
             return;
 
-        List<ClientShopComponent.ShopItem> items = entity.Name.Equals(MysteryBoxShop, StringComparison.OrdinalIgnoreCase)
+        List<ClientShopComponent.ShopItem> items = entity.Name.Equals(GuildIslandShop, StringComparison.OrdinalIgnoreCase)
+            ? [.. MapSpecCatalog.For(TemplateStore.DataDirectory).GuildIslands.Select(IslandDeed)]
+            : entity.Name.Equals(MysteryBoxShop, StringComparison.OrdinalIgnoreCase)
             ? [.. MysteryBoxStock.Select(item => ShopItem(item, "CrafterCurrency", MarksFor(item)))]
             : Stock.TryGetValue(entity.Name, out var stock) ? [.. stock.Select(item => ShopItem(item, "Coins", PriceOf(item)))] : [];
 
@@ -40,6 +45,18 @@ public static class NpcShops
         Item = new ClientShopComponent.ItemStack(ItemRef(item), 1),
         Costs = [new ClientShopComponent.ItemStack(ItemRef(currency), price)],
     };
+
+    private static ClientShopComponent.ShopItem IslandDeed(MapSpecInfo spec)
+    {
+        var deed = ItemRef(TeacherItems.IslandDeed);
+        deed.TeachItemCrc = Util.ComputeCrc32(spec.Name);
+
+        return new()
+        {
+            Item = new ClientShopComponent.ItemStack(deed, 1),
+            Costs = [new ClientShopComponent.ItemStack(ItemRef("Coins"), (uint)spec.TotalValue)],
+        };
+    }
 
     private static uint MarksFor(string box)
         => MysteryBoxTable.TryGet(Util.ComputeCrc32(box), out var info) ? (uint)Math.Max(info.TotalValue / CoinsPerMark, 1) : 1;

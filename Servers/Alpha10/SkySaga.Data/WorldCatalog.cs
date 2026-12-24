@@ -9,6 +9,7 @@ public static class WorldCatalog
     public const int DefaultSeed = 1337;
 
     public const string HomeIslandName = "Forest Ruins";
+    public const string GuildIslandName = "Guild Island";
 
     private static readonly Lock CreateLock = new();
 
@@ -95,6 +96,28 @@ public static class WorldCatalog
             db.SaveChanges();
             return island;
         }
+    }
+
+    public static World GuildIsland(SkySagaDbContext db, string dataDirectory, Guid guildId, MapSpecInfo spec)
+    {
+        var template = Template(dataDirectory, WorldKind.GuildIsland);
+        var island = new World
+        {
+            Id = Guid.NewGuid(),
+            Kind = WorldKind.GuildIsland,
+            Template = template,
+            TemplateVersion = Snapshot(db, dataDirectory, template),
+            Seed = DefaultSeed,
+            OwnerGuildId = guildId,
+            Name = GuildIslandName,
+            MapSpec = spec.Name,
+            VisitAccess = WorldAccess.Guild,
+            BuildAccess = WorldAccess.Guild,
+            CreatedAt = DateTimeOffset.UtcNow
+        };
+
+        db.Worlds.Add(island);
+        return island;
     }
 
     public static void EnsureOreVeins(SkySagaDbContext db, string dataDirectory, Guid worldId)

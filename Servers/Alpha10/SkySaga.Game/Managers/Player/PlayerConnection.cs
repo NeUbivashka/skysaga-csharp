@@ -237,6 +237,12 @@ public class PlayerConnection
             PacketId.GroupLeave => GroupLeave.Handle(this, bitStream),
             PacketId.GroupKickPlayer => GroupKickPlayer.Handle(this, bitStream),
             PacketId.GroupJoinLeader => GroupJoinLeader.Handle(this, bitStream),
+            PacketId.GuildCreate => GuildCreate.Handle(this, bitStream),
+            PacketId.GuildIncreaseMemberLimit => GuildIncreaseMemberLimit.Handle(this, bitStream),
+            PacketId.GuildLeave => GuildLeave.Handle(this, bitStream),
+            PacketId.GuildInvite => GuildInvite.Handle(this, bitStream),
+            PacketId.GuildRemove => GuildRemove.Handle(this, bitStream),
+            PacketId.GuildInvitationResult => GuildInvitationResult.Handle(this, bitStream),
             PacketId.EquipmentMaterialChanged => EquipmentMaterialChanged.Handle(this, bitStream),
             PacketId.SaveCharacterName => SaveCharacterName.Handle(this, bitStream),
             PacketId.RequestEquipInventoryItem => RequestEquipInventoryItem.Handle(this, bitStream),
@@ -285,8 +291,13 @@ public class PlayerConnection
         return true;
     }
 
+    private readonly Queue<ISerializablePacket> _sentAfterSync = new();
+
     public void Tick()
     {
+        while (_sentAfterSync.TryDequeue(out var packet))
+            Send(packet);
+
         if (_pendingWorldTravel is { } travel && DateTime.UtcNow >= travel.Due)
         {
             _pendingWorldTravel = null;
@@ -460,6 +471,8 @@ public class PlayerConnection
     {
         _server.Send(bitStream, Guid);
     }
+
+    public void SendAfterSync(ISerializablePacket packet) => _sentAfterSync.Enqueue(packet);
 
     public void Send(ISerializablePacket packet)
     {

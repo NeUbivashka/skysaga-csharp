@@ -6,9 +6,9 @@ public class GuildNotification : ISerializablePacket
 
     public uint Kind;
     public Guid? GuildUuid;
+    public string? GuildName;
     public string? PlayerName;
-    public string? Message;
-    public Guid? TargetUuid;
+    public Guid? CharacterUuid;
 
     public BitStream Serialize()
     {
@@ -16,10 +16,10 @@ public class GuildNotification : ISerializablePacket
         bitStream.WritePacketId(PacketId.GuildNotification);
 
         bitStream.WriteRanged(Math.Min(Kind, KindMax), KindMax);
-        InventoryItemRef.WriteOptionalUuid(bitStream, GuildUuid);
+        bitStream.WriteClientUuid(GuildUuid);
+        bitStream.WriteString(GuildName);
         bitStream.WriteString(PlayerName);
-        bitStream.WriteString(Message);
-        InventoryItemRef.WriteOptionalUuid(bitStream, TargetUuid);
+        bitStream.WriteClientUuid(CharacterUuid);
 
         return bitStream;
     }

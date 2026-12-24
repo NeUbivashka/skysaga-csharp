@@ -646,6 +646,122 @@ namespace SkySaga.Data.Migrations
                     b.ToTable("game_events", (string)null);
                 });
 
+            modelBuilder.Entity("SkySaga.Data.Entities.Guild", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)")
+                        .HasColumnName("description");
+
+                    b.Property<Guid>("LeaderId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("leader_id");
+
+                    b.Property<int>("MemberLimit")
+                        .HasColumnType("integer")
+                        .HasColumnName("member_limit");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("name");
+
+                    b.Property<string>("Tag")
+                        .IsRequired()
+                        .HasMaxLength(8)
+                        .HasColumnType("character varying(8)")
+                        .HasColumnName("tag");
+
+                    b.HasKey("Id")
+                        .HasName("pk_guilds");
+
+                    b.HasIndex("LeaderId")
+                        .HasDatabaseName("ix_guilds_leader_id");
+
+                    b.HasIndex("Name")
+                        .IsUnique()
+                        .HasDatabaseName("ix_guilds_name");
+
+                    b.HasIndex("Tag")
+                        .IsUnique()
+                        .HasDatabaseName("ix_guilds_tag");
+
+                    b.ToTable("guilds", (string)null);
+                });
+
+            modelBuilder.Entity("SkySaga.Data.Entities.GuildInvite", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<Guid>("GuildId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("guild_id");
+
+                    b.Property<Guid>("InviterId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("inviter_id");
+
+                    b.Property<Guid>("RecipientId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("recipient_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_guild_invites");
+
+                    b.HasIndex("InviterId")
+                        .HasDatabaseName("ix_guild_invites_inviter_id");
+
+                    b.HasIndex("RecipientId")
+                        .HasDatabaseName("ix_guild_invites_recipient_id");
+
+                    b.HasIndex("GuildId", "RecipientId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_guild_invites_guild_id_recipient_id");
+
+                    b.ToTable("guild_invites", (string)null);
+                });
+
+            modelBuilder.Entity("SkySaga.Data.Entities.GuildMember", b =>
+                {
+                    b.Property<Guid>("CharacterId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("character_id");
+
+                    b.Property<Guid>("GuildId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("guild_id");
+
+                    b.Property<DateTimeOffset>("JoinedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("joined_at");
+
+                    b.HasKey("CharacterId")
+                        .HasName("pk_guild_members");
+
+                    b.HasIndex("GuildId")
+                        .HasDatabaseName("ix_guild_members_guild_id");
+
+                    b.ToTable("guild_members", (string)null);
+                });
+
             modelBuilder.Entity("SkySaga.Data.Entities.InventoryItem", b =>
                 {
                     b.Property<Guid>("CharacterId")
@@ -938,17 +1054,17 @@ namespace SkySaga.Data.Migrations
                         .HasColumnType("bigint")
                         .HasColumnName("item_crc");
 
+                    b.Property<string>("Items")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("items");
+
                     b.Property<string>("Logic")
                         .IsRequired()
                         .ValueGeneratedOnAdd()
                         .HasColumnType("jsonb")
                         .HasDefaultValue("{}")
                         .HasColumnName("logic");
-
-                    b.Property<string>("Items")
-                        .IsRequired()
-                        .HasColumnType("jsonb")
-                        .HasColumnName("items");
 
                     b.PrimitiveCollection<long?[]>("Materials")
                         .IsRequired()
@@ -1157,6 +1273,11 @@ namespace SkySaga.Data.Migrations
                     b.Property<bool>("MailboxPlaced")
                         .HasColumnType("boolean")
                         .HasColumnName("mailbox_placed");
+
+                    b.Property<string>("MapSpec")
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)")
+                        .HasColumnName("map_spec");
 
                     b.Property<string>("Name")
                         .HasMaxLength(128)
@@ -1465,6 +1586,59 @@ namespace SkySaga.Data.Migrations
                         .HasConstraintName("fk_friendships_characters_friend_id");
                 });
 
+            modelBuilder.Entity("SkySaga.Data.Entities.Guild", b =>
+                {
+                    b.HasOne("SkySaga.Data.Entities.Character", null)
+                        .WithMany()
+                        .HasForeignKey("LeaderId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_guilds_characters_leader_id");
+                });
+
+            modelBuilder.Entity("SkySaga.Data.Entities.GuildInvite", b =>
+                {
+                    b.HasOne("SkySaga.Data.Entities.Guild", null)
+                        .WithMany("Invites")
+                        .HasForeignKey("GuildId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_guild_invites_guilds_guild_id");
+
+                    b.HasOne("SkySaga.Data.Entities.Character", null)
+                        .WithMany()
+                        .HasForeignKey("InviterId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_guild_invites_characters_inviter_id");
+
+                    b.HasOne("SkySaga.Data.Entities.Character", null)
+                        .WithMany()
+                        .HasForeignKey("RecipientId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_guild_invites_characters_recipient_id");
+                });
+
+            modelBuilder.Entity("SkySaga.Data.Entities.GuildMember", b =>
+                {
+                    b.HasOne("SkySaga.Data.Entities.Character", "Character")
+                        .WithMany()
+                        .HasForeignKey("CharacterId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_guild_members_characters_character_id");
+
+                    b.HasOne("SkySaga.Data.Entities.Guild", null)
+                        .WithMany("Members")
+                        .HasForeignKey("GuildId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_guild_members_guilds_guild_id");
+
+                    b.Navigation("Character");
+                });
+
             modelBuilder.Entity("SkySaga.Data.Entities.InventoryItem", b =>
                 {
                     b.HasOne("SkySaga.Data.Entities.Character", null)
@@ -1608,6 +1782,13 @@ namespace SkySaga.Data.Migrations
                     b.Navigation("Jobs");
 
                     b.Navigation("Mails");
+                });
+
+            modelBuilder.Entity("SkySaga.Data.Entities.Guild", b =>
+                {
+                    b.Navigation("Invites");
+
+                    b.Navigation("Members");
                 });
 
             modelBuilder.Entity("SkySaga.Data.Entities.PlayerGroup", b =>

@@ -219,7 +219,7 @@ public sealed class WorldManager : IWorldManager, IDisposable
             SpawnAirship(null);
         }
 
-        if (Info.IsPersistent)
+        if (Info.Kind == Data.Entities.WorldKind.Island)
         {
             WorldStore.EnsureCaveDisplay(Info.Id);
             WorldStore.EnsureMailbox(Info.Id);
@@ -714,7 +714,7 @@ public sealed class WorldManager : IWorldManager, IDisposable
     {
         _oreVeins.Clear();
 
-        if (Info.IsPersistent)
+        if (Info.Kind == Data.Entities.WorldKind.Island)
             WorldStore.EnsureOreVeins(Info.Id);
 
         RestoreOreVeins();
@@ -723,7 +723,7 @@ public sealed class WorldManager : IWorldManager, IDisposable
 
     public void RestoreOreVeins()
     {
-        if (!Info.IsPersistent)
+        if (Info.Kind != Data.Entities.WorldKind.Island)
             return;
 
         foreach (var vein in WorldStore.LoadOreVeins(Info.Id))
@@ -972,7 +972,7 @@ public sealed class WorldManager : IWorldManager, IDisposable
 
         int spawned = 0;
 
-        var removedMapDevices = Info.IsPersistent && Info.Kind == Data.Entities.WorldKind.Island
+        var removedMapDevices = Info.IsPersistent
             ? WorldStore.LoadRemovedMapDevices(Info.Id).Select(device => (ItemCrc: (uint)device.ItemCrc, device.X, device.Y, device.Z)).ToHashSet()
             : [];
 
@@ -1069,7 +1069,7 @@ public sealed class WorldManager : IWorldManager, IDisposable
                     && creature[^1].TryGetComponent<ClientOwnerComponent>(out var mapOwner) && Info.OwnerCharacterId is { } islandOwner)
                     mapOwner.Owner = islandOwner;
 
-                if (Info.Kind == Data.Entities.WorldKind.Island)
+                if (Info.IsPersistent)
                     _islandMapDevices[creature[^1].Id] = (nameHash, spec.X, spec.Y, spec.Z);
             }
             else if (creature.Count > 0 && MaterialTable.TryGet(Util.ComputeCrc32(spec.Name), out var generatedMaterials))
@@ -1348,6 +1348,7 @@ public sealed class WorldManager : IWorldManager, IDisposable
         GameEvents.Record("player.join", Info.Id, characterId, new { kind = Info.Kind.ToString(), template = Info.Template });
         WorldStore.SetOnline(characterId, Info.Id);
         Groups.Entered(connection);
+        Guilds.Refresh(connection);
 
         foreach (var entity in InventoryFirst(EntityManager.Entities).Where(entity => entity != _sea))
         {

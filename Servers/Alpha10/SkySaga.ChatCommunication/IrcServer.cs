@@ -16,6 +16,17 @@ public class IrcServer(ILogger<IrcServer> logger) : IDisposable
     public Func<string, string, Task<string?>>? CommandHandler { get; set; }
     public Func<string, Task<IReadOnlyCollection<string>>>? BlockersHandler { get; set; }
 
+    public Func<string?, string, Task<bool>>? JoinHandler { get; set; }
+
+    public void RemoveFromChannel(string username, string channelName)
+    {
+        if (!TryGetChannel(channelName, out var channel))
+            return;
+
+        foreach (var client in _clients.Values.Where(client => string.Equals(client.Username, username, StringComparison.OrdinalIgnoreCase)).ToList())
+            client.Forget(channel);
+    }
+
     /// <summary>
     /// Starts the IRC server.
     /// </summary>

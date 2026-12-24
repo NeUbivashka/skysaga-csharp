@@ -1,0 +1,34 @@
+import json
+import os
+
+from targets import GAME, GEODATA
+OUT = os.path.join(GAME, "Data", "MapSpecs.txt")
+
+
+def main():
+    with open(GEODATA, encoding="utf-8") as f:
+        geo = json.load(f)
+    adventures = {a["Name"]: a for a in geo["Adventures"]}
+    rows = []
+    for entry in sorted(geo["MapSpecs"], key=lambda e: e["Index"]):
+        spec = entry["Data"]
+        adventure = adventures.get(spec["Adventure"])
+        if adventure is None:
+            continue
+        time_of_day = spec["TimeOfDay"] if spec["TimeOfDay"]["TimeOfDayPreset"] or spec["TimeOfDay"]["TimeOfDayPresetList"] else adventure["TimeOfDay"]
+        fields = [
+            entry["Name"], entry["TotalValue"], adventure["RootFeature"],
+            spec["Biome"], spec["Region"], spec["Adventure"], spec["Difficulty"], spec["Palette"],
+            spec["FeatureCreatureSet"], spec["TerrainCreatureSet"], spec["CaveCreatureSet"],
+            time_of_day["TimeOfDayPreset"], time_of_day["TimeOfDayPresetList"],
+            spec["MapSizeCategory"], spec["MapSize"], spec["TerrainGenerator"], spec["ActiveEvent"],
+        ]
+        rows.append(" ".join(str(field) or "-" for field in fields))
+    initial = [f"InitialGuildIsland {biome['Name']} {biome['InitialGuildIsland']}" for biome in geo["Biomes"] if biome.get("InitialGuildIsland")]
+    with open(OUT, "w", encoding="utf-8", newline="\n") as f:
+        f.write("\n".join(rows + initial) + "\n")
+    print(f"{len(rows)} map specs, {len(initial)} initial guild islands -> {OUT}")
+
+
+if __name__ == "__main__":
+    main()

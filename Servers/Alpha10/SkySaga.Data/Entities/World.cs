@@ -6,7 +6,8 @@ public enum WorldKind
     Ftue,
     Hub,
     Island,
-    Adventure
+    Adventure,
+    GuildIsland
 }
 
 public enum WorldAccess
@@ -27,6 +28,7 @@ public class World
     public Guid? OwnerCharacterId { get; set; }
     public Guid? OwnerGuildId { get; set; }
     public string? Name { get; set; }
+    public string? MapSpec { get; set; }
     public WorldAccess VisitAccess { get; set; } = WorldAccess.Everyone;
     public WorldAccess BuildAccess { get; set; } = WorldAccess.Owner;
     public DateTimeOffset CreatedAt { get; set; }

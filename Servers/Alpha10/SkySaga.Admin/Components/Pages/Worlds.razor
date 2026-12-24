@@ -167,6 +167,7 @@
     {
         WorldKind.Hub => "#a78bfa",
         WorldKind.Island => "#34d399",
+        WorldKind.GuildIsland => "#fb7185",
         WorldKind.Ftue => "#22d3ee",
         WorldKind.CharacterCreation => "#94a3b8",
         _ => "#fbbf24"
@@ -175,7 +176,7 @@
     private static string KindIcon(WorldKind kind) => kind switch
     {
         WorldKind.Hub => Icons.Material.Filled.LocationCity,
-        WorldKind.Island => Icons.Material.Filled.Landscape,
+        WorldKind.Island or WorldKind.GuildIsland => Icons.Material.Filled.Landscape,
         WorldKind.CharacterCreation => Icons.Material.Filled.Face,
         _ => Icons.Material.Filled.Explore
     };

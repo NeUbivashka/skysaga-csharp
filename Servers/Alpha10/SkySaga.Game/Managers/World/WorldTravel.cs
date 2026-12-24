@@ -41,7 +41,7 @@ public static class WorldTravel
     }
 
     private static bool HasDepartureAnimation(SkySaga.Data.Entities.WorldKind kind)
-        => kind is SkySaga.Data.Entities.WorldKind.Island or SkySaga.Data.Entities.WorldKind.Hub or SkySaga.Data.Entities.WorldKind.Adventure;
+        => kind is SkySaga.Data.Entities.WorldKind.Island or SkySaga.Data.Entities.WorldKind.GuildIsland or SkySaga.Data.Entities.WorldKind.Hub or SkySaga.Data.Entities.WorldKind.Adventure;
 
     public static void Send(PlayerConnection connection, Guid characterId, WorldInfo destination)
     {
@@ -52,6 +52,7 @@ public static class WorldTravel
         WorldStore.SetCurrentWorld(characterId, destination.Id);
 
         connection.HasLeftForAnotherWorld = true;
+        Guilds.Travels(characterId);
 
         connection.Send(new TransferToServer
         {

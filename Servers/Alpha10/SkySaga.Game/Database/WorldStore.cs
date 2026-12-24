@@ -139,10 +139,13 @@ public static class WorldStore
     {
         var ownerName = world.OwnerCharacterId is { } owner
             ? context.Characters.Where(c => c.Id == owner).Select(c => c.Name).SingleOrDefault()
-            : null;
+            : world.OwnerGuildId is { } guild
+                ? context.Guilds.Where(g => g.Id == guild).Select(g => g.Name).SingleOrDefault()
+                : null;
+        var spec = MapSpecCatalog.For(TemplateStore.DataDirectory).Find(world.MapSpec);
 
         return new WorldInfo(world.Id, world.Kind, world.Template, world.TemplateVersion, (uint)world.Seed,
-            world.OwnerCharacterId, ownerName, world.VisitAccess, world.BuildAccess);
+            world.OwnerCharacterId, ownerName, world.VisitAccess, world.BuildAccess, spec is null ? null : MapSettings.SpecOf(spec, (uint)world.Seed), world.OwnerGuildId);
     }
 
     public static List<(int X, int Y, int Z, byte Block)> LoadVoxelEdits(Guid worldId)

@@ -26,6 +26,9 @@ public abstract class Component
         return true;
     }
 
+    protected void Resend(string parameterName)
+        => ParameterChanged?.Invoke(this, parameterName);
+
     protected void ChangedForOthers(string parameterName)
         => ParameterChangedForOthers?.Invoke(this, parameterName);
 

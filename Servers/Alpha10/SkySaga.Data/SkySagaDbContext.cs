@@ -21,6 +21,9 @@ public class SkySagaDbContext(DbContextOptions<SkySagaDbContext> options) : DbCo
     public DbSet<PlayerGroup> PlayerGroups => Set<PlayerGroup>();
     public DbSet<PlayerGroupMember> PlayerGroupMembers => Set<PlayerGroupMember>();
     public DbSet<PlayerGroupInvite> PlayerGroupInvites => Set<PlayerGroupInvite>();
+    public DbSet<Guild> Guilds => Set<Guild>();
+    public DbSet<GuildMember> GuildMembers => Set<GuildMember>();
+    public DbSet<GuildInvite> GuildInvites => Set<GuildInvite>();
     public DbSet<LoadedWorld> LoadedWorlds => Set<LoadedWorld>();
     public DbSet<Checkpoint> Checkpoints => Set<Checkpoint>();
     public DbSet<GameEvent> GameEvents => Set<GameEvent>();
@@ -162,6 +165,31 @@ public class SkySagaDbContext(DbContextOptions<SkySagaDbContext> options) : DbCo
             invite.HasOne<Character>().WithMany().HasForeignKey(i => i.RecipientId).OnDelete(DeleteBehavior.Cascade);
         });
 
+        model.Entity<Guild>(guild =>
+        {
+            guild.Property(g => g.Name).HasMaxLength(64);
+            guild.Property(g => g.Tag).HasMaxLength(8);
+            guild.Property(g => g.Description).HasMaxLength(256);
+            guild.HasIndex(g => g.Name).IsUnique();
+            guild.HasIndex(g => g.Tag).IsUnique();
+            guild.HasOne<Character>().WithMany().HasForeignKey(g => g.LeaderId).OnDelete(DeleteBehavior.Cascade);
+            guild.HasMany(g => g.Members).WithOne().HasForeignKey(m => m.GuildId).OnDelete(DeleteBehavior.Cascade);
+            guild.HasMany(g => g.Invites).WithOne().HasForeignKey(i => i.GuildId).OnDelete(DeleteBehavior.Cascade);
+        });
+
+        model.Entity<GuildMember>(member =>
+        {
+            member.HasKey(m => m.CharacterId);
+            member.HasOne(m => m.Character).WithMany().HasForeignKey(m => m.CharacterId).OnDelete(DeleteBehavior.Cascade);
+        });
+
+        model.Entity<GuildInvite>(invite =>
+        {
+            invite.HasIndex(i => new { i.GuildId, i.RecipientId }).IsUnique();
+            invite.HasOne<Character>().WithMany().HasForeignKey(i => i.InviterId).OnDelete(DeleteBehavior.Cascade);
+            invite.HasOne<Character>().WithMany().HasForeignKey(i => i.RecipientId).OnDelete(DeleteBehavior.Cascade);
+        });
+
         model.Entity<LoadedWorld>(loaded =>
         {
             loaded.HasKey(w => w.WorldId);
@@ -177,6 +205,7 @@ public class SkySagaDbContext(DbContextOptions<SkySagaDbContext> options) : DbCo
             world.Property(w => w.Template).HasMaxLength(128);
             world.Property(w => w.TemplateVersion).HasMaxLength(64);
             world.Property(w => w.Name).HasMaxLength(128);
+            world.Property(w => w.MapSpec).HasMaxLength(128);
             world.Property(w => w.Kind).HasConversion<string>().HasMaxLength(32);
             world.Property(w => w.VisitAccess).HasConversion<string>().HasMaxLength(16);
             world.Property(w => w.BuildAccess).HasConversion<string>().HasMaxLength(16);

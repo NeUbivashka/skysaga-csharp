@@ -1,13 +1,18 @@
 namespace SkySaga.Game.Packets;
 
-public class GuildCreate : ISerializablePacket
+public static class GuildCreate
 {
-    public BitStream Serialize()
+    public static bool Handle(PlayerConnection connection, BitStream bitStream)
     {
-        var bitStream = new BitStream();
+        var name = bitStream.ReadString();
+        var description = bitStream.ReadString();
+        var tag = bitStream.ReadString();
+        uint biome = 0;
+        var hasBiome = bitStream.ReadBit();
 
-        bitStream.WritePacketId(PacketId.GuildCreate);
+        if (hasBiome && !bitStream.ReadFullWidthUInt32(out biome)) return false;
 
-        return bitStream;
+        Guilds.Create(connection, name, description, tag, hasBiome ? biome : null);
+        return true;
     }
 }

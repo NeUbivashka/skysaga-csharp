@@ -43,7 +43,7 @@ public static class ClientConnected
 
         var serverInfo = new ServerInfo
         {
-            ServerOwnerGuid = entry.OwnerCharacterId,
+            ServerOwnerGuid = entry.OwnerId,
             WorldUuid = entry.Id,
             ServerUuid = connection.Server.Id,
 

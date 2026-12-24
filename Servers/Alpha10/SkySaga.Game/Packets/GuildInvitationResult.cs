@@ -1,13 +1,12 @@
 namespace SkySaga.Game.Packets;
 
-public class GuildInvitationResult : ISerializablePacket
+public static class GuildInvitationResult
 {
-    public BitStream Serialize()
+    public static bool Handle(PlayerConnection connection, BitStream bitStream)
     {
-        var bitStream = new BitStream();
+        if (!bitStream.ReadClientUuid(out var guild)) return false;
 
-        bitStream.WritePacketId(PacketId.GuildInvitationResult);
-
-        return bitStream;
+        Guilds.AnswerInvitation(connection, guild, bitStream.ReadBit());
+        return true;
     }
 }

@@ -2,6 +2,8 @@ namespace SkySaga.Game.Managers.Player;
 
 public static class TeacherItems
 {
+    public const string IslandDeed = "GuildIslandCreator";
+
     public static bool Use(PlayerConnection connection, string category, Entity item)
     {
         if (TeachItemOf(item) is not { } teaches)
@@ -14,15 +16,19 @@ public static class TeacherItems
         {
             "LearnRecipeAction" => ReadScroll(connection, teaches),
             "LearnEmoteAction" => LearnEmote(connection, teaches),
+            "CreateGuildIslandAction" => Guilds.CreateIsland(connection, teaches),
             _ => false
         };
     }
 
     public static bool NeedsTeachItem(string itemName)
-        => itemName.Equals("Recipe_Teacher", StringComparison.OrdinalIgnoreCase) || itemName.Equals("Emote_Teacher", StringComparison.OrdinalIgnoreCase);
+        => itemName.Equals("Recipe_Teacher", StringComparison.OrdinalIgnoreCase) || itemName.Equals("Emote_Teacher", StringComparison.OrdinalIgnoreCase)
+            || itemName.Equals(IslandDeed, StringComparison.OrdinalIgnoreCase);
 
     public static bool CanTeach(string itemName, uint? teaches)
-        => teaches is { } crc && (itemName.Equals("Emote_Teacher", StringComparison.OrdinalIgnoreCase) ? EmoteTable.IndexOf(crc) != 0 : RecipeVariantTable.TryGet(crc, out _));
+        => teaches is { } crc && (itemName.Equals("Emote_Teacher", StringComparison.OrdinalIgnoreCase) ? EmoteTable.IndexOf(crc) != 0
+            : itemName.Equals(IslandDeed, StringComparison.OrdinalIgnoreCase) ? Guilds.IsIslandDeed(crc)
+            : RecipeVariantTable.TryGet(crc, out _));
 
     public static bool IsTeaching(PlayerConnection connection, ushort emote)
         => connection.LastUsedItemId is { } usedId

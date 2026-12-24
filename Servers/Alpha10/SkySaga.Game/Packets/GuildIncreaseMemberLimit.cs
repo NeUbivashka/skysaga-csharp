@@ -1,13 +1,12 @@
 namespace SkySaga.Game.Packets;
 
-public class GuildIncreaseMemberLimit : ISerializablePacket
+public static class GuildIncreaseMemberLimit
 {
-    public BitStream Serialize()
+    public static bool Handle(PlayerConnection connection, BitStream bitStream)
     {
-        var bitStream = new BitStream();
+        if (!bitStream.ReadClientUuid(out var guild)) return false;
 
-        bitStream.WritePacketId(PacketId.GuildIncreaseMemberLimit);
-
-        return bitStream;
+        Guilds.IncreaseMemberLimit(connection, guild);
+        return true;
     }
 }

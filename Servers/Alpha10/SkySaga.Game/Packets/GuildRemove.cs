@@ -1,13 +1,13 @@
 namespace SkySaga.Game.Packets;
 
-public class GuildRemove : ISerializablePacket
+public static class GuildRemove
 {
-    public BitStream Serialize()
+    public static bool Handle(PlayerConnection connection, BitStream bitStream)
     {
-        var bitStream = new BitStream();
+        if (!bitStream.ReadClientUuid(out var guild)) return false;
+        if (!bitStream.ReadClientUuid(out var member)) return false;
 
-        bitStream.WritePacketId(PacketId.GuildRemove);
-
-        return bitStream;
+        Guilds.Remove(connection, guild, member);
+        return true;
     }
 }

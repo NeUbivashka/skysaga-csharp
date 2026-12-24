@@ -27,6 +27,7 @@ public static class EnteredGameplay
         SendIsLocal(connection);
         connection.WorldManager.SendSea(connection);
         Groups.GameplayStarted(connection);
+        Guilds.GameplayStarted(connection);
 
         if (!connection.WorldManager.Definition.Spec.IsFtue)
         {

@@ -31,6 +31,14 @@ public class IrcClient : IDisposable
     /// </summary>
     public string? Nickname => _nickname;
 
+    public string? Username => _username;
+
+    public void Forget(IrcChannel channel)
+    {
+        channel.RemoveClient(this);
+        _channels.Remove(channel);
+    }
+
     private string Prefix(string? nickname = null)
         => $"{nickname ?? _nickname}!{_username ?? nickname ?? _nickname}@{(_tcpClient.Client.RemoteEndPoint as IPEndPoint)?.Address}";
 
@@ -189,7 +197,18 @@ public class IrcClient : IDisposable
         if (!channelName.StartsWith("#"))
             channelName = "#" + channelName;
 
+        if (_server.JoinHandler is { } joinHandler && !await joinHandler(_username, channelName))
+        {
+            _logger.LogWarning("Client {Nickname} may not join channel {ChannelName}", _nickname, channelName);
+            await SendAsync($":server 473 {_nickname} {channelName} :Cannot join channel");
+            return;
+        }
+
         var channel = _server.GetOrCreateChannel(channelName);
+
+        if (_channels.Contains(channel))
+            return;
+
         channel.AddClient(this);
         _channels.Add(channel);
         _logger.LogInformation("Client {Nickname} joined channel {ChannelName}", _nickname, channelName);
@@ -265,7 +284,7 @@ public class IrcClient : IDisposable
             // Channel message
             _logger.LogDebug("Channel message from {Nickname} to {Channel}: {Message}", _nickname, target, message);
 
-            if (_server.TryGetChannel(target, out var channel))
+            if (_server.TryGetChannel(target, out var channel) && _channels.Contains(channel))
                 await channel.BroadcastAsync($":{Prefix()} PRIVMSG {target} :{message}", this, blockers);
         }
         else

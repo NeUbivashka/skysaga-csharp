@@ -14,6 +14,17 @@ public static class WorldsApi
         0, 0, 0, "Home_Island", 0, "Special", "HomeIsland_6x4x6", 0, "Home_Island_World", "NoEvent"
     ];
 
+    private static object[] CardSpec(MapSpecInfo info, long seed)
+    {
+        object Name(int slot) => info.Searchable[slot].Length == 0 ? 0 : info.Searchable[slot];
+
+        return
+        [
+            Name(0), Name(1), Name(2), Name(3), "", seed, Name(4), Name(5), Name(6), Name(7), Name(8), Name(9), Name(10), Name(11), Name(12),
+            info.RootFeature, Name(13)
+        ];
+    }
+
     public static void MapWorldsApi(this WebApplication app)
     {
         app.MapGet("/api/persistent-record/worlds/listforowner/{owner:guid}", ListForOwnerAsync);
@@ -24,15 +35,25 @@ public static class WorldsApi
     {
         await using var db = await factory.CreateDbContextAsync();
 
+        if (await db.Guilds.AnyAsync(g => g.Id == owner))
+        {
+            var cards = new List<Dictionary<string, object?>>();
+
+            foreach (var world in await db.Worlds.AsNoTracking().Where(w => w.OwnerGuildId == owner).OrderBy(w => w.CreatedAt).ToListAsync())
+                cards.Add(await CardAsync(db, gameData, world));
+
+            return Results.Json(cards);
+        }
+
         if (!await db.Characters.AnyAsync(c => c.Id == owner))
             return Results.Json(Array.Empty<object>());
 
         var island = WorldCatalog.HomeIsland(db, gameData.Directory, owner);
 
-        return Results.Json(new[] { await CardAsync(db, island) });
+        return Results.Json(new[] { await CardAsync(db, gameData, island) });
     }
 
-    private static async Task<IResult> GetSpecificAsync(HttpRequest request, IDbContextFactory<SkySagaDbContext> factory)
+    private static async Task<IResult> GetSpecificAsync(HttpRequest request, IDbContextFactory<SkySagaDbContext> factory, GameData gameData)
     {
         using var body = await JsonDocument.ParseAsync(request.Body);
         var root = body.RootElement;
@@ -46,36 +67,40 @@ public static class WorldsApi
         var world = await db.Worlds.AsNoTracking().SingleOrDefaultAsync(w => w.Id == worldId)
             ?? new World { Id = worldId, Kind = WorldKind.CharacterCreation, Template = "", Seed = WorldCatalog.DefaultSeed };
 
-        var card = await CardAsync(db, world);
+        var card = await CardAsync(db, gameData, world);
         var result = new Dictionary<string, object?>(card) { ["result"] = card };
 
         return Results.Json(result);
     }
 
-    private static async Task<Dictionary<string, object?>> CardAsync(SkySagaDbContext db, World world)
+    private static async Task<Dictionary<string, object?>> CardAsync(SkySagaDbContext db, GameData gameData, World world)
     {
         var ownerName = world.OwnerCharacterId is { } owner
             ? await db.Characters.Where(c => c.Id == owner).Select(c => c.Name).SingleOrDefaultAsync()
-            : null;
+            : world.OwnerGuildId is { } guild
+                ? await db.Guilds.Where(g => g.Id == guild).Select(g => g.Name).SingleOrDefaultAsync()
+                : null;
 
+        var definedSpec = MapSpecCatalog.For(gameData.Directory).Find(world.MapSpec) is { } info ? CardSpec(info, world.Seed) : IslandMapSpec;
         var loadedSpec = await db.LoadedWorlds.AsNoTracking().Where(w => w.WorldId == world.Id).Select(w => w.MapSpec).SingleOrDefaultAsync();
         object mapSpec = loadedSpec is null
-            ? new object[] { IslandMapSpec.Select((value, index) => index == 5 ? world.Seed : value).ToArray(), new object[] { "", 0 }, Array.Empty<object>(), "" }
+            ? new object[] { definedSpec.Select((value, index) => index == 5 ? world.Seed : value).ToArray(), new object[] { "", 0 }, Array.Empty<object>(), "" }
             : JsonDocument.Parse(loadedSpec).RootElement;
 
         return new Dictionary<string, object?>
         {
             ["uuid"] = world.Id.ToString(),
             ["mapSpec"] = mapSpec,
-            ["owner"] = world.OwnerCharacterId?.ToString() ?? "",
+            ["owner"] = (world.OwnerGuildId ?? world.OwnerCharacterId)?.ToString() ?? "",
             ["ownerName"] = ownerName ?? "",
-            ["ownerType"] = "C",
+            ["ownerType"] = world.OwnerGuildId is null ? "C" : "G",
             ["name"] = world.Name ?? world.Kind switch
             {
                 WorldKind.Hub => "The City of Last Light",
                 WorldKind.Island => WorldCatalog.HomeIslandName,
                 _ => ""
             },
+            ["created"] = world.CreatedAt.ToUnixTimeSeconds(),
             ["homeWorld"] = world.Kind == WorldKind.Island,
             ["published"] = false
         };
