@@ -5,6 +5,16 @@ namespace SkySaga.Game.Managers.Player;
 
 public class PlayerInitializer(IWorldManager worldManager)
 {
+    private const string UncustomisedLook = "customisation_tribe_forest_human";
+
+    private static readonly (ClientEquippedItemComponent.Slot Slot, string Item, string?[] Materials)[] InitialPlayerLoadout =
+    [
+        (ClientEquippedItemComponent.Slot.Head, "Armour_Explorer_Generic_PilotSuit_0_Head", ["Fabric_Brown", "Fabric_Black", "Fabric_Black", "Metal_Orange"]),
+        (ClientEquippedItemComponent.Slot.Torso, "Armour_Explorer_Generic_PilotSuit_0_Torso", ["Fabric_Brown", "Fabric_Black", "Metal_Orange", null]),
+        (ClientEquippedItemComponent.Slot.Arms, "Armour_Explorer_Generic_PilotSuit_0_Arms", ["Fabric_Brown", "Fabric_Black", "Metal_Orange", null]),
+        (ClientEquippedItemComponent.Slot.Legs, "Armour_Explorer_Generic_PilotSuit_0_Legs", ["Fabric_Brown", "Fabric_Black", "Fabric_Brown", "Metal_Orange"]),
+    ];
+
     private const byte BackpackSlots = 42;
 
     private const byte VaultSlots = 200;
@@ -51,6 +61,10 @@ public class PlayerInitializer(IWorldManager worldManager)
             if (!string.IsNullOrEmpty(save.CustomisationData))
                 customisation.CustomisationData = Convert.FromBase64String(save.CustomisationData);
         }
+
+        if (player.TryGetComponent<ClientCharacterCustomisationComponent>(out var look) && look.CustomisationData is null
+            && !look.IsCharacterCustomised && CustomisationTable.TryGet(UncustomisedLook, out var defaultLook))
+            look.CustomisationData = defaultLook;
 
         if (player.TryGetComponent<ClientSettingsComponent>(out var settings) && save?.Settings is { } saved)
         {
@@ -238,6 +252,9 @@ public class PlayerInitializer(IWorldManager worldManager)
             if (Environment.GetEnvironmentVariable("SKYSAGA_NO_INVENTORY") == "1")
             {
             }
+            else if (save?.IsCharacterCustomised != true)
+            {
+            }
             else if (save is { Inventory.Count: > 0 })
             {
                 foreach (var entry in save.Inventory)
@@ -245,7 +262,7 @@ public class PlayerInitializer(IWorldManager worldManager)
                     if (entry.Slot < 0 || entry.Slot >= clientInventoryComponent.MaxInventorySlots)
                         continue;
 
-                    CreateAndEquipInventoryItem(clientInventoryComponent, entry.Slot, entry.NameHash, entry.Count, entry.ItemUuid, entry.Materials);
+                    CreateAndEquipInventoryItem(clientInventoryComponent, entry.Slot, entry.NameHash, entry.Count, entry.ItemUuid, entry.Materials, entry.Durability);
                 }
 
                 EnsureItem(clientInventoryComponent, save.Inventory, "Tool_Explorer_Generic_Pickaxe_1");
@@ -272,7 +289,18 @@ public class PlayerInitializer(IWorldManager worldManager)
                 CreateAndEquipInventoryItem(clientInventoryComponent, 19, "Flint_and_Tinder", 1);
             }
 
+            if (save?.IsCharacterCustomised != true)
+                foreach (var (slot, item, materials) in InitialPlayerLoadout)
+                    CreateAndEquipInventoryItem(clientInventoryComponent, (int)slot, Util.ComputeCrc32(item), 1, null,
+                        [.. materials.Select(name => name is null ? null : (uint?)Util.ComputeCrc32(name))]);
+
             CreateVault(clientInventoryComponent);
+
+            if (player.TryGetComponent<ClientKnowledgeComponent>(out var knowledge))
+            {
+                knowledge.ResourceKnowledgeList = [.. (save?.KnownResources ?? []).Select(entry => new ResourceKnowledge(entry.NameHash, entry.Materials))];
+                ResourceEncounters.Learn(_entityManager, player);
+            }
 
             if (player.TryGetComponent<ClientEquippedItemComponent>(out var equipped))
                 EquipArmourFromInventory(clientInventoryComponent, equipped);
@@ -302,7 +330,7 @@ public class PlayerInitializer(IWorldManager worldManager)
         if (player.TryGetComponent<ClientCharacterCustomisationComponent>(out var customisation))
         {
             data.IsCharacterCustomised = customisation.IsCharacterCustomised;
-            data.CustomisationData = customisation.CustomisationData is { } bytes ? Convert.ToBase64String(bytes) : null;
+            data.CustomisationData = customisation.IsCharacterCustomised && customisation.CustomisationData is { } bytes ? Convert.ToBase64String(bytes) : null;
         }
 
         if (player.TryGetComponent<ClientPlayernameComponent>(out var playername))
@@ -318,6 +346,10 @@ public class PlayerInitializer(IWorldManager worldManager)
             data.KnownRecipes = [.. recipeBook.RecipeList
                 .Select(entry => RecipeTable.TryGetByWireIndex(entry.Recipe, out var recipe) ? recipe.Name : null)
                 .OfType<string>()];
+
+        if (player.TryGetComponent<ClientKnowledgeComponent>(out var knowledge))
+            data.KnownResources = [.. knowledge.ResourceKnowledgeList
+                .Select(entry => new PlayerSaveData.KnownResourceEntry { NameHash = entry.Resource, Materials = [.. entry.Materials] })];
 
         if (player.TryGetComponent<ClientSettingsComponent>(out var settings))
         {
@@ -426,7 +458,8 @@ public class PlayerInitializer(IWorldManager worldManager)
                     ItemUuid = inventoryItemComponent.InventorySlotData.ItemUUID,
                     Materials = itemEntity.TryGetComponent<MaterialCompositionComponent>(out var composition) && composition.MaterialList.Length > 0
                         ? composition.MaterialList
-                        : null
+                        : null,
+                    Durability = ItemWear.DurabilityOf(itemEntity)
                 });
             }
         }
@@ -493,6 +526,12 @@ public class PlayerInitializer(IWorldManager worldManager)
         }
 
         settings.HotbarItems = items;
+    }
+
+    public void EquipArmour(Entity player)
+    {
+        if (player.TryGetComponent<ClientInventoryComponent>(out var inventory) && player.TryGetComponent<ClientEquippedItemComponent>(out var equipped))
+            EquipArmourFromInventory(inventory, equipped);
     }
 
     private void EquipArmourFromInventory(ClientInventoryComponent inventory, ClientEquippedItemComponent equipped)
@@ -578,16 +617,9 @@ public class PlayerInitializer(IWorldManager worldManager)
     private static List<ClientShopComponent.ShopItem> GlobalShopItems()
         => [.. GlobalShopStock.Select(entry => new ClientShopComponent.ShopItem
         {
-            Item = new ClientShopComponent.ItemStack(ShopItemRef(entry.Item), entry.Quantity),
-            Costs = [new ClientShopComponent.ItemStack(ShopItemRef("Coins"), entry.Price)],
+            Item = new ClientShopComponent.ItemStack(NpcShops.ItemRef(entry.Item), entry.Quantity),
+            Costs = [new ClientShopComponent.ItemStack(NpcShops.ItemRef("Coins"), entry.Price)],
         })];
-
-    private static InventoryItemRef ShopItemRef(string name)
-        => new()
-        {
-            Kind = ItemTable.IndexOf(name),
-            Amounts = MaterialTable.TryGet(Util.ComputeCrc32(name), out var materials) ? [.. materials] : [],
-        };
 
     private void EnsureItem(ClientInventoryComponent inventory, List<PlayerSaveData.InventoryEntry> saved, string itemName)
     {
@@ -616,9 +648,9 @@ public class PlayerInitializer(IWorldManager worldManager)
     private void CreateAndEquipInventoryItem(ClientInventoryComponent inventory, int slot, string itemName, int count = 1)
         => CreateAndEquipInventoryItem(inventory, slot, Util.ComputeCrc32(itemName), count);
 
-    private Entity? CreateAndEquipInventoryItem(ClientInventoryComponent inventory, int slot, uint nameHash, int count = 1, string? itemUuid = null, uint?[]? materials = null)
+    private Entity? CreateAndEquipInventoryItem(ClientInventoryComponent inventory, int slot, uint nameHash, int count = 1, string? itemUuid = null, uint?[]? materials = null, uint? durability = null)
     {
-        var item = CreateInventoryItem(nameHash, count, itemUuid, materials);
+        var item = CreateInventoryItem(nameHash, count, itemUuid, materials, durability);
 
         if (item is not null)
             inventory.InventoryEntityList[slot] = item.Id;
@@ -626,10 +658,10 @@ public class PlayerInitializer(IWorldManager worldManager)
         return item;
     }
 
-    public Entity? CreateInventoryItem(uint nameHash, int count, string? itemUuid = null, uint?[]? materialOverrides = null)
-        => CreateInventoryItem(_entityManager, nameHash, count, itemUuid, materialOverrides);
+    public Entity? CreateInventoryItem(uint nameHash, int count, string? itemUuid = null, uint?[]? materialOverrides = null, uint? durability = null)
+        => CreateInventoryItem(_entityManager, nameHash, count, itemUuid, materialOverrides, durability);
 
-    public static Entity? CreateInventoryItem(IMapEntityManager entityManager, uint nameHash, int count, string? itemUuid = null, uint?[]? materialOverrides = null)
+    public static Entity? CreateInventoryItem(IMapEntityManager entityManager, uint nameHash, int count, string? itemUuid = null, uint?[]? materialOverrides = null, uint? durability = null)
     {
         var durable = DurabilityTable.TryGetMax(nameHash, out var durabilityMax);
         var materialsAllowed = Environment.GetEnvironmentVariable("SKYSAGA_NO_MATERIALS") != "1";
@@ -656,10 +688,10 @@ public class PlayerInitializer(IWorldManager worldManager)
             if (ItemTagTable.TryGet(nameHash, out var itemTags) && item.TryGetComponent<TagsComponent>(out var tagsComponent))
                 tagsComponent.TagList = itemTags;
 
-            if (durable && item.TryGetComponent<ClientDurabilityComponent>(out var durability))
+            if (durable && item.TryGetComponent<ClientDurabilityComponent>(out var wear))
             {
-                durability.DurabilityMax = durabilityMax;
-                durability.Durability = durabilityMax;
+                wear.DurabilityMax = durabilityMax;
+                wear.Durability = Math.Min(durability ?? durabilityMax, durabilityMax);
             }
 
             if (item.TryGetComponent<InventoryItemComponent>(out var inventoryItemComponent))

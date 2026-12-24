@@ -2,7 +2,7 @@ namespace SkySaga.Game.Managers.Player;
 
 public static class InventoryItems
 {
-    public readonly record struct Taken(uint NameCrc, int Count, uint?[] Materials);
+    public readonly record struct Taken(uint NameCrc, int Count, uint?[] Materials, uint? Durability = null);
 
     public static Taken? Take(PlayerConnection connection, int ownerId, int slot, int quantity)
     {
@@ -19,6 +19,7 @@ public static class InventoryItems
 
         var count = Math.Min(quantity, component.InventorySlotData.Count);
         var materials = ResourcePickups.MaterialsOf(item);
+        var durability = ItemWear.DurabilityOf(item);
 
         if (component.InventorySlotData.Count > count)
         {
@@ -33,7 +34,7 @@ public static class InventoryItems
         entityManager.RemoveEntity(item.Id);
         connection.PlayerConnectionManager.BroadcastRemovedAfterSync(item.Id);
 
-        return new Taken(nameCrc, count, materials);
+        return new Taken(nameCrc, count, materials, durability);
     }
 
     public static bool Give(PlayerConnection connection, uint nameCrc, int count, uint?[]? materials = null)

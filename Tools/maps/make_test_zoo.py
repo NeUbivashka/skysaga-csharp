@@ -76,8 +76,8 @@ ADVENTURE_ROW = [
     ("Cave_Crystal_Clump_A", 22, GROUND_Y, 71),
     ("Cave_Crystal_Clump_A_Lit", 24, GROUND_Y, 71),
     ("Cave_Crystal_Clump_A_Lit", 26, GROUND_Y, 71),
-    ("Cave_Crystal_Hanging_A", 19, GROUND_Y + 2, 74),
-    ("Stalactite_Medium", 22, GROUND_Y + 2, 74),
+    ("Cave_Crystal_Hanging_A", 19, GROUND_Y + 3, 74),
+    ("Stalactite_Medium", 22, GROUND_Y + 3, 74),
     ("Cave_Crystal_Clump_Large", 20, GROUND_Y, 77),
     ("Barrel_A", 24, GROUND_Y, 77),
     ("Anvil_2x1x1", 27, GROUND_Y, 77),
@@ -159,6 +159,90 @@ def voxel_types():
             if len(parts) >= 6 and parts[4] == "1":
                 rows.append((int(parts[0]), parts[5]))
     return [row for row in rows if row[0] != 0] + [row for row in rows if row[0] == 0]
+
+
+MOUNT_START_X = 52
+MOUNT_WALL_XS = range(50, 125)
+MOUNT_WALL_YS = range(GROUND_Y, GROUND_Y + 6)
+MOUNT_WALL_ZS = (66, 67)
+MOUNT_WALL_Y = GROUND_Y + 3
+MOUNT_WALL_FRONT_Z = 65
+MOUNT_WALL_SPACING = 4
+MOUNT_WALL_DRESSINGS = [
+    "Hanging_WallShield_A", "Hanging_Tapestry_A", "Hanging_Tapestry_C", "Hanging_WallDec_Bamboo_Small_A",
+    "Hanging_WallDec_Stone_C", "Hanging_Rough_Banner_A", "Hanging_Banner_Jungle_Lizard_1x3x1",
+    "Hanging_Banner_Mountain_1x3x1", "PVP_Banner_Blue", "PVP_Banner_Red", "Reward_Banner_BuildCake",
+    "Reward_Banner_BuildComp_Runner_1", "Reward_Banner_BuildComp_Runner_2", "Reward_Banner_BuildComp_Winner",
+    "Reward_Banner_CommunityReward", "Reward_Banner_KillDev_PvP", "Reward_Banner_MostDeaths",
+]
+MOUNT_ROOF_XS = range(50, 65)
+MOUNT_ROOF_Y = GROUND_Y + 5
+MOUNT_ROOF_ZS = range(74, 77)
+MOUNT_CEILING = [
+    ("Stalactite_Ice_Small", 52, MOUNT_ROOF_Y),
+    ("Light_Hanging_Bone_Lamp", 56, MOUNT_ROOF_Y - 1),
+    ("Light_Hanging_Chandelier_A", 60, MOUNT_ROOF_Y - 1),
+]
+MOUNT_FLOOR_Z = 80
+MOUNT_FLOOR_SPACING = 5
+MOUNT_FLOOR = [
+    "Light_BrazierPost_A", "Light_BrazierPost_B", "Post_SignPost_A", "Post_Skull_A", "Scarecrow_A", "Flag_A",
+    "Fishing_Net_A", "Light_Lantern_Jungle_Lizard_A", "Link_Chain_Diagonal", "Link_Rope_Diagonal", "SpiderWeb_B",
+]
+MOUNT_TURNED_Z = 70
+MOUNT_TURNED_YAW = 45
+MOUNT_TURNED = [
+    ("Hanging_WallShield_A", 52, GROUND_Y),
+    ("Hanging_Tapestry_A", 57, GROUND_Y),
+    ("Hanging_WallDec_Stone_C", 62, GROUND_Y + 2),
+]
+MOUNT_PILLAR_XS = range(122, 127)
+MOUNT_PILLAR_YS = range(GROUND_Y, GROUND_Y + 3)
+MOUNT_PILLAR_Z = 72
+
+
+CLASH_Z = 64
+CLASH_ENTITIES = [
+    ("Barrel_A", 132, GROUND_Y - 1, 0),
+    ("Hanging_WallShield_A", 136, GROUND_Y + 1, 180),
+    ("Hanging_WallShield_A", 140, GROUND_Y + 1, 180),
+    ("Rug_A", 144, GROUND_Y + 2, 0),
+    ("Stalactite_Ice_Small", 148, GROUND_Y + 3, 0),
+    ("Chest_Generic_Major", 152, GROUND_Y, 0),
+    ("Barrel_A", 151, GROUND_Y, 0),
+    ("Barrel_A", 156, GROUND_Y, 0),
+    ("Barrel_B", 156, GROUND_Y, 0),
+]
+CLASH_SHIELD_BLOCKS = [(140, GROUND_Y + 1, CLASH_Z), (140, GROUND_Y + 1, CLASH_Z + 1)]
+CLASH_CHICKEN = ("Forest_Chicken", 160, GROUND_Y + 1)
+CLASH_CHICKEN_CUBE = (range(159, 162), range(GROUND_Y, GROUND_Y + 3), range(CLASH_Z - 1, CLASH_Z + 2))
+CLASH_BEAR = ("Arctic_Bear_Fighter_0", 166, GROUND_Y)
+CLASH_SHAFT_HEIGHT = 3
+
+
+def clash_tests():
+    xs, ys, zs = CLASH_CHICKEN_CUBE
+    bear_x = CLASH_BEAR[1]
+    shaft = [(bear_x + dx, y, CLASH_Z + dz) for dx, dz in ((-1, 0), (1, 0), (0, -1), (0, 1))
+             for y in range(GROUND_Y, GROUND_Y + CLASH_SHAFT_HEIGHT)]
+    voxels = [stone(*cell) for cell in CLASH_SHIELD_BLOCKS + shaft] + [stone(x, y, z) for x in xs for y in ys for z in zs]
+    entities = [{"name": name, "x": x, "y": y, "z": CLASH_Z, "yaw": yaw} for name, x, y, yaw in CLASH_ENTITIES]
+    entities += [{"name": name, "x": x, "y": y, "z": CLASH_Z} for name, x, y in (CLASH_CHICKEN, CLASH_BEAR)]
+    return voxels, entities
+
+
+def mount_tests():
+    wall = [stone(x, y, z) for x in MOUNT_WALL_XS for y in MOUNT_WALL_YS for z in MOUNT_WALL_ZS]
+    roof = [stone(x, MOUNT_ROOF_Y, z) for x in MOUNT_ROOF_XS for z in MOUNT_ROOF_ZS]
+    pillar = [stone(x, y, MOUNT_PILLAR_Z) for x in MOUNT_PILLAR_XS for y in MOUNT_PILLAR_YS]
+    roof_z = MOUNT_ROOF_ZS[len(MOUNT_ROOF_ZS) // 2]
+    entities = [{"name": name, "x": MOUNT_START_X + i * MOUNT_WALL_SPACING, "y": MOUNT_WALL_Y, "z": MOUNT_WALL_FRONT_Z, "yaw": 180}
+                for i, name in enumerate(MOUNT_WALL_DRESSINGS)]
+    entities += [{"name": name, "x": x, "y": y, "z": roof_z, "yaw": 0} for name, x, y in MOUNT_CEILING]
+    entities += [{"name": name, "x": MOUNT_START_X + i * MOUNT_FLOOR_SPACING, "y": GROUND_Y, "z": MOUNT_FLOOR_Z, "yaw": 0}
+                 for i, name in enumerate(MOUNT_FLOOR)]
+    entities += [{"name": name, "x": x, "y": y, "z": MOUNT_TURNED_Z, "yaw": MOUNT_TURNED_YAW} for name, x, y in MOUNT_TURNED]
+    return wall + roof + pillar, entities
 
 
 def creature_names(all_types):
@@ -336,6 +420,10 @@ def main():
         entities += chest_gallery(gallery_end_z + 4)
     entities += adventure_row()
     entities += decorations()
+    mount_voxels, mount_entities = mount_tests()
+    entities += mount_entities
+    clash_voxels, clash_entities = clash_tests()
+    entities += clash_entities
     entities += vines_and_ivy()
     entities += [{"name": "Tree", "x": x, "y": GROUND_Y, "z": z, "treeType": tree_type, "seed": seed}
                  for tree_type, x, z, seed in TREES]
@@ -346,7 +434,8 @@ def main():
                      "z": AIRSHIP_POSITION[1]})
 
     world = {"mapSizeChunks": {"x": SIZE_CHUNKS[0], "y": SIZE_CHUNKS[1], "z": SIZE_CHUNKS[2]},
-             "biomeName": "Forest", "gameMode": 1, "voxels": voxels + damaged_blocks() + vine_wall_blocks() + row_wall + rock_wall(), "entities": entities}
+             "biomeName": "Forest", "region": "ForestRegion1", "palette": "BiomePalette_Forest_HomeIsland", "timeOfDayPreset": "Home_Island",
+             "gameMode": 1, "voxels": voxels + damaged_blocks() + vine_wall_blocks() + row_wall + rock_wall() + mount_voxels + clash_voxels, "entities": entities}
     out = os.path.join(GAME, "Data", "TestZoo.json")
     with open(out, "w", encoding="utf-8", newline="\n") as f:
         json.dump(world, f, separators=(",", ":"))

@@ -50,6 +50,8 @@ public static class WorldTravel
         connection.SaveState();
         WorldStore.SetCurrentWorld(characterId, destination.Id);
 
+        connection.HasLeftForAnotherWorld = true;
+
         connection.Send(new TransferToServer
         {
             WorldUuid = destination.Id,

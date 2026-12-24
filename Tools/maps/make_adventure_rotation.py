@@ -3,6 +3,10 @@ import os
 
 from targets import GAME, GEODATA
 OUT = os.path.join(GAME, "Data", "AdventureRotation.txt")
+NAMES_OUT = os.path.join(GAME, "Data", "MapSpecNames.txt")
+COSTS_OUT = os.path.join(GAME, "Data", "AdventureCosts.txt")
+NAMED_TABLES = ("Biomes", "Regions", "Adventures", "BiomePalettes", "CreatureSets", "TimeOfDayPresets", "TimeOfDayPresetLists",
+                "MapSizeCategories", "MapSizes", "TerrainGenerators", "Events", "AdventureCosts")
 
 DIFFICULTIES = ["Easy", "Medium", "Hard", "Noof"]
 
@@ -47,6 +51,26 @@ def main():
     with open(OUT, "w", encoding="utf-8", newline="\n") as f:
         f.write("\n".join(rows) + "\n")
     print(f"{len(rows)} adventure cards -> {OUT}")
+
+    costs = []
+    for cost in sorted(geo["AdventureCosts"], key=lambda c: c["Index"]):
+        for item in cost["Cost"]["List"]["Items"]:
+            materials = item["ItemSpec"].get("Materials", {})
+            chosen = [materials.get(slot, {}).get("MaterialOrDefault", {}).get("Material") or "-" for slot in ("Primary", "Secondary", "Tertiary", "Quaternary")]
+            costs.append(" ".join([str(cost["Index"] + 1), item["ItemSpec"]["Resource"], str(item["Quantity"]), *chosen]))
+
+    with open(COSTS_OUT, "w", encoding="utf-8", newline="\n") as f:
+        f.write("\n".join(costs) + "\n")
+    print(f"{len(costs)} cost items -> {COSTS_OUT}")
+
+    names = [f"{table} {e['Name']} {e['Index'] + 1}" for table in NAMED_TABLES for e in sorted(geo[table], key=lambda e: e["Index"])]
+    voxels = {v["Name"]: v["VoxelIndex"] for v in geo["Voxels"]}
+    for palette in sorted(geo["BiomePalettes"], key=lambda p: p["Index"]):
+        names += [f"Palette{palette['Index'] + 1} {slot} {voxels[entry['Voxel']]}"
+                  for slot, entry in palette["Voxels"]["GenericVoxels"].items() if entry["Voxel"] in voxels]
+    with open(NAMES_OUT, "w", encoding="utf-8", newline="\n") as f:
+        f.write("\n".join(names) + "\n")
+    print(f"{len(names)} names -> {NAMES_OUT}")
 
 
 if __name__ == "__main__":

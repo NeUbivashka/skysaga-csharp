@@ -1,5 +1,5 @@
 CharacterCreation TestZoo
-Ftue ftue
+Ftue FtueOldCityStargazer
 Hub SocialHub
 Island TestZoo
 Adventure TestZoo

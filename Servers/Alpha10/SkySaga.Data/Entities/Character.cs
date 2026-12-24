@@ -8,6 +8,7 @@ public class Character
 
     public required string Name { get; set; }
     public bool IsCustomised { get; set; }
+    public bool FtueCompleted { get; set; }
     public string? CustomisationData { get; set; }
     public DateTimeOffset CreatedAt { get; set; }
     public DateTimeOffset? LastSeenAt { get; set; }
@@ -33,6 +34,7 @@ public class Character
     public List<string>? KeyboundEmotes { get; set; }
     public List<string>? KnownRecipes { get; set; }
     public List<string>? CompletedChallenges { get; set; }
+    public List<KnownResource> KnownResources { get; set; } = [];
 
     public List<CharacterCurrency> Currencies { get; set; } = [];
     public List<InventoryItem> Inventory { get; set; } = [];
@@ -78,6 +80,7 @@ public class InventoryItem
     public int Count { get; set; }
     public string? ItemUuid { get; set; }
     public long?[]? Materials { get; set; }
+    public long? Durability { get; set; }
 }
 
 public class CharacterJob

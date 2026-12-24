@@ -132,6 +132,7 @@ public static class PlayerSaveStore
         character.CurrentSigil = (int?)data.CurrentSigil;
         character.KeyboundEmotes = data.KeyboundEmotes;
         character.KnownRecipes = data.KnownRecipes;
+        character.KnownResources = [.. data.KnownResources.Select(r => new KnownResource { NameHash = r.NameHash, Materials = [.. r.Materials.Select(m => (long)m)] })];
         character.CompletedChallenges = data.CompletedChallenges;
 
         character.Currencies = [.. data.Currencies.Select(c => new CharacterCurrency { CharacterId = character.Id, NameHash = c.NameHash, Value = c.Value })];
@@ -142,7 +143,8 @@ public static class PlayerSaveStore
             NameHash = i.NameHash,
             Count = i.Count,
             ItemUuid = i.ItemUuid,
-            Materials = i.Materials?.Select(m => (long?)m).ToArray()
+            Materials = i.Materials?.Select(m => (long?)m).ToArray(),
+            Durability = i.Durability
         })];
         character.Jobs = [.. data.Jobs.Select(j => new CharacterJob
         {
@@ -183,6 +185,7 @@ public static class PlayerSaveStore
         CurrentSigil = (uint?)character.CurrentSigil,
         KeyboundEmotes = character.KeyboundEmotes,
         KnownRecipes = character.KnownRecipes,
+        KnownResources = [.. character.KnownResources.Select(r => new PlayerSaveData.KnownResourceEntry { NameHash = (uint)r.NameHash, Materials = [.. r.Materials.Select(m => (uint)m)] })],
         CompletedChallenges = character.CompletedChallenges,
         Currencies = [.. character.Currencies.Select(c => new PlayerSaveData.CurrencyEntry { NameHash = (uint)c.NameHash, Value = c.Value })],
         Inventory = [.. character.Inventory.OrderBy(i => i.Slot).Select(i => new PlayerSaveData.InventoryEntry
@@ -191,7 +194,8 @@ public static class PlayerSaveStore
             NameHash = (uint)i.NameHash,
             Count = i.Count,
             ItemUuid = i.ItemUuid,
-            Materials = i.Materials?.Select(m => (uint?)m).ToArray()
+            Materials = i.Materials?.Select(m => (uint?)m).ToArray(),
+            Durability = (uint?)i.Durability
         })],
         Jobs = [.. character.Jobs.Select(j => new PlayerSaveData.JobEntry
         {

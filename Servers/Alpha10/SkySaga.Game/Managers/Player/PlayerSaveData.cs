@@ -40,6 +40,8 @@ public class PlayerSaveData
 
     public List<string>? KnownRecipes { get; set; }
 
+    public List<KnownResourceEntry> KnownResources { get; set; } = [];
+
     public List<ActiveChallengeEntry> ActiveChallenges { get; set; } = [];
 
     public class ActiveChallengeEntry
@@ -47,6 +49,12 @@ public class PlayerSaveData
         public string Name { get; set; } = "";
         public uint Progress { get; set; }
         public ulong TodoTimestamp { get; set; }
+    }
+
+    public class KnownResourceEntry
+    {
+        public uint NameHash { get; set; }
+        public List<uint> Materials { get; set; } = [];
     }
 
     public class JobEntry
@@ -95,5 +103,6 @@ public class PlayerSaveData
         public int Count { get; set; }
         public string? ItemUuid { get; set; }
         public uint?[]? Materials { get; set; }
+        public uint? Durability { get; set; }
     }
 }

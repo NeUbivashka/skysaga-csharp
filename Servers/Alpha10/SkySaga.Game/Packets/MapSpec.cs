@@ -159,6 +159,7 @@ public class MapSpec
         };
 
         searchable[PaletteSlot] = FtuePaletteIndex;
+        searchable[BiomeSlot] = SocialHubBiomeIndex;
 
         return new MapSpec
         {

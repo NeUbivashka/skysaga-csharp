@@ -7,6 +7,8 @@ public static class PerformJump
         if (connection.IsPlayerInitialized)
             connection.PlayerConnectionManager.BroadcastToAllExcept(connection.Guid.g, new EntityJumped { EntityId = connection.PlayerEntity.Id });
 
+        JobChallengeProgress.Simple(connection, "Jump");
+
         return true;
     }
 }

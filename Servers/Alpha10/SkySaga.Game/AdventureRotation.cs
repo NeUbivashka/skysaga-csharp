@@ -34,6 +34,16 @@ public static class AdventureRotation
     public static string? NameOf(uint adventureIndex)
         => Cards.Value.FirstOrDefault(card => card.Searchable[2] == adventureIndex)?.Adventure;
 
+    public static uint? CostOf(uint adventureIndex)
+        => Cards.Value.FirstOrDefault(card => card.Searchable[2] == adventureIndex)?.Cost;
+
+    public static MapSpec? Find(string adventure)
+    {
+        var index = Cards.Value.FindIndex(card => card.Adventure.Equals(adventure, StringComparison.OrdinalIgnoreCase));
+
+        return index < 0 ? null : Current().Specs[index];
+    }
+
     public static SetMapRotationList Current()
     {
         var now = DateTime.UtcNow;

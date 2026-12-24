@@ -33,6 +33,4 @@ public static class CombatStatTable
     }
 
     public static bool TryGetEntity(string name, out CombatStats stats) => StatsByCrc.Value.TryGetValue(("Entity", Util.ComputeCrc32(name)), out stats);
-
-    public static bool TryGetItem(uint itemCrc, out CombatStats stats) => StatsByCrc.Value.TryGetValue(("Item", itemCrc), out stats);
 }

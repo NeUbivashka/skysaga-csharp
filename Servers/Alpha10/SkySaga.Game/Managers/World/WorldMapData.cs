@@ -4,6 +4,11 @@ public class WorldMapData
 {
     public WorldMapSizeData MapSizeChunks { get; set; } = new();
     public string? BiomeName { get; set; }
+    public string? Region { get; set; }
+    public string? Palette { get; set; }
+    public string? TimeOfDayPreset { get; set; }
+    public string? TimeOfDayPresetList { get; set; }
+    public Dictionary<byte, string>? GenericVoxels { get; set; }
     public List<WorldMapVoxelData> Voxels { get; set; } = [];
     public List<WorldMapEntityData>? Entities { get; set; }
 }
@@ -37,6 +42,8 @@ public class WorldMapEntityData
     public string? SpawnParams { get; set; }
     public string? TreeType { get; set; }
     public int? Seed { get; set; }
+    public string? Proximity { get; set; }
+    public List<float>? Bounds { get; set; }
     public string? OnlyIn { get; set; }
     public int? SeaLevel { get; set; }
     public int? SeaFloorLevel { get; set; }

@@ -36,6 +36,7 @@ public static class SocialApi
         app.MapPost($"{Route}/friendrequest/outgoing", OutgoingAsync);
         app.MapGet($"{Route}/character/{{id:guid}}/blocked", BlockedAsync);
 
+        app.MapPost("/api/persistent-record/groups/info", GroupInfoAsync);
         app.MapPost("/api/persistent-record/characters/_findWithOnlineInfo", FindWithOnlineInfoAsync);
     }
 
@@ -427,6 +428,21 @@ public static class SocialApi
            && await accounts.GetCharacterAsync(session.AccountId) is { } character
             ? character.Id
             : null;
+
+    private static async Task<IResult> GroupInfoAsync(HttpRequest request, IDbContextFactory<SkySagaDbContext> factory)
+    {
+        var id = Uuids(await BodyAsync(request), "groupUuid").FirstOrDefault();
+
+        await using var db = await factory.CreateDbContextAsync();
+
+        var leader = await db.PlayerGroups.AsNoTracking().Where(g => g.Id == id)
+            .Join(db.Characters, g => g.LeaderId, c => c.Id, (g, c) => new { c.Id, c.Name })
+            .SingleOrDefaultAsync();
+
+        return leader is null
+            ? Results.Json(new { error = new { errorCode = 11093, message = "The group does not exist" } })
+            : Results.Json(new { result = new { leader = new { characterUUID = leader.Id, characterName = leader.Name } } });
+    }
 
     private static async Task<JsonElement> BodyAsync(HttpRequest request)
     {

@@ -169,7 +169,7 @@ AUTH_URL = os.environ.get("SKYSAGA_AUTH_URL", "http://127.0.0.1:5100")
 AUTH_PREFIXES = ("/api/authentication/", "/api/account/", "/api/persistent-record/characters/",
                  "/api/persistent-record/worlds/listforowner/", "/api/persistent-record/worlds/getSpecific",
                  "/api/game-conductor/retrieve", "/api/binary-storage/photos/",
-                 "/api/social-graph/")
+                 "/api/persistent-record/groups/", "/api/social-graph/")
 AUTH_HEADERS = ("Content-Type", "X-RWPVT", "X-RWPVTP")
 
 

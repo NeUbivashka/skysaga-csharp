@@ -2,6 +2,7 @@ import json
 import os
 import sys
 
+from make_combat_stats import stat, with_perks
 from targets import BUILD, GAME, GEODATA
 
 SLOTS = ("Primary", "Secondary", "Tertiary", "Quaternary")
@@ -48,12 +49,18 @@ def main():
                       f"{s.get('MiningToughnessTier', 0)} {1 if s.get('IsDiggable') else 0} {v['Name']}")
     write(out_dir, "VoxelStats.txt", voxels)
 
+    perks = {p["Name"].lower(): p for p in geo["Perks"]}
+    effects = {e["Name"]: e for e in geo["PerkEffects"]}
     durability = []
     for r in resources:
-        health = properties.get(r.get("PhysicalProperties"), {}).get("Stat", {}).get("Health", {}).get("Value")
+        entry = properties.get(r.get("PhysicalProperties"), {})
+        health = stat(with_perks(entry, [e["Value"] for e in r.get("PerkEntries", [])], perks, effects), "Health") if entry else 0
         if r.get("RequiresDurability") and health:
-            durability.append(f"{r['Name']} {health:g}")
+            durability.append(f"{r['Name']} {health:g} {stat(entry, 'Health'):g}")
     write(out_dir, "Durability.txt", sorted(durability))
+
+    write(out_dir, "ItemValues.txt", sorted(
+        f"{r['Name']} {r['TotalValue']} {1 if r.get('IsSellable') else 0}" for r in resources if r.get("TotalValue")))
 
     tags = []
     for r in resources:

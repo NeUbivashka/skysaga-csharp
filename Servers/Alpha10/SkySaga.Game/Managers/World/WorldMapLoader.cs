@@ -50,6 +50,13 @@ public static class WorldMapLoader
             Console.WriteLine($"[WorldMapLoader] SKYSAGA_MAP_SIZE - chunk bounds {sizeX}x{sizeY}x{sizeZ}.");
         }
 
+        var spec = world.Spec ?? MapSpec.For(world.Kind, world.Seed);
+
+        if (world.Kind == SkySaga.Data.Entities.WorldKind.Adventure)
+            MapSettings.Apply(spec, data);
+
+        var genericBlocks = MapSettings.GenericBlocks(spec, data);
+
         int placed = 0;
         int skippedOutOfBounds = 0;
 
@@ -72,13 +79,14 @@ public static class WorldMapLoader
             int localY = Mod(voxel.Y, 32);
             int localZ = Mod(voxel.Z, 32);
 
+            var block = genericBlocks.TryGetValue(voxel.Block, out var genericBlock) ? genericBlock : voxel.Block;
             var chunk = chunkManager.GetOrCreateChunk(chunkPos);
-            chunk.SetVoxel(localX, localY, localZ, voxel.Block, voxel.Meta);
+            chunk.SetVoxel(localX, localY, localZ, block, voxel.Meta);
             placed++;
 
             if (voxel.Health is { } health)
             {
-                if (VoxelTable.TryGet(voxel.Block, out var stats) && stats.IsDiggable && health >= 1 && health < stats.Durability)
+                if (VoxelTable.TryGet(block, out var stats) && stats.IsDiggable && health >= 1 && health < stats.Durability)
                     voxelDamage[new Vector3Int(voxel.X, voxel.Y, voxel.Z)] = stats.Durability - health;
                 else
                     Console.WriteLine($"[WorldMapLoader] Ignoring health {health} at ({voxel.X}, {voxel.Y}, {voxel.Z}): block {voxel.Block} needs 1..durability-1 and must be diggable.");
@@ -104,8 +112,6 @@ public static class WorldMapLoader
 
             Console.WriteLine("[WorldMapLoader] SKYSAGA_SOLID_FLOOR - bottom chunk layer filled solid.");
         }
-
-        var spec = world.Spec ?? MapSpec.For(world.Kind, world.Seed);
 
         if (!spec.IsFtue && (sizeX, sizeY, sizeZ) == (6, 4, 6))
             spec.Searchable[MapSpec.MapSizeSlot] = MapSpec.HomeIslandMapSizeIndex;
@@ -141,23 +147,4 @@ public static class WorldMapLoader
 
     private static int Mod(int value, int modulus) =>
         ((value % modulus) + modulus) % modulus;
-
-    private static MapSpec BuildSpecForBiome(string? biomeName)
-    {
-        var spec = MapSpec.HomeIsland(seed: 1337);
-
-        var biomeIndex = biomeName?.Trim().ToLowerInvariant() switch
-        {
-            "desert" => 1u,
-            "forest" => 2u,
-            "jungle" => 3u,
-            "mountain" => 4u,
-            "npcfriend" => 5u,
-            _ => 1u
-        };
-
-        spec.Searchable[0] = biomeIndex;
-
-        return spec;
-    }
 }

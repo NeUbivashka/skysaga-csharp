@@ -17,21 +17,29 @@ public interface IWorldManager
 
     void SendInitialChunks(PlayerConnection connection);
     void SendInitialEntities(PlayerConnection connection, Entity player, PlayerInitializer playerInitializer);
+
     IEnumerable<Entity> InventoryFirst(IEnumerable<Entity> entities);
     List<Entity> SpawnCreature(string name, Vector3 position);
+
     Entity? SpawnTree(string typeName, Vector3Int root, int seed, bool fromMap);
     bool IsUnderwater(Vector3 position);
     byte GetVoxelByTouchId(uint touchId);
     float FallDamageScale(Vector3 position);
     void SendSea(PlayerConnection connection);
     bool IsDugEntity(int entityId);
+    IReadOnlyList<WorldManager.MapArea> Areas { get; }
+    Vector3? AreaPosition(string name);
+    bool InArea(string name, Vector3Int voxel);
+    bool FirstAreaEntry(string name);
+    void OpenPressurePadDoors(PlayerConnection connection);
     string? CutTreeBlock(Vector3Int block);
     void DeviceInventoryChanged(Entity entity);
     bool IsOreVein(int entityId);
     Entity? TakeOreVein(Vector3Int block);
     List<int> RemoveDevice(Entity entity, bool placedOnly, out WorldManager.PlacedDevice? placed);
-    List<Entity> PlaceDevice(uint itemCrc, DeviceInfo device, Vector3Int voxel, Vector3 surfaceNormal, float lookYawDegrees, Guid? owner, uint?[] materials);
+    List<Entity> PlaceDevice(uint itemCrc, DeviceInfo device, Vector3Int voxel, Vector3 surfaceNormal, Vector3 hitPoint, float lookYawDegrees, Guid? owner, uint?[] materials);
     List<Entity> RespawnMapCreature(Entity creature);
     (Vector3 Position, string? SpawnParams)? MapSpawnOf(int entityId);
+    string TriggerEntitySpawner(string name, bool spawn);
     void Reset();
 }

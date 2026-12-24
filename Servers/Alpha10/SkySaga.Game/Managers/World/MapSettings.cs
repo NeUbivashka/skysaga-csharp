@@ -1,0 +1,126 @@
+using System.Linq;
+using SkySaga.Game.Packets;
+
+namespace SkySaga.Game.Managers.World;
+
+public static class MapSettings
+{
+    private const int BiomeSlot = 0;
+    private const int RegionSlot = 1;
+    private const int PaletteSlot = 4;
+    private const int TimeOfDayPresetSlot = 8;
+    private const int TimeOfDayPresetListSlot = 9;
+
+    private static readonly Lazy<Dictionary<(string Table, string Name), uint>> Names = new(Load);
+
+    private static readonly Lazy<Dictionary<(string Table, uint Index), string>> NamesByIndex = new(()
+        => Names.Value.Where(entry => !entry.Key.Table.StartsWith("Palette", StringComparison.Ordinal)).ToDictionary(entry => (entry.Key.Table, entry.Value), entry => entry.Key.Name));
+
+    private static readonly string[] Difficulties = ["Easy", "Medium", "Hard", "Noof"];
+
+    private static Dictionary<(string Table, string Name), uint> Load()
+    {
+        var names = new Dictionary<(string Table, string Name), uint>();
+        var path = Path.Combine(AppContext.BaseDirectory, "Data", "MapSpecNames.txt");
+
+        if (!File.Exists(path))
+        {
+            Console.WriteLine($"[MapSettings] {path} is missing, map settings are ignored.");
+            return names;
+        }
+
+        foreach (var line in File.ReadLines(path))
+        {
+            var parts = line.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+
+            if (parts.Length == 3)
+                names[(parts[0], parts[1])] = uint.Parse(parts[2]);
+        }
+
+        return names;
+    }
+
+    public static string? AdventureTemplate(string dataDirectory, MapSpec spec)
+    {
+        var region = Names.Value.FirstOrDefault(entry => entry.Key.Table == "Regions" && entry.Value == spec.Searchable[RegionSlot]).Key.Name;
+
+        if (region is null)
+            return null;
+
+        var template = "Adventure_" + region;
+        var path = Path.Combine(dataDirectory, template + ".json");
+
+        return File.Exists(path) || File.Exists(path + ".gz") ? template : null;
+    }
+
+    public static void Apply(MapSpec spec, WorldMapData map)
+    {
+        if (map.BiomeName is not null)
+        {
+            Set(spec, BiomeSlot, "Biomes", map.BiomeName);
+            spec.Searchable[RegionSlot] = 0;
+        }
+
+        Set(spec, RegionSlot, "Regions", map.Region);
+        Set(spec, PaletteSlot, "BiomePalettes", map.Palette);
+
+        if (map.TimeOfDayPreset is not null || map.TimeOfDayPresetList is not null)
+        {
+            spec.Searchable[TimeOfDayPresetSlot] = 0;
+            spec.Searchable[TimeOfDayPresetListSlot] = 0;
+        }
+
+        Set(spec, TimeOfDayPresetSlot, "TimeOfDayPresets", map.TimeOfDayPreset);
+        Set(spec, TimeOfDayPresetListSlot, "TimeOfDayPresetLists", map.TimeOfDayPresetList);
+    }
+
+    public static string BiomeOf(MapSpec spec)
+        => NamesByIndex.Value.GetValueOrDefault(("Biomes", spec.Searchable[BiomeSlot])) ?? "";
+
+    public static string ToJson(MapSpec spec)
+    {
+        object Name(string table, int slot)
+            => spec.Searchable[slot] == 0 ? 0 : NamesByIndex.Value.GetValueOrDefault((table, spec.Searchable[slot])) ?? (object)0;
+
+        object[] named =
+        [
+            Name("Biomes", 0), Name("Regions", 1), Name("Adventures", 2), Difficulties[Math.Min(spec.Searchable[3], 3)], spec.AdventureType, spec.Seed,
+            Name("BiomePalettes", 4), Name("CreatureSets", 5), Name("CreatureSets", 6), Name("CreatureSets", 7), Name("TimeOfDayPresets", 8),
+            Name("TimeOfDayPresetLists", 9), Name("MapSizeCategories", 10), Name("MapSizes", 11), Name("TerrainGenerators", 12), spec.FeatureName,
+            Name("Events", 13)
+        ];
+
+        object[] cost = [spec.NonSearchableName, NamesByIndex.Value.GetValueOrDefault(("AdventureCosts", spec.NonSearchableIndex)) ?? (object)0];
+
+        return System.Text.Json.JsonSerializer.Serialize(new object[] { named, cost, Array.Empty<object>(), spec.Version });
+    }
+
+    public static Dictionary<byte, byte> GenericBlocks(MapSpec spec, WorldMapData map)
+    {
+        var blocks = new Dictionary<byte, byte>();
+
+        foreach (var (block, slot) in map.GenericVoxels ?? [])
+        {
+            if (Names.Value.TryGetValue(($"Palette{spec.Palette}", slot), out var voxel))
+                blocks[block] = (byte)voxel;
+            else
+            {
+                blocks[block] = 0;
+                Console.WriteLine($"[MapSettings] Palette {spec.Palette} has no voxel for '{slot}', block {block} becomes dirt.");
+            }
+        }
+
+        return blocks;
+    }
+
+    private static void Set(MapSpec spec, int slot, string table, string? name)
+    {
+        if (name is null)
+            return;
+
+        if (Names.Value.TryGetValue((table, name), out var index))
+            spec.Searchable[slot] = index;
+        else
+            Console.WriteLine($"[MapSettings] Unknown {table} entry '{name}' in the map, the card's value stays.");
+    }
+}

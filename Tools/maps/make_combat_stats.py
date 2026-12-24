@@ -3,37 +3,59 @@ import os
 
 from targets import BUNDLE, GAME, GEODATA
 OUT = os.path.join(GAME, "Data", "CombatStats.txt")
-GAME_MODE = "HomeIsland"
+ITEMS_OUT = os.path.join(GAME, "Data", "ItemCombatStats.json")
+ITEM_STATS = ("WeaponLevel", "WeaponLevelModifier", "ArmourLevel", "ArmourLevelModifier",
+              "KnockbackDistance", "KnockbackStrength", "KnockbackResistance")
 
 
 def stat(properties, name):
     return properties.get("Stat", {}).get(name, {}).get("Value", 0) if properties else 0
 
 
-def holds(reference, conditions, game_mode):
+def condition_tree(reference, conditions):
     name, invert = reference.get("Condition", ""), reference.get("Invert", False)
     if not name:
-        return not invert
+        return {"Test": "Always", "Invert": invert}
     entry = conditions.get(name)
-    result = False
-    if entry and entry["Test"] == "GameModeIs":
-        result = entry["GameModeIs"]["GameMode"] == game_mode
-    elif entry and entry["Test"] in ("ConditionOrList", "ConditionAndList"):
-        outcomes = [holds(r["ConditionReference"], conditions, game_mode)
-                    for r in entry[entry["Test"]]["ConditionList"]["ConditionReferences"]]
-        result = any(outcomes) if entry["Test"] == "ConditionOrList" else all(outcomes)
-    if entry:
-        result = result != entry.get("Invert", False)
-    return result != invert
+    if not entry:
+        return {"Test": "Never", "Invert": invert}
+    test = entry["Test"]
+    node = {"Test": test, "Invert": invert != entry.get("Invert", False)}
+    if test in ("ConditionOrList", "ConditionAndList"):
+        node["Of"] = [condition_tree(r["ConditionReference"], conditions)
+                      for r in entry[test]["ConditionList"]["ConditionReferences"]]
+    elif test == "GameModeIs":
+        node["Value"] = entry[test]["GameMode"]
+    elif test == "BiomeIs":
+        node["Value"] = entry[test]["Biome"]
+    elif test == "EntityHasTag":
+        node["Value"] = entry[test]["Tag"]
+        node["OfTarget"] = entry["EntityType"] == "TargetEntity"
+    else:
+        raise ValueError(f"{name}: test {test} is not supported")
+    return node
 
 
-def with_perks(properties, perk_names, perks, effects, conditions=None, game_mode=None):
+def item_changes(resource, perks, effects, conditions):
+    changes = []
+    for entry in resource.get("PerkEntries", []):
+        for reference in perks.get(entry["Value"].lower(), {}).get("Effects", []):
+            effect = effects.get(reference["Effect"], {})
+            change = effect.get("StatChange")
+            if not change or change.get("Stat") not in ITEM_STATS:
+                continue
+            changes.append({
+                "Stat": change["Stat"], "Operation": change["Operation"], "Value": change["Value"],
+                "Final": bool(change.get("ApplyToCharacterFinalStat")),
+                "Condition": condition_tree(effect.get("Condition", {}), conditions),
+            })
+    return changes
+
+
+def with_perks(properties, perk_names, perks, effects):
     stats = {name: value.get("Value", 0) for name, value in properties.get("Stat", {}).items()}
     picked = [effects.get(e["Effect"], {}) for name in perk_names
               for e in perks.get(name.lower(), {}).get("Effects", [])]
-    if conditions is not None:
-        picked = [e for e in picked if not e.get("StatChange", {}).get("ApplyToCharacterFinalStat")
-                  and holds(e.get("Condition", {}), conditions, game_mode)]
     changes = [e.get("StatChange") for e in picked]
     changes = [c for c in changes if c and c.get("Stat") in stats]
     for operation in ("Add", "Multiply", "Override"):
@@ -86,13 +108,17 @@ def main():
         entity_properties = with_perks(entity_properties, inherent, perks, effects)
         rows.append(row("Entity", entity["Name"], stat(entity_properties, "Health"), entity_properties))
     conditions = {c["Name"]: c for c in geo["Conditions"]}
+    items = {}
     for resource in geo["Resources"]:
         resource_properties = properties.get(resource.get("PhysicalProperties", "").lower())
-        if resource_properties:
-            perk_names = [entry["Value"] for entry in resource.get("PerkEntries", [])]
-            resource_properties = with_perks(resource_properties, perk_names, perks, effects, conditions, GAME_MODE)
-        if any(levels(resource_properties)) or any(knockback(resource_properties)):
-            rows.append(row("Item", resource["Name"], 0, resource_properties))
+        stats = {name: stat(resource_properties, name) for name in ITEM_STATS if stat(resource_properties, name)}
+        changes = item_changes(resource, perks, effects, conditions) if resource_properties else []
+        if stats or changes:
+            items[resource["Name"]] = {"Stats": stats, "Changes": changes}
+    with open(ITEMS_OUT, "w", encoding="utf-8", newline="\n") as f:
+        f.write("{\n" + ",\n".join(f"{json.dumps(name)}: {json.dumps(items[name], separators=(',', ':'))}"
+                                   for name in sorted(items)) + "\n}\n")
+    print(f"{len(items)} items -> {ITEMS_OUT}")
     with open(OUT, "w", encoding="utf-8", newline="\n") as f:
         f.write("\n".join(sorted(rows)) + "\n")
     print(f"{len(rows)} rows -> {OUT}")

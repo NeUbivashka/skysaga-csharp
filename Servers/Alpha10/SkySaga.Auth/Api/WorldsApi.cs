@@ -58,10 +58,15 @@ public static class WorldsApi
             ? await db.Characters.Where(c => c.Id == owner).Select(c => c.Name).SingleOrDefaultAsync()
             : null;
 
+        var loadedSpec = await db.LoadedWorlds.AsNoTracking().Where(w => w.WorldId == world.Id).Select(w => w.MapSpec).SingleOrDefaultAsync();
+        object mapSpec = loadedSpec is null
+            ? new object[] { IslandMapSpec.Select((value, index) => index == 5 ? world.Seed : value).ToArray(), new object[] { "", 0 }, Array.Empty<object>(), "" }
+            : JsonDocument.Parse(loadedSpec).RootElement;
+
         return new Dictionary<string, object?>
         {
             ["uuid"] = world.Id.ToString(),
-            ["mapSpec"] = new object[] { IslandMapSpec.Select((value, index) => index == 5 ? world.Seed : value).ToArray(), new object[] { "", 0 }, Array.Empty<object>(), "" },
+            ["mapSpec"] = mapSpec,
             ["owner"] = world.OwnerCharacterId?.ToString() ?? "",
             ["ownerName"] = ownerName ?? "",
             ["ownerType"] = "C",

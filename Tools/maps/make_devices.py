@@ -4,6 +4,8 @@ import os
 from targets import BUNDLE, GAME, GEODATA
 OUT = os.path.join(GAME, "Data", "Devices.txt")
 LOOT_OUT = os.path.join(GAME, "Data", "DeviceLoot.txt")
+MOUNTS_OUT = os.path.join(GAME, "Data", "DeviceMounts.txt")
+WALL_BACK_Z = (-0.6, 0.05)
 WORLD_ONLY = {"Mushroom_Cave_A", "Mushroom_Cave_B"}
 
 
@@ -13,6 +15,11 @@ def collapse_thin_axes(occupancy, size):
             occupancy = [dict(o, **{axis: 0}) for o in occupancy]
     unique = {(o["X"], o["Y"], o["Z"]): o for o in occupancy}
     return list(unique.values())
+
+
+def mount(occupancy, bounds):
+    on_wall = all(o["Z"] == -1 for o in occupancy) and WALL_BACK_Z[0] <= bounds["Min"]["Z"] and bounds["Max"]["Z"] <= WALL_BACK_Z[1]
+    return f"{'wall' if on_wall else 'free'} {round(bounds['Min']['Y'])} {round(bounds['Max']['Y'])}"
 
 
 def entity_creating_items(geo):
@@ -45,6 +52,7 @@ def main():
     mesh_infos = {m["Name"]: m for m in geo["ExportedMeshInfos"]}
     rows = []
     loot = []
+    mounts = {}
     for resource in geo["Resources"]:
         if (not str(resource.get("EquippedAction", "")).startswith("Create_") and resource["Name"] not in placeable
                 and resource["Name"] not in WORLD_ONLY):
@@ -56,6 +64,9 @@ def main():
         occupancy = mesh_infos.get(mesh, {}).get("VoxelOccupancy") or [{"X": 0, "Y": 0, "Z": 0}]
         occupancy = collapse_thin_axes(occupancy, mesh_infos.get(mesh, {}).get("Size", {}))
         xs, ys, zs = ([o[axis] for o in occupancy] for axis in "XYZ")
+        bounds = mesh_infos.get(mesh, {}).get("Bounds")
+        if bounds:
+            mounts[entity] = f"{entity} {mount(occupancy, bounds)}"
         cells = ";".join(f"{o['X']},{o['Y']},{o['Z']}" for o in occupancy)
         rows.append(f"{resource['Name']} {entity} {min(xs)} {max(xs)} {min(ys)} {min(zs)} {max(zs)} {cells}")
         tables = entities[entity]["parameters"].get("loottables", {}).get("value")
@@ -65,6 +76,8 @@ def main():
         f.write("\n".join(sorted(rows)) + "\n")
     with open(LOOT_OUT, "w", encoding="utf-8", newline="\n") as f:
         f.write("\n".join(sorted(loot)) + "\n")
+    with open(MOUNTS_OUT, "w", encoding="utf-8", newline="\n") as f:
+        f.write("\n".join(sorted(mounts.values())) + "\n")
     print(f"{len(rows)} devices -> {OUT}, {len(loot)} with loot -> {LOOT_OUT}")
 
 

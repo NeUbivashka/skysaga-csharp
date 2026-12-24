@@ -1,0 +1,2 @@
+OldCity_GladiatorSpawner_1 HUB_NPC_Gladiator_OldCity start
+OldCity_GladiatorSpawner_2 HUB_NPC_Gladiator_OldCity triggered

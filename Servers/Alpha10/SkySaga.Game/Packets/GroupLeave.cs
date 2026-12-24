@@ -1,13 +1,10 @@
 namespace SkySaga.Game.Packets;
 
-public class GroupLeave : ISerializablePacket
+public static class GroupLeave
 {
-    public BitStream Serialize()
+    public static bool Handle(PlayerConnection connection, BitStream bitStream)
     {
-        var bitStream = new BitStream();
-
-        bitStream.WritePacketId(PacketId.GroupLeave);
-
-        return bitStream;
+        Groups.Leave(connection);
+        return true;
     }
 }

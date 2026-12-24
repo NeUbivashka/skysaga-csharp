@@ -19,6 +19,9 @@ public static class EntityMoved
 
             if (smoothedTransformComponent.Position.Y < FallLimitY)
                 RespawnAfterFall(connection, smoothedTransformComponent);
+
+            if (connection.WorldManager.Areas.Count > 0)
+                FtueScript.AreasMoved(connection, smoothedTransformComponent.Position);
         }
 
         return true;

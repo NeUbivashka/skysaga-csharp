@@ -7,7 +7,6 @@ namespace SkySaga.Game.Managers.World;
 public sealed class WorldManager : IWorldManager, IDisposable
 {
     private readonly MapChunkManager _chunkManager;
-    private readonly PlayerConnectionManager _playerConnectionManager;
     private readonly Random _random = new(1337);
     private FileSystemWatcher? _mapFileWatcher;
     private System.Threading.Timer? _reloadDebounceTimer;
@@ -19,7 +18,7 @@ public sealed class WorldManager : IWorldManager, IDisposable
     public MapDefinition Definition { get; set; }
     public Entity? Airship { get; private set; }
 
-    public record StoredItem(uint ItemCrc, int Count, uint?[] Materials);
+    public record StoredItem(uint ItemCrc, int Count, uint?[] Materials, uint? Durability = null);
 
     public record PlacedDevice(uint ItemCrc, int X, int Y, int Z, Guid? Owner, uint?[] Materials, byte Face = 0, float Yaw = 0)
     {
@@ -44,6 +43,12 @@ public sealed class WorldManager : IWorldManager, IDisposable
 
     private readonly Dictionary<int, List<Vector3Int>> _treeBlocks = [];
     private readonly Dictionary<Vector3Int, string> _treeLoot = [];
+    private readonly List<MapArea> _areas = [];
+    private readonly HashSet<string> _enteredAreas = [];
+    private static readonly Vector3 DefaultAreaHalf = new(3f, 4f, 3f);
+    public const string PressurePad = "LogicNetwork_Input_PressurePad_Large";
+    private const string TriggerPrefix = "OldCity_Trigger_";
+    private static readonly string[] AreaEntities = [PressurePad, "PickupEntitySpawner", "OldCity_PuzzleBridge", "OldCity_PuzzleStonePile"];
 
     private static readonly uint?[] TreeMaterials = [Util.ComputeCrc32("Wood_Brown"), Util.ComputeCrc32("Plant_Green")];
 
@@ -58,6 +63,14 @@ public sealed class WorldManager : IWorldManager, IDisposable
     private readonly object _devicesLock = new();
 
     private readonly Dictionary<int, (Vector3 Position, float? Yaw, string? SpawnParams)> _mapCreatureSpawns = [];
+
+    private readonly PlayerConnectionManager _playerConnectionManager;
+
+    private (Vector3 Position, float Yaw)? _playerStart;
+
+    private readonly Dictionary<string, (Vector3 Position, float Yaw)> _spawners = new(StringComparer.OrdinalIgnoreCase);
+
+    private readonly Dictionary<string, List<int>> _spawnedBySpawner = new(StringComparer.OrdinalIgnoreCase);
 
     private const int LandingSearchRadius = 16;
 
@@ -74,8 +87,8 @@ public sealed class WorldManager : IWorldManager, IDisposable
         ArgumentNullException.ThrowIfNull(playerConnectionManager);
 
         Info = info;
-        EntityManager = new EntityManager();
         _playerConnectionManager = playerConnectionManager;
+        EntityManager = new EntityManager();
         _chunkManager = new MapChunkManager(info, playerConnectionManager);
         _checkpoints = info.IsPersistent ? WorldStore.LoadCheckpoints(info.Id) : [];
 
@@ -171,7 +184,13 @@ public sealed class WorldManager : IWorldManager, IDisposable
 
             SpawnEntitiesFromMap(loadedEntities, out var mapAirshipPosition);
 
-            SpawnAirship(mapAirshipPosition);
+            if (Info.Kind == Data.Entities.WorldKind.Ftue && _playerStart is null && _spawners.TryGetValue(FtueEvaSpawner, out var eva))
+                _playerStart = (eva.Position - new Vector3(MathF.Sin(eva.Yaw * MathF.PI / 180f), 0f, MathF.Cos(eva.Yaw * MathF.PI / 180f)) * FtueStartBehindEva, eva.Yaw);
+
+            if (mapAirshipPosition is not null || _playerStart is null)
+                SpawnAirship(mapAirshipPosition);
+            else
+                Console.WriteLine($"[WorldManager] The map has a Player start and no Airship: players start at {_playerStart.Value.Position}.");
         }
         else
         {
@@ -282,28 +301,78 @@ public sealed class WorldManager : IWorldManager, IDisposable
         {
             var chunkPosition = new Vector3Int(FloorDiv(position.X, ChunkSize), FloorDiv(position.Y, ChunkSize), FloorDiv(position.Z, ChunkSize));
             var localPosition = new Vector3Int(position.X - chunkPosition.X * ChunkSize, position.Y - chunkPosition.Y * ChunkSize, position.Z - chunkPosition.Z * ChunkSize);
+            var chunk = ChunkManager.GetOrCreateChunk(chunkPosition);
 
-            ChunkManager.GetOrCreateChunk(chunkPosition).SetVoxel(localPosition, voxelType);
+            if (chunk.GetVoxel(localPosition) == WorldChunk.Air)
+                chunk.SetVoxel(localPosition, voxelType);
         }
 
         Console.WriteLine($"[WorldManager] Placed {voxelLink.Voxels.Count} linked voxels of {entity.Name}#{entity.Id}.");
     }
 
-    public bool CanPlaceDevice(DeviceInfo device, Vector3Int voxel, float yawDegrees = 0)
+    public bool CanPlaceDevice(DeviceInfo device, Vector3Int anchor, float yawDegrees = 0)
     {
-        var origin = DeviceTable.Origin(device, voxel, yawDegrees);
+        var origin = DeviceTable.Origin(device, anchor, yawDegrees);
+        var mount = DeviceTable.MountOf(device.Entity);
+        var taken = DeviceCells();
+
+        if (taken.Contains(ClientVoxelLinkComponent.WorldCell(origin, yawDegrees, new Vector3Int(0, 0, 0))))
+            return false;
 
         foreach (var cell in device.Cells)
         {
             var position = ClientVoxelLinkComponent.WorldCell(origin, yawDegrees, cell);
-            var chunk = new Vector3Int(FloorDiv(position.X, ChunkSize), FloorDiv(position.Y, ChunkSize), FloorDiv(position.Z, ChunkSize));
-            var local = new Vector3Int(position.X - chunk.X * ChunkSize, position.Y - chunk.Y * ChunkSize, position.Z - chunk.Z * ChunkSize);
+            var isAir = ChunkManager.GetVoxel(position) == WorldChunk.Air;
 
-            if (ChunkManager.GetVoxel(chunk, local) != WorldChunk.Air)
+            var support = mount.OnWall || cell.Y < mount.Bottom || cell.Y >= mount.Top;
+
+            if (support ? isAir : !isAir || taken.Contains(position))
                 return false;
         }
 
         return true;
+    }
+
+    private HashSet<Vector3Int> DeviceCells()
+    {
+        var cells = new HashSet<Vector3Int>();
+
+        foreach (var entity in EntityManager.Entities.ToList())
+        {
+            if (!DeviceTable.TryGetByEntity(entity.Name, out _) || !entity.TryGetComponent<TransformComponent>(out var transform))
+                continue;
+
+            cells.Add(ClientVoxelLinkComponent.WorldCell(transform.Position, transform.YawDegrees, new Vector3Int(0, 0, 0)));
+
+            if (entity.TryGetComponent<ClientVoxelLinkComponent>(out var voxelLink))
+                foreach (var (position, _) in voxelLink.GetWorldVoxels(transform.Position, transform.YawDegrees))
+                    cells.Add(position);
+        }
+
+        return cells;
+    }
+
+    private static Vector3Int SnapEvenAxes(DeviceInfo device, Vector3Int anchor, Vector3 hitPoint, float yawDegrees)
+    {
+        var (evenX, evenZ) = ((device.MaxX - device.MinX) % 2 == 1, (device.MaxZ - device.MinZ) % 2 == 1);
+
+        if (((int)MathF.Round(yawDegrees / 90f) % 2 + 2) % 2 == 1)
+            (evenX, evenZ) = (evenZ, evenX);
+
+        return new Vector3Int(evenX ? (int)MathF.Round(hitPoint.X) : anchor.X, anchor.Y, evenZ ? (int)MathF.Round(hitPoint.Z) : anchor.Z);
+    }
+
+    private static Vector3Int AnchorFor(DeviceTable.DeviceMount mount, Vector3Int placeAt, byte face, bool againstWall)
+    {
+        if (againstWall)
+            return placeAt;
+
+        if (mount.OnWall && face is not (2 or 3))
+            return new Vector3Int(placeAt.X, placeAt.Y + (int)MathF.Floor((1 - mount.Bottom - mount.Top) / 2f), placeAt.Z);
+
+        return face == 3
+            ? new Vector3Int(placeAt.X, placeAt.Y + 1 - mount.Top, placeAt.Z)
+            : new Vector3Int(placeAt.X, placeAt.Y - mount.Bottom, placeAt.Z);
     }
 
     private bool PlacesAgainstWall(string entityName)
@@ -325,18 +394,21 @@ public sealed class WorldManager : IWorldManager, IDisposable
         return yaw > 180f ? yaw - 360f : yaw <= -180f ? yaw + 360f : yaw;
     }
 
-    public List<Entity> PlaceDevice(uint itemCrc, DeviceInfo device, Vector3Int voxel, Vector3 surfaceNormal, float lookYawDegrees, Guid? owner, uint?[] materials)
+    public List<Entity> PlaceDevice(uint itemCrc, DeviceInfo device, Vector3Int voxel, Vector3 surfaceNormal, Vector3 hitPoint, float lookYawDegrees, Guid? owner, uint?[] materials)
     {
         var face = ClientDynamicPlaceAgainstWallComponent.FaceOf(surfaceNormal);
         var againstWall = PlacesAgainstWall(device.Entity);
-        var yaw = !againstWall
-            ? FacingPlayer(lookYawDegrees)
-            : face is 2 or 3 ? 0f : MathF.Atan2(surfaceNormal.X, surfaceNormal.Z) * 180f / MathF.PI;
+        var mount = DeviceTable.MountOf(device.Entity);
+        var fromNormal = MathF.Round(MathF.Atan2(surfaceNormal.X, surfaceNormal.Z) * 180f / MathF.PI / 90f) * 90f;
+        var yaw = againstWall
+            ? face is 2 or 3 ? 0f : MathF.Atan2(surfaceNormal.X, surfaceNormal.Z) * 180f / MathF.PI
+            : mount.OnWall && face is not (2 or 3) ? fromNormal : FacingPlayer(lookYawDegrees);
+        var anchor = againstWall ? voxel : SnapEvenAxes(device, AnchorFor(mount, voxel, face, againstWall), hitPoint, yaw);
 
-        if (!CanPlaceDevice(device, voxel, againstWall ? 0f : yaw))
+        if (!CanPlaceDevice(device, anchor, againstWall ? 0f : yaw))
             return [];
 
-        var placed = new PlacedDevice(itemCrc, voxel.X, voxel.Y, voxel.Z, owner, materials, face, yaw);
+        var placed = new PlacedDevice(itemCrc, anchor.X, anchor.Y, anchor.Z, owner, materials, face, yaw);
         var entities = SpawnDevice(placed, device);
 
         if (entities.Count == 0)
@@ -349,7 +421,9 @@ public sealed class WorldManager : IWorldManager, IDisposable
             {
                 var chunk = new Vector3Int(FloorDiv(position.X, ChunkSize), FloorDiv(position.Y, ChunkSize), FloorDiv(position.Z, ChunkSize));
                 var local = new Vector3Int(position.X - chunk.X * ChunkSize, position.Y - chunk.Y * ChunkSize, position.Z - chunk.Z * ChunkSize);
-                ChunkManager.SetVoxel(chunk, local, voxelType);
+
+                if (ChunkManager.GetVoxel(chunk, local) == WorldChunk.Air)
+                    ChunkManager.SetVoxelUnsaved(position, voxelType);
             }
         }
 
@@ -378,11 +452,13 @@ public sealed class WorldManager : IWorldManager, IDisposable
         if (entity.TryGetComponent<ClientVoxelLinkComponent>(out var voxelLink)
             && entity.TryGetComponent<TransformComponent>(out var transform))
         {
-            foreach (var (position, _) in voxelLink.GetWorldVoxels(transform.Position, transform.YawDegrees))
+            foreach (var (position, voxelType) in voxelLink.GetWorldVoxels(transform.Position, transform.YawDegrees))
             {
                 var chunk = new Vector3Int(FloorDiv(position.X, ChunkSize), FloorDiv(position.Y, ChunkSize), FloorDiv(position.Z, ChunkSize));
                 var local = new Vector3Int(position.X - chunk.X * ChunkSize, position.Y - chunk.Y * ChunkSize, position.Z - chunk.Z * ChunkSize);
-                ChunkManager.SetVoxel(chunk, local, WorldChunk.Air);
+
+                if (ChunkManager.GetVoxel(chunk, local) == voxelType)
+                    ChunkManager.SetVoxelUnsaved(position, WorldChunk.Air);
             }
         }
 
@@ -430,7 +506,7 @@ public sealed class WorldManager : IWorldManager, IDisposable
                 id != 0 && EntityManager.TryGetEntity(id, out var item)
                     && item.TryGetComponent<InventoryItemComponent>(out var component)
                     && component.InventorySlotData.Name is uint crc
-                    ? new StoredItem(crc, component.InventorySlotData.Count, ResourcePickups.MaterialsOf(item))
+                    ? new StoredItem(crc, component.InventorySlotData.Count, ResourcePickups.MaterialsOf(item), ItemWear.DurabilityOf(item))
                     : null)];
 
             SaveDevices();
@@ -473,7 +549,7 @@ public sealed class WorldManager : IWorldManager, IDisposable
         {
             var items = placed.Items
                 .Select(stored => stored is null ? 0
-                    : PlayerInitializer.CreateInventoryItem(EntityManager, stored.ItemCrc, stored.Count, materialOverrides: stored.Materials)?.Id ?? 0)
+                    : PlayerInitializer.CreateInventoryItem(EntityManager, stored.ItemCrc, stored.Count, materialOverrides: stored.Materials, durability: stored.Durability)?.Id ?? 0)
                 .Take(inventory.MaxInventorySlots)
                 .ToList();
 
@@ -721,8 +797,15 @@ public sealed class WorldManager : IWorldManager, IDisposable
 
     private static int FloorDiv(int value, int divisor) => (int)Math.Floor(value / (double)divisor);
 
+    private const string FtueEvaSpawner = "OldCity_GladiatorSpawner_1";
+    private const float FtueStartBehindEva = 2f;
+
     public (Vector3 Position, float YawDegrees) GetPlayerLandingPoint()
     {
+        if (_playerStart is { } start && (Airship is null || Info.Kind == Data.Entities.WorldKind.Ftue))
+            return (SpawnFinder.FindStandingPoint(ChunkManager, start.Position, Definition.MapSizeChunks, LandingSearchRadius)
+                ?? SpawnFinder.FindSafeSpawnPoint(ChunkManager, Definition.MapSizeChunks), start.Yaw);
+
         if (Airship is null || !Airship.TryGetComponent<TransformComponent>(out var transform))
             return (SpawnFinder.FindSafeSpawnPoint(ChunkManager, Definition.MapSizeChunks), 0f);
 
@@ -801,7 +884,31 @@ public sealed class WorldManager : IWorldManager, IDisposable
                 continue;
 
             if (string.Equals(spec.Name, "Player", StringComparison.OrdinalIgnoreCase))
+            {
+                _playerStart = (position, spec.Yaw ?? 0f);
                 continue;
+            }
+
+            if (EntitySpawnerTable.TryGet(spec.Name, out var spawner))
+            {
+                _spawners[spawner.Name] = (position, spec.Yaw ?? 0f);
+
+                if (spawner.SpawnsAtStart)
+                    SpawnFromSpawner(spawner);
+
+                continue;
+            }
+
+            var isTrigger = spec.Proximity is { Length: > 0 } || spec.Name.StartsWith(TriggerPrefix, StringComparison.Ordinal);
+
+            if (isTrigger || AreaEntities.Contains(spec.Name))
+            {
+                var half = spec.Bounds is [var halfX, var halfY, var halfZ] ? new Vector3(halfX, halfY, halfZ) : DefaultAreaHalf;
+                _areas.Add(new MapArea(spec.Proximity ?? spec.Name, position, position - half, position + half));
+
+                if (isTrigger)
+                    continue;
+            }
 
             if (string.Equals(spec.Name, "SeaLevel", StringComparison.OrdinalIgnoreCase))
             {
@@ -947,6 +1054,7 @@ public sealed class WorldManager : IWorldManager, IDisposable
 
         CreatureLoadoutTable.Equip(entity, loadoutItems);
         Combat.ApplyMaxHealth(entity);
+        NpcShops.Fill(entity);
 
         return [.. loadoutItems.Select(item => item.Item).OfType<Entity>(), entity];
     }
@@ -1015,6 +1123,32 @@ public sealed class WorldManager : IWorldManager, IDisposable
     };
 
     public bool IsDugEntity(int entityId) => _treeBlocks.ContainsKey(entityId) || IsOreVein(entityId);
+
+    public sealed record MapArea(string Name, Vector3 Position, Vector3 Min, Vector3 Max);
+
+    public IReadOnlyList<MapArea> Areas => _areas;
+
+    public Vector3? AreaPosition(string name) => _areas.FirstOrDefault(area => area.Name == name)?.Position;
+
+    public bool InArea(string name, Vector3Int voxel)
+        => _areas.Any(area => area.Name == name
+            && voxel.X >= area.Min.X && voxel.X <= area.Max.X
+            && voxel.Y >= area.Min.Y && voxel.Y <= area.Max.Y
+            && voxel.Z >= area.Min.Z && voxel.Z <= area.Max.Z);
+
+    public bool FirstAreaEntry(string name) => _enteredAreas.Add(name);
+
+    public void OpenPressurePadDoors(PlayerConnection connection)
+    {
+        JobChallengeProgress.Simple(connection, "LogicNetworkTriggerPressurePad");
+
+        foreach (var door in EntityManager.Entities.Where(entity => entity.Name == "LogicNetwork_Output_Door").ToList())
+        {
+            EntityManager.RemoveEntity(door.Id);
+            _playerConnectionManager.BroadcastToAll(new EntityRemoved { Id = door.Id });
+            Console.WriteLine($"[FtueScript] pressure pad opened {door.Name}#{door.Id}");
+        }
+    }
 
     public string? CutTreeBlock(Vector3Int block)
     {
@@ -1094,6 +1228,7 @@ public sealed class WorldManager : IWorldManager, IDisposable
 
         GameEvents.Record("player.join", Info.Id, characterId, new { kind = Info.Kind.ToString(), template = Info.Template });
         WorldStore.SetOnline(characterId, Info.Id);
+        Groups.Entered(connection);
 
         foreach (var entity in InventoryFirst(EntityManager.Entities).Where(entity => entity != _sea))
         {
@@ -1146,6 +1281,60 @@ public sealed class WorldManager : IWorldManager, IDisposable
         return ordered;
     }
 
+    public string TriggerEntitySpawner(string name, bool spawn)
+    {
+        if (!EntitySpawnerTable.TryGet(name, out var spawner))
+            return $"Unknown entity spawner {name}.";
+
+        if (!_spawners.ContainsKey(spawner.Name))
+            return $"The map has no {spawner.Name}.";
+
+        if (!spawn)
+        {
+            if (!_spawnedBySpawner.Remove(spawner.Name, out var ids))
+                return $"{spawner.Name} has nothing spawned.";
+
+            foreach (var id in ids)
+            {
+                EntityManager.RemoveEntity(id);
+                _playerConnectionManager.BroadcastToAll(new EntityRemoved { Id = id });
+            }
+
+            return $"{spawner.Name} despawned {spawner.Entity}.";
+        }
+
+        if (_spawnedBySpawner.ContainsKey(spawner.Name))
+            return $"{spawner.Name} already has {spawner.Entity}.";
+
+        foreach (var entity in SpawnFromSpawner(spawner))
+            _playerConnectionManager.BroadcastToAll(new EntityAdd
+            {
+                Id = entity.Id,
+                NameHash = Util.ComputeCrc32(entity.Name),
+                SyncData = entity.GetSyncData(newEntity: true)
+            });
+
+        return $"{spawner.Name} spawned {spawner.Entity}.";
+    }
+
+    private List<Entity> SpawnFromSpawner(EntitySpawnerTable.Spawner spawner)
+    {
+        var (position, yaw) = _spawners[spawner.Name];
+        var entities = SpawnCreature(spawner.Entity, position);
+
+        if (entities.Count == 0)
+        {
+            Console.WriteLine($"[WorldManager] {spawner.Name} could not spawn {spawner.Entity}.");
+            return entities;
+        }
+
+        SetYaw(entities[^1], yaw);
+        _spawnedBySpawner[spawner.Name] = [.. entities.Select(entity => entity.Id)];
+        Console.WriteLine($"[WorldManager] {spawner.Name} spawned {spawner.Entity}#{entities[^1].Id} at {position}.");
+
+        return entities;
+    }
+
     public void HitVoxel(Vector3Int voxel, DateTime now)
     {
         if (!VoxelDamage.ContainsKey(voxel) || VoxelRegeneration.ContainsKey(voxel))
@@ -1193,9 +1382,14 @@ public sealed class WorldManager : IWorldManager, IDisposable
         _oreVeins.Clear();
         _mapCreatureSpawns.Clear();
         _islandMapDevices.Clear();
+        _playerStart = null;
+        _spawners.Clear();
         _mapTrees.Clear();
         _treeBlocks.Clear();
         _treeLoot.Clear();
+        _areas.Clear();
+        _enteredAreas.Clear();
+        _spawnedBySpawner.Clear();
         ChunkManager.ClearAll();
         InitializeWorld();
     }

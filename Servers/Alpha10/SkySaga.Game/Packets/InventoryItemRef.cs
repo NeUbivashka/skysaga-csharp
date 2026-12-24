@@ -80,7 +80,7 @@ public class InventoryItemRef
         return true;
     }
 
-    private static bool ReadOptionalUInt32(BitStream bitStream, out uint? value)
+    internal static bool ReadOptionalUInt32(BitStream bitStream, out uint? value)
     {
         value = null;
 

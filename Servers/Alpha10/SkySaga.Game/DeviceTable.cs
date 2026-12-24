@@ -54,13 +54,30 @@ public static class DeviceTable
 
     public static bool TryGetByEntity(string entity, out DeviceInfo device) => DevicesByEntity.Value.TryGetValue(entity, out device);
 
-    public static Vector3 Origin(DeviceInfo device, Vector3Int voxel, float yawDegrees = 0)
+    public static Vector3 Origin(DeviceInfo device, Vector3Int anchor, float yawDegrees = 0)
     {
-        var (x, z) = ((device.MinX + device.MaxX) / 2f, (device.MinZ + device.MaxZ) / 2f);
+        var (x, z) = ((device.MaxX - device.MinX) % 2 == 0 ? 0f : -0.5f, (device.MaxZ - device.MinZ) % 2 == 0 ? 0f : -0.5f);
 
-        for (var turns = ((int)MathF.Round(yawDegrees / 90f) % 4 + 4) % 4; turns > 0; turns--)
-            (x, z) = (z, -x);
+        if (((int)MathF.Round(yawDegrees / 90f) % 2 + 2) % 2 == 1)
+            (x, z) = (z, x);
 
-        return new(voxel.X + x + 0.5f, voxel.Y - device.MinY, voxel.Z + z + 0.5f);
+        return new(anchor.X + x + 0.5f, anchor.Y, anchor.Z + z + 0.5f);
     }
+
+    public readonly record struct DeviceMount(bool OnWall, int Bottom, int Top);
+
+    private static readonly Lazy<Dictionary<string, DeviceMount>> Mounts = new(() =>
+    {
+        var path = Path.Combine(AppContext.BaseDirectory, "Data", "DeviceMounts.txt");
+
+        return File.Exists(path)
+            ? File.ReadLines(path)
+                .Select(line => line.Split(' ', StringSplitOptions.RemoveEmptyEntries))
+                .Where(parts => parts.Length == 4)
+                .ToDictionary(parts => parts[0], parts => new DeviceMount(parts[1] == "wall", int.Parse(parts[2]), int.Parse(parts[3])),
+                    StringComparer.OrdinalIgnoreCase)
+            : new Dictionary<string, DeviceMount>(StringComparer.OrdinalIgnoreCase);
+    });
+
+    public static DeviceMount MountOf(string entity) => Mounts.Value.GetValueOrDefault(entity, new DeviceMount(false, 0, 1));
 }

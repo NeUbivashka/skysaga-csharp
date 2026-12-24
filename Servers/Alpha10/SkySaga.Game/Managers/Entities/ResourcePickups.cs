@@ -37,6 +37,9 @@ public static class ResourcePickups
         Spawn(connection, itemCrc, 1, new Vector3(voxel.X + 0.5f, voxel.Y + 0.5f, voxel.Z + 0.5f), voxel, connection.PlayerEntity.Id);
     }
 
+    public static void SpawnAt(PlayerConnection connection, uint itemCrc, int count, Vector3 position)
+        => Spawn(connection, itemCrc, count, position, new Vector3Int((int)MathF.Floor(position.X), (int)MathF.Floor(position.Y) + 1, (int)MathF.Floor(position.Z)), connection.PlayerEntity.Id);
+
     public static bool RemoveDevice(PlayerConnection connection, Entity device, bool placedOnly)
     {
         if (connection.WorldManager.RemoveDevice(device, placedOnly, out var placed) is not { Count: > 0 } removed)
@@ -73,10 +76,10 @@ public static class ResourcePickups
 
         foreach (var stored in device.Items)
             if (stored is not null)
-                Spawn(connection, stored.ItemCrc, stored.Count, start, voxel, owner, stored.Materials);
+                Spawn(connection, stored.ItemCrc, stored.Count, start, voxel, owner, stored.Materials, stored.Durability);
     }
 
-    public static void SpawnDropped(PlayerConnection connection, uint itemCrc, int count, uint?[] materials)
+    public static void SpawnDropped(PlayerConnection connection, uint itemCrc, int count, uint?[] materials, uint? durability = null)
     {
         if (!connection.PlayerEntity.TryGetComponent<SmoothedTransformComponent>(out var transform))
             return;
@@ -84,7 +87,7 @@ public static class ResourcePickups
         var position = transform.Position;
         var voxel = new Vector3Int((int)MathF.Floor(position.X), (int)MathF.Floor(position.Y) + 1, (int)MathF.Floor(position.Z));
 
-        Spawn(connection, itemCrc, count, position + new Vector3(0, CreatureDropHeight, 0), voxel, owner: 0, materials);
+        Spawn(connection, itemCrc, count, position + new Vector3(0, CreatureDropHeight, 0), voxel, owner: 0, materials, durability);
     }
 
     private static void SpawnOreVeinLoot(PlayerConnection connection, Entity vein, Vector3Int voxel)
@@ -182,14 +185,14 @@ public static class ResourcePickups
             .Select(token => $"Base_{token}_LootTable")
             .FirstOrDefault(LootTable.Exists);
 
-    private static void Spawn(PlayerConnection connection, uint itemCrc, int count, Vector3 start, Vector3Int groundFrom, int owner, uint?[]? materials = null)
+    private static void Spawn(PlayerConnection connection, uint itemCrc, int count, Vector3 start, Vector3Int groundFrom, int owner, uint?[]? materials = null, uint? durability = null)
     {
         if (ItemTable.IndexOf(itemCrc) == 0)
             return;
 
         var entityManager = connection.WorldManager.EntityManager;
 
-        if (connection.PlayerInitializer.CreateInventoryItem(itemCrc, count, materialOverrides: materials) is not { } item)
+        if (connection.PlayerInitializer.CreateInventoryItem(itemCrc, count, materialOverrides: materials, durability: durability) is not { } item)
             return;
 
         if (!entityManager.TryCreateEntity("Pickup", out var pickup)

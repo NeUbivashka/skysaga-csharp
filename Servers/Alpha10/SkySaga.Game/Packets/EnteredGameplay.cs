@@ -1,3 +1,4 @@
+using SkySaga.Game.Managers.Player;
 ﻿using System.Linq;
 
 namespace SkySaga.Game.Packets;
@@ -25,12 +26,15 @@ public static class EnteredGameplay
 
         SendIsLocal(connection);
         connection.WorldManager.SendSea(connection);
+        Groups.GameplayStarted(connection);
 
         if (!connection.WorldManager.Definition.Spec.IsFtue)
         {
             Console.WriteLine("[EnteredGameplay] Not the FTUE - no intro video.");
             return true;
         }
+
+        JobChallenges.RestartOldCity(connection);
 
         if (Environment.GetEnvironmentVariable("SKYSAGA_SKIP_INTRO") == "1")
         {

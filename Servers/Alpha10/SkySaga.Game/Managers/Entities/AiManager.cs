@@ -362,7 +362,7 @@ public class AiManager
                 if (victim is not null && Combat.PositionOf(victim) is Vector3 victimPosition && InHitArea(transform, attack.Ability, victimPosition, attack.ReachedRange))
                 {
                     attack.Resolved = true;
-                    Combat.CreatureAttack(this, _playerConnectionManager, _worldManager.EntityManager, entity, victim, attack.Ability);
+                    Combat.CreatureAttack(this, _playerConnectionManager, _worldManager, entity, victim, attack.Ability);
                 }
                 else if (now >= attack.StartedAt.AddSeconds(attack.Ability.HitEndTime))
                 {

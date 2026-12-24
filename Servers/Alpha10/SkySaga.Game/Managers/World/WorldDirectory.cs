@@ -20,6 +20,8 @@ public sealed class WorldDirectory : IDisposable
         world = new WorldInstance(info);
         _worlds[info.Id] = world;
 
+        WorldStore.WorldLoaded(info, world.Manager.Definition.Spec);
+
         if (info.IsShared)
             WorldStore.Visited(info.Id);
 
@@ -35,10 +37,13 @@ public sealed class WorldDirectory : IDisposable
         if (WorldStore.Character(characterId) is not { } character)
             return null;
 
-        if (character.WorldId is { } current && Find(current) is { } world && world.CanVisit(characterId))
+        if (character.WorldId is { } current && Find(current) is { } world && world.CanVisit(characterId)
+            && !(world.Kind == WorldKind.Ftue && _worlds.TryGetValue(world.Id, out var loaded) && loaded.WasVisited))
             return world;
 
-        var destination = character.Customised ? WorldStore.Hub() : WorldStore.Instance(WorldKind.CharacterCreation, characterId);
+        var destination = character.Customised ? WorldStore.Hub()
+            : character.FtueCompleted ? WorldStore.Instance(WorldKind.CharacterCreation, characterId)
+            : WorldStore.Instance(WorldKind.Ftue, characterId);
 
         WorldStore.SetCurrentWorld(characterId, destination.Id);
         return destination;
@@ -52,6 +57,7 @@ public sealed class WorldDirectory : IDisposable
         {
             _worlds.Remove(world.Info.Id);
             world.Dispose();
+            WorldStore.WorldUnloaded(world.Info);
             Console.WriteLine($"[Worlds] Unloaded idle {world.Info.Kind} {world.Info.Id}. {_worlds.Count} world(s) loaded.");
         }
     }

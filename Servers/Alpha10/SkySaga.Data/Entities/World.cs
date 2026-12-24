@@ -101,6 +101,15 @@ public class GameEvent
     public string? Data { get; set; }
 }
 
+public class LoadedWorld
+{
+    public Guid WorldId { get; set; }
+    public WorldKind Kind { get; set; }
+    public Guid? OwnerCharacterId { get; set; }
+    public required string MapSpec { get; set; }
+    public DateTimeOffset LoadedAt { get; set; }
+}
+
 public class RemovedMapDevice
 {
     public Guid WorldId { get; set; }

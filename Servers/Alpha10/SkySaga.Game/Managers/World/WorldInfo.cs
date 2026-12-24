@@ -29,6 +29,8 @@ public sealed record WorldInfo(
     {
         WorldKind.Hub => true,
         WorldKind.Island => Allows(VisitAccess, characterId),
+        WorldKind.Adventure => OwnerCharacterId == characterId
+            || OwnerCharacterId is { } owner && SkySaga.Game.Database.GroupStore.AreGrouped(owner, characterId),
         _ => OwnerCharacterId == characterId
     };
 

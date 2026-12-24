@@ -95,6 +95,7 @@ app.UseRequestLocalization("en-GB");
 app.UseWhen(context => !context.Request.Path.StartsWithSegments("/api"),
     pages => pages.UseStatusCodePagesWithReExecute("/not-found", createScopeForStatusCodePages: true));
 app.UseRateLimiter();
+app.UseWebSockets();
 app.UseAuthentication();
 app.UseAuthorization();
 app.UseAntiforgery();
@@ -105,6 +106,7 @@ app.MapWorldsApi();
 app.MapConductorApi();
 app.MapPhotosApi();
 app.MapSocialApi();
+app.MapPresenceApi();
 app.MapPost("/logout", async (HttpContext context) =>
 {
     await context.SignOutAsync();

@@ -1,13 +1,14 @@
 namespace SkySaga.Game.Packets;
 
-public class GroupRequest : ISerializablePacket
+public static class GroupRequest
 {
-    public BitStream Serialize()
+    public static bool Handle(PlayerConnection connection, BitStream bitStream)
     {
-        var bitStream = new BitStream();
+        if (!bitStream.ReadClientUuid(out var target)) return false;
 
-        bitStream.WritePacketId(PacketId.GroupRequest);
+        if (target is { } recipient)
+            Groups.Invite(connection, recipient);
 
-        return bitStream;
+        return true;
     }
 }

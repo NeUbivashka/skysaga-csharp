@@ -74,6 +74,12 @@ public class IrcServer(ILogger<IrcServer> logger) : IDisposable
 
     private async Task HandleClientAsync(TcpClient tcpClient, CancellationToken cancellationToken)
     {
+        if (await PresenceForwarder.IsTlsAsync(tcpClient, cancellationToken))
+        {
+            await PresenceForwarder.ForwardAsync(tcpClient, _logger, cancellationToken);
+            return;
+        }
+
         var client = new IrcClient(tcpClient, this, _logger);
         await client.ProcessAsync(cancellationToken);
     }

@@ -31,21 +31,24 @@ public static class RunActionListReceived
         if (!bitStream.ReadInt32(0xE0, out var voxelY)) return false;
         if (!bitStream.ReadInt32(0x400, out var voxelZ)) return false;
         if (!bitStream.ReadFullWidthUInt32(out var targetEntityId)) return false;
-        if (!ReadPosition(bitStream, out _)) return false;
+        if (!ReadPosition(bitStream, out var hitPoint)) return false;
         if (!ReadDirection(bitStream, out var hitNormal)) return false;
 
         var voxel = new Vector3Int(voxelX, voxelY, voxelZ);
 
         Console.WriteLine($"[RunActionList] list {actionListId} entity {entityId} voxel {(hasVoxel == 1 ? voxel.ToString() : "-")} target {targetEntityId} normal {hitNormal}");
 
-        var usedItem = UsedItem(connection);
+        var usedItem = UsedItem(connection) is { } inHand && !ItemWear.IsBroken(inHand.Entity) ? UsedItem(connection) : null;
         var usedItemCrc = usedItem?.Crc;
 
         Combat.ActionStarted(connection, actionListId);
         connection.Ai.PlayerActionEnded(connection.PlayerEntity);
 
         if (ActionListAttackTable.Get(actionListId).Count > 0)
+        {
             connection.Ai.Hear(connection.PlayerEntity, "Attack");
+            JobChallengeProgress.Simple(connection, "Attack");
+        }
 
         if (ActionListEatTable.TryGet(actionListId, out var eat))
         {
@@ -57,7 +60,7 @@ public static class RunActionListReceived
             && !(hasVoxel == 1 && connection.WorldManager.IsDugEntity((int)targetEntityId))
             && !(hasVoxel == 1 && PlacesOnDevice(connection, actionListId, usedItemCrc, (int)targetEntityId)))
         {
-            Combat.PlayerAttack(connection, actionListId, (int)targetEntityId, usedItemCrc);
+            Combat.PlayerAttack(connection, actionListId, (int)targetEntityId, usedItemCrc, usedItem?.Entity);
             return true;
         }
 
@@ -74,7 +77,7 @@ public static class RunActionListReceived
             && DeviceTable.TryGet(deviceItem.Crc, out var device)
             && (ActionListVoxelActionTable.Has(actionListId, "CreateDeviceAction") || ActionListVoxelActionTable.Has(actionListId, "CreateEntityAction")))
         {
-            PlaceDevice(connection, deviceItem.Entity, device, voxel, hitNormal);
+            PlaceDevice(connection, deviceItem.Entity, device, voxel, hitNormal, hitPoint);
             connection.Ai.Hear(connection.PlayerEntity, "Build");
             return true;
         }
@@ -88,6 +91,10 @@ public static class RunActionListReceived
                 voxel.Z + (int)MathF.Round(hitNormal.Z));
 
             SetWorldVoxel(connection, placeAt, (byte)placedBlock);
+
+            if (connection.WorldManager.InArea("OldCity_PuzzleBridge", placeAt))
+                JobChallengeProgress.Placed(connection, "OldCity_PuzzleBridge");
+
             connection.Ai.Hear(connection.PlayerEntity, "Build");
             connection.WorldManager.VoxelDamage.TryRemove(placeAt, out _);
             connection.WorldManager.VoxelRegeneration.TryRemove(placeAt, out _);
@@ -120,6 +127,9 @@ public static class RunActionListReceived
 
         var hitDamage = DigDamage(strength - voxelStats.Resistance);
         connection.WorldManager.HitVoxel(voxel, DateTime.UtcNow);
+
+        if (usedItem is { } digger)
+            ItemWear.ToolHit(digger.Entity, hitDamage);
 
         var damage = connection.WorldManager.VoxelDamage.AddOrUpdate(voxel, hitDamage, (_, current) => current + hitDamage);
 
@@ -170,7 +180,7 @@ public static class RunActionListReceived
             && connection.WorldManager.EntityManager.TryGetEntity(targetEntityId, out var target)
             && DeviceTable.TryGetByEntity(target.Name, out _);
 
-    private static void PlaceDevice(PlayerConnection connection, Entity item, DeviceInfo device, Vector3Int voxel, Vector3 hitNormal)
+    private static void PlaceDevice(PlayerConnection connection, Entity item, DeviceInfo device, Vector3Int voxel, Vector3 hitNormal, Vector3 hitPoint)
     {
         var placeAt = new Vector3Int(
             voxel.X + (int)MathF.Round(hitNormal.X),
@@ -179,7 +189,7 @@ public static class RunActionListReceived
 
         var owner = connection.PlayerEntity.TryGetComponent<ClientOwnerComponent>(out var playerOwner) ? playerOwner.Owner : null;
         var materials = item.TryGetComponent<MaterialCompositionComponent>(out var composition) ? composition.MaterialList : [];
-        var entities = connection.WorldManager.PlaceDevice(UsedCrc(item), device, placeAt, hitNormal, connection.LookYaw, owner, materials);
+        var entities = connection.WorldManager.PlaceDevice(UsedCrc(item), device, placeAt, hitNormal, hitPoint, connection.LookYaw, owner, materials);
 
         if (entities.Count == 0)
         {
@@ -197,7 +207,8 @@ public static class RunActionListReceived
 
         ConsumeOne(connection, item);
 
-        Console.WriteLine($"[Device] placed {device.Entity} ({entities[^1].Id}) at {placeAt}");
+        var transform = entities[^1].TryGetComponent<TransformComponent>(out var placedTransform) ? placedTransform : null;
+        Console.WriteLine($"[Device] placed {device.Entity} ({entities[^1].Id}) at {placeAt}, hit {hitPoint}, look {connection.LookYaw:F0}, yaw {transform?.YawDegrees:F0}, position {transform?.Position}");
     }
 
     private static uint UsedCrc(Entity item)

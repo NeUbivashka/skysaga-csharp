@@ -249,6 +249,10 @@ namespace SkySaga.Data.Migrations
                         .HasColumnType("text")
                         .HasColumnName("customisation_data");
 
+                    b.Property<bool>("FtueCompleted")
+                        .HasColumnType("boolean")
+                        .HasColumnName("ftue_completed");
+
                     b.Property<int>("HalfHearts")
                         .HasColumnType("integer")
                         .HasColumnName("half_hearts");
@@ -559,6 +563,10 @@ namespace SkySaga.Data.Migrations
                         .HasColumnType("integer")
                         .HasColumnName("count");
 
+                    b.Property<long?>("Durability")
+                        .HasColumnType("bigint")
+                        .HasColumnName("durability");
+
                     b.Property<string>("ItemUuid")
                         .HasColumnType("text")
                         .HasColumnName("item_uuid");
@@ -575,6 +583,38 @@ namespace SkySaga.Data.Migrations
                         .HasName("pk_inventory_items");
 
                     b.ToTable("inventory_items", (string)null);
+                });
+
+            modelBuilder.Entity("SkySaga.Data.Entities.LoadedWorld", b =>
+                {
+                    b.Property<Guid>("WorldId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("world_id");
+
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .HasColumnName("kind");
+
+                    b.Property<DateTimeOffset>("LoadedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("loaded_at");
+
+                    b.Property<string>("MapSpec")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("map_spec");
+
+                    b.Property<Guid?>("OwnerCharacterId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("owner_character_id");
+
+                    b.HasKey("WorldId")
+                        .HasName("pk_loaded_worlds");
+
+                    b.ToTable("loaded_worlds", (string)null);
                 });
 
             modelBuilder.Entity("SkySaga.Data.Entities.MapTemplate", b =>
@@ -836,6 +876,85 @@ namespace SkySaga.Data.Migrations
                     b.ToTable("placed_devices", (string)null);
                 });
 
+            modelBuilder.Entity("SkySaga.Data.Entities.PlayerGroup", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<Guid>("LeaderId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("leader_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_player_groups");
+
+                    b.HasIndex("LeaderId")
+                        .HasDatabaseName("ix_player_groups_leader_id");
+
+                    b.ToTable("player_groups", (string)null);
+                });
+
+            modelBuilder.Entity("SkySaga.Data.Entities.PlayerGroupInvite", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<Guid>("GroupId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("group_id");
+
+                    b.Property<Guid>("RecipientId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("recipient_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_player_group_invites");
+
+                    b.HasIndex("RecipientId")
+                        .HasDatabaseName("ix_player_group_invites_recipient_id");
+
+                    b.HasIndex("GroupId", "RecipientId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_player_group_invites_group_id_recipient_id");
+
+                    b.ToTable("player_group_invites", (string)null);
+                });
+
+            modelBuilder.Entity("SkySaga.Data.Entities.PlayerGroupMember", b =>
+                {
+                    b.Property<Guid>("CharacterId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("character_id");
+
+                    b.Property<Guid>("GroupId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("group_id");
+
+                    b.Property<DateTimeOffset>("JoinedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("joined_at");
+
+                    b.HasKey("CharacterId")
+                        .HasName("pk_player_group_members");
+
+                    b.HasIndex("GroupId")
+                        .HasDatabaseName("ix_player_group_members_group_id");
+
+                    b.ToTable("player_group_members", (string)null);
+                });
+
             modelBuilder.Entity("SkySaga.Data.Entities.RemovedMapDevice", b =>
                 {
                     b.Property<Guid>("WorldId")
@@ -1088,7 +1207,34 @@ namespace SkySaga.Data.Migrations
                             b1.Navigation("Hotbar");
                         });
 
+                    b.OwnsMany("SkySaga.Data.Entities.KnownResource", "KnownResources", b1 =>
+                        {
+                            b1.Property<Guid>("CharacterId");
+
+                            b1.Property<int>("__synthesizedOrdinal")
+                                .ValueGeneratedOnAdd();
+
+                            b1.PrimitiveCollection<string>("Materials")
+                                .IsRequired();
+
+                            b1.Property<long>("NameHash");
+
+                            b1.HasKey("CharacterId", "__synthesizedOrdinal");
+
+                            b1.ToTable("characters");
+
+                            b1
+                                .ToJson("known_resources")
+                                .HasColumnType("jsonb");
+
+                            b1.WithOwner()
+                                .HasForeignKey("CharacterId")
+                                .HasConstraintName("fk_characters_characters_character_id");
+                        });
+
                     b.Navigation("Account");
+
+                    b.Navigation("KnownResources");
 
                     b.Navigation("Settings");
                 });
@@ -1243,6 +1389,52 @@ namespace SkySaga.Data.Migrations
                         .HasConstraintName("fk_placed_devices_worlds_world_id");
                 });
 
+            modelBuilder.Entity("SkySaga.Data.Entities.PlayerGroup", b =>
+                {
+                    b.HasOne("SkySaga.Data.Entities.Character", null)
+                        .WithMany()
+                        .HasForeignKey("LeaderId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_player_groups_characters_leader_id");
+                });
+
+            modelBuilder.Entity("SkySaga.Data.Entities.PlayerGroupInvite", b =>
+                {
+                    b.HasOne("SkySaga.Data.Entities.PlayerGroup", null)
+                        .WithMany("Invites")
+                        .HasForeignKey("GroupId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_player_group_invites_player_groups_group_id");
+
+                    b.HasOne("SkySaga.Data.Entities.Character", null)
+                        .WithMany()
+                        .HasForeignKey("RecipientId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_player_group_invites_characters_recipient_id");
+                });
+
+            modelBuilder.Entity("SkySaga.Data.Entities.PlayerGroupMember", b =>
+                {
+                    b.HasOne("SkySaga.Data.Entities.Character", "Character")
+                        .WithMany()
+                        .HasForeignKey("CharacterId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_player_group_members_characters_character_id");
+
+                    b.HasOne("SkySaga.Data.Entities.PlayerGroup", null)
+                        .WithMany("Members")
+                        .HasForeignKey("GroupId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_player_group_members_player_groups_group_id");
+
+                    b.Navigation("Character");
+                });
+
             modelBuilder.Entity("SkySaga.Data.Entities.RemovedMapDevice", b =>
                 {
                     b.HasOne("SkySaga.Data.Entities.World", null)
@@ -1286,6 +1478,13 @@ namespace SkySaga.Data.Migrations
                     b.Navigation("Inventory");
 
                     b.Navigation("Jobs");
+                });
+
+            modelBuilder.Entity("SkySaga.Data.Entities.PlayerGroup", b =>
+                {
+                    b.Navigation("Invites");
+
+                    b.Navigation("Members");
                 });
 #pragma warning restore 612, 618
         }

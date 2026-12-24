@@ -71,6 +71,8 @@ public static class ExecuteEntityAction
             && srcEntityId == connection.PlayerEntity.Id
             && connection.WorldManager.EntityManager.TryGetEntity((int)targetEntityId, out var target))
         {
+            JobChallengeProgress.Interacted(connection, target.Name);
+
             if (connection.PlayerEntity.TryGetComponent<ClientUseEntityComponent>(out var useEntity))
                 useEntity.UsingEntityId = target.Id;
 

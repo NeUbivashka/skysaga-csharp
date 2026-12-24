@@ -1,5 +1,5 @@
 # GeoData.json (36731) Resources in Index order. Line n (1-based, comments excluded) is wire index n:
-# the client's item table ([0x01487BCC]+0x1F28) has a null entry 0, then these 1809.
+# the client's item table has a null entry 0, then these 1809.
 Airship
 Airship_Damaged
 Airship_Engine

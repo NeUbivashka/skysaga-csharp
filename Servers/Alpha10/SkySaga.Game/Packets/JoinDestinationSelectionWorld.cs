@@ -8,6 +8,14 @@ public static class JoinDestinationSelectionWorld
     {
         if (!bitStream.ReadFullWidthUInt32(out var triggeringEntityId)) return false;
 
+        if (connection.CharacterId is { } characterId && connection.IsPlayerInitialized
+            && connection.PlayerEntity.TryGetComponent<ClientCharacterCustomisationComponent>(out var look) && !look.IsCharacterCustomised)
+        {
+            WorldStore.CompleteFtue(characterId);
+            return WorldTravel.Request(connection, triggeringEntityId, nameof(JoinDestinationSelectionWorld),
+                owner => WorldStore.Instance(SkySaga.Data.Entities.WorldKind.CharacterCreation, owner));
+        }
+
         return WorldTravel.Request(connection, triggeringEntityId, nameof(JoinDestinationSelectionWorld), _ => WorldStore.Hub());
     }
 }

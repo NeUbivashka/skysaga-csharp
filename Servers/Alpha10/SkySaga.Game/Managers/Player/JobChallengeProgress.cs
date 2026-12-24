@@ -15,8 +15,47 @@ public static class JobChallengeProgress
     public static void Killed(PlayerConnection connection, Entity target, uint? weaponCrc, bool inOneHit)
         => Advance(connection, Kill, challenge => KillMatches(challenge.Params, target, weaponCrc, inOneHit), 1);
 
+    public static void Watched(PlayerConnection connection, string sequence)
+        => Advance(connection, "WatchAnimatedSequence", challenge => Text(challenge.Params, "AnimatedSequence") == sequence, 1);
+
+    public static void NarrativeListCompleted(PlayerConnection connection, string list)
+        => Advance(connection, "CompleteNarrative", challenge => Text(Property(Property(challenge.Params, "EntityNarrativeListData"), "NarrativeListParams"), "NarrativeList") == list, 1);
+
+    public static void EnteredArea(PlayerConnection connection, string area)
+        => Advance(connection, "EnterEntityProximityArea", challenge => Text(challenge.Params, "ProximityComponentData") == area, 1);
+
+    public static void Placed(PlayerConnection connection, string entity)
+        => Advance(connection, "Place", challenge => Text(challenge.Params, "PlaceInEntity") == entity, 1);
+
+    public static void Interacted(PlayerConnection connection, string entity)
+        => Advance(connection, "InteractWithEntity", challenge => Text(challenge.Params, "Entity") == entity, 1);
+
+    public static void Menu(PlayerConnection connection, string action, string menu)
+        => Advance(connection, action, challenge => Text(challenge.Params, "MenuType") == menu, 1);
+
+    public static void VideoWatched(PlayerConnection connection, string video)
+        => Advance(connection, "CompleteFullScreenVideo", challenge => Text(challenge.Params, "Video") == video, 1);
+
+    public static void InputState(PlayerConnection connection, string state)
+        => Advance(connection, "InputType", challenge => Property(challenge.Params, "InputTypeEntries") is { ValueKind: JsonValueKind.Array } entries
+            && entries.EnumerateArray().Any(entry => Text(entry, "InputType") == state), 1);
+
+    public static void Simple(PlayerConnection connection, string action)
+        => Advance(connection, action, _ => true, 1);
+
     public static void Equipped(PlayerConnection connection, uint itemCrc)
         => Advance(connection, Equip, challenge => ItemMatches(Property(challenge.Params, "ItemSpecFilter"), itemCrc), 1);
+
+    public static void Repaired(PlayerConnection connection, uint itemCrc)
+        => Advance(connection, "Repair", challenge => ItemMatches(Property(challenge.Params, "ItemSpecFilter"), itemCrc), 1);
+
+    public static void Sold(PlayerConnection connection, uint itemCrc, int count)
+        => Advance(connection, "SellItem", challenge => ItemMatches(Property(challenge.Params, "ItemSpec"), itemCrc), (uint)Math.Max(count, 0));
+
+    public static void Earned(PlayerConnection connection, string source, string currency, int amount)
+        => Advance(connection, "EarnOrSpendCoins", challenge => Text(challenge.Params, "Method") == "Earn"
+            && Text(challenge.Params, "CurrencySourceType") == source
+            && Text(challenge.Params, "CurrencyType") == currency, (uint)Math.Max(amount, 0));
 
     public static void Harvested(PlayerConnection connection, uint itemCrc, int count)
         => Advance(connection, Harvest, challenge => ItemMatches(Property(challenge.Params, "ItemSpec"), itemCrc), (uint)Math.Max(count, 0));
@@ -194,8 +233,14 @@ public static class JobChallengeProgress
         JobExperience.Award(connection, (uint)Math.Max(challenge.Xp, 0), challenge.Index);
         GiveLoot(connection, challenge);
 
-        if (challenge.Next.Length > 0 && JobChallengeTable.TryGet(challenge.Next, out var next))
+        if (JobChallenges.IsOldCityEnd(challenge))
+            JobChallenges.FinishOldCity(connection);
+        else if (challenge.Next.Length > 0 && JobChallengeTable.TryGet(challenge.Next, out var next))
             JobChallenges.Start(connection, next);
+        else
+            JobChallenges.ChainFinished(connection, challenge);
+
+        JobChallenges.StartUnlockedOldCity(connection, challenge);
 
         connection.SaveState();
     }
@@ -252,6 +297,9 @@ public static class JobChallengeProgress
     {
         var check = Property(parameters, "KillCheckParams");
         var filter = Property(check, "EntityFilter");
+
+        if (Text(filter, "SelectionType") == "SpecificEntity")
+            return string.Equals(Text(filter, "SpecificEntity"), target.Name, StringComparison.OrdinalIgnoreCase);
 
         if (Text(filter, "SelectionType") is { Length: > 0 } selection && selection != "EntityWithTag")
             return false;

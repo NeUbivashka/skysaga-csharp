@@ -1,13 +1,10 @@
 namespace SkySaga.Game.Packets;
 
-public class GroupJoinLeader : ISerializablePacket
+public static class GroupJoinLeader
 {
-    public BitStream Serialize()
+    public static bool Handle(PlayerConnection connection, BitStream bitStream)
     {
-        var bitStream = new BitStream();
-
-        bitStream.WritePacketId(PacketId.GroupJoinLeader);
-
-        return bitStream;
+        Groups.FollowLeader(connection);
+        return true;
     }
 }

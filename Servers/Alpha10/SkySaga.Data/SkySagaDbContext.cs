@@ -17,6 +17,10 @@ public class SkySagaDbContext(DbContextOptions<SkySagaDbContext> options) : DbCo
     public DbSet<PlacedDevice> PlacedDevices => Set<PlacedDevice>();
     public DbSet<OreVein> OreVeins => Set<OreVein>();
     public DbSet<RemovedMapDevice> RemovedMapDevices => Set<RemovedMapDevice>();
+    public DbSet<PlayerGroup> PlayerGroups => Set<PlayerGroup>();
+    public DbSet<PlayerGroupMember> PlayerGroupMembers => Set<PlayerGroupMember>();
+    public DbSet<PlayerGroupInvite> PlayerGroupInvites => Set<PlayerGroupInvite>();
+    public DbSet<LoadedWorld> LoadedWorlds => Set<LoadedWorld>();
     public DbSet<Checkpoint> Checkpoints => Set<Checkpoint>();
     public DbSet<GameEvent> GameEvents => Set<GameEvent>();
     public DbSet<AuthSession> AuthSessions => Set<AuthSession>();
@@ -65,6 +69,7 @@ public class SkySagaDbContext(DbContextOptions<SkySagaDbContext> options) : DbCo
                 settings.ToJson();
                 settings.OwnsMany(s => s.Hotbar);
             });
+            character.OwnsMany(c => c.KnownResources, known => known.ToJson());
             character.HasMany(c => c.Currencies).WithOne().HasForeignKey(c => c.CharacterId).OnDelete(DeleteBehavior.Cascade);
             character.HasMany(c => c.Inventory).WithOne().HasForeignKey(i => i.CharacterId).OnDelete(DeleteBehavior.Cascade);
             character.HasMany(c => c.Jobs).WithOne().HasForeignKey(j => j.CharacterId).OnDelete(DeleteBehavior.Cascade);
@@ -123,6 +128,32 @@ public class SkySagaDbContext(DbContextOptions<SkySagaDbContext> options) : DbCo
             permission.HasIndex(p => p.GranteeId);
             permission.HasOne<Character>().WithMany().HasForeignKey(p => p.OwnerId).OnDelete(DeleteBehavior.Cascade);
             permission.HasOne<Character>().WithMany().HasForeignKey(p => p.GranteeId).OnDelete(DeleteBehavior.Cascade);
+        });
+
+        model.Entity<PlayerGroup>(group =>
+        {
+            group.HasOne<Character>().WithMany().HasForeignKey(g => g.LeaderId).OnDelete(DeleteBehavior.Cascade);
+            group.HasMany(g => g.Members).WithOne().HasForeignKey(m => m.GroupId).OnDelete(DeleteBehavior.Cascade);
+            group.HasMany(g => g.Invites).WithOne().HasForeignKey(i => i.GroupId).OnDelete(DeleteBehavior.Cascade);
+        });
+
+        model.Entity<PlayerGroupMember>(member =>
+        {
+            member.HasKey(m => m.CharacterId);
+            member.HasOne(m => m.Character).WithMany().HasForeignKey(m => m.CharacterId).OnDelete(DeleteBehavior.Cascade);
+        });
+
+        model.Entity<PlayerGroupInvite>(invite =>
+        {
+            invite.HasIndex(i => new { i.GroupId, i.RecipientId }).IsUnique();
+            invite.HasOne<Character>().WithMany().HasForeignKey(i => i.RecipientId).OnDelete(DeleteBehavior.Cascade);
+        });
+
+        model.Entity<LoadedWorld>(loaded =>
+        {
+            loaded.HasKey(w => w.WorldId);
+            loaded.Property(w => w.Kind).HasConversion<string>().HasMaxLength(32);
+            loaded.Property(w => w.MapSpec).HasColumnType("jsonb");
         });
 
         model.Entity<World>(world =>

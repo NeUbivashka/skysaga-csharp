@@ -25,6 +25,8 @@ public sealed class WorldInstance : IDisposable
         Commands = new ChatCommands(Manager, Connections);
     }
 
+    public bool WasVisited { get; private set; }
+
     public bool IsEmpty => !Connections.GetAllConnections().Any();
 
     public void Join(PlayerConnection connection)
@@ -32,6 +34,7 @@ public sealed class WorldInstance : IDisposable
         if (IsEmpty)
             Manager.RestoreOreVeins();
 
+        WasVisited = true;
         Connections.AddConnection(connection.Guid.g, connection);
     }
 

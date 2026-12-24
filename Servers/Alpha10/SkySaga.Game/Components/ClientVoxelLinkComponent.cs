@@ -21,8 +21,10 @@ public class ClientVoxelLinkComponent : Component
             (int)MathF.Floor(origin.X + AnchorShift * (sin + cos)),
             (int)MathF.Floor(origin.Y),
             (int)MathF.Floor(origin.Z + AnchorShift * (cos - sin)));
-        var quarterTurns = ((int)MathF.Round(yawDegrees / 90f) % 4 + 4) % 4;
         var (x, z) = (offset.X, offset.Z);
+
+        if (QuarterTurns(yawDegrees) is not int quarterTurns)
+            return originVoxel + new Vector3Int(0, offset.Y, 0);
 
         for (int i = 0; i < quarterTurns; i++)
             (x, z) = (z, -x);
@@ -30,7 +32,20 @@ public class ClientVoxelLinkComponent : Component
         return originVoxel + new Vector3Int(x, offset.Y, z);
     }
 
+    private static int? QuarterTurns(float yawDegrees)
+    {
+        var yaw = yawDegrees % 360f;
+        yaw = yaw > 180f ? yaw - 360f : yaw <= -180f ? yaw + 360f : yaw;
+
+        return MathF.Abs(yaw) < QuarterTolerance ? 0
+            : MathF.Abs(yaw - 90f) < QuarterTolerance ? 1
+            : MathF.Abs(MathF.Abs(yaw) - 180f) < QuarterTolerance ? 2
+            : MathF.Abs(yaw + 90f) < QuarterTolerance ? 3
+            : null;
+    }
+
     private const float AnchorShift = 0.25f;
+    private const float QuarterTolerance = 0.1f;
     private const uint VoxelCountEscape = 200;
     private const int OffsetMin = -15;
     private const uint OffsetRange = 30;

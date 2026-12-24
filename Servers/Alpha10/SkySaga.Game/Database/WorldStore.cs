@@ -34,17 +34,50 @@ public static class WorldStore
         using var context = GameDatabase.Context();
         var ownerName = context.Characters.Where(c => c.Id == ownerCharacterId).Select(c => c.Name).SingleOrDefault();
 
-        return new WorldInfo(Guid.NewGuid(), kind, WorldCatalog.Template(TemplateStore.DataDirectory, kind), null, spec?.Seed ?? DefaultSeed, ownerCharacterId, ownerName,
+        var template = kind == WorldKind.Adventure && spec is not null ? SkySaga.Game.Managers.World.MapSettings.AdventureTemplate(TemplateStore.DataDirectory, spec) : null;
+
+        return new WorldInfo(Guid.NewGuid(), kind, template ?? WorldCatalog.Template(TemplateStore.DataDirectory, kind), null, spec?.Seed ?? DefaultSeed, ownerCharacterId, ownerName,
             WorldAccess.Owner, WorldAccess.Owner, spec);
     }
 
-    public static (Guid? WorldId, bool Customised)? Character(Guid characterId)
+    public static (Guid? WorldId, bool Customised, bool FtueCompleted)? Character(Guid characterId)
     {
         using var context = GameDatabase.Context();
         var character = context.Characters.AsNoTracking().Where(c => c.Id == characterId)
-            .Select(c => new { c.CurrentWorldId, c.IsCustomised }).SingleOrDefault();
+            .Select(c => new { c.CurrentWorldId, c.IsCustomised, c.FtueCompleted }).SingleOrDefault();
 
-        return character is null ? null : (character.CurrentWorldId, character.IsCustomised);
+        return character is null ? null : (character.CurrentWorldId, character.IsCustomised, character.FtueCompleted);
+    }
+
+    public static void WorldLoaded(WorldInfo world, MapSpec spec)
+    {
+        using var context = GameDatabase.Context();
+        var row = context.LoadedWorlds.Find(world.Id);
+
+        if (row is null)
+            context.LoadedWorlds.Add(row = new LoadedWorld { WorldId = world.Id, MapSpec = "" });
+
+        row.Kind = world.Kind;
+        row.OwnerCharacterId = world.OwnerCharacterId;
+        row.MapSpec = MapSettings.ToJson(spec);
+        row.LoadedAt = DateTimeOffset.UtcNow;
+        context.SaveChanges();
+    }
+
+    public static void WorldUnloaded(WorldInfo world)
+    {
+        if (world.IsShared)
+            return;
+
+        using var context = GameDatabase.Context();
+        context.LoadedWorlds.Where(w => w.WorldId == world.Id).ExecuteDelete();
+    }
+
+    public static void CompleteFtue(Guid characterId)
+    {
+        using var context = GameDatabase.Context();
+        context.Characters.Where(c => c.Id == characterId)
+            .ExecuteUpdate(update => update.SetProperty(c => c.FtueCompleted, true));
     }
 
     public static void SetCurrentWorld(Guid characterId, Guid worldId)

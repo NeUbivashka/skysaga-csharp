@@ -62,6 +62,8 @@ public static class SetUserToken
         if (connection.IsPlayerInitialized)
             return;
 
+        connection.Server.EndOtherSessions(connection, character.Id);
+
         connection.CharacterId = character.Id;
         connection.CharacterName = character.Name;
 

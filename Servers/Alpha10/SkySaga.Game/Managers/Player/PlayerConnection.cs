@@ -18,11 +18,18 @@ public class PlayerConnection
     public AiManager Ai => World!.Ai;
     public Server Server => _server;
     public string? GameHost { get; set; }
+    public bool HasEnteredGameplay { get; set; }
+    public bool HasLeftForAnotherWorld { get; set; }
+    public List<int>? InventoryCheckedForResources { get; set; }
+    public DateTime GroupNoticeShownUtc { get; set; }
+    public DateTime? GroupPresenceDueUtc { get; set; }
+    private bool _groupKnowsDead;
 
     public int? LeftHandBlockId { get; set; }
     public int? RightHandBlockId { get; set; }
 
     public DateTime LastFallRespawn { get; set; }
+    public HashSet<string> InsideAreas { get; } = [];
 
     public int? LastUsedItemId { get; set; }
 
@@ -66,6 +73,7 @@ public class PlayerConnection
             WorldStore.SetOffline(characterId, world.Info.Id);
 
         world.Leave(this);
+        Groups.Left(this);
 
         var removedItems = 0;
 
@@ -157,6 +165,8 @@ public class PlayerConnection
             PacketId.InventoryItemDestroy => InventoryItemDestroy.Handle(this, bitStream),
             PacketId.InventoryItemTransfer => InventoryItemTransfer.Handle(this, bitStream),
             PacketId.InventoryItemTransferToSlot => InventoryItemTransfer.HandleToSlot(this, bitStream),
+            PacketId.NPCShopSell => NPCShopSell.Handle(this, bitStream),
+            PacketId.RepairItem => RepairItem.Handle(this, bitStream),
             PacketId.ShopPurchaseWithCurrency => ShopPurchaseWithCurrency.Handle(this, bitStream),
             PacketId.QueueRecipeOnEntity => QueueRecipeOnEntity.Handle(this, bitStream),
             PacketId.CollectCraftedItemInSlot => CollectCraftedItemInSlot.Handle(this, bitStream),
@@ -193,14 +203,26 @@ public class PlayerConnection
             PacketId.SetEntityActionState => PlayerActionRelay.Handle(this, bitStream),
             PacketId.EntityActionRecovery => PlayerActionRelay.Handle(this, bitStream),
             PacketId.SetCharacterCustomisationData => SetCharacterCustomisationData.Handle(this, bitStream),
+            PacketId.GroupRequest => GroupRequest.Handle(this, bitStream),
+            PacketId.GroupRequestAccept => GroupRequestAccept.Handle(this, bitStream),
+            PacketId.GroupRequestReject => GroupRequestReject.Handle(this, bitStream),
+            PacketId.GroupLeave => GroupLeave.Handle(this, bitStream),
+            PacketId.GroupKickPlayer => GroupKickPlayer.Handle(this, bitStream),
+            PacketId.GroupJoinLeader => GroupJoinLeader.Handle(this, bitStream),
+            PacketId.EquipmentMaterialChanged => EquipmentMaterialChanged.Handle(this, bitStream),
             PacketId.SaveCharacterName => SaveCharacterName.Handle(this, bitStream),
             PacketId.RequestEquipInventoryItem => RequestEquipInventoryItem.Handle(this, bitStream),
             PacketId.RequestUnEquipInventoryItem => RequestUnEquipInventoryItem.Handle(this, bitStream),
             PacketId.EnteredGameplay => EnteredGameplay.Handle(this, bitStream),
             PacketId.FullScreenVideoCompleted => FullScreenVideoCompleted.Handle(this, bitStream),
             PacketId.RequestStartAnimationSequence => RequestStartAnimationSequenceReceived.Handle(this, bitStream),
+            PacketId.AnimationSequenceFadeComplete => RequestStartAnimationSequenceReceived.FadeComplete(this, bitStream),
+            PacketId.SetAnimationSequenceProgressData => RequestStartAnimationSequenceReceived.Progress(this, bitStream),
             PacketId.AnimationSequenceCompleted => AnimationSequenceCompletedReceived.Handle(this, bitStream),
             PacketId.NarrativeCompleted => NarrativeCompletedReceived.Handle(this, bitStream),
+            PacketId.MenuOpened => MenuChanged.Opened(this, bitStream),
+            PacketId.MenuClosed => MenuChanged.Closed(this, bitStream),
+            PacketId.InputStateChanged => MenuChanged.InputState(this, bitStream),
 
             (PacketId)241 => PerformVoxelActions.Handle(this, bitStream),
             (PacketId)242 => RequestChatChannelData.Handle(this, bitStream),
@@ -245,6 +267,7 @@ public class PlayerConnection
         }
         JobChallenges.RefreshIfDue(this);
         JobChallengeProgress.InventoryChanged(this);
+        ResourceEncounters.InventoryChanged(this);
 
         if (PlayerEntity.TryGetComponent<ClientHealthComponent>(out var health))
         {
@@ -256,6 +279,14 @@ public class PlayerConnection
 
             if (health.IsDead && PlayerEntity.TryGetComponent<ClientCharacterPhysicsComponent>(out var physics))
                 physics.InputMovementSpeed = 0;
+
+            if (health.IsDead != _groupKnowsDead)
+            {
+                _groupKnowsDead = health.IsDead;
+                Groups.HealthStateChanged(this, _groupKnowsDead);
+            }
+
+            Groups.Tick(this);
 
             health.Regenerate(DateTime.UtcNow);
 

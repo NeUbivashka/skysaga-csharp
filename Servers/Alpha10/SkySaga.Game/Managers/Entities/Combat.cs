@@ -31,7 +31,7 @@ public static class Combat
             chargeBar.Empty();
     }
 
-    public static void PlayerAttack(PlayerConnection connection, uint actionListId, int targetEntityId, uint? usedItemCrc)
+    public static void PlayerAttack(PlayerConnection connection, uint actionListId, int targetEntityId, uint? usedItemCrc, Entity? usedItem = null)
     {
         var attacks = ActionListAttackTable.Get(actionListId);
 
@@ -51,8 +51,9 @@ public static class Combat
         if (connection.Ai.TryDodge(target, player) || connection.Ai.TryBlock(target, player))
             return;
 
-        var weaponLevel = AttackLevel(entityManager, player, usedItemCrc) + attacks.Max(attack => ActionStatTable.Get(attack.EquippedAction).WeaponLevelModifier);
-        var armourLevel = CharacterStats(target).ArmourLevel + EquipmentStats(entityManager, target).ArmourLevel + CharacterStats(target).CreatureLevel;
+        var hit = HitContext.Of(connection.WorldManager, player, target);
+        var weaponLevel = AttackLevel(entityManager, player, usedItemCrc, attacks.Max(attack => ActionStatTable.Get(attack.EquippedAction).WeaponLevelModifier), hit);
+        var armourLevel = CharacterStats(target).ArmourLevel + EquipmentStats(entityManager, target, hit).ArmourLevel + CharacterStats(target).CreatureLevel;
 
         var damage = attacks.Sum(attack => attack.ForceZeroDamage
             ? 0
@@ -61,6 +62,9 @@ public static class Combat
         var wasUnhurt = (health.SyncedFullHPValues ?? health.MaxHP) >= health.MaxHP;
 
         health.Damage(damage);
+
+        if (usedItem is not null)
+            ItemWear.WeaponHit(usedItem, damage);
 
         if (player.TryGetComponent<ClientChargeBarComponent>(out var chargeBar))
             chargeBar.Gain(attacks.Max(attack => ChargeBarTable.HitGain(attack.EquippedAction, usedItemCrc)), DateTime.UtcNow);
@@ -95,6 +99,7 @@ public static class Combat
 
         if (ResourcePickups.RemoveDevice(connection, target, placedOnly: false))
         {
+            JobChallengeProgress.Killed(connection, target, usedItemCrc, false);
             Console.WriteLine($"[Combat] {target.Name}#{target.Id} destroyed by player {player.Id}");
             return;
         }
@@ -114,10 +119,10 @@ public static class Combat
         ResourcePickups.SpawnCreatureLoot(connection, target);
     }
 
-    public static void CreatureProjectileHit(AiManager ai, PlayerConnectionManager connections, IMapEntityManager entityManager, Entity creature, Entity player, CreatureAbility ability, ProjectileLaunch launch)
-        => CreatureAttack(ai, connections, entityManager, creature, player, ability, launch.ImpactWeaponLevel, launch.ImpactCreatureLevel);
+    public static void CreatureProjectileHit(AiManager ai, PlayerConnectionManager connections, IWorldManager worldManager, Entity creature, Entity player, CreatureAbility ability, ProjectileLaunch launch)
+        => CreatureAttack(ai, connections, worldManager, creature, player, ability, launch.ImpactWeaponLevel, launch.ImpactCreatureLevel);
 
-    public static void CreatureAttack(AiManager ai, PlayerConnectionManager connections, IMapEntityManager entityManager, Entity creature, Entity player, CreatureAbility ability,
+    public static void CreatureAttack(AiManager ai, PlayerConnectionManager connections, IWorldManager worldManager, Entity creature, Entity player, CreatureAbility ability,
         float? weaponLevelModifier = null, float? creatureLevelModifier = null)
     {
         if (!player.TryGetComponent<ClientHealthComponent>(out var health) || health.IsDead)
@@ -131,11 +136,15 @@ public static class Combat
         var action = ActionStatTable.Get(ability.Action);
         var weaponLevel = CharacterStats(creature).WeaponLevel + (weaponLevelModifier ?? action.WeaponLevelModifier)
             + CharacterStats(creature).CreatureLevel + (creatureLevelModifier ?? action.CreatureLevelModifier);
-        var armourLevel = CharacterStats(player).ArmourLevel + EquipmentStats(entityManager, player).ArmourLevel
+        var armourLevel = CharacterStats(player).ArmourLevel
+            + EquipmentStats(worldManager.EntityManager, player, HitContext.Of(worldManager, creature, player)).ArmourLevel
             + (creatureVictim ? CharacterStats(player).CreatureLevel : 0);
         var damage = (int)MathF.Round(Lookup(creatureVictim ? CreatureAiTable.CreatureDamageLut : CreatureAiTable.DamageLut, weaponLevel - armourLevel));
 
         health.Damage(damage, HealthComponent.DamageReasonAttack, creature.Id);
+
+        if (!creatureVictim)
+            ItemWear.ArmourHit(worldManager.EntityManager, player, damage);
 
         connections.BroadcastToAll(new HitOccurred
         {
@@ -183,12 +192,13 @@ public static class Combat
         if (attack.KnockbackDistance <= 0 || PositionOf(player) is not Vector3 attackerPosition)
             return;
 
-        var tool = usedItemCrc is uint crc && CombatStatTable.TryGetItem(crc, out var toolStats) ? toolStats : default;
+        var hit = HitContext.Of(connection.WorldManager, player, target);
+        var tool = usedItemCrc is uint crc ? ItemCombatStatTable.Get(crc, hit) : ItemCombatStats.None;
         var attacker = CharacterStats(player);
-        var attackerEquipment = EquipmentStats(entityManager, player);
+        var attackerEquipment = EquipmentStats(entityManager, player, hit);
         var distance = (attacker.KnockbackDistance + attackerEquipment.KnockbackDistance + tool.KnockbackDistance) * attack.KnockbackDistance;
         var strength = (attacker.KnockbackStrength + attackerEquipment.KnockbackStrength + tool.KnockbackStrength) * attack.KnockbackStrength;
-        var resistance = CharacterStats(target).KnockbackResistance + EquipmentStats(entityManager, target).KnockbackResistance;
+        var resistance = CharacterStats(target).KnockbackResistance + EquipmentStats(entityManager, target, hit).KnockbackResistance;
         var travel = Knockback.Distance(distance, strength, resistance);
 
         if (!Knockback.Apply(target, attackerPosition, connection.LookYaw, travel, attack.KnockbackPitch, attack.KnockbackYaw))
@@ -213,13 +223,16 @@ public static class Combat
         return entity.TryGetComponent<TransformComponent>(out var transform) ? transform.Position : null;
     }
 
-    private static float AttackLevel(IMapEntityManager entityManager, Entity player, uint? usedItemCrc)
+    private static float AttackLevel(IMapEntityManager entityManager, Entity player, uint? usedItemCrc, float actionModifier, HitContext hit)
     {
         if (usedItemCrc is uint toolCrc && IsDiggingTool(toolCrc) && ToolStatTable.TryGet(toolCrc, out var tool))
-            return tool.DigLevel;
+            return tool.DigLevel + actionModifier;
 
-        return CharacterStats(player).WeaponLevel + EquipmentStats(entityManager, player).WeaponLevel
-            + (usedItemCrc is uint crc && CombatStatTable.TryGetItem(crc, out var weapon) ? weapon.WeaponLevel : 0);
+        var equipment = EquipmentStats(entityManager, player, hit);
+        var weapon = usedItemCrc is uint crc ? ItemCombatStatTable.Get(crc, hit) : ItemCombatStats.None;
+
+        return (CharacterStats(player).WeaponLevel + equipment.WeaponLevel + weapon.WeaponLevel) * equipment.FinalWeaponLevel * weapon.FinalWeaponLevel
+            + (equipment.WeaponLevelModifier + weapon.WeaponLevelModifier + actionModifier) * equipment.FinalWeaponLevelModifier * weapon.FinalWeaponLevelModifier;
     }
 
     private static readonly uint DiggingToolTag = Util.ComputeCrc32("DiggingTool");
@@ -230,30 +243,24 @@ public static class Combat
     private static CombatStats CharacterStats(Entity entity)
         => CombatStatTable.TryGetEntity(entity.Name, out var stats) ? stats : default;
 
-    private static CombatStats EquipmentStats(IMapEntityManager entityManager, Entity entity)
+    private static ItemCombatStats EquipmentStats(IMapEntityManager entityManager, Entity entity, HitContext hit)
     {
-        if (!entity.TryGetComponent<ClientInventoryComponent>(out var inventory))
-            return default;
+        var sum = ItemCombatStats.None;
 
-        float weaponLevel = 0, armourLevel = 0, knockbackDistance = 0, knockbackStrength = 0, knockbackResistance = 0;
+        if (!entity.TryGetComponent<ClientInventoryComponent>(out var inventory))
+            return sum;
 
         foreach (var slot in ArmourSlots)
         {
-            if (slot >= inventory.InventoryEntityList.Count
-                || !entityManager.TryGetEntity(inventory.InventoryEntityList[slot], out var item)
-                || !item.TryGetComponent<InventoryItemComponent>(out var itemComponent)
-                || itemComponent.InventorySlotData.Name is not uint crc
-                || !CombatStatTable.TryGetItem(crc, out var stats))
-                continue;
-
-            weaponLevel += stats.WeaponLevel;
-            armourLevel += stats.ArmourLevel;
-            knockbackDistance += stats.KnockbackDistance;
-            knockbackStrength += stats.KnockbackStrength;
-            knockbackResistance += stats.KnockbackResistance;
+            if (slot < inventory.InventoryEntityList.Count
+                && entityManager.TryGetEntity(inventory.InventoryEntityList[slot], out var item)
+                && !ItemWear.IsBroken(item)
+                && item.TryGetComponent<InventoryItemComponent>(out var itemComponent)
+                && itemComponent.InventorySlotData.Name is uint crc)
+                sum = sum.With(ItemCombatStatTable.Get(crc, hit));
         }
 
-        return new CombatStats(0, weaponLevel, armourLevel, knockbackDistance, knockbackStrength, knockbackResistance);
+        return sum;
     }
 
     private static float Lookup((float Input, float Output)[] table, float input)

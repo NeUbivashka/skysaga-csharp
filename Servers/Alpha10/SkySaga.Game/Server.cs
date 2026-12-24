@@ -251,6 +251,18 @@ public class Server : IDisposable
         _peer.Send(bitStream, PacketPriority.HIGH_PRIORITY, PacketReliability.RELIABLE_ORDERED, (char)0, systemIdentifier, false);
     }
 
+    public void EndOtherSessions(PlayerConnection connection, Guid characterId)
+    {
+        foreach (var other in _connections.Values.Where(other => other != connection && other.CharacterId == characterId).ToList())
+        {
+            if (!other.HasLeftForAnotherWorld)
+                other.Send(new QuitGame());
+
+            Console.WriteLine($"[Auth] {other.CharacterName} logged in again, ending the session {other.Guid.g:X}.");
+            OnConnectionRemoved(other);
+        }
+    }
+
     private void OnConnectionRemoved(PlayerConnection connection)
     {
         _connections.Remove(connection.Guid.g);

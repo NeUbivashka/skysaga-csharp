@@ -1,27 +1,22 @@
-using System.Linq;
-
 namespace SkySaga.Game.Packets;
 
 public static class AnimationSequenceCompletedReceived
 {
     public static bool Handle(PlayerConnection connection, BitStream bitStream)
     {
-        var totalBits = bitStream.GetNumberOfBitsUsed();
+        if (!bitStream.ReadFullWidthUInt32(out var entityId)
+            || !bitStream.ReadInt32(FtueScript.SequenceWireMax, out var wireIndex))
+            return false;
 
-        var remainingBits = (uint)Math.Max(0, totalBits - 16);
-        var payload = new byte[(remainingBits + 7) / 8];
+        var sequence = FtueScript.Sequence(wireIndex);
 
-        var readOk = remainingBits == 0 || bitStream.ReadBits(payload, remainingBits, alignBitsToRight: true);
-        var hex = string.Join(" ", payload.Select(b => b.ToString("x2")));
+        Console.WriteLine($"[AnimationSequenceCompleted] entity {entityId} sequence {wireIndex} = {sequence?.Name ?? "unknown"}");
 
-        var entityId = payload.Length >= 4
-            ? (payload[0] << 24) | (payload[1] << 16) | (payload[2] << 8) | payload[3]
-            : -1;
-        var trailer = payload.Length >= 5 ? payload[4] : (byte)0;
+        if (sequence is null || entityId != (uint)connection.PlayerEntity.Id)
+            return true;
 
-        Console.WriteLine($"[AnimationSequenceCompleted] Received (ordinal 271) from the client. "
-            + $"EntityId={entityId} trailer=0x{trailer:x2} (sequence index {trailer >> 3}) "
-            + $"readOk={readOk} payload: {hex}");
+        FtueScript.Run(connection, sequence.Actions);
+        JobChallengeProgress.Watched(connection, sequence.Name);
 
         return true;
     }

@@ -1,5 +1,7 @@
 using System.Globalization;
 using System.Linq;
+using SkySaga.Game.Database;
+using SkySaga.Game.Managers.Player;
 
 namespace SkySaga.Game;
 
@@ -11,6 +13,15 @@ public class ChatCommands(IWorldManager worldManager, PlayerConnectionManager pl
     private const float FallbackDistance = 4f;
     private const int ChunkSize = 32;
     private const int MaxSpawnCount = 20;
+
+    private static readonly ClientEquippedItemComponent.Slot[] ArmourSlots =
+    [
+        ClientEquippedItemComponent.Slot.Head,
+        ClientEquippedItemComponent.Slot.Torso,
+        ClientEquippedItemComponent.Slot.Legs,
+        ClientEquippedItemComponent.Slot.Arms,
+    ];
+
     private const float DefaultMentalStateRadius = 8f;
 
     public string Execute(PlayerConnection connection, string text)
@@ -27,7 +38,15 @@ public class ChatCommands(IWorldManager worldManager, PlayerConnectionManager pl
             "kill" => Kill(connection),
             "tp" => Teleport(connection, args),
             "give" => Give(connection, args),
+            "wearout" => WearOut(connection, args),
+            "wear" => Wear(connection, args),
             "spawn" => Spawn(connection, args),
+            "spawner" => Spawner(args),
+            "ftue" => Ftue(connection, args),
+            "visit" => Visit(connection, args),
+            "where" => Where(connection),
+            "adventure" => Adventure(connection, args),
+            "quest" => Quest(connection, args),
             "time" => Time(args),
             "xp" => Experience(connection, args),
             "recipe" => LearnRecipe(connection, args),
@@ -41,7 +60,7 @@ public class ChatCommands(IWorldManager worldManager, PlayerConnectionManager pl
     }
 
     private static string Help()
-        => "Commands: !heal, !kill, !tp <x> <y> <z>, !give <item> [count] [material], !spawn <creature> [count], !time [hh[:mm] | freeze | run], !xp <amount>, !recipe <name | all>, !mental <state> [radius], !charge <points>, !perk <entity action | clear>, !tree [type] [seed], !crack <health>";
+        => "Commands: !heal, !kill, !tp <x> <y> <z> [yaw], !give <item> [count] [material], !wear <armour set>, !wearout <percent left>, !spawn <creature> [count], !spawner <name> <spawn | despawn>, !ftue [done], !visit <player | home | hub>, !where, !adventure <name>, !quest <challenge>, !time [hh[:mm] | freeze | run], !xp <amount>, !recipe <name | all>, !mental <state> [radius], !charge <points>, !perk <entity action | clear>, !tree [type] [seed], !crack <health>";
 
     private static string LearnRecipe(PlayerConnection connection, string[] args)
     {
@@ -87,6 +106,48 @@ public class ChatCommands(IWorldManager worldManager, PlayerConnectionManager pl
         }
 
         return $"{CharacterStateComponent.MentalStates[state]} set on {changed} creatures.";
+    }
+
+    private string Crack(PlayerConnection connection, string[] args)
+    {
+        if (args.Length < 2 || !int.TryParse(args[1], out var health))
+            return "Usage: !crack <health>";
+
+        var target = LookTarget(connection);
+        var voxel = new Vector3Int((int)MathF.Floor(target.X), (int)MathF.Floor(target.Y) - 1, (int)MathF.Floor(target.Z));
+
+        if (!IsSolid(voxel) || !VoxelTable.TryGet(RunActionListReceived.GetWorldVoxel(connection, voxel), out var stats))
+            return "Look at a block";
+
+        if (health < 1 || health >= stats.Durability)
+            return $"Health must be 1..{stats.Durability - 1}";
+
+        if (UpdateVoxelDamage.For(worldManager.Definition, voxel, health, 0) is not { } packet)
+            return "This map size has no client id";
+
+        worldManager.VoxelDamage[voxel] = stats.Durability - health;
+        worldManager.VoxelRegeneration.TryRemove(voxel, out _);
+        playerConnectionManager.BroadcastToAll(packet);
+
+        return $"{voxel}: health {health}/{stats.Durability}, id 0x{packet.VoxelId:X8}";
+    }
+
+    private string Tree(PlayerConnection connection, string[] args)
+    {
+        var type = args.Length > 1 ? args[1] : "ForestTree";
+        var seed = args.Length > 2 && int.TryParse(args[2], out var parsed) ? parsed : Random.Shared.Next();
+        var target = LookTarget(connection);
+        var root = new Vector3Int((int)MathF.Floor(target.X), (int)MathF.Floor(target.Y), (int)MathF.Floor(target.Z));
+
+        if (!TreeTable.TryGet(type, out _))
+            return $"Unknown tree type {type}. Types: {string.Join(", ", TreeTable.Names)}.";
+
+        if (worldManager.SpawnTree(type, root, seed, fromMap: false) is not { } tree)
+            return $"No room for {type} at {root}.";
+
+        Broadcast(tree);
+
+        return $"Grew {type} at {root} (seed {seed}).";
     }
 
     private static string Perk(PlayerConnection connection, string[] args)
@@ -197,11 +258,13 @@ public class ChatCommands(IWorldManager worldManager, PlayerConnectionManager pl
             || !float.TryParse(args[1], CultureInfo.InvariantCulture, out var x)
             || !float.TryParse(args[2], CultureInfo.InvariantCulture, out var y)
             || !float.TryParse(args[3], CultureInfo.InvariantCulture, out var z))
-            return "Usage: !tp <x> <y> <z>";
+            return "Usage: !tp <x> <y> <z> [yaw]";
 
         var position = new Vector3(x, y, z);
 
-        connection.Teleport(position, connection.LookYaw);
+        var yaw = args.Length > 4 && float.TryParse(args[4], CultureInfo.InvariantCulture, out var degrees) ? degrees : connection.LookYaw;
+
+        connection.Teleport(position, yaw);
 
         return $"Teleported to {position}.";
     }
@@ -222,6 +285,52 @@ public class ChatCommands(IWorldManager worldManager, PlayerConnectionManager pl
             return "The inventory is full.";
 
         return $"Gave {count} x {args[1]}{(args.Length > 3 ? $" ({args[3]})" : "")}.";
+    }
+
+    private static string Wear(PlayerConnection connection, string[] args)
+    {
+        if (args.Length < 2 || !connection.PlayerEntity.TryGetComponent<ClientInventoryComponent>(out var inventory))
+            return "Usage: !wear <armour set, for example Armour_Forest_Royalist_Heavy_1>";
+
+        var worn = 0;
+
+        foreach (var slot in ArmourSlots)
+        {
+            var name = $"{args[1]}_{slot}";
+            var before = inventory.InventoryEntityList;
+
+            if (ItemTable.IndexOf(name) == 0 || !InventoryItems.Give(connection, Util.ComputeCrc32(name), 1))
+                continue;
+
+            List<int> list = [.. inventory.InventoryEntityList];
+            var given = Enumerable.Range(0, list.Count).First(position => list[position] != before[position]);
+            (list[given], list[(int)slot]) = (list[(int)slot], list[given]);
+            inventory.InventoryEntityList = list;
+            worn++;
+        }
+
+        connection.PlayerInitializer.EquipArmour(connection.PlayerEntity);
+
+        return worn == 0 ? $"No armour set {args[1]}, or the inventory is full." : $"Wearing {worn} pieces of {args[1]}.";
+    }
+
+    private static string WearOut(PlayerConnection connection, string[] args)
+    {
+        if (args.Length < 2 || !int.TryParse(args[1], out var percent) || !connection.PlayerEntity.TryGetComponent<ClientInventoryComponent>(out var inventory))
+            return "Usage: !wearout <percent of durability left on every item>";
+
+        var worn = 0;
+
+        foreach (var id in inventory.InventoryEntityList)
+        {
+            if (!connection.WorldManager.EntityManager.TryGetEntity(id, out var item) || !item.TryGetComponent<ClientDurabilityComponent>(out var durability))
+                continue;
+
+            durability.Durability = (uint)(durability.DurabilityMax * Math.Clamp(percent, 0, 100) / 100L);
+            worn++;
+        }
+
+        return $"{worn} items are at {percent}%.";
     }
 
     private string Spawn(PlayerConnection connection, string[] args)
@@ -246,47 +355,78 @@ public class ChatCommands(IWorldManager worldManager, PlayerConnectionManager pl
         return $"Spawned {count} x {args[1]} at {position} (yaw {connection.LookYaw:0}, pitch {connection.LookPitch:0}).";
     }
 
-    private string Tree(PlayerConnection connection, string[] args)
+    private static string Adventure(PlayerConnection connection, string[] args)
     {
-        var type = args.Length > 1 ? args[1] : "ForestTree";
-        var seed = args.Length > 2 && int.TryParse(args[2], out var parsed) ? parsed : Random.Shared.Next();
-        var target = LookTarget(connection);
-        var root = new Vector3Int((int)MathF.Floor(target.X), (int)MathF.Floor(target.Y), (int)MathF.Floor(target.Z));
+        if (connection.CharacterId is not { } characterId || args.Length < 2)
+            return "Usage: !adventure <name>";
 
-        if (!TreeTable.TryGet(type, out _))
-            return $"Unknown tree type {type}. Types: {string.Join(", ", TreeTable.Names)}.";
+        if (AdventureRotation.Find(args[1]) is not { } spec)
+            return $"Unknown adventure {args[1]}.";
 
-        if (worldManager.SpawnTree(type, root, seed, fromMap: false) is not { } tree)
-            return $"No room for {type} at {root}.";
-
-        Broadcast(tree);
-
-        return $"Grew {type} at {root} (seed {seed}).";
+        WorldTravel.Request(connection, characterId, "!adventure", owner => WorldStore.Instance(SkySaga.Data.Entities.WorldKind.Adventure, owner, spec));
+        return $"Travelling to {args[1]}.";
     }
 
-    private string Crack(PlayerConnection connection, string[] args)
+    private static string Where(PlayerConnection connection)
+        => connection.PlayerEntity.TryGetComponent<SmoothedTransformComponent>(out var transform)
+            ? string.Create(CultureInfo.InvariantCulture, $"{connection.WorldManager.Info.Kind} {transform.Position.X:0.00} {transform.Position.Y:0.00} {transform.Position.Z:0.00} yaw {transform.YawDegrees:0}")
+            : "Unknown position.";
+
+    private static string Visit(PlayerConnection connection, string[] args)
     {
-        if (args.Length < 2 || !int.TryParse(args[1], out var health))
-            return "Usage: !crack <health>";
+        if (connection.CharacterId is not { } characterId || args.Length < 2)
+            return "Usage: !visit <player | home | hub>";
 
-        var target = LookTarget(connection);
-        var voxel = new Vector3Int((int)MathF.Floor(target.X), (int)MathF.Floor(target.Y) - 1, (int)MathF.Floor(target.Z));
+        WorldInfo? destination = args[1].ToLowerInvariant() switch
+        {
+            "home" => WorldStore.HomeIsland(characterId),
+            "hub" => WorldStore.Hub(),
+            _ => connection.Server.Worlds.Loaded.FirstOrDefault(world => world.Connections.GetAllConnections()
+                .Any(other => string.Equals(other.CharacterName, args[1], StringComparison.OrdinalIgnoreCase)))?.Info
+        };
 
-        if (!IsSolid(voxel) || !VoxelTable.TryGet(RunActionListReceived.GetWorldVoxel(connection, voxel), out var stats))
-            return "Look at a block";
+        if (destination is null)
+            return $"{args[1]} is not online.";
 
-        if (health < 1 || health >= stats.Durability)
-            return $"Health must be 1..{stats.Durability - 1}";
+        if (!destination.CanVisit(characterId))
+            return $"{args[1]} is in a world you may not visit.";
 
-        if (UpdateVoxelDamage.For(worldManager.Definition, voxel, health, 0) is not { } packet)
-            return "This map size has no client id";
-
-        worldManager.VoxelDamage[voxel] = stats.Durability - health;
-        worldManager.VoxelRegeneration.TryRemove(voxel, out _);
-        playerConnectionManager.BroadcastToAll(packet);
-
-        return $"{voxel}: health {health}/{stats.Durability}, id 0x{packet.VoxelId:X8}";
+        WorldTravel.Request(connection, characterId, "!visit", _ => destination);
+        return $"Travelling to {destination.Kind}.";
     }
+
+    private static string Ftue(PlayerConnection connection, string[] args)
+    {
+        if (connection.CharacterId is not { } characterId)
+            return "No character.";
+
+        if (args is [_, var action] && action.Equals("done", StringComparison.OrdinalIgnoreCase))
+        {
+            WorldStore.CompleteFtue(characterId);
+            WorldTravel.Request(connection, characterId, "!ftue done", owner => WorldStore.Instance(SkySaga.Data.Entities.WorldKind.CharacterCreation, owner));
+            return "FTUE marked as completed. Travelling to character creation.";
+        }
+
+        JobChallenges.RestartOldCity(connection);
+        WorldTravel.Request(connection, characterId, "!ftue", owner => WorldStore.Instance(SkySaga.Data.Entities.WorldKind.Ftue, owner));
+
+        return "FTUE quests reset. Travelling to a new FTUE world.";
+    }
+
+    private static string Quest(PlayerConnection connection, string[] args)
+    {
+        if (args.Length < 2 || !JobChallengeTable.TryGet(args[1], out var challenge))
+            return "Usage: !quest <challenge name>";
+
+        JobChallengeProgress.Finish(connection, challenge);
+
+        return $"Completed {challenge.Name}.";
+    }
+
+    private string Spawner(string[] args)
+        => args is [_, var name, var action] && action.ToLowerInvariant() is "spawn" or "despawn"
+            ? worldManager.TriggerEntitySpawner(name, action.Equals("spawn", StringComparison.OrdinalIgnoreCase))
+            : "Usage: !spawner <name> <spawn | despawn>";
 
     private Vector3 LookTarget(PlayerConnection connection)
     {
