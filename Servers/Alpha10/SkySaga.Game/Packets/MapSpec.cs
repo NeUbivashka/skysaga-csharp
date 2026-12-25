@@ -166,6 +166,19 @@ public class MapSpec
         [(4, 4, 5)] = 3,    [(2, 2, 2)] = 30,
     };
 
+    public static bool TryGetMapSize(uint wireIndex, out Vector3Int size)
+    {
+        foreach (var ((x, y, z), index) in MapSizeWireIndex)
+            if (index == wireIndex)
+            {
+                size = new Vector3Int(x, y, z);
+                return true;
+            }
+
+        size = default;
+        return false;
+    }
+
     public static bool TryGetMapSizeWireIndex(int x, int y, int z, out uint index)
         => MapSizeWireIndex.TryGetValue((x, y, z), out index);
 

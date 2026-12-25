@@ -45,7 +45,7 @@ public sealed class WorldManager : IWorldManager, IDisposable
     private const byte HexapusVoxel = 133;
     private const float SoftLandingScale = 0.5f;
     private const float GroundProbe = 0.1f;
-    private const byte WaterVoxel = 50;
+    public const byte WaterVoxel = 50;
 
     private int? _seaLevel;
     private Entity? _sea;
@@ -53,6 +53,7 @@ public sealed class WorldManager : IWorldManager, IDisposable
     private readonly List<WorldMapEntityData> _mapTrees = [];
 
     private readonly Dictionary<int, List<Vector3Int>> _treeBlocks = [];
+    private readonly List<(Vector3Int Block, string Metal)> _mapVeins = [];
     private readonly Dictionary<Vector3Int, string> _treeLoot = [];
     private readonly List<MapArea> _areas = [];
     private readonly HashSet<string> _enteredAreas = [];
@@ -879,6 +880,11 @@ public sealed class WorldManager : IWorldManager, IDisposable
             WorldStore.EnsureOreVeins(Info.Id);
 
         RestoreOreVeins();
+
+        foreach (var (block, metal) in _mapVeins)
+            if (MapSettings.PaletteVoxel(Definition.Spec, metal) is { } voxel && BlockCrcMapping.GetMaterial(voxel) is { } material)
+                SpawnOreVein(new Data.Entities.OreVein { X = block.X, Y = block.Y, Z = block.Z, Kind = Data.Entities.OreVeinKind.Metal, Material = material });
+
         Console.WriteLine($"[WorldManager] Loaded {_oreVeins.Count} ore veins.");
     }
 
@@ -1001,10 +1007,11 @@ public sealed class WorldManager : IWorldManager, IDisposable
 
     public bool IsUnderwater(Vector3 position)
     {
-        if (_seaLevel is { } level && position.Y < level)
-            return true;
-
         var voxel = new Vector3Int((int)MathF.Floor(position.X), (int)MathF.Floor(position.Y), (int)MathF.Floor(position.Z));
+        var size = Definition.MapSizeChunks;
+
+        if (voxel.X < 0 || voxel.Z < 0 || voxel.X >= size.X * ChunkSize || voxel.Z >= size.Z * ChunkSize)
+            return position.Y < _seaLevel;
 
         return ChunkManager.GetVoxel(voxel) == WaterVoxel;
     }
@@ -1200,6 +1207,12 @@ public sealed class WorldManager : IWorldManager, IDisposable
             if (string.Equals(spec.Name, "SeaLevel", StringComparison.OrdinalIgnoreCase))
             {
                 SpawnSea(spec.SeaLevel ?? 0, spec.SeaFloorLevel ?? 0);
+                continue;
+            }
+
+            if (spec.Name == TerrainGenerator.OreEntity && spec.SparseParts is null && spec.Materials is [var metal])
+            {
+                _mapVeins.Add((new Vector3Int(spec.X, spec.Y, spec.Z), metal));
                 continue;
             }
 
@@ -1765,6 +1778,7 @@ public sealed class WorldManager : IWorldManager, IDisposable
         _playerStart = null;
         _spawners.Clear();
         _mapTrees.Clear();
+        _mapVeins.Clear();
         _treeBlocks.Clear();
         _treeLoot.Clear();
         _areas.Clear();

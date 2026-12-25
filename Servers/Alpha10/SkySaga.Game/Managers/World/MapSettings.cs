@@ -94,6 +94,14 @@ public static class MapSettings
         return spec;
     }
 
+    public static string DifficultyOf(MapSpec spec) => Difficulties[Math.Min(spec.Searchable[DifficultySlot], 2)];
+
+    public static string TerrainGeneratorOf(MapSpec spec)
+        => NamesByIndex.Value.GetValueOrDefault(("TerrainGenerators", spec.Searchable[12])) ?? "";
+
+    public static byte? PaletteVoxel(MapSpec spec, string slot)
+        => Names.Value.TryGetValue(($"Palette{spec.Palette}", slot), out var voxel) ? (byte)voxel : null;
+
     public static string BiomeOf(MapSpec spec)
         => NamesByIndex.Value.GetValueOrDefault(("Biomes", spec.Searchable[BiomeSlot])) ?? "";
 

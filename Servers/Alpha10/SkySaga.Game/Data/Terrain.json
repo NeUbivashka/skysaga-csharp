@@ -1,0 +1,3176 @@
+{
+ "NoiseModules": {
+  "BedrockNoise": {
+   "ModuleType": "NoiseGenerator",
+   "NoiseGenerator": {
+    "Frequency": 0.015,
+    "Method": "Perlin",
+    "Octaves": 4
+   }
+  },
+  "BedrockNoiseRemap": {
+   "ModuleType": "Remap",
+   "Remap": {
+    "Max": 1.0,
+    "Min": -1.0,
+    "Module": "BedrockNoise"
+   }
+  },
+  "BlendFalloffNoise": {
+   "ModuleType": "NoiseGenerator",
+   "NoiseGenerator": {
+    "Frequency": 0.03,
+    "Method": "Perlin",
+    "Octaves": 4
+   }
+  },
+  "BlendFalloffNoiseRemap": {
+   "ModuleType": "Remap",
+   "Remap": {
+    "Max": 0.2,
+    "Min": 0.0,
+    "Module": "BlendFalloffNoise"
+   }
+  },
+  "CroppingNoise": {
+   "ModuleType": "NoiseGenerator",
+   "NoiseGenerator": {
+    "Frequency": 0.05,
+    "Method": "Perlin",
+    "Octaves": 4
+   }
+  },
+  "CroppingNoiseRemap": {
+   "ModuleType": "Remap",
+   "Remap": {
+    "Max": 1.0,
+    "Min": -1.0,
+    "Module": "CroppingNoise"
+   }
+  },
+  "DunesHeightNoise": {
+   "ModuleType": "NoiseGenerator",
+   "NoiseGenerator": {
+    "Frequency": 0.02,
+    "Method": "Perlin",
+    "Octaves": 1
+   }
+  },
+  "FloatingIslandShapeNoise": {
+   "ModuleType": "NoiseGenerator",
+   "NoiseGenerator": {
+    "Frequency": 0.03,
+    "Method": "Perlin",
+    "Octaves": 4
+   }
+  },
+  "HillsHeightNoise": {
+   "ModuleType": "NoiseGenerator",
+   "NoiseGenerator": {
+    "Frequency": 0.01,
+    "Method": "Perlin",
+    "Octaves": 4
+   }
+  },
+  "Island3DNoise": {
+   "ModuleType": "NoiseGenerator",
+   "NoiseGenerator": {
+    "Frequency": 0.015,
+    "Method": "Perlin",
+    "Octaves": 4
+   }
+  },
+  "IslandElevationNoise": {
+   "ModuleType": "NoiseGenerator",
+   "NoiseGenerator": {
+    "Frequency": 0.015,
+    "Method": "Perlin",
+    "Octaves": 4
+   }
+  },
+  "IslandElevationNoiseRemap": {
+   "ModuleType": "Remap",
+   "Remap": {
+    "Max": 1.5,
+    "Min": 0.5,
+    "Module": "IslandElevationNoise"
+   }
+  },
+  "IslandShapeNoise": {
+   "ModuleType": "NoiseGenerator",
+   "NoiseGenerator": {
+    "Frequency": 0.02,
+    "Method": "Perlin",
+    "Octaves": 4
+   }
+  },
+  "MesaBlendFalloffNoiseRemap": {
+   "ModuleType": "Remap",
+   "Remap": {
+    "Max": 0.005,
+    "Min": 0.0001,
+    "Module": "BlendFalloffNoise"
+   }
+  },
+  "MesasHeightNoise": {
+   "ModuleType": "NoiseGenerator",
+   "NoiseGenerator": {
+    "Frequency": 0.005,
+    "Method": "Perlin",
+    "Octaves": 4
+   }
+  },
+  "MountainAreaNoise": {
+   "ModuleType": "NoiseGenerator",
+   "NoiseGenerator": {
+    "Frequency": 0.01,
+    "Method": "Perlin",
+    "Octaves": 4
+   }
+  },
+  "MountainousPeaksHeightNoise": {
+   "ModuleType": "NoiseGenerator",
+   "NoiseGenerator": {
+    "Frequency": 0.02,
+    "Method": "Perlin",
+    "Octaves": 4
+   }
+  },
+  "MountainRangesHeightNoise": {
+   "ModuleType": "NoiseGenerator",
+   "NoiseGenerator": {
+    "Frequency": 0.02,
+    "Method": "Perlin",
+    "Octaves": 4
+   }
+  },
+  "PlainsHeightNoise": {
+   "ModuleType": "NoiseGenerator",
+   "NoiseGenerator": {
+    "Frequency": 0.01,
+    "Method": "Perlin",
+    "Octaves": 4
+   }
+  },
+  "PlateauBlendFalloffNoiseRemap": {
+   "ModuleType": "Remap",
+   "Remap": {
+    "Max": 0.0002,
+    "Min": 0.0001,
+    "Module": "BlendFalloffNoise"
+   }
+  },
+  "PlateausHeightNoise": {
+   "ModuleType": "NoiseGenerator",
+   "NoiseGenerator": {
+    "Frequency": 0.005,
+    "Method": "Perlin",
+    "Octaves": 4
+   }
+  },
+  "RuinNoise": {
+   "ModuleType": "NoiseGenerator",
+   "NoiseGenerator": {
+    "Frequency": 0.05,
+    "Method": "Perlin",
+    "Octaves": 1
+   }
+  },
+  "RuinNoiseRemap": {
+   "ModuleType": "Remap",
+   "Remap": {
+    "Max": 1.0,
+    "Min": 0.0,
+    "Module": "RuinNoise"
+   }
+  },
+  "SpawnSelectionNoise": {
+   "ModuleType": "NoiseGenerator",
+   "NoiseGenerator": {
+    "Frequency": 0.02,
+    "Method": "Perlin",
+    "Octaves": 4
+   }
+  },
+  "SpawnSelectionNoiseRemap": {
+   "ModuleType": "Remap",
+   "Remap": {
+    "Max": 1.0,
+    "Min": -1.0,
+    "Module": "SpawnSelectionNoise"
+   }
+  },
+  "StrataNoise": {
+   "ModuleType": "NoiseGenerator",
+   "NoiseGenerator": {
+    "Frequency": 0.015,
+    "Method": "Perlin",
+    "Octaves": 4
+   }
+  },
+  "StrataNoiseRemap": {
+   "ModuleType": "Remap",
+   "Remap": {
+    "Max": 1.0,
+    "Min": -1.0,
+    "Module": "StrataNoise"
+   }
+  },
+  "TopographySelectionNoise": {
+   "ModuleType": "NoiseGenerator",
+   "NoiseGenerator": {
+    "Frequency": 0.006,
+    "Method": "Perlin",
+    "Octaves": 1
+   }
+  },
+  "TopographySelectionNoiseRemap": {
+   "ModuleType": "Remap",
+   "Remap": {
+    "Max": 1.0,
+    "Min": 0.0,
+    "Module": "TopographySelectionNoise"
+   }
+  },
+  "TopographySelectionNoiseRemap_Sub": {
+   "ModuleType": "Remap",
+   "Remap": {
+    "Max": 1.0,
+    "Min": 0.0,
+    "Module": "TopographySelectionNoise"
+   }
+  },
+  "TopographySelectionNoise_Sub": {
+   "ModuleType": "NoiseGenerator",
+   "NoiseGenerator": {
+    "Frequency": 0.1,
+    "Method": "Perlin",
+    "Octaves": 1
+   }
+  },
+  "ToppingVoxelDepthNoise": {
+   "ModuleType": "NoiseGenerator",
+   "NoiseGenerator": {
+    "Frequency": 0.05,
+    "Method": "Perlin",
+    "Octaves": 4
+   }
+  },
+  "ToppingVoxelDepthNoiseRemap": {
+   "ModuleType": "Remap",
+   "Remap": {
+    "Max": 1.0,
+    "Min": -1.0,
+    "Module": "ToppingVoxelDepthNoise"
+   }
+  },
+  "ToppingVoxelSelectionNoise": {
+   "ModuleType": "NoiseGenerator",
+   "NoiseGenerator": {
+    "Frequency": 0.08,
+    "Method": "Perlin",
+    "Octaves": 4
+   }
+  },
+  "ToppingVoxelSelectionNoiseRemap": {
+   "ModuleType": "Remap",
+   "Remap": {
+    "Max": 1.0,
+    "Min": 0.0,
+    "Module": "ToppingVoxelSelectionNoise"
+   }
+  }
+ },
+ "IslandGenerators": {
+  "PeakIsland": {
+   "ElevationNoise": "IslandElevationNoiseRemap",
+   "ShapeModule": "IslandShapeNoise"
+  },
+  "StandardIsland": {
+   "ElevationNoise": "IslandElevationNoiseRemap",
+   "ShapeModule": "IslandShapeNoise"
+  }
+ },
+ "TerrainBases": {
+  "Demo_Island": {
+   "BaseHeight": 40,
+   "BedrockHeight": 3,
+   "BedrockHeightNoise": "BedrockNoiseRemap",
+   "BedrockNoiseScale": 2.0,
+   "MinWalkableYPosition": -10,
+   "OverrideBiomeSeaLevel": true,
+   "SeaLevel": 10,
+   "TerrainType": "Surface",
+   "TerrainYOffset": 0
+  },
+  "Island_FTUE": {
+   "BaseHeight": 40,
+   "BedrockHeight": 3,
+   "BedrockHeightNoise": "BedrockNoiseRemap",
+   "BedrockNoiseScale": 2.0,
+   "MinWalkableYPosition": -10,
+   "OverrideBiomeSeaLevel": true,
+   "SeaLevel": 5,
+   "TerrainType": "Surface",
+   "TerrainYOffset": 0
+  },
+  "Island_NoSea": {
+   "BaseHeight": 40,
+   "BedrockHeight": 3,
+   "BedrockHeightNoise": "BedrockNoiseRemap",
+   "BedrockNoiseScale": 2.0,
+   "MinWalkableYPosition": -10,
+   "OverrideBiomeSeaLevel": true,
+   "SeaLevel": 0,
+   "TerrainType": "Surface",
+   "TerrainYOffset": 0
+  },
+  "Island_Subterranean": {
+   "BaseHeight": 40,
+   "BedrockHeight": 3,
+   "BedrockHeightNoise": "BedrockNoiseRemap",
+   "BedrockNoiseScale": 2.0,
+   "MinWalkableYPosition": -10,
+   "OverrideBiomeSeaLevel": true,
+   "SeaLevel": 5,
+   "TerrainType": "Subterranean",
+   "TerrainYOffset": 0
+  },
+  "StandardIsland": {
+   "BaseHeight": 40,
+   "BedrockHeight": 3,
+   "BedrockHeightNoise": "BedrockNoiseRemap",
+   "BedrockNoiseScale": 2.0,
+   "MinWalkableYPosition": -10,
+   "OverrideBiomeSeaLevel": false,
+   "TerrainType": "Surface",
+   "TerrainYOffset": 0
+  },
+  "StandardPeak": {
+   "BaseHeight": 0,
+   "BedrockHeight": 10,
+   "BedrockHeightNoise": "BedrockNoiseRemap",
+   "BedrockNoiseScale": 1.0,
+   "MinWalkableYPosition": -10,
+   "OverrideBiomeSeaLevel": true,
+   "SeaLevel": 0,
+   "TerrainType": "Peak",
+   "TerrainYOffset": 0
+  }
+ },
+ "Topographies": {
+  "FTUE_Island_Plains_Woodland": {
+   "BlendFalloffNoise": "BlendFalloffNoiseRemap",
+   "HeightMap": {
+    "ApplyBlur": false,
+    "ApplyVoronoiBrush": false,
+    "ClampHeight": false,
+    "NoiseModule": "PlainsHeightNoise",
+    "Remap": {
+     "Max": 10.0,
+     "Min": 1.0
+    },
+    "RemapHeight": true
+   },
+   "SpawnPointPlacers": {
+    "SpawnPointPlacers": [
+     {
+      "RequiredVoxelType": {
+       "Invert": false,
+       "Values": [
+        {
+         "GenericVoxelType": "ExposedTopLayer"
+        }
+       ]
+      },
+      "SelectionNoise": {
+       "Noise": "SpawnSelectionNoiseRemap",
+       "Threshold": 0.0
+      },
+      "Separation": 2,
+      "Type": "TreeClumped",
+      "UseLimitY": false,
+      "UseSelectionNoise": true
+     },
+     {
+      "RequiredVoxelType": {
+       "Invert": false,
+       "Values": [
+        {
+         "GenericVoxelType": "ExposedTopLayer"
+        }
+       ]
+      },
+      "Separation": 10,
+      "Type": "Vegetation",
+      "UseLimitY": false,
+      "UseSelectionNoise": false
+     },
+     {
+      "RequiredVoxelType": {
+       "Invert": false,
+       "Values": [
+        {
+         "GenericVoxelType": "ExposedTopLayer"
+        }
+       ]
+      },
+      "Separation": 20,
+      "Type": "TreeSpread",
+      "UseLimitY": false,
+      "UseSelectionNoise": false
+     }
+    ]
+   }
+  },
+  "Island_Dunes": {
+   "BlendFalloffNoise": "BlendFalloffNoiseRemap",
+   "HeightMap": {
+    "ApplyBlur": false,
+    "ApplyVoronoiBrush": false,
+    "ClampHeight": false,
+    "NoiseModule": "DunesHeightNoise",
+    "Remap": {
+     "Max": 15.0,
+     "Min": 0.0
+    },
+    "RemapHeight": true
+   },
+   "SpawnPointPlacers": {
+    "SpawnPointPlacers": [
+     {
+      "RequiredVoxelType": {
+       "Invert": false,
+       "Values": [
+        {
+         "GenericVoxelType": "ExposedTopLayer"
+        }
+       ]
+      },
+      "Separation": 20,
+      "Type": "TreeSpread",
+      "UseLimitY": false,
+      "UseSelectionNoise": false
+     },
+     {
+      "RequiredVoxelType": {
+       "Invert": false,
+       "Values": [
+        {
+         "GenericVoxelType": "ExposedTopLayer"
+        }
+       ]
+      },
+      "SelectionNoise": {
+       "Noise": "SpawnSelectionNoiseRemap",
+       "Threshold": 0.2
+      },
+      "Separation": 5,
+      "Type": "Vegetation",
+      "UseLimitY": false,
+      "UseSelectionNoise": true
+     },
+     {
+      "RequiredVoxelType": {
+       "Invert": false,
+       "Values": [
+        {
+         "GenericVoxelType": "ExposedTopLayer"
+        }
+       ]
+      },
+      "Separation": 30,
+      "Type": "TerrainRock",
+      "UseLimitY": false,
+      "UseSelectionNoise": false
+     }
+    ]
+   }
+  },
+  "Island_Hills": {
+   "BlendFalloffNoise": "BlendFalloffNoiseRemap",
+   "HeightMap": {
+    "ApplyBlur": false,
+    "ApplyVoronoiBrush": false,
+    "ClampHeight": false,
+    "NoiseModule": "HillsHeightNoise",
+    "Remap": {
+     "Max": 30.0,
+     "Min": 5.0
+    },
+    "RemapHeight": true
+   },
+   "SpawnPointPlacers": {
+    "SpawnPointPlacers": [
+     {
+      "RequiredVoxelType": {
+       "Invert": false,
+       "Values": [
+        {
+         "GenericVoxelType": "ExposedTopLayer"
+        }
+       ]
+      },
+      "Separation": 20,
+      "Type": "TreeSpread",
+      "UseLimitY": false,
+      "UseSelectionNoise": false
+     },
+     {
+      "RequiredVoxelType": {
+       "Invert": false,
+       "Values": [
+        {
+         "GenericVoxelType": "ExposedTopLayer"
+        }
+       ]
+      },
+      "Separation": 10,
+      "Type": "Vegetation",
+      "UseLimitY": false,
+      "UseSelectionNoise": false
+     }
+    ]
+   }
+  },
+  "Island_Mesas": {
+   "BlendFalloffNoise": "MesaBlendFalloffNoiseRemap",
+   "HeightMap": {
+    "ApplyBlur": false,
+    "ApplyVoronoiBrush": false,
+    "ClampHeight": false,
+    "NoiseModule": "MesasHeightNoise",
+    "Remap": {
+     "Max": 40.0,
+     "Min": 30.0
+    },
+    "RemapHeight": true
+   },
+   "SpawnPointPlacers": {
+    "SpawnPointPlacers": [
+     {
+      "RequiredVoxelType": {
+       "Invert": false,
+       "Values": [
+        {
+         "GenericVoxelType": "ExposedTopLayer"
+        }
+       ]
+      },
+      "Separation": 20,
+      "Type": "TreeSpread",
+      "UseLimitY": false,
+      "UseSelectionNoise": false
+     },
+     {
+      "RequiredVoxelType": {
+       "Invert": false,
+       "Values": [
+        {
+         "GenericVoxelType": "ExposedTopLayer"
+        }
+       ]
+      },
+      "SelectionNoise": {
+       "Noise": "SpawnSelectionNoiseRemap",
+       "Threshold": 0.2
+      },
+      "Separation": 5,
+      "Type": "Vegetation",
+      "UseLimitY": false,
+      "UseSelectionNoise": true
+     },
+     {
+      "RequiredVoxelType": {
+       "Invert": false,
+       "Values": [
+        {
+         "GenericVoxelType": "ExposedTopLayer"
+        }
+       ]
+      },
+      "Separation": 30,
+      "Type": "TerrainRock",
+      "UseLimitY": false,
+      "UseSelectionNoise": false
+     }
+    ]
+   }
+  },
+  "Island_Mesas_Jungle": {
+   "BlendFalloffNoise": "MesaBlendFalloffNoiseRemap",
+   "HeightMap": {
+    "ApplyBlur": false,
+    "ApplyVoronoiBrush": false,
+    "ClampHeight": false,
+    "NoiseModule": "MesasHeightNoise",
+    "Remap": {
+     "Max": 40.0,
+     "Min": 30.0
+    },
+    "RemapHeight": true
+   },
+   "SpawnPointPlacers": {
+    "SpawnPointPlacers": [
+     {
+      "RequiredVoxelType": {
+       "Invert": false,
+       "Values": [
+        {
+         "GenericVoxelType": "ExposedTopLayer"
+        }
+       ]
+      },
+      "Separation": 5,
+      "Type": "TreeSpread",
+      "UseLimitY": false,
+      "UseSelectionNoise": false
+     },
+     {
+      "RequiredVoxelType": {
+       "Invert": false,
+       "Values": [
+        {
+         "GenericVoxelType": "ExposedTopLayer"
+        }
+       ]
+      },
+      "Separation": 5,
+      "Type": "Vegetation",
+      "UseLimitY": false,
+      "UseSelectionNoise": false
+     },
+     {
+      "RequiredVoxelType": {
+       "Invert": false,
+       "Values": [
+        {
+         "GenericVoxelType": "ExposedTopLayer"
+        }
+       ]
+      },
+      "Separation": 30,
+      "Type": "TerrainRock",
+      "UseLimitY": false,
+      "UseSelectionNoise": false
+     },
+     {
+      "RequiredVoxelType": {
+       "Invert": false,
+       "Values": [
+        {
+         "GenericVoxelType": "ExposedTopLayer"
+        }
+       ]
+      },
+      "SelectionNoise": {
+       "Noise": "SpawnSelectionNoiseRemap",
+       "Threshold": 0.0
+      },
+      "Separation": 5,
+      "Type": "TreeClumped",
+      "UseLimitY": false,
+      "UseSelectionNoise": true
+     }
+    ]
+   }
+  },
+  "Island_Mesas_Subterranean": {
+   "BlendFalloffNoise": "MesaBlendFalloffNoiseRemap",
+   "HeightMap": {
+    "ApplyBlur": false,
+    "ApplyVoronoiBrush": false,
+    "ClampHeight": false,
+    "NoiseModule": "MesasHeightNoise",
+    "Remap": {
+     "Max": 70.0,
+     "Min": 60.0
+    },
+    "RemapHeight": true
+   },
+   "SpawnPointPlacers": {
+    "SpawnPointPlacers": [
+     {
+      "RequiredVoxelType": {
+       "Invert": false,
+       "Values": [
+        {
+         "GenericVoxelType": "ExposedTopLayer"
+        }
+       ]
+      },
+      "Separation": 5,
+      "Type": "TreeSpread",
+      "UseLimitY": false,
+      "UseSelectionNoise": false
+     },
+     {
+      "RequiredVoxelType": {
+       "Invert": false,
+       "Values": [
+        {
+         "GenericVoxelType": "ExposedTopLayer"
+        }
+       ]
+      },
+      "Separation": 5,
+      "Type": "Vegetation",
+      "UseLimitY": false,
+      "UseSelectionNoise": false
+     },
+     {
+      "RequiredVoxelType": {
+       "Invert": false,
+       "Values": [
+        {
+         "GenericVoxelType": "ExposedTopLayer"
+        }
+       ]
+      },
+      "Separation": 30,
+      "Type": "TerrainRock",
+      "UseLimitY": false,
+      "UseSelectionNoise": false
+     },
+     {
+      "RequiredVoxelType": {
+       "Invert": false,
+       "Values": [
+        {
+         "GenericVoxelType": "ExposedTopLayer"
+        }
+       ]
+      },
+      "SelectionNoise": {
+       "Noise": "SpawnSelectionNoiseRemap",
+       "Threshold": 0.0
+      },
+      "Separation": 5,
+      "Type": "TreeClumped",
+      "UseLimitY": false,
+      "UseSelectionNoise": true
+     }
+    ]
+   }
+  },
+  "Island_MountainousPeaks": {
+   "BlendFalloffNoise": "BlendFalloffNoiseRemap",
+   "HeightMap": {
+    "ApplyBlur": false,
+    "ApplyVoronoiBrush": false,
+    "ClampHeight": false,
+    "NoiseModule": "MountainousPeaksHeightNoise",
+    "Remap": {
+     "Max": 80.0,
+     "Min": 20.0
+    },
+    "RemapHeight": true
+   },
+   "SpawnPointPlacers": {
+    "SpawnPointPlacers": [
+     {
+      "RequiredVoxelType": {
+       "Invert": false,
+       "Values": [
+        {
+         "GenericVoxelType": "ExposedTopLayer"
+        },
+        {
+         "GenericVoxelType": "HighAltitudeTopping"
+        }
+       ]
+      },
+      "Separation": 20,
+      "Type": "TreeSpread",
+      "UseLimitY": false,
+      "UseSelectionNoise": false
+     },
+     {
+      "RequiredVoxelType": {
+       "Invert": false,
+       "Values": [
+        {
+         "GenericVoxelType": "ExposedTopLayer"
+        },
+        {
+         "GenericVoxelType": "HighAltitudeTopping"
+        }
+       ]
+      },
+      "SelectionNoise": {
+       "Noise": "SpawnSelectionNoiseRemap",
+       "Threshold": 0.0
+      },
+      "Separation": 4,
+      "Type": "TreeClumped",
+      "UseLimitY": false,
+      "UseSelectionNoise": true
+     },
+     {
+      "RequiredVoxelType": {
+       "Invert": false,
+       "Values": [
+        {
+         "GenericVoxelType": "ExposedTopLayer"
+        }
+       ]
+      },
+      "Separation": 10,
+      "Type": "Vegetation",
+      "UseLimitY": false,
+      "UseSelectionNoise": false
+     },
+     {
+      "RequiredVoxelType": {
+       "Invert": false,
+       "Values": [
+        {
+         "GenericVoxelType": "ExposedTopLayer"
+        }
+       ]
+      },
+      "Separation": 5,
+      "Type": "TerrainRock",
+      "UseLimitY": false,
+      "UseSelectionNoise": false
+     }
+    ]
+   }
+  },
+  "Island_MountainRanges": {
+   "BlendFalloffNoise": "BlendFalloffNoiseRemap",
+   "HeightMap": {
+    "ApplyBlur": true,
+    "ApplyVoronoiBrush": true,
+    "ClampHeight": false,
+    "NoiseModule": "MountainRangesHeightNoise",
+    "Remap": {
+     "Max": 75.0,
+     "Min": 20.0
+    },
+    "RemapHeight": true
+   },
+   "SpawnPointPlacers": {
+    "SpawnPointPlacers": [
+     {
+      "RequiredVoxelType": {
+       "Invert": false,
+       "Values": [
+        {
+         "GenericVoxelType": "ExposedTopLayer"
+        }
+       ]
+      },
+      "Separation": 20,
+      "Type": "TreeSpread",
+      "UseLimitY": false,
+      "UseSelectionNoise": false
+     },
+     {
+      "RequiredVoxelType": {
+       "Invert": false,
+       "Values": [
+        {
+         "GenericVoxelType": "ExposedTopLayer"
+        },
+        {
+         "GenericVoxelType": "HighAltitudeTopping"
+        }
+       ]
+      },
+      "SelectionNoise": {
+       "Noise": "SpawnSelectionNoiseRemap",
+       "Threshold": 0.0
+      },
+      "Separation": 2,
+      "Type": "TreeClumped",
+      "UseLimitY": false,
+      "UseSelectionNoise": true
+     },
+     {
+      "RequiredVoxelType": {
+       "Invert": false,
+       "Values": [
+        {
+         "GenericVoxelType": "ExposedTopLayer"
+        },
+        {
+         "GenericVoxelType": "HighAltitudeTopping"
+        }
+       ]
+      },
+      "Separation": 10,
+      "Type": "Vegetation",
+      "UseLimitY": false,
+      "UseSelectionNoise": false
+     },
+     {
+      "RequiredVoxelType": {
+       "Invert": false,
+       "Values": [
+        {
+         "GenericVoxelType": "ExposedTopLayer"
+        }
+       ]
+      },
+      "Separation": 15,
+      "Type": "TerrainRock",
+      "UseLimitY": false,
+      "UseSelectionNoise": false
+     }
+    ]
+   }
+  },
+  "Island_Plains": {
+   "BlendFalloffNoise": "BlendFalloffNoiseRemap",
+   "HeightMap": {
+    "ApplyBlur": false,
+    "ApplyVoronoiBrush": false,
+    "ClampHeight": false,
+    "NoiseModule": "PlainsHeightNoise",
+    "Remap": {
+     "Max": 10.0,
+     "Min": 5.0
+    },
+    "RemapHeight": true
+   },
+   "SpawnPointPlacers": {
+    "SpawnPointPlacers": [
+     {
+      "RequiredVoxelType": {
+       "Invert": false,
+       "Values": [
+        {
+         "GenericVoxelType": "ExposedTopLayer"
+        }
+       ]
+      },
+      "Separation": 40,
+      "Type": "TreeSpread",
+      "UseLimitY": false,
+      "UseSelectionNoise": false
+     },
+     {
+      "RequiredVoxelType": {
+       "Invert": false,
+       "Values": [
+        {
+         "GenericVoxelType": "ExposedTopLayer"
+        }
+       ]
+      },
+      "Separation": 10,
+      "Type": "Vegetation",
+      "UseLimitY": false,
+      "UseSelectionNoise": false
+     }
+    ]
+   }
+  },
+  "Island_Plains_Jungle": {
+   "BlendFalloffNoise": "BlendFalloffNoiseRemap",
+   "HeightMap": {
+    "ApplyBlur": false,
+    "ApplyVoronoiBrush": false,
+    "ClampHeight": false,
+    "NoiseModule": "PlainsHeightNoise",
+    "Remap": {
+     "Max": 10.0,
+     "Min": 5.0
+    },
+    "RemapHeight": true
+   },
+   "SpawnPointPlacers": {
+    "SpawnPointPlacers": [
+     {
+      "RequiredVoxelType": {
+       "Invert": false,
+       "Values": [
+        {
+         "GenericVoxelType": "ExposedTopLayer"
+        }
+       ]
+      },
+      "Separation": 5,
+      "Type": "Vegetation",
+      "UseLimitY": false,
+      "UseSelectionNoise": false
+     },
+     {
+      "RequiredVoxelType": {
+       "Invert": false,
+       "Values": [
+        {
+         "GenericVoxelType": "ExposedTopLayer"
+        }
+       ]
+      },
+      "Separation": 7,
+      "Type": "TreeSpread",
+      "UseLimitY": false,
+      "UseSelectionNoise": false
+     },
+     {
+      "RequiredVoxelType": {
+       "Invert": false,
+       "Values": [
+        {
+         "GenericVoxelType": "ExposedTopLayer"
+        }
+       ]
+      },
+      "SelectionNoise": {
+       "Noise": "SpawnSelectionNoiseRemap",
+       "Threshold": 0.0
+      },
+      "Separation": 5,
+      "Type": "TreeClumped",
+      "UseLimitY": false,
+      "UseSelectionNoise": true
+     }
+    ]
+   }
+  },
+  "Island_Plains_Woodland": {
+   "BlendFalloffNoise": "BlendFalloffNoiseRemap",
+   "HeightMap": {
+    "ApplyBlur": false,
+    "ApplyVoronoiBrush": false,
+    "ClampHeight": false,
+    "NoiseModule": "PlainsHeightNoise",
+    "Remap": {
+     "Max": 10.0,
+     "Min": 5.0
+    },
+    "RemapHeight": true
+   },
+   "SpawnPointPlacers": {
+    "SpawnPointPlacers": [
+     {
+      "RequiredVoxelType": {
+       "Invert": false,
+       "Values": [
+        {
+         "GenericVoxelType": "ExposedTopLayer"
+        }
+       ]
+      },
+      "SelectionNoise": {
+       "Noise": "SpawnSelectionNoiseRemap",
+       "Threshold": 0.0
+      },
+      "Separation": 3,
+      "Type": "TreeClumped",
+      "UseLimitY": false,
+      "UseSelectionNoise": true
+     },
+     {
+      "RequiredVoxelType": {
+       "Invert": false,
+       "Values": [
+        {
+         "GenericVoxelType": "ExposedTopLayer"
+        }
+       ]
+      },
+      "Separation": 10,
+      "Type": "Vegetation",
+      "UseLimitY": false,
+      "UseSelectionNoise": false
+     },
+     {
+      "RequiredVoxelType": {
+       "Invert": false,
+       "Values": [
+        {
+         "GenericVoxelType": "ExposedTopLayer"
+        }
+       ]
+      },
+      "Separation": 20,
+      "Type": "TreeSpread",
+      "UseLimitY": false,
+      "UseSelectionNoise": false
+     }
+    ]
+   }
+  },
+  "Island_Plateaus": {
+   "BlendFalloffNoise": "PlateauBlendFalloffNoiseRemap",
+   "HeightMap": {
+    "ApplyBlur": false,
+    "ApplyVoronoiBrush": false,
+    "ClampHeight": false,
+    "NoiseModule": "PlateausHeightNoise",
+    "Remap": {
+     "Max": 55.0,
+     "Min": 45.0
+    },
+    "RemapHeight": true
+   },
+   "SpawnPointPlacers": {
+    "SpawnPointPlacers": [
+     {
+      "RequiredVoxelType": {
+       "Invert": false,
+       "Values": [
+        {
+         "GenericVoxelType": "ExposedTopLayer"
+        }
+       ]
+      },
+      "Separation": 5,
+      "Type": "Vegetation",
+      "UseLimitY": false,
+      "UseSelectionNoise": false
+     },
+     {
+      "RequiredVoxelType": {
+       "Invert": false,
+       "Values": [
+        {
+         "GenericVoxelType": "ExposedTopLayer"
+        }
+       ]
+      },
+      "SelectionNoise": {
+       "Noise": "SpawnSelectionNoiseRemap",
+       "Threshold": 0.5
+      },
+      "Separation": 7,
+      "Type": "TreeSpread",
+      "UseLimitY": false,
+      "UseSelectionNoise": true
+     },
+     {
+      "RequiredVoxelType": {
+       "Invert": false,
+       "Values": [
+        {
+         "GenericVoxelType": "ExposedTopLayer"
+        }
+       ]
+      },
+      "SelectionNoise": {
+       "Noise": "SpawnSelectionNoiseRemap",
+       "Threshold": 0.0
+      },
+      "Separation": 3,
+      "Type": "TreeClumped",
+      "UseLimitY": false,
+      "UseSelectionNoise": true
+     }
+    ]
+   }
+  },
+  "Island_Subterranean": {
+   "BlendFalloffNoise": "BlendFalloffNoiseRemap",
+   "HeightMap": {
+    "ApplyBlur": false,
+    "ApplyVoronoiBrush": false,
+    "ClampHeight": false,
+    "NoiseModule": "HillsHeightNoise",
+    "Remap": {
+     "Max": 40.0,
+     "Min": 5.0
+    },
+    "RemapHeight": true
+   },
+   "SpawnPointPlacers": {
+    "SpawnPointPlacers": [
+     {
+      "RequiredVoxelType": {
+       "Invert": false,
+       "Values": [
+        {
+         "GenericVoxelType": "ExposedTopLayer"
+        }
+       ]
+      },
+      "SelectionNoise": {
+       "Noise": "SpawnSelectionNoiseRemap",
+       "Threshold": 0.0
+      },
+      "Separation": 5,
+      "Type": "TreeClumped",
+      "UseLimitY": false,
+      "UseSelectionNoise": true
+     },
+     {
+      "RequiredVoxelType": {
+       "Invert": false,
+       "Values": [
+        {
+         "GenericVoxelType": "ExposedTopLayer"
+        }
+       ]
+      },
+      "Separation": 10,
+      "Type": "Vegetation",
+      "UseLimitY": false,
+      "UseSelectionNoise": false
+     },
+     {
+      "RequiredVoxelType": {
+       "Invert": false,
+       "Values": [
+        {
+         "GenericVoxelType": "ExposedTopLayer"
+        }
+       ]
+      },
+      "Separation": 20,
+      "Type": "TreeSpread",
+      "UseLimitY": false,
+      "UseSelectionNoise": false
+     },
+     {
+      "RequiredVoxelType": {
+       "Invert": false,
+       "Values": [
+        {
+         "GenericVoxelType": "ExposedTopLayer"
+        },
+        {
+         "GenericVoxelType": "Rock_1"
+        },
+        {
+         "GenericVoxelType": "Rock_2"
+        },
+        {
+         "GenericVoxelType": "Rock_3"
+        }
+       ]
+      },
+      "Separation": 10,
+      "Type": "TerrainRock",
+      "UseLimitY": false,
+      "UseSelectionNoise": false
+     }
+    ]
+   }
+  },
+  "Island_Subterranean_Flat": {
+   "BlendFalloffNoise": "BlendFalloffNoiseRemap",
+   "HeightMap": {
+    "ApplyBlur": false,
+    "ApplyVoronoiBrush": false,
+    "ClampHeight": false,
+    "NoiseModule": "PlainsHeightNoise",
+    "Remap": {
+     "Max": 10.0,
+     "Min": 5.0
+    },
+    "RemapHeight": true
+   },
+   "SpawnPointPlacers": {
+    "SpawnPointPlacers": [
+     {
+      "RequiredVoxelType": {
+       "Invert": false,
+       "Values": [
+        {
+         "GenericVoxelType": "ExposedTopLayer"
+        }
+       ]
+      },
+      "SelectionNoise": {
+       "Noise": "SpawnSelectionNoiseRemap",
+       "Threshold": 0.0
+      },
+      "Separation": 4,
+      "Type": "TreeClumped",
+      "UseLimitY": false,
+      "UseSelectionNoise": true
+     },
+     {
+      "RequiredVoxelType": {
+       "Invert": false,
+       "Values": [
+        {
+         "GenericVoxelType": "ExposedTopLayer"
+        }
+       ]
+      },
+      "Separation": 10,
+      "Type": "Vegetation",
+      "UseLimitY": false,
+      "UseSelectionNoise": false
+     },
+     {
+      "RequiredVoxelType": {
+       "Invert": false,
+       "Values": [
+        {
+         "GenericVoxelType": "ExposedTopLayer"
+        }
+       ]
+      },
+      "Separation": 20,
+      "Type": "TreeSpread",
+      "UseLimitY": false,
+      "UseSelectionNoise": false
+     },
+     {
+      "RequiredVoxelType": {
+       "Invert": false,
+       "Values": [
+        {
+         "GenericVoxelType": "ExposedTopLayer"
+        },
+        {
+         "GenericVoxelType": "Rock_1"
+        },
+        {
+         "GenericVoxelType": "Rock_2"
+        },
+        {
+         "GenericVoxelType": "Rock_3"
+        }
+       ]
+      },
+      "Separation": 10,
+      "Type": "TerrainRock",
+      "UseLimitY": false,
+      "UseSelectionNoise": false
+     }
+    ]
+   }
+  },
+  "Island_Woodland_Hills": {
+   "BlendFalloffNoise": "BlendFalloffNoiseRemap",
+   "HeightMap": {
+    "ApplyBlur": false,
+    "ApplyVoronoiBrush": false,
+    "ClampHeight": false,
+    "NoiseModule": "HillsHeightNoise",
+    "Remap": {
+     "Max": 30.0,
+     "Min": 5.0
+    },
+    "RemapHeight": true
+   },
+   "SpawnPointPlacers": {
+    "SpawnPointPlacers": [
+     {
+      "RequiredVoxelType": {
+       "Invert": false,
+       "Values": [
+        {
+         "GenericVoxelType": "ExposedTopLayer"
+        }
+       ]
+      },
+      "SelectionNoise": {
+       "Noise": "SpawnSelectionNoiseRemap",
+       "Threshold": 0.0
+      },
+      "Separation": 3,
+      "Type": "TreeClumped",
+      "UseLimitY": false,
+      "UseSelectionNoise": true
+     },
+     {
+      "RequiredVoxelType": {
+       "Invert": false,
+       "Values": [
+        {
+         "GenericVoxelType": "ExposedTopLayer"
+        }
+       ]
+      },
+      "Separation": 10,
+      "Type": "Vegetation",
+      "UseLimitY": false,
+      "UseSelectionNoise": false
+     }
+    ]
+   }
+  },
+  "Peak_Dunes": {
+   "BlendFalloffNoise": "BlendFalloffNoiseRemap",
+   "HeightMap": {
+    "ApplyBlur": false,
+    "ApplyVoronoiBrush": false,
+    "ClampHeight": false,
+    "NoiseModule": "DunesHeightNoise",
+    "Remap": {
+     "Max": 75.0,
+     "Min": 45.0
+    },
+    "RemapHeight": true
+   },
+   "SpawnPointPlacers": {
+    "SpawnPointPlacers": [
+     {
+      "RequiredVoxelType": {
+       "Invert": false,
+       "Values": [
+        {
+         "GenericVoxelType": "ExposedTopLayer"
+        }
+       ]
+      },
+      "Separation": 5,
+      "Type": "Terrain",
+      "UseLimitY": false,
+      "UseSelectionNoise": false
+     },
+     {
+      "RequiredVoxelType": {
+       "Invert": false,
+       "Values": [
+        {
+         "GenericVoxelType": "ExposedTopLayer"
+        }
+       ]
+      },
+      "SelectionNoise": {
+       "Noise": "SpawnSelectionNoiseRemap",
+       "Threshold": 0.8
+      },
+      "Separation": 10,
+      "Type": "TreeSpread",
+      "UseLimitY": false,
+      "UseSelectionNoise": true
+     }
+    ]
+   }
+  },
+  "Peak_Hills": {
+   "BlendFalloffNoise": "BlendFalloffNoiseRemap",
+   "HeightMap": {
+    "ApplyBlur": false,
+    "ApplyVoronoiBrush": false,
+    "ClampHeight": false,
+    "NoiseModule": "HillsHeightNoise",
+    "Remap": {
+     "Max": 75.0,
+     "Min": 45.0
+    },
+    "RemapHeight": true
+   },
+   "SpawnPointPlacers": {
+    "SpawnPointPlacers": [
+     {
+      "RequiredVoxelType": {
+       "Invert": false,
+       "Values": []
+      },
+      "Separation": 5,
+      "Type": "TreeSpread",
+      "UseLimitY": false,
+      "UseSelectionNoise": false
+     }
+    ]
+   }
+  },
+  "Peak_Mesas": {
+   "BlendFalloffNoise": "BlendFalloffNoiseRemap",
+   "HeightMap": {
+    "ApplyBlur": false,
+    "ApplyVoronoiBrush": false,
+    "ClampHeight": false,
+    "NoiseModule": "MesasHeightNoise",
+    "Remap": {
+     "Max": 95.0,
+     "Min": 85.0
+    },
+    "RemapHeight": true
+   },
+   "SpawnPointPlacers": {
+    "SpawnPointPlacers": [
+     {
+      "RequiredVoxelType": {
+       "Invert": false,
+       "Values": []
+      },
+      "Separation": 5,
+      "Type": "Terrain",
+      "UseLimitY": false,
+      "UseSelectionNoise": false
+     }
+    ]
+   }
+  },
+  "Peak_MountainousPeaks": {
+   "BlendFalloffNoise": "BlendFalloffNoiseRemap",
+   "HeightMap": {
+    "ApplyBlur": false,
+    "ApplyVoronoiBrush": false,
+    "ClampHeight": false,
+    "NoiseModule": "MountainousPeaksHeightNoise",
+    "Remap": {
+     "Max": 133.0,
+     "Min": 25.0
+    },
+    "RemapHeight": true
+   },
+   "SpawnPointPlacers": {
+    "SpawnPointPlacers": [
+     {
+      "RequiredVoxelType": {
+       "Invert": false,
+       "Values": [
+        {
+         "GenericVoxelType": "HighAltitudeTopping"
+        }
+       ]
+      },
+      "SelectionNoise": {
+       "Noise": "SpawnSelectionNoiseRemap",
+       "Threshold": -0.5
+      },
+      "Separation": 3,
+      "Type": "TreeClumped",
+      "UseLimitY": false,
+      "UseSelectionNoise": true
+     },
+     {
+      "RequiredVoxelType": {
+       "Invert": false,
+       "Values": [
+        {
+         "GenericVoxelType": "HighAltitudeTopping"
+        }
+       ]
+      },
+      "Separation": 15,
+      "Type": "TreeSpread",
+      "UseLimitY": false,
+      "UseSelectionNoise": false
+     }
+    ]
+   }
+  },
+  "Peak_MountainRanges": {
+   "BlendFalloffNoise": "BlendFalloffNoiseRemap",
+   "HeightMap": {
+    "ApplyBlur": false,
+    "ApplyVoronoiBrush": false,
+    "ClampHeight": false,
+    "NoiseModule": "MountainRangesHeightNoise",
+    "Remap": {
+     "Max": 125.0,
+     "Min": 25.0
+    },
+    "RemapHeight": true
+   },
+   "SpawnPointPlacers": {
+    "SpawnPointPlacers": [
+     {
+      "RequiredVoxelType": {
+       "Invert": false,
+       "Values": [
+        {
+         "GenericVoxelType": "HighAltitudeTopping"
+        }
+       ]
+      },
+      "SelectionNoise": {
+       "Noise": "SpawnSelectionNoiseRemap",
+       "Threshold": -0.3
+      },
+      "Separation": 3,
+      "Type": "TreeClumped",
+      "UseLimitY": false,
+      "UseSelectionNoise": true
+     },
+     {
+      "RequiredVoxelType": {
+       "Invert": false,
+       "Values": [
+        {
+         "GenericVoxelType": "HighAltitudeTopping"
+        }
+       ]
+      },
+      "Separation": 15,
+      "Type": "TreeSpread",
+      "UseLimitY": false,
+      "UseSelectionNoise": false
+     }
+    ]
+   }
+  },
+  "Peak_Plains": {
+   "BlendFalloffNoise": "BlendFalloffNoiseRemap",
+   "HeightMap": {
+    "ApplyBlur": false,
+    "ApplyVoronoiBrush": false,
+    "ClampHeight": false,
+    "NoiseModule": "PlainsHeightNoise",
+    "Remap": {
+     "Max": 35.0,
+     "Min": 25.0
+    },
+    "RemapHeight": true
+   },
+   "SpawnPointPlacers": {
+    "SpawnPointPlacers": [
+     {
+      "RequiredVoxelType": {
+       "Invert": false,
+       "Values": [
+        {
+         "GenericVoxelType": "ExposedTopLayer"
+        }
+       ]
+      },
+      "Separation": 5,
+      "Type": "Vegetation",
+      "UseLimitY": false,
+      "UseSelectionNoise": false
+     },
+     {
+      "RequiredVoxelType": {
+       "Invert": false,
+       "Values": [
+        {
+         "GenericVoxelType": "ExposedTopLayer"
+        }
+       ]
+      },
+      "Separation": 10,
+      "Type": "TreeSpread",
+      "UseLimitY": false,
+      "UseSelectionNoise": false
+     },
+     {
+      "RequiredVoxelType": {
+       "Invert": false,
+       "Values": [
+        {
+         "GenericVoxelType": "ExposedTopLayer"
+        }
+       ]
+      },
+      "Separation": 5,
+      "Type": "TreeClumped",
+      "UseLimitY": false,
+      "UseSelectionNoise": false
+     }
+    ]
+   }
+  },
+  "Peak_Plateaus": {
+   "BlendFalloffNoise": "BlendFalloffNoiseRemap",
+   "HeightMap": {
+    "ApplyBlur": false,
+    "ApplyVoronoiBrush": false,
+    "ClampHeight": false,
+    "NoiseModule": "PlateausHeightNoise",
+    "Remap": {
+     "Max": 85.0,
+     "Min": 75.0
+    },
+    "RemapHeight": true
+   },
+   "SpawnPointPlacers": {
+    "SpawnPointPlacers": [
+     {
+      "RequiredVoxelType": {
+       "Invert": false,
+       "Values": [
+        {
+         "GenericVoxelType": "ExposedTopLayer"
+        }
+       ]
+      },
+      "Separation": 5,
+      "Type": "Vegetation",
+      "UseLimitY": false,
+      "UseSelectionNoise": false
+     },
+     {
+      "RequiredVoxelType": {
+       "Invert": false,
+       "Values": [
+        {
+         "GenericVoxelType": "ExposedTopLayer"
+        }
+       ]
+      },
+      "SelectionNoise": {
+       "Noise": "SpawnSelectionNoiseRemap",
+       "Threshold": 0.0
+      },
+      "Separation": 5,
+      "Type": "TreeClumped",
+      "UseLimitY": false,
+      "UseSelectionNoise": true
+     },
+     {
+      "RequiredVoxelType": {
+       "Invert": false,
+       "Values": [
+        {
+         "GenericVoxelType": "ExposedTopLayer"
+        }
+       ]
+      },
+      "Separation": 10,
+      "Type": "TreeSpread",
+      "UseLimitY": false,
+      "UseSelectionNoise": false
+     }
+    ]
+   }
+  }
+ },
+ "StrataGenerators": {
+  "StandardStrata": {
+   "SpawnPointPlacers": {
+    "SpawnPointPlacers": [
+     {
+      "RequiredVoxelType": {
+       "Invert": false,
+       "Values": [
+        {
+         "GenericVoxelType": "Rock_1"
+        }
+       ]
+      },
+      "Separation": 16,
+      "Type": "UndergroundRock1",
+      "UseLimitY": false,
+      "UseSelectionNoise": false
+     },
+     {
+      "RequiredVoxelType": {
+       "Invert": false,
+       "Values": [
+        {
+         "GenericVoxelType": "Rock_1"
+        }
+       ]
+      },
+      "SelectionNoise": {
+       "Noise": "SpawnSelectionNoiseRemap",
+       "Threshold": 0.5
+      },
+      "Separation": 5,
+      "Type": "UndergroundRock1",
+      "UseLimitY": false,
+      "UseSelectionNoise": true
+     },
+     {
+      "RequiredVoxelType": {
+       "Invert": false,
+       "Values": [
+        {
+         "GenericVoxelType": "Rock_2"
+        }
+       ]
+      },
+      "Separation": 15,
+      "Type": "UndergroundRock2",
+      "UseLimitY": false,
+      "UseSelectionNoise": false
+     },
+     {
+      "RequiredVoxelType": {
+       "Invert": false,
+       "Values": [
+        {
+         "GenericVoxelType": "Rock_2"
+        }
+       ]
+      },
+      "SelectionNoise": {
+       "Noise": "SpawnSelectionNoiseRemap",
+       "Threshold": 0.5
+      },
+      "Separation": 5,
+      "Type": "UndergroundRock2",
+      "UseLimitY": false,
+      "UseSelectionNoise": true
+     },
+     {
+      "RequiredVoxelType": {
+       "Invert": false,
+       "Values": [
+        {
+         "GenericVoxelType": "Rock_3"
+        }
+       ]
+      },
+      "Separation": 14,
+      "Type": "UndergroundRock3",
+      "UseLimitY": false,
+      "UseSelectionNoise": false
+     },
+     {
+      "RequiredVoxelType": {
+       "Invert": false,
+       "Values": [
+        {
+         "GenericVoxelType": "Rock_3"
+        }
+       ]
+      },
+      "SelectionNoise": {
+       "Noise": "SpawnSelectionNoiseRemap",
+       "Threshold": 0.5
+      },
+      "Separation": 5,
+      "Type": "UndergroundRock3",
+      "UseLimitY": false,
+      "UseSelectionNoise": true
+     }
+    ]
+   },
+   "Strata": [
+    {
+     "GenericVoxelType": "Rock_1",
+     "LimitY": {
+      "Max": 1.0,
+      "MaxNoise": "",
+      "Min": 0.7,
+      "MinNoise": "StrataNoiseRemap",
+      "MinNoiseScale": 0.3,
+      "Type": "ColumnProportion"
+     }
+    },
+    {
+     "GenericVoxelType": "Rock_2",
+     "LimitY": {
+      "Max": 0.6,
+      "MaxNoise": "StrataNoiseRemap",
+      "MaxNoiseScale": 0.2,
+      "Min": 0.3,
+      "MinNoise": "StrataNoiseRemap",
+      "MinNoiseScale": 0.2,
+      "Type": "ColumnProportion"
+     }
+    },
+    {
+     "GenericVoxelType": "Rock_3",
+     "LimitY": {
+      "Max": 0.3,
+      "MaxNoise": "StrataNoiseRemap",
+      "MaxNoiseScale": 0.2,
+      "Min": 0.0,
+      "MinNoise": "",
+      "Type": "ColumnProportion"
+     }
+    }
+   ]
+  }
+ },
+ "TopLayerGenerators": {
+  "ArcticDefaultTopLayerGenerator": {
+   "SpawnPointPlacers": {
+    "SpawnPointPlacers": [
+     {
+      "RequiredVoxelType": {
+       "Invert": false,
+       "Values": [
+        {
+         "GenericVoxelType": "ExposedTopLayer"
+        }
+       ]
+      },
+      "Separation": 10,
+      "Type": "Terrain",
+      "UseLimitY": false,
+      "UseSelectionNoise": false
+     },
+     {
+      "RequiredVoxelType": {
+       "Invert": false,
+       "Values": [
+        {
+         "GenericVoxelType": "Rock_1"
+        },
+        {
+         "GenericVoxelType": "Rock_2"
+        },
+        {
+         "GenericVoxelType": "Rock_3"
+        }
+       ]
+      },
+      "Separation": 10,
+      "Type": "TerrainRock",
+      "UseLimitY": false,
+      "UseSelectionNoise": false
+     }
+    ]
+   },
+   "TopLayers": [
+    {
+     "LimitY": {
+      "Max": 50.0,
+      "MaxNoise": "ToppingVoxelDepthNoiseRemap",
+      "MaxNoiseScale": 50.0,
+      "Min": 0.0,
+      "MinNoise": "",
+      "Type": "WorldPosition"
+     },
+     "UseLimitY": true,
+     "UseSelectionNoise": false,
+     "VoxelLayers": [
+      {
+       "Depth": 2,
+       "DepthNoise": "ToppingVoxelDepthNoiseRemap",
+       "DepthNoiseScale": 1.0,
+       "GenericVoxelType": "ExposedTopLayer"
+      },
+      {
+       "Depth": 1,
+       "DepthNoise": "",
+       "DepthNoiseScale": 1.0,
+       "GenericVoxelType": "TopLayer"
+      }
+     ]
+    },
+    {
+     "LimitY": {
+      "Max": 200.0,
+      "MaxNoise": "",
+      "Min": 50.0,
+      "MinNoise": "",
+      "Type": "WorldPosition"
+     },
+     "UseLimitY": true,
+     "UseSelectionNoise": false,
+     "VoxelLayers": [
+      {
+       "Depth": 1,
+       "DepthNoise": "ToppingVoxelDepthNoiseRemap",
+       "DepthNoiseScale": 1.0,
+       "GenericVoxelType": "ExposedTopLayer"
+      }
+     ]
+    }
+   ]
+  },
+  "ArcticPeakTopLayerGenerator": {
+   "SpawnPointPlacers": {
+    "SpawnPointPlacers": [
+     {
+      "RequiredVoxelType": {
+       "Invert": false,
+       "Values": [
+        {
+         "GenericVoxelType": "ExposedTopLayer"
+        },
+        {
+         "GenericVoxelType": "HighAltitudeTopping"
+        }
+       ]
+      },
+      "Separation": 5,
+      "Type": "Terrain",
+      "UseLimitY": false,
+      "UseSelectionNoise": false
+     },
+     {
+      "RequiredVoxelType": {
+       "Invert": false,
+       "Values": [
+        {
+         "GenericVoxelType": "Rock_1"
+        },
+        {
+         "GenericVoxelType": "Rock_2"
+        },
+        {
+         "GenericVoxelType": "Rock_3"
+        }
+       ]
+      },
+      "Separation": 20,
+      "Type": "TerrainRock",
+      "UseLimitY": false,
+      "UseSelectionNoise": false
+     }
+    ]
+   },
+   "TopLayers": [
+    {
+     "LimitY": {
+      "Max": 200.0,
+      "MaxNoise": "",
+      "Min": 25.0,
+      "MinNoise": "ToppingVoxelDepthNoiseRemap",
+      "MinNoiseScale": 20.0,
+      "Type": "WorldPosition"
+     },
+     "UseLimitY": true,
+     "UseSelectionNoise": false,
+     "VoxelLayers": [
+      {
+       "Depth": 3,
+       "DepthNoise": "ToppingVoxelDepthNoiseRemap",
+       "DepthNoiseScale": 3.0,
+       "GenericVoxelType": "ExposedTopLayer"
+      }
+     ]
+    }
+   ]
+  },
+  "DesertDefaultTopLayerGenerator": {
+   "SpawnPointPlacers": {
+    "SpawnPointPlacers": [
+     {
+      "RequiredVoxelType": {
+       "Invert": false,
+       "Values": [
+        {
+         "GenericVoxelType": "ExposedTopLayer"
+        }
+       ]
+      },
+      "Separation": 5,
+      "Type": "Terrain",
+      "UseLimitY": false,
+      "UseSelectionNoise": false
+     },
+     {
+      "RequiredVoxelType": {
+       "Invert": false,
+       "Values": [
+        {
+         "GenericVoxelType": "Rock_1"
+        },
+        {
+         "GenericVoxelType": "Rock_2"
+        },
+        {
+         "GenericVoxelType": "Rock_3"
+        }
+       ]
+      },
+      "Separation": 20,
+      "Type": "TerrainRock",
+      "UseLimitY": false,
+      "UseSelectionNoise": false
+     }
+    ]
+   },
+   "TopLayers": [
+    {
+     "LimitY": {
+      "Max": 55.0,
+      "MaxNoise": "ToppingVoxelDepthNoiseRemap",
+      "MaxNoiseScale": 5.0,
+      "Min": 30.0,
+      "MinNoise": "",
+      "Type": "WorldPosition"
+     },
+     "UseLimitY": true,
+     "UseSelectionNoise": false,
+     "VoxelLayers": [
+      {
+       "Depth": 4,
+       "DepthNoise": "ToppingVoxelDepthNoiseRemap",
+       "DepthNoiseScale": 8.0,
+       "GenericVoxelType": "ExposedTopLayer"
+      }
+     ]
+    },
+    {
+     "LimitY": {
+      "Max": 200.0,
+      "MaxNoise": "",
+      "Min": 69.0,
+      "MinNoise": "ToppingVoxelDepthNoiseRemap",
+      "MinNoiseScale": 5.0,
+      "Type": "WorldPosition"
+     },
+     "UseLimitY": true,
+     "UseSelectionNoise": false,
+     "VoxelLayers": [
+      {
+       "Depth": 2,
+       "DepthNoise": "ToppingVoxelDepthNoiseRemap",
+       "DepthNoiseScale": 2.0,
+       "GenericVoxelType": "ExposedTopLayer"
+      }
+     ]
+    }
+   ]
+  },
+  "DesertPeakTopLayerGenerator": {
+   "SpawnPointPlacers": {
+    "SpawnPointPlacers": [
+     {
+      "RequiredVoxelType": {
+       "Invert": false,
+       "Values": [
+        {
+         "GenericVoxelType": "ExposedTopLayer"
+        }
+       ]
+      },
+      "Separation": 5,
+      "Type": "Terrain",
+      "UseLimitY": false,
+      "UseSelectionNoise": false
+     },
+     {
+      "RequiredVoxelType": {
+       "Invert": false,
+       "Values": [
+        {
+         "GenericVoxelType": "Rock_1"
+        },
+        {
+         "GenericVoxelType": "Rock_2"
+        },
+        {
+         "GenericVoxelType": "Rock_3"
+        }
+       ]
+      },
+      "Separation": 20,
+      "Type": "TerrainRock",
+      "UseLimitY": false,
+      "UseSelectionNoise": false
+     }
+    ]
+   },
+   "TopLayers": [
+    {
+     "LimitY": {
+      "Max": 70.0,
+      "MaxNoise": "ToppingVoxelDepthNoiseRemap",
+      "MaxNoiseScale": 10.0,
+      "Min": 40.0,
+      "MinNoise": "",
+      "Type": "WorldPosition"
+     },
+     "UseLimitY": true,
+     "UseSelectionNoise": false,
+     "VoxelLayers": [
+      {
+       "Depth": 4,
+       "DepthNoise": "ToppingVoxelDepthNoiseRemap",
+       "DepthNoiseScale": 2.0,
+       "GenericVoxelType": "ExposedTopLayer"
+      }
+     ]
+    },
+    {
+     "LimitY": {
+      "Max": 70.0,
+      "MaxNoise": "ToppingVoxelDepthNoiseRemap",
+      "MaxNoiseScale": 10.0,
+      "Min": 40.0,
+      "MinNoise": "",
+      "Type": "WorldPosition"
+     },
+     "UseLimitY": true,
+     "UseSelectionNoise": false,
+     "VoxelLayers": [
+      {
+       "Depth": 1,
+       "DepthNoise": "ToppingVoxelDepthNoiseRemap",
+       "DepthNoiseScale": 2.0,
+       "GenericVoxelType": "TopLayer"
+      }
+     ]
+    }
+   ]
+  },
+  "ForestDefaultTopLayerGenerator": {
+   "SpawnPointPlacers": {
+    "SpawnPointPlacers": [
+     {
+      "RequiredVoxelType": {
+       "Invert": false,
+       "Values": [
+        {
+         "GenericVoxelType": "ExposedTopLayer"
+        },
+        {
+         "GenericVoxelType": "HighAltitudeTopping"
+        }
+       ]
+      },
+      "Separation": 10,
+      "Type": "Terrain",
+      "UseLimitY": false,
+      "UseSelectionNoise": false
+     },
+     {
+      "RequiredVoxelType": {
+       "Invert": false,
+       "Values": [
+        {
+         "GenericVoxelType": "Rock_1"
+        },
+        {
+         "GenericVoxelType": "Rock_2"
+        },
+        {
+         "GenericVoxelType": "Rock_3"
+        }
+       ]
+      },
+      "Separation": 10,
+      "Type": "TerrainRock",
+      "UseLimitY": false,
+      "UseSelectionNoise": false
+     }
+    ]
+   },
+   "TopLayers": [
+    {
+     "LimitY": {
+      "Max": 65.0,
+      "MaxNoise": "ToppingVoxelDepthNoiseRemap",
+      "MaxNoiseScale": 10.0,
+      "Min": 0.0,
+      "MinNoise": "",
+      "Type": "WorldPosition"
+     },
+     "UseLimitY": true,
+     "UseSelectionNoise": false,
+     "VoxelLayers": [
+      {
+       "Depth": 2,
+       "DepthNoise": "ToppingVoxelDepthNoiseRemap",
+       "DepthNoiseScale": 4.0,
+       "GenericVoxelType": "ExposedTopLayer"
+      },
+      {
+       "Depth": 1,
+       "DepthNoise": "",
+       "DepthNoiseScale": 1.0,
+       "GenericVoxelType": "TopLayer"
+      }
+     ]
+    },
+    {
+     "LimitY": {
+      "Max": 85.0,
+      "MaxNoise": "ToppingVoxelDepthNoiseRemap",
+      "MaxNoiseScale": 10.0,
+      "Min": 70.0,
+      "MinNoise": "ToppingVoxelDepthNoiseRemap",
+      "MinNoiseScale": 10.0,
+      "Type": "WorldPosition"
+     },
+     "UseLimitY": true,
+     "UseSelectionNoise": false,
+     "VoxelLayers": [
+      {
+       "Depth": 1,
+       "DepthNoise": "ToppingVoxelDepthNoiseRemap",
+       "DepthNoiseScale": 4.0,
+       "GenericVoxelType": "ExposedTopLayer"
+      }
+     ]
+    },
+    {
+     "LimitY": {
+      "Max": 200.0,
+      "MaxNoise": "",
+      "Min": 105.0,
+      "MinNoise": "ToppingVoxelDepthNoiseRemap",
+      "MinNoiseScale": 15.0,
+      "Type": "WorldPosition"
+     },
+     "UseLimitY": true,
+     "UseSelectionNoise": false,
+     "VoxelLayers": [
+      {
+       "Depth": 5,
+       "DepthNoise": "ToppingVoxelDepthNoiseRemap",
+       "DepthNoiseScale": 3.0,
+       "GenericVoxelType": "HighAltitudeTopping"
+      }
+     ]
+    }
+   ]
+  },
+  "ForestPeakTopLayerGenerator": {
+   "SpawnPointPlacers": {
+    "SpawnPointPlacers": [
+     {
+      "RequiredVoxelType": {
+       "Invert": false,
+       "Values": [
+        {
+         "GenericVoxelType": "ExposedTopLayer"
+        }
+       ]
+      },
+      "Separation": 5,
+      "Type": "Terrain",
+      "UseLimitY": false,
+      "UseSelectionNoise": false
+     },
+     {
+      "RequiredVoxelType": {
+       "Invert": false,
+       "Values": [
+        {
+         "GenericVoxelType": "Rock_1"
+        },
+        {
+         "GenericVoxelType": "Rock_2"
+        },
+        {
+         "GenericVoxelType": "Rock_3"
+        }
+       ]
+      },
+      "Separation": 20,
+      "Type": "TerrainRock",
+      "UseLimitY": false,
+      "UseSelectionNoise": false
+     }
+    ]
+   },
+   "TopLayers": [
+    {
+     "LimitY": {
+      "Max": 70.0,
+      "MaxNoise": "ToppingVoxelDepthNoiseRemap",
+      "MaxNoiseScale": 10.0,
+      "Min": 40.0,
+      "MinNoise": "",
+      "Type": "WorldPosition"
+     },
+     "UseLimitY": true,
+     "UseSelectionNoise": false,
+     "VoxelLayers": [
+      {
+       "Depth": 2,
+       "DepthNoise": "ToppingVoxelDepthNoiseRemap",
+       "DepthNoiseScale": 3.0,
+       "GenericVoxelType": "ExposedTopLayer"
+      }
+     ]
+    },
+    {
+     "LimitY": {
+      "Max": 70.0,
+      "MaxNoise": "ToppingVoxelDepthNoiseRemap",
+      "MaxNoiseScale": 10.0,
+      "Min": 40.0,
+      "MinNoise": "",
+      "Type": "WorldPosition"
+     },
+     "UseLimitY": true,
+     "UseSelectionNoise": false,
+     "VoxelLayers": [
+      {
+       "Depth": 1,
+       "DepthNoise": "ToppingVoxelDepthNoiseRemap",
+       "DepthNoiseScale": 2.0,
+       "GenericVoxelType": "TopLayer"
+      }
+     ]
+    },
+    {
+     "LimitY": {
+      "Max": 200.0,
+      "MaxNoise": "",
+      "Min": 115.0,
+      "MinNoise": "",
+      "Type": "WorldPosition"
+     },
+     "UseLimitY": true,
+     "UseSelectionNoise": false,
+     "VoxelLayers": [
+      {
+       "Depth": 5,
+       "DepthNoise": "ToppingVoxelDepthNoiseRemap",
+       "DepthNoiseScale": 3.0,
+       "GenericVoxelType": "HighAltitudeTopping"
+      }
+     ]
+    }
+   ]
+  },
+  "JungleDefaultTopLayerGenerator": {
+   "SpawnPointPlacers": {
+    "SpawnPointPlacers": [
+     {
+      "RequiredVoxelType": {
+       "Invert": false,
+       "Values": [
+        {
+         "GenericVoxelType": "ExposedTopLayer"
+        }
+       ]
+      },
+      "Separation": 10,
+      "Type": "Terrain",
+      "UseLimitY": false,
+      "UseSelectionNoise": false
+     },
+     {
+      "RequiredVoxelType": {
+       "Invert": false,
+       "Values": [
+        {
+         "GenericVoxelType": "Rock_1"
+        },
+        {
+         "GenericVoxelType": "Rock_2"
+        },
+        {
+         "GenericVoxelType": "Rock_3"
+        }
+       ]
+      },
+      "Separation": 10,
+      "Type": "TerrainRock",
+      "UseLimitY": false,
+      "UseSelectionNoise": false
+     }
+    ]
+   },
+   "TopLayers": [
+    {
+     "LimitY": {
+      "Max": 55.0,
+      "MaxNoise": "ToppingVoxelDepthNoiseRemap",
+      "MaxNoiseScale": 5.0,
+      "Min": 0.0,
+      "MinNoise": "",
+      "Type": "WorldPosition"
+     },
+     "UseLimitY": true,
+     "UseSelectionNoise": false,
+     "VoxelLayers": [
+      {
+       "Depth": 2,
+       "DepthNoise": "ToppingVoxelDepthNoiseRemap",
+       "DepthNoiseScale": 3.0,
+       "GenericVoxelType": "ExposedTopLayer"
+      },
+      {
+       "Depth": 1,
+       "DepthNoise": "",
+       "DepthNoiseScale": 1.0,
+       "GenericVoxelType": "TopLayer"
+      }
+     ]
+    },
+    {
+     "LimitY": {
+      "Max": 200.0,
+      "MaxNoise": "",
+      "Min": 75.0,
+      "MinNoise": "",
+      "Type": "WorldPosition"
+     },
+     "UseLimitY": true,
+     "UseSelectionNoise": false,
+     "VoxelLayers": [
+      {
+       "Depth": 2,
+       "DepthNoise": "",
+       "DepthNoiseScale": 3.0,
+       "GenericVoxelType": "ExposedTopLayer"
+      },
+      {
+       "Depth": 1,
+       "DepthNoise": "",
+       "DepthNoiseScale": 1.0,
+       "GenericVoxelType": "TopLayer"
+      }
+     ]
+    }
+   ]
+  },
+  "JunglePeakTopLayerGenerator": {
+   "SpawnPointPlacers": {
+    "SpawnPointPlacers": [
+     {
+      "RequiredVoxelType": {
+       "Invert": false,
+       "Values": [
+        {
+         "GenericVoxelType": "ExposedTopLayer"
+        }
+       ]
+      },
+      "Separation": 5,
+      "Type": "Terrain",
+      "UseLimitY": false,
+      "UseSelectionNoise": false
+     },
+     {
+      "RequiredVoxelType": {
+       "Invert": false,
+       "Values": [
+        {
+         "GenericVoxelType": "Rock_1"
+        },
+        {
+         "GenericVoxelType": "Rock_2"
+        },
+        {
+         "GenericVoxelType": "Rock_3"
+        }
+       ]
+      },
+      "Separation": 20,
+      "Type": "TerrainRock",
+      "UseLimitY": false,
+      "UseSelectionNoise": false
+     }
+    ]
+   },
+   "TopLayers": [
+    {
+     "LimitY": {
+      "Max": 35.0,
+      "MaxNoise": "",
+      "Min": 15.0,
+      "MinNoise": "",
+      "Type": "WorldPosition"
+     },
+     "UseLimitY": true,
+     "UseSelectionNoise": false,
+     "VoxelLayers": [
+      {
+       "Depth": 2,
+       "DepthNoise": "ToppingVoxelDepthNoiseRemap",
+       "DepthNoiseScale": 3.0,
+       "GenericVoxelType": "ExposedTopLayer"
+      },
+      {
+       "Depth": 2,
+       "DepthNoise": "",
+       "DepthNoiseScale": 1.0,
+       "GenericVoxelType": "TopLayer"
+      }
+     ]
+    },
+    {
+     "LimitY": {
+      "Max": 200.0,
+      "MaxNoise": "",
+      "Min": 65.0,
+      "MinNoise": "",
+      "Type": "WorldPosition"
+     },
+     "UseLimitY": true,
+     "UseSelectionNoise": false,
+     "VoxelLayers": [
+      {
+       "Depth": 1,
+       "DepthNoise": "",
+       "DepthNoiseScale": 1.0,
+       "GenericVoxelType": "ExposedTopLayer"
+      },
+      {
+       "Depth": 1,
+       "DepthNoise": "",
+       "DepthNoiseScale": 1.0,
+       "GenericVoxelType": "TopLayer"
+      }
+     ]
+    }
+   ]
+  },
+  "StandardTopLayerGenerator": {
+   "SpawnPointPlacers": {
+    "SpawnPointPlacers": [
+     {
+      "RequiredVoxelType": {
+       "Invert": false,
+       "Values": [
+        {
+         "GenericVoxelType": "ExposedTopLayer"
+        }
+       ]
+      },
+      "Separation": 5,
+      "Type": "Terrain",
+      "UseLimitY": false,
+      "UseSelectionNoise": false
+     },
+     {
+      "RequiredVoxelType": {
+       "Invert": false,
+       "Values": [
+        {
+         "GenericVoxelType": "Rock_1"
+        },
+        {
+         "GenericVoxelType": "Rock_2"
+        },
+        {
+         "GenericVoxelType": "Rock_3"
+        }
+       ]
+      },
+      "Separation": 20,
+      "Type": "TerrainRock",
+      "UseLimitY": false,
+      "UseSelectionNoise": false
+     }
+    ]
+   },
+   "TopLayers": [
+    {
+     "UseLimitY": false,
+     "UseSelectionNoise": false,
+     "VoxelLayers": [
+      {
+       "Depth": 3,
+       "DepthNoise": "ToppingVoxelDepthNoiseRemap",
+       "DepthNoiseScale": 2.0,
+       "GenericVoxelType": "ExposedTopLayer"
+      }
+     ]
+    },
+    {
+     "UseLimitY": false,
+     "UseSelectionNoise": false,
+     "VoxelLayers": [
+      {
+       "Depth": 2,
+       "DepthNoise": "ToppingVoxelDepthNoiseRemap",
+       "DepthNoiseScale": 2.0,
+       "GenericVoxelType": "TopLayer"
+      }
+     ]
+    }
+   ]
+  },
+  "SubterraneanTopLayerGenerator": {
+   "SpawnPointPlacers": {
+    "SpawnPointPlacers": [
+     {
+      "RequiredVoxelType": {
+       "Invert": false,
+       "Values": [
+        {
+         "GenericVoxelType": "ExposedTopLayer"
+        },
+        {
+         "GenericVoxelType": "HighAltitudeTopping"
+        }
+       ]
+      },
+      "Separation": 10,
+      "Type": "Terrain",
+      "UseLimitY": false,
+      "UseSelectionNoise": false
+     },
+     {
+      "RequiredVoxelType": {
+       "Invert": false,
+       "Values": [
+        {
+         "GenericVoxelType": "Rock_1"
+        },
+        {
+         "GenericVoxelType": "Rock_2"
+        },
+        {
+         "GenericVoxelType": "Rock_3"
+        }
+       ]
+      },
+      "Separation": 10,
+      "Type": "TerrainRock",
+      "UseLimitY": false,
+      "UseSelectionNoise": false
+     }
+    ]
+   },
+   "TopLayers": [
+    {
+     "LimitY": {
+      "Max": 65.0,
+      "MaxNoise": "ToppingVoxelDepthNoiseRemap",
+      "MaxNoiseScale": 10.0,
+      "Min": 0.0,
+      "MinNoise": "",
+      "Type": "WorldPosition"
+     },
+     "UseLimitY": true,
+     "UseSelectionNoise": false,
+     "VoxelLayers": [
+      {
+       "Depth": 2,
+       "DepthNoise": "ToppingVoxelDepthNoiseRemap",
+       "DepthNoiseScale": 4.0,
+       "GenericVoxelType": "ExposedTopLayer"
+      },
+      {
+       "Depth": 1,
+       "DepthNoise": "",
+       "DepthNoiseScale": 1.0,
+       "GenericVoxelType": "TopLayer"
+      }
+     ]
+    }
+   ]
+  }
+ },
+ "TerrainGenerators": {
+  "Arctic": {
+   "ApplyVoronoiBrushToTopographyHeightMap": false,
+   "IslandShapeHeightMap": {
+    "ApplyBlur": false,
+    "ApplyVoronoiBrush": false,
+    "Clamp": {
+     "Max": 5.0,
+     "Min": 0.0
+    },
+    "ClampHeight": true,
+    "IslandGenerator": "StandardIsland",
+    "RemapHeight": false
+   },
+   "NoiseModule3D": "Island3DNoise",
+   "NumberOfTopographiesToSelect": 2,
+   "StrataGenerator": "StandardStrata",
+   "TerrainBase": "StandardIsland",
+   "TopLayerGenerator": "ArcticDefaultTopLayerGenerator",
+   "Topographies": [
+    {
+     "SelectionWeighting": 1.0,
+     "Value": "Island_MountainRanges"
+    },
+    {
+     "SelectionWeighting": 1.0,
+     "Value": "Island_Plains_Woodland"
+    }
+   ],
+   "TopographySelectionNoise": "TopographySelectionNoiseRemap"
+  },
+  "Arctic_Peak": {
+   "ApplyVoronoiBrushToTopographyHeightMap": true,
+   "IslandShapeHeightMap": {
+    "ApplyBlur": false,
+    "ApplyVoronoiBrush": false,
+    "Clamp": {
+     "Max": 5.0,
+     "Min": 0.0
+    },
+    "ClampHeight": true,
+    "IslandGenerator": "PeakIsland",
+    "RemapHeight": false
+   },
+   "NoiseModule3D": "Island3DNoise",
+   "NumberOfTopographiesToSelect": 2,
+   "StrataGenerator": "StandardStrata",
+   "TerrainBase": "StandardPeak",
+   "TopLayerGenerator": "ArcticPeakTopLayerGenerator",
+   "Topographies": [
+    {
+     "SelectionWeighting": 1.5,
+     "Value": "Peak_MountainRanges"
+    },
+    {
+     "SelectionWeighting": 0.5,
+     "Value": "Peak_Plains"
+    }
+   ],
+   "TopographySelectionNoise": "TopographySelectionNoiseRemap"
+  },
+  "Demo_Island": {
+   "ApplyVoronoiBrushToTopographyHeightMap": true,
+   "IslandShapeHeightMap": {
+    "ApplyBlur": false,
+    "ApplyVoronoiBrush": false,
+    "Clamp": {
+     "Max": 5.0,
+     "Min": 0.0
+    },
+    "ClampHeight": true,
+    "IslandGenerator": "StandardIsland",
+    "RemapHeight": false
+   },
+   "NoiseModule3D": "Island3DNoise",
+   "NumberOfTopographiesToSelect": 2,
+   "StrataGenerator": "StandardStrata",
+   "TerrainBase": "Demo_Island",
+   "TopLayerGenerator": "ForestDefaultTopLayerGenerator",
+   "Topographies": [
+    {
+     "SelectionWeighting": 1.0,
+     "Value": "Island_Woodland_Hills"
+    },
+    {
+     "SelectionWeighting": 1.0,
+     "Value": "Island_Plains_Woodland"
+    }
+   ],
+   "TopographySelectionNoise": "TopographySelectionNoiseRemap"
+  },
+  "Desert": {
+   "ApplyVoronoiBrushToTopographyHeightMap": false,
+   "IslandShapeHeightMap": {
+    "ApplyBlur": false,
+    "ApplyVoronoiBrush": false,
+    "Clamp": {
+     "Max": 5.0,
+     "Min": 0.0
+    },
+    "ClampHeight": true,
+    "IslandGenerator": "StandardIsland",
+    "RemapHeight": false
+   },
+   "NoiseModule3D": "Island3DNoise",
+   "NumberOfTopographiesToSelect": 2,
+   "StrataGenerator": "StandardStrata",
+   "TerrainBase": "StandardIsland",
+   "TopLayerGenerator": "DesertDefaultTopLayerGenerator",
+   "Topographies": [
+    {
+     "SelectionWeighting": 1.0,
+     "Value": "Island_Dunes"
+    },
+    {
+     "SelectionWeighting": 1.0,
+     "Value": "Island_Dunes"
+    },
+    {
+     "SelectionWeighting": 1.0,
+     "Value": "Island_Mesas"
+    }
+   ],
+   "TopographySelectionNoise": "TopographySelectionNoiseRemap"
+  },
+  "FlatTerrainGenerator": {
+   "ApplyVoronoiBrushToTopographyHeightMap": true,
+   "IslandShapeHeightMap": {
+    "ApplyBlur": false,
+    "ApplyVoronoiBrush": false,
+    "Clamp": {
+     "Max": 5.0,
+     "Min": 0.0
+    },
+    "ClampHeight": true,
+    "NoiseModule": "IslandShapeNoise",
+    "RemapHeight": false
+   },
+   "NoiseModule3D": "",
+   "NumberOfTopographiesToSelect": 1,
+   "StrataGenerator": "",
+   "TerrainBase": "Island_NoSea",
+   "TopLayerGenerator": "StandardTopLayerGenerator",
+   "Topographies": [
+    {
+     "SelectionWeighting": 1.0,
+     "Value": "Island_Plains"
+    }
+   ]
+  },
+  "Forest": {
+   "ApplyVoronoiBrushToTopographyHeightMap": false,
+   "IslandShapeHeightMap": {
+    "ApplyBlur": false,
+    "ApplyVoronoiBrush": false,
+    "Clamp": {
+     "Max": 5.0,
+     "Min": 0.0
+    },
+    "ClampHeight": true,
+    "IslandGenerator": "StandardIsland",
+    "RemapHeight": false
+   },
+   "NoiseModule3D": "Island3DNoise",
+   "NumberOfTopographiesToSelect": 2,
+   "StrataGenerator": "StandardStrata",
+   "TerrainBase": "StandardIsland",
+   "TopLayerGenerator": "ForestDefaultTopLayerGenerator",
+   "Topographies": [
+    {
+     "SelectionWeighting": 10.0,
+     "Value": "Island_Woodland_Hills"
+    },
+    {
+     "SelectionWeighting": 10.0,
+     "Value": "Island_Plains_Woodland"
+    },
+    {
+     "SelectionWeighting": 3.0,
+     "Value": "Island_MountainousPeaks"
+    }
+   ],
+   "TopographySelectionNoise": "TopographySelectionNoiseRemap"
+  },
+  "FTUE_Island": {
+   "ApplyVoronoiBrushToTopographyHeightMap": true,
+   "IslandShapeHeightMap": {
+    "ApplyBlur": false,
+    "ApplyVoronoiBrush": false,
+    "Clamp": {
+     "Max": 5.0,
+     "Min": 0.0
+    },
+    "ClampHeight": true,
+    "IslandGenerator": "StandardIsland",
+    "RemapHeight": false
+   },
+   "NoiseModule3D": "Island3DNoise",
+   "NumberOfTopographiesToSelect": 1,
+   "StrataGenerator": "StandardStrata",
+   "TerrainBase": "Island_FTUE",
+   "TopLayerGenerator": "ForestDefaultTopLayerGenerator",
+   "Topographies": [
+    {
+     "SelectionWeighting": 1.0,
+     "Value": "FTUE_Island_Plains_Woodland"
+    }
+   ]
+  },
+  "Jungle": {
+   "ApplyVoronoiBrushToTopographyHeightMap": true,
+   "IslandShapeHeightMap": {
+    "ApplyBlur": false,
+    "ApplyVoronoiBrush": false,
+    "Clamp": {
+     "Max": 5.0,
+     "Min": 0.0
+    },
+    "ClampHeight": true,
+    "IslandGenerator": "StandardIsland",
+    "RemapHeight": false
+   },
+   "NoiseModule3D": "Island3DNoise",
+   "NumberOfTopographiesToSelect": 2,
+   "StrataGenerator": "StandardStrata",
+   "TerrainBase": "StandardIsland",
+   "TopLayerGenerator": "JungleDefaultTopLayerGenerator",
+   "Topographies": [
+    {
+     "SelectionWeighting": 1.0,
+     "Value": "Island_Plains_Jungle"
+    },
+    {
+     "SelectionWeighting": 1.0,
+     "Value": "Island_Plains_Jungle"
+    },
+    {
+     "SelectionWeighting": 1.0,
+     "Value": "Island_Mesas_Jungle"
+    }
+   ],
+   "TopographySelectionNoise": "TopographySelectionNoiseRemap"
+  },
+  "Jungle_Island_NoSea": {
+   "ApplyVoronoiBrushToTopographyHeightMap": true,
+   "IslandShapeHeightMap": {
+    "ApplyBlur": false,
+    "ApplyVoronoiBrush": false,
+    "Clamp": {
+     "Max": 5.0,
+     "Min": 0.0
+    },
+    "ClampHeight": true,
+    "IslandGenerator": "StandardIsland",
+    "RemapHeight": false
+   },
+   "NoiseModule3D": "Island3DNoise",
+   "NumberOfTopographiesToSelect": 1,
+   "StrataGenerator": "StandardStrata",
+   "TerrainBase": "Island_NoSea",
+   "TopLayerGenerator": "JungleDefaultTopLayerGenerator",
+   "Topographies": [
+    {
+     "SelectionWeighting": 1.0,
+     "Value": "Island_Plains_Jungle"
+    }
+   ]
+  },
+  "Subterranean": {
+   "ApplyVoronoiBrushToTopographyHeightMap": false,
+   "IslandShapeHeightMap": {
+    "ApplyBlur": false,
+    "ApplyVoronoiBrush": false,
+    "Clamp": {
+     "Max": 5.0,
+     "Min": 0.0
+    },
+    "ClampHeight": true,
+    "IslandGenerator": "StandardIsland",
+    "RemapHeight": false
+   },
+   "NoiseModule3D": "Island3DNoise",
+   "NumberOfTopographiesToSelect": 2,
+   "StrataGenerator": "StandardStrata",
+   "TerrainBase": "Island_Subterranean",
+   "TopLayerGenerator": "SubterraneanTopLayerGenerator",
+   "Topographies": [
+    {
+     "SelectionWeighting": 2.0,
+     "Value": "Island_Subterranean"
+    },
+    {
+     "SelectionWeighting": 1.0,
+     "Value": "Island_Mesas_Subterranean"
+    }
+   ],
+   "TopographySelectionNoise": "TopographySelectionNoiseRemap_Sub"
+  }
+ },
+ "Biomes": {
+  "Desert": {
+   "SeaLevel": 0,
+   "TerrainGenerators": [
+    {
+     "ValidDifficulties": {
+      "Invert": false,
+      "Values": []
+     },
+     "ValidTimeOfDays": {
+      "Invert": false,
+      "Values": []
+     },
+     "Value": "Desert"
+    },
+    {
+     "ValidDifficulties": {
+      "Invert": false,
+      "Values": [
+       {
+        "Difficulty": "Hard"
+       }
+      ]
+     },
+     "ValidTimeOfDays": {
+      "Invert": false,
+      "Values": [
+       {
+        "TimeOfDay": "Day"
+       }
+      ]
+     },
+     "Value": "Subterranean"
+    }
+   ]
+  },
+  "Forest": {
+   "SeaLevel": 5,
+   "TerrainGenerators": [
+    {
+     "ValidDifficulties": {
+      "Invert": false,
+      "Values": []
+     },
+     "ValidTimeOfDays": {
+      "Invert": false,
+      "Values": []
+     },
+     "Value": "Forest"
+    },
+    {
+     "ValidDifficulties": {
+      "Invert": false,
+      "Values": [
+       {
+        "Difficulty": "Hard"
+       }
+      ]
+     },
+     "ValidTimeOfDays": {
+      "Invert": false,
+      "Values": [
+       {
+        "TimeOfDay": "Day"
+       }
+      ]
+     },
+     "Value": "Subterranean"
+    }
+   ]
+  },
+  "Jungle": {
+   "SeaLevel": 5,
+   "TerrainGenerators": [
+    {
+     "ValidDifficulties": {
+      "Invert": false,
+      "Values": []
+     },
+     "ValidTimeOfDays": {
+      "Invert": false,
+      "Values": []
+     },
+     "Value": "Jungle"
+    },
+    {
+     "ValidDifficulties": {
+      "Invert": false,
+      "Values": [
+       {
+        "Difficulty": "Hard"
+       }
+      ]
+     },
+     "ValidTimeOfDays": {
+      "Invert": false,
+      "Values": [
+       {
+        "TimeOfDay": "Day"
+       }
+      ]
+     },
+     "Value": "Subterranean"
+    }
+   ]
+  },
+  "Mountain": {
+   "SeaLevel": 5,
+   "TerrainGenerators": [
+    {
+     "ValidDifficulties": {
+      "Invert": false,
+      "Values": []
+     },
+     "ValidTimeOfDays": {
+      "Invert": false,
+      "Values": []
+     },
+     "Value": "Arctic"
+    },
+    {
+     "ValidDifficulties": {
+      "Invert": false,
+      "Values": [
+       {
+        "Difficulty": "Hard"
+       }
+      ]
+     },
+     "ValidTimeOfDays": {
+      "Invert": false,
+      "Values": [
+       {
+        "TimeOfDay": "Day"
+       }
+      ]
+     },
+     "Value": "Subterranean"
+    }
+   ]
+  },
+  "NPCfriend": {
+   "SeaLevel": 10,
+   "TerrainGenerators": []
+  }
+ },
+ "MaterialFrequencies": {
+  "Easy": [
+   10,
+   5,
+   1
+  ],
+  "Hard": [
+   10,
+   5,
+   1
+  ],
+  "Medium": [
+   10,
+   5,
+   1
+  ]
+ }
+}

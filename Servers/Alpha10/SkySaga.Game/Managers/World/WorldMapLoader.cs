@@ -1,3 +1,5 @@
+using System.Linq;
+
 namespace SkySaga.Game.Managers.World;
 
 using SkySaga.Game.Database;
@@ -54,6 +56,9 @@ public static class WorldMapLoader
 
         if (world.Kind == SkySaga.Data.Entities.WorldKind.Adventure || world.HasTemporaryInventory)
             MapSettings.Apply(spec, data);
+
+        if (TerrainGenerator.Applies(world, spec))
+            return Generate(chunkManager, world, spec, data, out definition, out entities);
 
         var genericBlocks = MapSettings.GenericBlocks(spec, data);
 
@@ -142,6 +147,29 @@ public static class WorldMapLoader
             $"[WorldMapLoader] Loaded {source} for {world.Kind} {world.Id}: {placed} voxels placed, {entities.Count} entities" +
             (skippedOutOfBounds > 0 ? $", {skippedOutOfBounds} voxels skipped (out of {sizeX}x{sizeY}x{sizeZ} chunk bounds)" : ""));
 
+        return true;
+    }
+
+    private static bool Generate(IMapChunkManager chunkManager, WorldInfo world, MapSpec spec, WorldMapData data, out MapDefinition definition, out List<WorldMapEntityData> entities)
+    {
+        var started = System.Diagnostics.Stopwatch.StartNew();
+        var creatures = (data.Entities ?? []).Where(entity => entity.TreeType is null && entity.Name is not ("SeaLevel" or "Airship")).Select(entity => entity.Name).Distinct().ToList();
+        var terrain = TerrainGenerator.Build(chunkManager, spec, (int)world.Seed, creatures);
+
+        if (MapSpec.TryGetMapSizeWireIndex(terrain.SizeChunks.X, terrain.SizeChunks.Y, terrain.SizeChunks.Z, out var mapSizeIndex))
+            spec.Searchable[MapSpec.MapSizeSlot] = mapSizeIndex;
+
+        definition = new MapDefinition
+        {
+            MapSizeChunks = terrain.SizeChunks,
+            Spec = spec,
+            GameMode = (uint)world.GameMode,
+            AdventureType = "Adventure",
+            MapFileName = "TestMap"
+        };
+        entities = terrain.Entities;
+
+        Console.WriteLine($"[Terrain] {MapSettings.BiomeOf(spec)} {terrain.SizeChunks} seed {world.Seed}: {terrain.Blocks} blocks, {entities.Count} entities in {started.ElapsedMilliseconds} ms");
         return true;
     }
 
