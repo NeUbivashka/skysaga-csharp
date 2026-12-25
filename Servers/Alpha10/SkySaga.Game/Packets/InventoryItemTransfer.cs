@@ -70,7 +70,7 @@ public static class InventoryItemTransfer
             return;
         }
 
-        if (fromMail && connection.WorldManager.Info.IsStudio && !(itemComponent.InventorySlotData.Name is uint attached && InventoryItems.IsWalletCurrency(connection, attached)))
+        if (fromMail && connection.WorldManager.Info.HasTemporaryInventory && !(itemComponent.InventorySlotData.Name is uint attached && InventoryItems.IsWalletCurrency(connection, attached)))
         {
             Console.WriteLine($"[Transfer] {source.Name}#{source.Id} slot {slot} rejected: the inventory of a blueprint studio is not kept");
             return;

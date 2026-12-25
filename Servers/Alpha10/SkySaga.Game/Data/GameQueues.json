@@ -1,0 +1,93 @@
+[
+ {
+  "Name": "BuildOff",
+  "Minimum": 3,
+  "Recommended": 4,
+  "Maximum": 6,
+  "MinimumWaitSeconds": 150,
+  "RecommendedWaitSeconds": 30,
+  "InviteSeconds": 60,
+  "GraceSeconds": 15,
+  "GroupPlay": true,
+  "MinimumGroup": 3,
+  "Playable": true
+ },
+ {
+  "Name": "CTF",
+  "Minimum": 4,
+  "Recommended": 8,
+  "Maximum": 32,
+  "MinimumWaitSeconds": 150,
+  "RecommendedWaitSeconds": 60,
+  "InviteSeconds": 60,
+  "GraceSeconds": 15,
+  "GroupPlay": false,
+  "MinimumGroup": 4,
+  "Playable": false
+ },
+ {
+  "Name": "EndGame_Arctic",
+  "Minimum": 3,
+  "Recommended": 5,
+  "Maximum": 6,
+  "MinimumWaitSeconds": 60,
+  "RecommendedWaitSeconds": 30,
+  "InviteSeconds": 60,
+  "GraceSeconds": 30,
+  "GroupPlay": true,
+  "MinimumGroup": 3,
+  "Playable": false
+ },
+ {
+  "Name": "EndGame_Desert",
+  "Minimum": 3,
+  "Recommended": 5,
+  "Maximum": 6,
+  "MinimumWaitSeconds": 60,
+  "RecommendedWaitSeconds": 30,
+  "InviteSeconds": 60,
+  "GraceSeconds": 30,
+  "GroupPlay": true,
+  "MinimumGroup": 3,
+  "Playable": false
+ },
+ {
+  "Name": "EndGame_Forest",
+  "Minimum": 3,
+  "Recommended": 5,
+  "Maximum": 6,
+  "MinimumWaitSeconds": 60,
+  "RecommendedWaitSeconds": 30,
+  "InviteSeconds": 60,
+  "GraceSeconds": 30,
+  "GroupPlay": true,
+  "MinimumGroup": 3,
+  "Playable": false
+ },
+ {
+  "Name": "EndGame_Jungle",
+  "Minimum": 3,
+  "Recommended": 5,
+  "Maximum": 6,
+  "MinimumWaitSeconds": 60,
+  "RecommendedWaitSeconds": 30,
+  "InviteSeconds": 60,
+  "GraceSeconds": 30,
+  "GroupPlay": true,
+  "MinimumGroup": 3,
+  "Playable": false
+ },
+ {
+  "Name": "TDM",
+  "Minimum": 4,
+  "Recommended": 8,
+  "Maximum": 32,
+  "MinimumWaitSeconds": 150,
+  "RecommendedWaitSeconds": 60,
+  "InviteSeconds": 60,
+  "GraceSeconds": 15,
+  "GroupPlay": false,
+  "MinimumGroup": 4,
+  "Playable": false
+ }
+]

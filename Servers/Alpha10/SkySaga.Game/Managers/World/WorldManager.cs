@@ -249,7 +249,12 @@ public sealed class WorldManager : IWorldManager, IDisposable
         SpawnWorldComposition();
         SpawnIslandCustomisation();
         BlueprintStudios.Prepare(this);
+        Match = BuildOffMatch.Create(this);
     }
+
+    public BuildOffMatch? Match { get; private set; }
+
+    public bool MayEdit(int entityId, Vector3Int voxel) => BlueprintStudios.MayEdit(this, voxel) && Match?.MayEdit(entityId, voxel) != false;
 
     private void SpawnAirship(Vector3? mapPosition)
     {
@@ -321,7 +326,7 @@ public sealed class WorldManager : IWorldManager, IDisposable
     public bool IsProtectedDevice(Entity entity)
     {
         lock (_devicesLock)
-            return IsPublishedDevice(entity) || Info.IsStudio && !_deviceEntities.ContainsKey(entity.Id);
+            return IsPublishedDevice(entity) || Info.HasTemporaryInventory && !_deviceEntities.ContainsKey(entity.Id);
     }
 
     public List<DeviceFootprint> DeviceFootprints()
@@ -355,11 +360,12 @@ public sealed class WorldManager : IWorldManager, IDisposable
             timeOfDay.TryGetComponent<ClientTimeOfDayComponent>(out var clientTimeOfDayComponent))
         {
             clientTimeOfDayComponent.StartTimeOfDay =
-                int.TryParse(Environment.GetEnvironmentVariable("SKYSAGA_TIME_OF_DAY"), out var tod) ? tod : StartTimeOfDay;
+                int.TryParse(Environment.GetEnvironmentVariable("SKYSAGA_TIME_OF_DAY"), out var tod) ? tod
+                    : Info.Kind == Data.Entities.WorldKind.BuildOff ? TimeOfDayComponent.DayLength / 2 : StartTimeOfDay;
             clientTimeOfDayComponent.FixedTimeOfDay = false;
             clientTimeOfDayComponent.DayNightCycleDuration = DayNightCycleDuration;
             clientTimeOfDayComponent.RealWorldStartTime = RakNet.RakNet.GetTime();
-            clientTimeOfDayComponent.TimeStretch = Info.IsStudio || Environment.GetEnvironmentVariable("SKYSAGA_TIME_FROZEN") == "1" ? 0 : TimeOfDayComponent.NormalStretch;
+            clientTimeOfDayComponent.TimeStretch = Info.HasTemporaryInventory || Environment.GetEnvironmentVariable("SKYSAGA_TIME_FROZEN") == "1" ? 0 : TimeOfDayComponent.NormalStretch;
 
             clientTimeOfDayComponent.TimeOfDayOffset = clientTimeOfDayComponent.StartTimeOfDay;
         }
@@ -396,6 +402,10 @@ public sealed class WorldManager : IWorldManager, IDisposable
 
         if (Info.IsStudio && device.Cells.Append(new Vector3Int(0, 0, 0)).Any(cell => (mount.OnWall || cell.Y >= mount.Bottom && cell.Y < mount.Top)
                 && !BlueprintGeometry.IsBuildable(ClientVoxelLinkComponent.WorldCell(origin, yawDegrees, cell))))
+            return false;
+
+        if (Match is { } match && device.Cells.Append(new Vector3Int(0, 0, 0)).Any(cell => (mount.OnWall || cell.Y >= mount.Bottom && cell.Y < mount.Top)
+                && !match.IsBuildable(ClientVoxelLinkComponent.WorldCell(origin, yawDegrees, cell))))
             return false;
 
         if (wall is { } support && mount.OnWall)
@@ -1049,8 +1059,11 @@ public sealed class WorldManager : IWorldManager, IDisposable
     private const string FtueEvaSpawner = "OldCity_GladiatorSpawner_1";
     private const float FtueStartBehindEva = 2f;
 
-    public (Vector3 Position, float YawDegrees) GetPlayerLandingPoint()
+    public (Vector3 Position, float YawDegrees) GetPlayerLandingPoint(Guid? character = null)
     {
+        if (Match?.PointFor(character) is { } matchPoint)
+            return matchPoint;
+
         if (_playerStart is { } start && (Airship is null || Info.Kind == Data.Entities.WorldKind.Ftue))
             return (SpawnFinder.FindStandingPoint(ChunkManager, start.Position, Definition.MapSizeChunks, LandingSearchRadius)
                 ?? SpawnFinder.FindSafeSpawnPoint(ChunkManager, Definition.MapSizeChunks), start.Yaw);
@@ -1076,7 +1089,7 @@ public sealed class WorldManager : IWorldManager, IDisposable
             checkpoint = character is Guid id && _checkpoints.TryGetValue(id, out var saved) ? saved : null;
 
         if (checkpoint is not { Length: 3 })
-            return GetPlayerLandingPoint();
+            return GetPlayerLandingPoint(character);
 
         var point = new Vector3(checkpoint[0], checkpoint[1], checkpoint[2]);
         var standing = SpawnFinder.FindStandingPoint(ChunkManager, point, Definition.MapSizeChunks, CheckpointSearchRadius, CheckpointClearance);
@@ -1494,6 +1507,9 @@ public sealed class WorldManager : IWorldManager, IDisposable
         Groups.Entered(connection);
         Guilds.Refresh(connection);
         IslandPublishing.Entered(connection);
+        Match?.Entered(connection);
+        connection.Server.Queues.Entered(connection);
+        connection.World?.SyncBeforeEntering(connection);
 
         foreach (var entity in InventoryFirst(EntityManager.Entities).Where(entity => entity != _sea))
         {

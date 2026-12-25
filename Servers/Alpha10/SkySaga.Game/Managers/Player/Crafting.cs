@@ -56,7 +56,8 @@ public static class Crafting
         {
             Recipe = recipe.WireIndex,
             OutputMaterials = OutputMaterials(recipe, inputs),
-            ReadyUtc = now.AddSeconds(connection.WorldManager.Info.IsStudio ? Math.Min(recipe.Seconds * count, BlueprintRules.Data.CraftingSeconds) : recipe.Seconds * count)
+            ReadyUtc = now.AddSeconds(connection.WorldManager.Info.HasTemporaryInventory
+                ? Math.Min(recipe.Seconds * count, connection.WorldManager.Match is null ? BlueprintRules.Data.CraftingSeconds : BuildOffRules.Data.CraftingSeconds) : recipe.Seconds * count)
         });
         crafting.CraftingSlots = slotsList;
 
@@ -90,7 +91,7 @@ public static class Crafting
 
         Console.WriteLine($"[Crafting] collected {entry.ReadyQuantity} x {recipe.Output} [{string.Join(",", entry.OutputMaterials)}]");
 
-        if (!connection.WorldManager.Info.IsStudio)
+        if (!connection.WorldManager.Info.HasTemporaryInventory)
             JobExperience.Award(connection, RecipeTable.ExperiencePerItem(recipe) * entry.ReadyQuantity);
     }
 
@@ -116,7 +117,7 @@ public static class Crafting
         if (!player.TryGetComponent<ClientCraftingComponent>(out var crafting) || crafting.CraftingSlots.Count >= crafting.MaxCraftingSlots)
             return "no free crafting slot";
 
-        if (recipe.Device == RecipeTable.HandCrafting || connection.WorldManager.Info.IsStudio)
+        if (recipe.Device == RecipeTable.HandCrafting || connection.WorldManager.Info.HasTemporaryInventory)
             return null;
 
         var deviceId = player.TryGetComponent<ClientUseEntityComponent>(out var use) ? use.UsingEntityId : 0;

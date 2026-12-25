@@ -48,6 +48,9 @@ public static class NotifyPhotoCaptured
         var photo = PhotoStore.Create(characterId, connection.WorldManager.Info.PublicId, avatar != 0, captureOption != 0,
             cameraPosition, playerPosition, facingDirection, cameraDirection, entityIds);
 
+        if (avatar == 0)
+            connection.WorldManager.Match?.PhotoTaken(characterId, photo.Id);
+
         connection.Send(new PhotoValidated { CaptureId = captureId, PhotoUuid = photo.Id, UploadToken = photo.UploadToken });
 
         Console.WriteLine($"[Photo] {connection.CharacterName} captured {(avatar != 0 ? "avatar " : "")}photo {photo.Id} (capture {captureId}) "

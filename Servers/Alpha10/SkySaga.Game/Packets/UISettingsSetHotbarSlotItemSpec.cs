@@ -1,3 +1,5 @@
+using System.Linq;
+
 namespace SkySaga.Game.Packets;
 
 public static class UISettingsSetHotbarSlotItemSpec
@@ -13,6 +15,7 @@ public static class UISettingsSetHotbarSlotItemSpec
             var otherHand = (uint)(1 - hand);
             var other = settings.HotbarItems[slot * 2 + otherHand];
 
+            item.ItemUuid = OwnedUuid(connection, item);
             settings.SetHotbarItem((uint)slot, (uint)hand, item);
 
             if (TwoHandedTable.Contains(item.Kind))
@@ -24,5 +27,30 @@ public static class UISettingsSetHotbarSlotItemSpec
         Console.WriteLine($"[Hotbar] slot {slot} hand {hand} = {ItemTable.NameOf(item.Kind)} ({item.Kind})");
 
         return true;
+    }
+
+    private static Guid? OwnedUuid(PlayerConnection connection, InventoryItemRef item)
+    {
+        if (item.ItemUuid is not { } named || !connection.PlayerEntity.TryGetComponent<ClientInventoryComponent>(out var inventory))
+            return item.ItemUuid;
+
+        Guid? sameKind = null;
+
+        foreach (var entityId in inventory.InventoryEntityList)
+        {
+            if (entityId == 0 || !connection.WorldManager.EntityManager.TryGetEntity(entityId, out var entity)
+                || !entity.TryGetComponent<InventoryItemComponent>(out var owned)
+                || !Guid.TryParse(owned.InventorySlotData.ItemUUID, out var uuid))
+                continue;
+
+            if (uuid == named)
+                return named;
+
+            if (sameKind is null && owned.InventorySlotData.Name is uint name && ItemTable.IndexOf(name) == item.Kind
+                && owned.TeachItemCrc == item.TeachItemCrc && ResourcePickups.MaterialsOf(entity).SequenceEqual(item.Amounts))
+                sameKind = uuid;
+        }
+
+        return sameKind ?? named;
     }
 }

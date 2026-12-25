@@ -25,7 +25,7 @@ public static class NPCShopSell
             || !item.TryGetComponent<InventoryItemComponent>(out var component)
             || component.InventorySlotData.Name is not uint crc
             || ItemTable.IndexOf(crc) != offered.Kind
-            || connection.WorldManager.Info.IsStudio
+            || connection.WorldManager.Info.HasTemporaryInventory
             || quantity == 0
             || quantity > component.InventorySlotData.Count)
         {

@@ -40,6 +40,10 @@ public static class WorldStore
             WorldAccess.Owner, WorldAccess.Owner, spec);
     }
 
+    public static WorldInfo Match(Guid id, WorldKind kind, IReadOnlyList<Guid> participants)
+        => new(id, kind, WorldCatalog.Template(TemplateStore.DataDirectory, kind), null, DefaultSeed, null, null,
+            WorldAccess.Owner, WorldAccess.Owner, Participants: participants);
+
     public static (Guid? WorldId, bool Customised, bool FtueCompleted)? Character(Guid characterId)
     {
         using var context = GameDatabase.Context();

@@ -4,6 +4,8 @@ namespace SkySaga.Game.Managers.World;
 public interface IWorldManager
 {
     WorldInfo Info { get; }
+    BuildOffMatch? Match { get; }
+    bool MayEdit(int entityId, Vector3Int voxel);
     System.Collections.Concurrent.ConcurrentDictionary<Vector3Int, float> VoxelDamage { get; }
     System.Collections.Concurrent.ConcurrentDictionary<Vector3Int, DateTime> VoxelRegeneration { get; }
     void HitVoxel(Vector3Int voxel, DateTime now);
@@ -12,7 +14,7 @@ public interface IWorldManager
     IMapChunkManager ChunkManager { get; }
     MapDefinition Definition { get; set; }
 
-    (Vector3 Position, float YawDegrees) GetPlayerLandingPoint();
+    (Vector3 Position, float YawDegrees) GetPlayerLandingPoint(Guid? character = null);
     (Vector3 Position, float YawDegrees) GetRespawnPoint(Guid? character);
     void SetCheckpoint(Guid character, Entity checkpoint);
 

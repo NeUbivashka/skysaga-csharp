@@ -49,6 +49,7 @@ public static class Groups
             .Select(member => Online(connection.Server, member.Character))
             .Where(member => member is { GroupPresenceDueUtc: null } && member.World == connection.World)
             .Select(member => new LocalGroupMember(member!.CharacterId!.Value, (uint)member.PlayerEntity.Id))];
+        connection.Server.Queues.Refresh(connection);
     }
 
     private static void RefreshGroupOf(Server server, Guid characterId)

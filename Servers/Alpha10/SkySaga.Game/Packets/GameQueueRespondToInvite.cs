@@ -1,13 +1,13 @@
 namespace SkySaga.Game.Packets;
 
-public class GameQueueRespondToInvite : ISerializablePacket
+public static class GameQueueRespondToInvite
 {
-    public BitStream Serialize()
+    public static bool Handle(PlayerConnection connection, BitStream bitStream)
     {
-        var bitStream = new BitStream();
+        if (!InventoryItemRef.ReadOptionalUInt32(bitStream, out var queue)) return false;
+        if (!bitStream.ReadInt32(1, out var accepted)) return false;
 
-        bitStream.WritePacketId(PacketId.GameQueueRespondToInvite);
-
-        return bitStream;
+        connection.Server.Queues.Respond(connection, queue, accepted == 1);
+        return true;
     }
 }

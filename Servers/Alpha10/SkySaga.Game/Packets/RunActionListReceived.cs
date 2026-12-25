@@ -133,9 +133,9 @@ public static class RunActionListReceived
                 return true;
             }
 
-            if (!BlueprintStudios.MayEdit(connection.WorldManager, placeAt))
+            if (!connection.WorldManager.MayEdit(connection.PlayerEntity.Id, placeAt))
             {
-                Console.WriteLine($"[Voxel] {placeAt} is outside the blueprint; ignored");
+                Console.WriteLine($"[Voxel] {placeAt} may not be built on; ignored");
                 ResendVoxel(connection, placeAt, (byte)placedBlock);
                 return true;
             }
@@ -150,7 +150,10 @@ public static class RunActionListReceived
             connection.WorldManager.VoxelRegeneration.TryRemove(placeAt, out _);
 
             if (usedItem is { } placedItem)
+            {
                 ConsumeOne(connection, placedItem.Entity);
+                JobChallengeProgress.PlacedItem(connection, placedItem.Crc);
+            }
 
             Console.WriteLine($"[Voxel] placed {placedBlock} at {placeAt}");
             return true;
@@ -190,7 +193,7 @@ public static class RunActionListReceived
     {
         var voxelType = GetWorldVoxel(connection, voxel);
 
-        if (!VoxelTable.TryGet(voxelType, out var voxelStats) || !voxelStats.IsDiggable || !BlueprintStudios.MayEdit(connection.WorldManager, voxel))
+        if (!VoxelTable.TryGet(voxelType, out var voxelStats) || !voxelStats.IsDiggable || !connection.WorldManager.MayEdit(connection.PlayerEntity.Id, voxel))
             return;
 
         connection.Ai.Hear(connection.PlayerEntity, "Dig");
@@ -212,7 +215,7 @@ public static class RunActionListReceived
 
     internal static void BlastVoxel(IWorldManager world, PlayerConnectionManager connections, int sourceId, Vector3Int voxel, float strength, float powerTier)
     {
-        if (world.Info.IsCopy || !BlueprintStudios.MayEdit(world, voxel))
+        if (world.Info.IsCopy || !world.MayEdit(sourceId, voxel))
             return;
 
         var voxelType = GetWorldVoxel(world, voxel);
@@ -283,9 +286,9 @@ public static class RunActionListReceived
             voxel.Y + (int)MathF.Round(hitNormal.Y),
             voxel.Z + (int)MathF.Round(hitNormal.Z));
 
-        if (!BlueprintStudios.MayEdit(connection.WorldManager, placeAt))
+        if (!connection.WorldManager.MayEdit(connection.PlayerEntity.Id, placeAt))
         {
-            Console.WriteLine($"[Device] {device.Entity} not placed at {placeAt}: outside the blueprint");
+            Console.WriteLine($"[Device] {device.Entity} not placed at {placeAt}: may not be built on");
             return;
         }
 
@@ -307,6 +310,7 @@ public static class RunActionListReceived
                 SyncData = entity.GetSyncData(newEntity: true)
             });
 
+        JobChallengeProgress.PlacedItem(connection, UsedCrc(item));
         ConsumeOne(connection, item);
 
         var transform = entities[^1].TryGetComponent<TransformComponent>(out var placedTransform) ? placedTransform : null;

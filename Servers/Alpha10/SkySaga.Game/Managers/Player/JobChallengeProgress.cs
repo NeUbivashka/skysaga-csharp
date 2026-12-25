@@ -5,6 +5,8 @@ namespace SkySaga.Game.Managers.Player;
 
 public static class JobChallengeProgress
 {
+    private const string BuildOffArena = "PVP_Build_Off_Arena";
+
     public const string Kill = "Kill";
     public const string Equip = "Equip";
     public const string Harvest = "Harvest";
@@ -28,6 +30,18 @@ public static class JobChallengeProgress
 
     public static void Placed(PlayerConnection connection, string entity)
         => Advance(connection, "Place", challenge => Text(challenge.Params, "PlaceInEntity") == entity, 1);
+
+    public static void PlacedItem(PlayerConnection connection, uint itemCrc)
+    {
+        if (connection.WorldManager.Match is not null)
+            Advance(connection, "Place", challenge => challenge.Adventure == BuildOffArena && ItemMatches(Property(challenge.Params, "ItemSpec"), itemCrc), 1);
+    }
+
+    public static void BuildOffCompleted(PlayerConnection connection, int rank)
+    {
+        Advance(connection, "BuildOff", challenge => (int)Number(challenge.Params, "RankRequired") is var required && (required == 0 || rank <= required), 1);
+        Advance(connection, "PvPMatchOrRoundEnd", challenge => Text(challenge.Params, "EndType") == "Match" && Text(challenge.Params, "GameMode") == GameQueueTable.BuildOff, 1);
+    }
 
     public static void Interacted(PlayerConnection connection, string entity)
         => Advance(connection, "InteractWithEntity", challenge => Text(challenge.Params, "Entity") == entity, 1);
@@ -272,7 +286,7 @@ public static class JobChallengeProgress
             var name = ItemTable.NameOf(ItemTable.IndexOf(drop.ItemCrc));
             var materials = LootTable.MaterialCrcs(drop.Materials);
 
-            if (!connection.WorldManager.Info.IsStudio && InventoryItems.Give(connection, drop.ItemCrc, drop.Count, materials, drop.TeachItem))
+            if (!connection.WorldManager.Info.HasTemporaryInventory && InventoryItems.Give(connection, drop.ItemCrc, drop.Count, materials, drop.TeachItem))
                 Console.WriteLine($"[Challenge] {challenge.Name} loot {drop.Count} x {name}");
             else
                 Console.WriteLine(Mailbox.SendItem(connection, "SHOP_SENTTOMAILPOPUP_TITLE", "SHOP_SENTTOMAILPOPUP_MESSAGE", drop.ItemCrc, drop.Count, materials, drop.TeachItem)
@@ -367,7 +381,7 @@ public static class JobChallengeProgress
 
     private static void TakeItems(PlayerConnection connection, JsonElement filter, int amount)
     {
-        if (connection.WorldManager.Info.IsStudio || !connection.PlayerEntity.TryGetComponent<ClientInventoryComponent>(out var inventory))
+        if (connection.WorldManager.Info.HasTemporaryInventory || !connection.PlayerEntity.TryGetComponent<ClientInventoryComponent>(out var inventory))
             return;
 
         var entityManager = connection.WorldManager.EntityManager;

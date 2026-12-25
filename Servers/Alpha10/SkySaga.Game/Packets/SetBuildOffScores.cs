@@ -1,13 +1,27 @@
 namespace SkySaga.Game.Packets;
 
-public class SetBuildOffScores : ISerializablePacket
+public static class SetBuildOffScores
 {
-    public BitStream Serialize()
+    private const uint ListEscape = 3;
+    private const uint ScoreMax = 3;
+    private const uint ListLimit = 0x20;
+
+    public static bool Handle(PlayerConnection connection, BitStream bitStream)
     {
-        var bitStream = new BitStream();
+        if (!bitStream.ReadEscapedCount(ListEscape, out var count) || count > ListLimit) return false;
 
-        bitStream.WritePacketId(PacketId.SetBuildOffScores);
+        List<(Guid User, uint Score)> scores = [];
 
-        return bitStream;
+        for (var i = 0; i < count; i++)
+        {
+            if (!bitStream.ReadClientUuid(out var user)) return false;
+            if (!bitStream.ReadInt32(ScoreMax, out var score)) return false;
+
+            if (user is { } target)
+                scores.Add((target, (uint)score));
+        }
+
+        connection.WorldManager.Match?.Vote(connection, scores);
+        return true;
     }
 }

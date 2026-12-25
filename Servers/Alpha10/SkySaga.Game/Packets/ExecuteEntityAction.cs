@@ -6,7 +6,7 @@ public static class ExecuteEntityAction
     {
         var kind = connection.WorldManager.Info.Kind;
 
-        if (kind == SkySaga.Data.Entities.WorldKind.Adventure || connection.WorldManager.Info.IsCopy)
+        if (kind == SkySaga.Data.Entities.WorldKind.Adventure || connection.WorldManager.Info.IsCopy || connection.WorldManager.Match is { IsBuilding: false })
             return false;
 
         if (device.TryGetComponent<ClientOwnerComponent>(out var owner) && owner.Owner is not null && owner.Owner == connection.CharacterId)

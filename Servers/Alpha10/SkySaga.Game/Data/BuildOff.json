@@ -1,0 +1,897 @@
+{
+ "Stages": {
+  "Awards": 30.0,
+  "Begin": 5.0,
+  "Build": 600.0,
+  "Finished": 5.0,
+  "TakePhoto": 30.0,
+  "TooManyQuitters": 1.0,
+  "Visit": 15.0,
+  "Vote": 30.0,
+  "WaitingForPlayers": 30.0
+ },
+ "MinimumPlayers": 3,
+ "CraftingSeconds": 1.0,
+ "KeepItems": [
+  "Armour_Settler_Flight_StarterBronze_Torso",
+  "Armour_Settler_Flight_StarterSilver_Torso",
+  "Armour_Settler_Flight_Starter_Torso",
+  "Armour_Settler_Generic_AutoPlace_Legs",
+  "Armour_Settler_Generic_Flight_Torso",
+  "Armour_Settler_Generic_GridVision_Head",
+  "Armour_Settler_Generic_RangePlace_Arms",
+  "Armour_Settler_HardHat_A_Head",
+  "Armour_Settler_MinersHat_A_Head",
+  "Armour_Settler_Rocketeer_A_Torso",
+  "Tool_Explorer_Generic_Pickaxe_2",
+  "Tool_Settler_Casting_Wand",
+  "Tool_Settler_Exile_Pickaxe_2",
+  "Tool_Settler_Generic_PickaxeOfArc",
+  "Tool_Settler_Generic_PickaxeOfFlattening",
+  "Tool_Settler_Generic_PickaxeOfRange",
+  "Tool_Settler_Generic_VolumeBuild",
+  "Tool_Settler_Outcast_Pickaxe_2",
+  "Tool_Settler_Royalist_Pickaxe_2",
+  "Tool_Settler_Warlord_PickaxeOfFlattening",
+  "Tool_Settler_Warlord_Pickaxe_2"
+ ],
+ "Topics": [
+  {
+   "Name": "BuildOffTopic_Airplane",
+   "RewardSet": "BuildOffRewardSet_Default"
+  },
+  {
+   "Name": "BuildOffTopic_Airship",
+   "RewardSet": "BuildOffRewardSet_Default"
+  },
+  {
+   "Name": "BuildOffTopic_AncientShrine",
+   "RewardSet": "BuildOffRewardSet_Default"
+  },
+  {
+   "Name": "BuildOffTopic_AnimalWithShoesOn",
+   "RewardSet": "BuildOffRewardSet_Default"
+  },
+  {
+   "Name": "BuildOffTopic_Apple",
+   "RewardSet": "BuildOffRewardSet_Default"
+  },
+  {
+   "Name": "BuildOffTopic_Badger",
+   "RewardSet": "BuildOffRewardSet_Default"
+  },
+  {
+   "Name": "BuildOffTopic_Balloons",
+   "RewardSet": "BuildOffRewardSet_Default"
+  },
+  {
+   "Name": "BuildOffTopic_Barkapple",
+   "RewardSet": "BuildOffRewardSet_Default"
+  },
+  {
+   "Name": "BuildOffTopic_Basketball",
+   "RewardSet": "BuildOffRewardSet_Default"
+  },
+  {
+   "Name": "BuildOffTopic_Bat",
+   "RewardSet": "BuildOffRewardSet_Default"
+  },
+  {
+   "Name": "BuildOffTopic_Battleaxe",
+   "RewardSet": "BuildOffRewardSet_Default"
+  },
+  {
+   "Name": "BuildOffTopic_Beachball",
+   "RewardSet": "BuildOffRewardSet_Default"
+  },
+  {
+   "Name": "BuildOffTopic_Bear",
+   "RewardSet": "BuildOffRewardSet_Default"
+  },
+  {
+   "Name": "BuildOffTopic_Bed",
+   "RewardSet": "BuildOffRewardSet_Default"
+  },
+  {
+   "Name": "BuildOffTopic_Bee",
+   "RewardSet": "BuildOffRewardSet_Default"
+  },
+  {
+   "Name": "BuildOffTopic_BeeHive",
+   "RewardSet": "BuildOffRewardSet_Default"
+  },
+  {
+   "Name": "BuildOffTopic_Bicycle",
+   "RewardSet": "BuildOffRewardSet_Default"
+  },
+  {
+   "Name": "BuildOffTopic_BigFluffyClouds",
+   "RewardSet": "BuildOffRewardSet_Default"
+  },
+  {
+   "Name": "BuildOffTopic_Bird",
+   "RewardSet": "BuildOffRewardSet_Default"
+  },
+  {
+   "Name": "BuildOffTopic_Boar",
+   "RewardSet": "BuildOffRewardSet_Default"
+  },
+  {
+   "Name": "BuildOffTopic_Boat",
+   "RewardSet": "BuildOffRewardSet_Default"
+  },
+  {
+   "Name": "BuildOffTopic_Bow",
+   "RewardSet": "BuildOffRewardSet_Default"
+  },
+  {
+   "Name": "BuildOffTopic_Bread",
+   "RewardSet": "BuildOffRewardSet_Default"
+  },
+  {
+   "Name": "BuildOffTopic_Bull",
+   "RewardSet": "BuildOffRewardSet_Default"
+  },
+  {
+   "Name": "BuildOffTopic_Butterfly",
+   "RewardSet": "BuildOffRewardSet_Default"
+  },
+  {
+   "Name": "BuildOffTopic_Cactus",
+   "RewardSet": "BuildOffRewardSet_Default"
+  },
+  {
+   "Name": "BuildOffTopic_Cake",
+   "RewardSet": "BuildOffRewardSet_Default"
+  },
+  {
+   "Name": "BuildOffTopic_Camera",
+   "RewardSet": "BuildOffRewardSet_Default"
+  },
+  {
+   "Name": "BuildOffTopic_Campfire",
+   "RewardSet": "BuildOffRewardSet_Default"
+  },
+  {
+   "Name": "BuildOffTopic_Candle",
+   "RewardSet": "BuildOffRewardSet_Default"
+  },
+  {
+   "Name": "BuildOffTopic_CandyFloss",
+   "RewardSet": "BuildOffRewardSet_Default"
+  },
+  {
+   "Name": "BuildOffTopic_Car",
+   "RewardSet": "BuildOffRewardSet_Default"
+  },
+  {
+   "Name": "BuildOffTopic_Caravan",
+   "RewardSet": "BuildOffRewardSet_Default"
+  },
+  {
+   "Name": "BuildOffTopic_Carnivale",
+   "RewardSet": "BuildOffRewardSet_Default"
+  },
+  {
+   "Name": "BuildOffTopic_Carrot",
+   "RewardSet": "BuildOffRewardSet_Default"
+  },
+  {
+   "Name": "BuildOffTopic_Cat",
+   "RewardSet": "BuildOffRewardSet_Default"
+  },
+  {
+   "Name": "BuildOffTopic_Caterpillar",
+   "RewardSet": "BuildOffRewardSet_Default"
+  },
+  {
+   "Name": "BuildOffTopic_Cheese",
+   "RewardSet": "BuildOffRewardSet_Default"
+  },
+  {
+   "Name": "BuildOffTopic_Chicken",
+   "RewardSet": "BuildOffRewardSet_Default"
+  },
+  {
+   "Name": "BuildOffTopic_Clock",
+   "RewardSet": "BuildOffRewardSet_Default"
+  },
+  {
+   "Name": "BuildOffTopic_Colossaur",
+   "RewardSet": "BuildOffRewardSet_Default"
+  },
+  {
+   "Name": "BuildOffTopic_Cookies",
+   "RewardSet": "BuildOffRewardSet_Default"
+  },
+  {
+   "Name": "BuildOffTopic_Cow",
+   "RewardSet": "BuildOffRewardSet_Default"
+  },
+  {
+   "Name": "BuildOffTopic_Croaker",
+   "RewardSet": "BuildOffRewardSet_Default"
+  },
+  {
+   "Name": "BuildOffTopic_Crocodile",
+   "RewardSet": "BuildOffRewardSet_Default"
+  },
+  {
+   "Name": "BuildOffTopic_CuteLittlePuppy",
+   "RewardSet": "BuildOffRewardSet_Default"
+  },
+  {
+   "Name": "BuildOffTopic_Dagger",
+   "RewardSet": "BuildOffRewardSet_Default"
+  },
+  {
+   "Name": "BuildOffTopic_Dog",
+   "RewardSet": "BuildOffRewardSet_Default"
+  },
+  {
+   "Name": "BuildOffTopic_Dragon",
+   "RewardSet": "BuildOffRewardSet_Default"
+  },
+  {
+   "Name": "BuildOffTopic_Dragonfly",
+   "RewardSet": "BuildOffRewardSet_Default"
+  },
+  {
+   "Name": "BuildOffTopic_Duck",
+   "RewardSet": "BuildOffRewardSet_Default"
+  },
+  {
+   "Name": "BuildOffTopic_DuckPond",
+   "RewardSet": "BuildOffRewardSet_Default"
+  },
+  {
+   "Name": "BuildOffTopic_Elephant",
+   "RewardSet": "BuildOffRewardSet_Default"
+  },
+  {
+   "Name": "BuildOffTopic_Explorer",
+   "RewardSet": "BuildOffRewardSet_Default"
+  },
+  {
+   "Name": "BuildOffTopic_Fairy",
+   "RewardSet": "BuildOffRewardSet_Default"
+  },
+  {
+   "Name": "BuildOffTopic_Fang",
+   "RewardSet": "BuildOffRewardSet_Default"
+  },
+  {
+   "Name": "BuildOffTopic_Feather",
+   "RewardSet": "BuildOffRewardSet_Default"
+  },
+  {
+   "Name": "BuildOffTopic_FennecFox",
+   "RewardSet": "BuildOffRewardSet_Default"
+  },
+  {
+   "Name": "BuildOffTopic_Fire",
+   "RewardSet": "BuildOffRewardSet_Default"
+  },
+  {
+   "Name": "BuildOffTopic_Firework",
+   "RewardSet": "BuildOffRewardSet_Default"
+  },
+  {
+   "Name": "BuildOffTopic_Fish",
+   "RewardSet": "BuildOffRewardSet_Default"
+  },
+  {
+   "Name": "BuildOffTopic_Flowers",
+   "RewardSet": "BuildOffRewardSet_Default"
+  },
+  {
+   "Name": "BuildOffTopic_FluffyBunny",
+   "RewardSet": "BuildOffRewardSet_Default"
+  },
+  {
+   "Name": "BuildOffTopic_Fly",
+   "RewardSet": "BuildOffRewardSet_Default"
+  },
+  {
+   "Name": "BuildOffTopic_Food",
+   "RewardSet": "BuildOffRewardSet_Default"
+  },
+  {
+   "Name": "BuildOffTopic_Football",
+   "RewardSet": "BuildOffRewardSet_Default"
+  },
+  {
+   "Name": "BuildOffTopic_Forge",
+   "RewardSet": "BuildOffRewardSet_Default"
+  },
+  {
+   "Name": "BuildOffTopic_Fun",
+   "RewardSet": "BuildOffRewardSet_Default"
+  },
+  {
+   "Name": "BuildOffTopic_Gates",
+   "RewardSet": "BuildOffRewardSet_Default"
+  },
+  {
+   "Name": "BuildOffTopic_Geese",
+   "RewardSet": "BuildOffRewardSet_Default"
+  },
+  {
+   "Name": "BuildOffTopic_Guitar",
+   "RewardSet": "BuildOffRewardSet_Default"
+  },
+  {
+   "Name": "BuildOffTopic_Halberd",
+   "RewardSet": "BuildOffRewardSet_Default"
+  },
+  {
+   "Name": "BuildOffTopic_Happiness",
+   "RewardSet": "BuildOffRewardSet_Default"
+  },
+  {
+   "Name": "BuildOffTopic_Headphones",
+   "RewardSet": "BuildOffRewardSet_Default"
+  },
+  {
+   "Name": "BuildOffTopic_Hedgehog",
+   "RewardSet": "BuildOffRewardSet_Default"
+  },
+  {
+   "Name": "BuildOffTopic_Heroic",
+   "RewardSet": "BuildOffRewardSet_Default"
+  },
+  {
+   "Name": "BuildOffTopic_Horn",
+   "RewardSet": "BuildOffRewardSet_Default"
+  },
+  {
+   "Name": "BuildOffTopic_Ice",
+   "RewardSet": "BuildOffRewardSet_Default"
+  },
+  {
+   "Name": "BuildOffTopic_IceCream",
+   "RewardSet": "BuildOffRewardSet_Default"
+  },
+  {
+   "Name": "BuildOffTopic_Keys",
+   "RewardSet": "BuildOffRewardSet_Default"
+  },
+  {
+   "Name": "BuildOffTopic_KeystoneFragment",
+   "RewardSet": "BuildOffRewardSet_Default"
+  },
+  {
+   "Name": "BuildOffTopic_Ladybird",
+   "RewardSet": "BuildOffRewardSet_Default"
+  },
+  {
+   "Name": "BuildOffTopic_Lemon",
+   "RewardSet": "BuildOffRewardSet_Default"
+  },
+  {
+   "Name": "BuildOffTopic_Lion",
+   "RewardSet": "BuildOffRewardSet_Default"
+  },
+  {
+   "Name": "BuildOffTopic_Mace",
+   "RewardSet": "BuildOffRewardSet_Default"
+  },
+  {
+   "Name": "BuildOffTopic_Magical",
+   "RewardSet": "BuildOffRewardSet_Default"
+  },
+  {
+   "Name": "BuildOffTopic_Meat",
+   "RewardSet": "BuildOffRewardSet_Default"
+  },
+  {
+   "Name": "BuildOffTopic_Mermaid",
+   "RewardSet": "BuildOffRewardSet_Default"
+  },
+  {
+   "Name": "BuildOffTopic_Microphone",
+   "RewardSet": "BuildOffRewardSet_Default"
+  },
+  {
+   "Name": "BuildOffTopic_Monkey",
+   "RewardSet": "BuildOffRewardSet_Default"
+  },
+  {
+   "Name": "BuildOffTopic_Monotone",
+   "RewardSet": "BuildOffRewardSet_Default"
+  },
+  {
+   "Name": "BuildOffTopic_Monster",
+   "RewardSet": "BuildOffRewardSet_Default"
+  },
+  {
+   "Name": "BuildOffTopic_Motorbike",
+   "RewardSet": "BuildOffRewardSet_Default"
+  },
+  {
+   "Name": "BuildOffTopic_Mouse",
+   "RewardSet": "BuildOffRewardSet_Default"
+  },
+  {
+   "Name": "BuildOffTopic_Mushroom",
+   "RewardSet": "BuildOffRewardSet_Default"
+  },
+  {
+   "Name": "BuildOffTopic_MyBestHoliday",
+   "RewardSet": "BuildOffRewardSet_Default"
+  },
+  {
+   "Name": "BuildOffTopic_MyFavouriteAnimal",
+   "RewardSet": "BuildOffRewardSet_Default"
+  },
+  {
+   "Name": "BuildOffTopic_Mystery",
+   "RewardSet": "BuildOffRewardSet_Default"
+  },
+  {
+   "Name": "BuildOffTopic_Nest",
+   "RewardSet": "BuildOffRewardSet_Default"
+  },
+  {
+   "Name": "BuildOffTopic_Octopus",
+   "RewardSet": "BuildOffRewardSet_Default"
+  },
+  {
+   "Name": "BuildOffTopic_Owl",
+   "RewardSet": "BuildOffRewardSet_Default"
+  },
+  {
+   "Name": "BuildOffTopic_Panda",
+   "RewardSet": "BuildOffRewardSet_Default"
+  },
+  {
+   "Name": "BuildOffTopic_Parrot",
+   "RewardSet": "BuildOffRewardSet_Default"
+  },
+  {
+   "Name": "BuildOffTopic_PartyBus",
+   "RewardSet": "BuildOffRewardSet_Default"
+  },
+  {
+   "Name": "BuildOffTopic_Peacock",
+   "RewardSet": "BuildOffRewardSet_Default"
+  },
+  {
+   "Name": "BuildOffTopic_Pencil",
+   "RewardSet": "BuildOffRewardSet_Default"
+  },
+  {
+   "Name": "BuildOffTopic_Penguin",
+   "RewardSet": "BuildOffRewardSet_Default"
+  },
+  {
+   "Name": "BuildOffTopic_Phoenix",
+   "RewardSet": "BuildOffRewardSet_Default"
+  },
+  {
+   "Name": "BuildOffTopic_Phone",
+   "RewardSet": "BuildOffRewardSet_Default"
+  },
+  {
+   "Name": "BuildOffTopic_Pickaxe",
+   "RewardSet": "BuildOffRewardSet_Default"
+  },
+  {
+   "Name": "BuildOffTopic_Pig",
+   "RewardSet": "BuildOffRewardSet_Default"
+  },
+  {
+   "Name": "BuildOffTopic_Pirate",
+   "RewardSet": "BuildOffRewardSet_Default"
+  },
+  {
+   "Name": "BuildOffTopic_Pizza",
+   "RewardSet": "BuildOffRewardSet_Default"
+  },
+  {
+   "Name": "BuildOffTopic_Planet",
+   "RewardSet": "BuildOffRewardSet_Default"
+  },
+  {
+   "Name": "BuildOffTopic_Powerful",
+   "RewardSet": "BuildOffRewardSet_Default"
+  },
+  {
+   "Name": "BuildOffTopic_PrettyPinkCastle",
+   "RewardSet": "BuildOffRewardSet_Default"
+  },
+  {
+   "Name": "BuildOffTopic_PrettyPinkPrincess",
+   "RewardSet": "BuildOffRewardSet_Default"
+  },
+  {
+   "Name": "BuildOffTopic_Rabbit",
+   "RewardSet": "BuildOffRewardSet_Default"
+  },
+  {
+   "Name": "BuildOffTopic_Racing",
+   "RewardSet": "BuildOffRewardSet_Default"
+  },
+  {
+   "Name": "BuildOffTopic_Rainbow",
+   "RewardSet": "BuildOffRewardSet_Default"
+  },
+  {
+   "Name": "BuildOffTopic_Rawbone",
+   "RewardSet": "BuildOffRewardSet_Default"
+  },
+  {
+   "Name": "BuildOffTopic_Rhino",
+   "RewardSet": "BuildOffRewardSet_Default"
+  },
+  {
+   "Name": "BuildOffTopic_Ridiculous",
+   "RewardSet": "BuildOffRewardSet_Default"
+  },
+  {
+   "Name": "BuildOffTopic_Robot",
+   "RewardSet": "BuildOffRewardSet_Default"
+  },
+  {
+   "Name": "BuildOffTopic_Rugby",
+   "RewardSet": "BuildOffRewardSet_Default"
+  },
+  {
+   "Name": "BuildOffTopic_Sadness",
+   "RewardSet": "BuildOffRewardSet_Default"
+  },
+  {
+   "Name": "BuildOffTopic_Satellite",
+   "RewardSet": "BuildOffRewardSet_Default"
+  },
+  {
+   "Name": "BuildOffTopic_Scarab",
+   "RewardSet": "BuildOffRewardSet_Default"
+  },
+  {
+   "Name": "BuildOffTopic_Scary",
+   "RewardSet": "BuildOffRewardSet_Default"
+  },
+  {
+   "Name": "BuildOffTopic_Seahorse",
+   "RewardSet": "BuildOffRewardSet_Default"
+  },
+  {
+   "Name": "BuildOffTopic_Sheep",
+   "RewardSet": "BuildOffRewardSet_Default"
+  },
+  {
+   "Name": "BuildOffTopic_Shield",
+   "RewardSet": "BuildOffRewardSet_Default"
+  },
+  {
+   "Name": "BuildOffTopic_Skiing",
+   "RewardSet": "BuildOffRewardSet_Default"
+  },
+  {
+   "Name": "BuildOffTopic_Skitterling",
+   "RewardSet": "BuildOffRewardSet_Default"
+  },
+  {
+   "Name": "BuildOffTopic_SkySaga",
+   "RewardSet": "BuildOffRewardSet_Default"
+  },
+  {
+   "Name": "BuildOffTopic_Snail",
+   "RewardSet": "BuildOffRewardSet_Default"
+  },
+  {
+   "Name": "BuildOffTopic_Snake",
+   "RewardSet": "BuildOffRewardSet_Default"
+  },
+  {
+   "Name": "BuildOffTopic_Snooker",
+   "RewardSet": "BuildOffRewardSet_Default"
+  },
+  {
+   "Name": "BuildOffTopic_SoftKitty",
+   "RewardSet": "BuildOffRewardSet_Default"
+  },
+  {
+   "Name": "BuildOffTopic_SomethingShiny",
+   "RewardSet": "BuildOffRewardSet_Default"
+  },
+  {
+   "Name": "BuildOffTopic_SomethingSparkly",
+   "RewardSet": "BuildOffRewardSet_Default"
+  },
+  {
+   "Name": "BuildOffTopic_Spaceship",
+   "RewardSet": "BuildOffRewardSet_Default"
+  },
+  {
+   "Name": "BuildOffTopic_Spider",
+   "RewardSet": "BuildOffRewardSet_Default"
+  },
+  {
+   "Name": "BuildOffTopic_Squirrel",
+   "RewardSet": "BuildOffRewardSet_Default"
+  },
+  {
+   "Name": "BuildOffTopic_Staff",
+   "RewardSet": "BuildOffRewardSet_Default"
+  },
+  {
+   "Name": "BuildOffTopic_Stag",
+   "RewardSet": "BuildOffRewardSet_Default"
+  },
+  {
+   "Name": "BuildOffTopic_Statue",
+   "RewardSet": "BuildOffRewardSet_Default"
+  },
+  {
+   "Name": "BuildOffTopic_Sun",
+   "RewardSet": "BuildOffRewardSet_Default"
+  },
+  {
+   "Name": "BuildOffTopic_Sunflower",
+   "RewardSet": "BuildOffRewardSet_Default"
+  },
+  {
+   "Name": "BuildOffTopic_Sunglasses",
+   "RewardSet": "BuildOffRewardSet_Default"
+  },
+  {
+   "Name": "BuildOffTopic_Surfboard",
+   "RewardSet": "BuildOffRewardSet_Default"
+  },
+  {
+   "Name": "BuildOffTopic_Swan",
+   "RewardSet": "BuildOffRewardSet_Default"
+  },
+  {
+   "Name": "BuildOffTopic_Sword",
+   "RewardSet": "BuildOffRewardSet_Default"
+  },
+  {
+   "Name": "BuildOffTopic_Tennis",
+   "RewardSet": "BuildOffRewardSet_Default"
+  },
+  {
+   "Name": "BuildOffTopic_Tent",
+   "RewardSet": "BuildOffRewardSet_Default"
+  },
+  {
+   "Name": "BuildOffTopic_The4Seasons",
+   "RewardSet": "BuildOffRewardSet_Default"
+  },
+  {
+   "Name": "BuildOffTopic_TheWhiteWhale",
+   "RewardSet": "BuildOffRewardSet_Default"
+  },
+  {
+   "Name": "BuildOffTopic_Throne",
+   "RewardSet": "BuildOffRewardSet_Default"
+  },
+  {
+   "Name": "BuildOffTopic_Tiger",
+   "RewardSet": "BuildOffRewardSet_Default"
+  },
+  {
+   "Name": "BuildOffTopic_Tractor",
+   "RewardSet": "BuildOffRewardSet_Default"
+  },
+  {
+   "Name": "BuildOffTopic_Train",
+   "RewardSet": "BuildOffRewardSet_Default"
+  },
+  {
+   "Name": "BuildOffTopic_Tree",
+   "RewardSet": "BuildOffRewardSet_Default"
+  },
+  {
+   "Name": "BuildOffTopic_Underthesea",
+   "RewardSet": "BuildOffRewardSet_Default"
+  },
+  {
+   "Name": "BuildOffTopic_Unicorn",
+   "RewardSet": "BuildOffRewardSet_Default"
+  },
+  {
+   "Name": "BuildOffTopic_UpsideDown",
+   "RewardSet": "BuildOffRewardSet_Default"
+  },
+  {
+   "Name": "BuildOffTopic_Vorasaur",
+   "RewardSet": "BuildOffRewardSet_Default"
+  },
+  {
+   "Name": "BuildOffTopic_Voxling",
+   "RewardSet": "BuildOffRewardSet_Default"
+  },
+  {
+   "Name": "BuildOffTopic_Warhammer",
+   "RewardSet": "BuildOffRewardSet_Default"
+  },
+  {
+   "Name": "BuildOffTopic_Wisdom",
+   "RewardSet": "BuildOffRewardSet_Default"
+  },
+  {
+   "Name": "BuildOffTopic_Wolf",
+   "RewardSet": "BuildOffRewardSet_Default"
+  },
+  {
+   "Name": "BuildOffTopic_Worm",
+   "RewardSet": "BuildOffRewardSet_Default"
+  },
+  {
+   "Name": "BuildOffTopic_Yeti",
+   "RewardSet": "BuildOffRewardSet_Default"
+  },
+  {
+   "Name": "BuildOffTopic_Zebra",
+   "RewardSet": "BuildOffRewardSet_Default"
+  }
+ ],
+ "RewardSets": {
+  "BuildOffRewardSet_Default": {
+   "Consolation": "BuildOffReward_Consolation",
+   "Places": [
+    {
+     "LootTable": "BuildOffReward_1stPlace",
+     "Xp": 500
+    },
+    {
+     "LootTable": "BuildOffReward_2ndPlace",
+     "Xp": 500
+    },
+    {
+     "LootTable": "BuildOffReward_3rdPlace",
+     "Xp": 500
+    },
+    {
+     "LootTable": "BuildOffReward_4thPlace",
+     "Xp": 500
+    },
+    {
+     "LootTable": "BuildOffReward_5thPlace",
+     "Xp": 500
+    },
+    {
+     "LootTable": "BuildOffReward_6thPlace",
+     "Xp": 500
+    }
+   ]
+  }
+ },
+ "Plots": [
+  {
+   "Spawn": [
+    64,
+    48,
+    68
+   ],
+   "Visitor": [
+    64,
+    48,
+    73
+   ],
+   "Min": [
+    44,
+    45,
+    76
+   ],
+   "Max": [
+    84,
+    128,
+    116
+   ]
+  },
+  {
+   "Spawn": [
+    192,
+    48,
+    68
+   ],
+   "Visitor": [
+    192,
+    48,
+    73
+   ],
+   "Min": [
+    172,
+    45,
+    76
+   ],
+   "Max": [
+    212,
+    128,
+    116
+   ]
+  },
+  {
+   "Spawn": [
+    320,
+    48,
+    68
+   ],
+   "Visitor": [
+    320,
+    48,
+    73
+   ],
+   "Min": [
+    300,
+    45,
+    76
+   ],
+   "Max": [
+    340,
+    128,
+    116
+   ]
+  },
+  {
+   "Spawn": [
+    64,
+    48,
+    260
+   ],
+   "Visitor": [
+    64,
+    48,
+    265
+   ],
+   "Min": [
+    44,
+    45,
+    268
+   ],
+   "Max": [
+    84,
+    128,
+    308
+   ]
+  },
+  {
+   "Spawn": [
+    192,
+    48,
+    260
+   ],
+   "Visitor": [
+    192,
+    48,
+    265
+   ],
+   "Min": [
+    172,
+    45,
+    268
+   ],
+   "Max": [
+    212,
+    128,
+    308
+   ]
+  },
+  {
+   "Spawn": [
+    320,
+    48,
+    260
+   ],
+   "Visitor": [
+    320,
+    48,
+    265
+   ],
+   "Min": [
+    300,
+    45,
+    268
+   ],
+   "Max": [
+    340,
+    128,
+    308
+   ]
+  }
+ ]
+}

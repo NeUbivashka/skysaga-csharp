@@ -53,9 +53,9 @@ public static class ClientConnected
             ChatPort = 444,
 
             MaxUsers = 32,
-            MinUsersRequiredToPlay = 1,
+            MinUsersRequiredToPlay = world.Manager.Match is null ? 1u : (uint)BuildOffRules.Data.MinimumPlayers,
 
-            GameModeEntityId = 0,
+            GameModeEntityId = world.Manager.Match?.EntityId ?? 0,
 
             IsOpenedToMatchmakingForMorePlayers = false
         };

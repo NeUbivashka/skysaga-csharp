@@ -308,7 +308,7 @@ public static class ResourcePickups
 
         Remove(connection, pickup.Id);
 
-        if (collected && !connection.WorldManager.Info.IsStudio && slotData.Name is uint itemCrc)
+        if (collected && !connection.WorldManager.Info.HasTemporaryInventory && slotData.Name is uint itemCrc)
         {
             JobChallengeProgress.Harvested(connection, itemCrc, slotData.Count);
             JobExperience.Grinder(connection, "Grinder_Harvest", itemSpec: new InventoryItemRef { Kind = ItemTable.IndexOf(itemCrc), Amounts = [.. MaterialsOf(item)] });

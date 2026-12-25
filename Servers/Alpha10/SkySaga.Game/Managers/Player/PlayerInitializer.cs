@@ -87,7 +87,8 @@ public class PlayerInitializer(IWorldManager worldManager)
             if (saved.MiniMap is { } miniMap)
                 settings.MiniMap = miniMap;
 
-            foreach (var entry in _worldManager.Info.IsStudio ? [] : saved.Hotbar ?? [])
+            foreach (var entry in (saved.Hotbar ?? []).Where(entry => !_worldManager.Info.HasTemporaryInventory
+                || _worldManager.Match is not null && BuildOffRules.IsKept(Util.ComputeCrc32(entry.Item))))
                 settings.SetHotbarItem(entry.Slot, entry.Hand,
                     new InventoryItemRef { Kind = ItemTable.IndexOf(entry.Item), ItemUuid = entry.ItemUuid, TeachItemCrc = entry.TeachItem });
         }
@@ -129,7 +130,7 @@ public class PlayerInitializer(IWorldManager worldManager)
             }
             else
             {
-                (smoothedTransformComponent.Position, smoothedTransformComponent.YawDegrees) = _worldManager.GetPlayerLandingPoint();
+                (smoothedTransformComponent.Position, smoothedTransformComponent.YawDegrees) = _worldManager.GetPlayerLandingPoint(characterId);
             }
 
             if (float.TryParse(Environment.GetEnvironmentVariable("SKYSAGA_SPAWN_Y"),
@@ -257,9 +258,9 @@ public class PlayerInitializer(IWorldManager worldManager)
             else if (save?.IsCharacterCustomised != true)
             {
             }
-            else if (_worldManager.Info.IsStudio)
+            else if (_worldManager.Info.HasTemporaryInventory)
             {
-                FillStudioInventory(player, clientInventoryComponent, save.Inventory);
+                FillTemporaryInventory(player, clientInventoryComponent, save.Inventory);
             }
             else if (save is { Inventory.Count: > 0 })
             {
@@ -316,7 +317,7 @@ public class PlayerInitializer(IWorldManager worldManager)
                 if (_worldManager.Info.IsStudio)
                 {
                 }
-                else if (save?.Settings?.Hotbar is null)
+                else if (save?.Settings?.Hotbar is null && _worldManager.Match is null)
                     FillDefaultHotbar(clientInventoryComponent, hotbarSettings);
                 else
                     AttachHotbarItems(clientInventoryComponent, hotbarSettings);
@@ -476,7 +477,7 @@ public class PlayerInitializer(IWorldManager worldManager)
             }
         }
 
-        if (_worldManager.Info.IsStudio && player.TryGetComponent<UserComponent>(out var user) && user.CharacterUuid is { } characterId && PlayerSaveStore.Load(characterId) is { } outside)
+        if (_worldManager.Info.HasTemporaryInventory && player.TryGetComponent<UserComponent>(out var user) && user.CharacterUuid is { } characterId && PlayerSaveStore.Load(characterId) is { } outside)
         {
             data.Inventory = outside.Inventory;
             data.KnownResources = outside.KnownResources;
@@ -488,14 +489,14 @@ public class PlayerInitializer(IWorldManager worldManager)
         return data;
     }
 
-    private void FillStudioInventory(Entity player, ClientInventoryComponent inventory, List<PlayerSaveData.InventoryEntry> saved)
+    private void FillTemporaryInventory(Entity player, ClientInventoryComponent inventory, List<PlayerSaveData.InventoryEntry> saved)
     {
-        foreach (var entry in saved.Where(entry => entry.Slot >= 0 && entry.Slot < inventory.MaxInventorySlots && BlueprintRules.IsKept(entry.NameHash)))
+        foreach (var entry in saved.Where(entry => entry.Slot >= 0 && entry.Slot < inventory.MaxInventorySlots && (_worldManager.Info.IsStudio ? BlueprintRules.IsKept(entry.NameHash) : BuildOffRules.IsKept(entry.NameHash))))
             CreateAndEquipInventoryItem(inventory, entry.Slot, entry.NameHash, entry.Count, entry.ItemUuid, entry.Materials, entry.Durability, entry.TeachItem, entry.IslandId);
 
         uint slot = 0;
 
-        foreach (var added in BlueprintRules.Data.AddItems)
+        foreach (var added in _worldManager.Info.IsStudio ? BlueprintRules.Data.AddItems : [])
         {
             var free = inventory.InventoryEntityList.IndexOf(0, (int)ClientEquippedItemComponent.SlotCount);
             var materials = added.Materials.Select(name => name is null ? null : (uint?)Util.ComputeCrc32(name)).ToArray();

@@ -24,7 +24,7 @@ public static class BlueprintShop
 
     private static bool Deliver(PlayerConnection connection, uint itemCrc, uint? teachItem = null, Guid? referenceId = null)
     {
-        if (!connection.WorldManager.Info.IsStudio && InventoryItems.Give(connection, itemCrc, 1, teachItem: teachItem, islandId: referenceId))
+        if (!connection.WorldManager.Info.HasTemporaryInventory && InventoryItems.Give(connection, itemCrc, 1, teachItem: teachItem, islandId: referenceId))
         {
             connection.SaveState();
             return true;

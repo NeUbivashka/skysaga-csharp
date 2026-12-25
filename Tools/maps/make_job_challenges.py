@@ -48,6 +48,7 @@ def challenge(c):
         "PutAwardsInInventory": bool(c.get("PutAwardsInInventory")),
         "MailReward": (c.get("Awards") or {}).get("MailReward", ""),
         "LearnRecipeVariant": (c.get("Awards") or {}).get("LearnRecipeVariant", ""),
+        "Adventure": (c.get("BiomeSettings") or {}).get("Adventure", ""),
         "Params": params,
     }
 

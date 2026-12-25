@@ -34,7 +34,7 @@ public static class ClientReadyToPlay
             {
                 Id = entity.Id,
                 NameHash = Util.ComputeCrc32(entity.Name),
-                SyncData = entity.GetSyncData(newEntity: true, includeOwnerOnly: false)
+                SyncData = entity.GetSyncData(newEntity: true, includeOwnerOnly: false, clearDirty: false)
             });
         }
 

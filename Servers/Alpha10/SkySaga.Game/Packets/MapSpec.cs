@@ -95,12 +95,23 @@ public class MapSpec
         return spec;
     }
 
+    public static MapSpec BuildOffArena(uint seed)
+    {
+        var spec = HomeIsland(seed);
+
+        spec.Searchable[AdventureSlot] = BuildOffAdventureIndex;
+        spec.FeatureName = "PVP_Build_Off_Arena_Terrain";
+
+        return spec;
+    }
+
     public static MapSpec For(WorldKind kind, uint seed) => kind switch
     {
         WorldKind.CharacterCreation => DestinationSelection(seed),
         WorldKind.Ftue => Ftue(seed),
         WorldKind.Hub => SocialHub(seed),
         WorldKind.Island => HomeIsland(seed),
+        WorldKind.BuildOff => BuildOffArena(seed),
         _ => throw new NotSupportedException($"{kind} worlds have no map spec yet.")
     };
 
@@ -113,6 +124,8 @@ public class MapSpec
     private const uint SocialHubBiomeIndex = 5;
 
     private const uint SocialHubAdventureIndex = 110;
+
+    private const uint BuildOffAdventureIndex = 116;
 
     private const uint SocialHubPaletteIndex = 43;
 

@@ -5,3 +5,4 @@ Island TestZoo
 Adventure TestZoo
 GuildIsland GuildIsland
 BlueprintStudio BlueprintStudio
+BuildOff BuildOffArena

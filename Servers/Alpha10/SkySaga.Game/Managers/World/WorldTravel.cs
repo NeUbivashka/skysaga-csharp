@@ -7,7 +7,7 @@ public static class WorldTravel
     public static bool Request(PlayerConnection connection, uint triggeringEntityId, string request, Func<Guid, WorldInfo?> destinationFor)
     {
         if (!connection.IsPlayerInitialized || connection.CharacterId is not { } characterId
-            || triggeringEntityId != (uint)connection.PlayerEntity.Id)
+            || triggeringEntityId != (uint)connection.PlayerEntity.Id && triggeringEntityId != (uint?)connection.WorldManager.Match?.EntityId)
         {
             Console.WriteLine($"[Travel] {request} from entity {triggeringEntityId} ignored: the connection has no player with that entity.");
             return true;

@@ -17,12 +17,14 @@ public class Server : IDisposable
     public Guid Id { get; } = Guid.NewGuid();
     public ushort Port { get; }
     public WorldDirectory Worlds { get; } = new();
+    public GameQueues Queues { get; }
     public Action<string, string>? LeaveChatChannel { get; set; }
 
     public Server(string password = "Something about penguins\0", ushort port = 42069)
     {
         _password = password ?? throw new ArgumentNullException(nameof(password));
         Port = port;
+        Queues = new GameQueues(this);
 
         _peer = RakPeerInterface.GetInstance();
 
@@ -65,6 +67,7 @@ public class Server : IDisposable
 
         ProcessPackets();
         ProcessCommands();
+        Queues.Tick();
 
         foreach (var world in Worlds.Loaded.ToList())
         {

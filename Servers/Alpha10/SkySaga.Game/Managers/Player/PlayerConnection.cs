@@ -78,6 +78,7 @@ public class PlayerConnection
 
         world.Leave(this);
         Groups.Left(this);
+        _server.Queues.Disconnected(this);
 
         var removedItems = 0;
 
@@ -234,6 +235,9 @@ public class PlayerConnection
             PacketId.BlueprintShopRevoke => BlueprintShopRevoke.Handle(this, bitStream),
             PacketId.BlueprintRequestSourceData => BlueprintRequestSourceData.Handle(this, bitStream),
             PacketId.BlueprintClaimBlueprintSalesCommission => BlueprintClaimBlueprintSalesCommission.Handle(this, bitStream),
+            PacketId.GameQueueRequest => GameQueueRequest.Handle(this, bitStream),
+            PacketId.GameQueueRespondToInvite => GameQueueRespondToInvite.Handle(this, bitStream),
+            PacketId.SetBuildOffScores => SetBuildOffScores.Handle(this, bitStream),
             PacketId.PlayerKickConfirmed => IslandPublishing.KickConfirmed(this),
             PacketId.RequestAdventureStart => RequestAdventureStart.Handle(this, bitStream),
             PacketId.UISettingsSetUISettings => UISettingsSetUISettings.Handle(this, bitStream),
@@ -338,7 +342,7 @@ public class PlayerConnection
         {
             BlueprintStudios.Tick(this);
         }
-        else
+        else if (!WorldManager.Info.HasTemporaryInventory)
         {
             JobChallengeProgress.InventoryChanged(this);
             ResourceEncounters.InventoryChanged(this);

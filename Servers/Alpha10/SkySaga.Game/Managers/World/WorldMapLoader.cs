@@ -52,7 +52,7 @@ public static class WorldMapLoader
 
         var spec = world.Spec ?? MapSpec.For(world.Kind, world.Seed);
 
-        if (world.Kind == SkySaga.Data.Entities.WorldKind.Adventure || world.IsStudio)
+        if (world.Kind == SkySaga.Data.Entities.WorldKind.Adventure || world.HasTemporaryInventory)
             MapSettings.Apply(spec, data);
 
         var genericBlocks = MapSettings.GenericBlocks(spec, data);
@@ -129,6 +129,7 @@ public static class WorldMapLoader
 
             Spec = spec,
             GameMode = (uint)world.GameMode,
+            GameQueueCRC = world.Kind == SkySaga.Data.Entities.WorldKind.BuildOff ? Util.ComputeCrc32(GameQueueTable.BuildOff) : null,
             AdventureType = "Adventure",
 
             MapFileName = "TestMap"

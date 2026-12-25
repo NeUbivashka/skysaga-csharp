@@ -55,7 +55,9 @@ public sealed class WorldInstance : IDisposable
         Manager.RegenerateVoxels(DateTime.UtcNow);
         Manager.Logic.Tick(DateTime.UtcNow);
         Ai.Devices.Tick(DateTime.UtcNow);
+        Manager.Match?.Tick(Connections.GetAllConnections());
         SyncEntities();
+        Connections.FlushRemovedAfterSync();
 
         foreach (var connection in Connections.GetAllConnections().ToList())
             connection.Tick();
@@ -63,20 +65,22 @@ public sealed class WorldInstance : IDisposable
         Autosave();
     }
 
-    private void SyncEntities()
+    public void SyncBeforeEntering(PlayerConnection entering)
+        => SyncEntities(entering, [.. Manager.InventoryFirst([entering.PlayerEntity]).Select(entity => entity.Id)]);
+
+    private void SyncEntities(PlayerConnection? entering = null, HashSet<int>? skipped = null)
     {
-        var owners = Connections.GetAllConnections()
-            .Where(connection => connection.IsPlayerInitialized)
-            .ToDictionary(connection => connection.PlayerEntity.Id);
+        var receivers = Connections.GetAllConnections().Where(connection => connection.IsPlayerInitialized && connection != entering).ToList();
+        var owners = receivers.ToDictionary(connection => connection.PlayerEntity.Id);
 
         foreach (var entity in Manager.EntityManager.Entities)
         {
-            if (!entity.SyncRequired)
+            if (!entity.SyncRequired || skipped?.Contains(entity.Id) == true)
                 continue;
 
             if (!owners.TryGetValue(entity.Id, out var owner))
             {
-                Connections.BroadcastToAll(new EntitySync
+                Send(receivers, new EntitySync
                 {
                     Id = entity.Id,
                     SyncData = entity.GetSyncData(newEntity: false, forOthers: true)
@@ -85,14 +89,18 @@ public sealed class WorldInstance : IDisposable
             }
 
             owner.Send(new EntitySync { Id = entity.Id, SyncData = entity.GetSyncData(newEntity: false, clearDirty: false) });
-            Connections.BroadcastToAllExcept(owner.Guid.g, new EntitySync
+            Send(receivers.Where(connection => connection != owner), new EntitySync
             {
                 Id = entity.Id,
                 SyncData = entity.GetSyncData(newEntity: false, includeOwnerOnly: false, forOthers: true)
             });
         }
+    }
 
-        Connections.FlushRemovedAfterSync();
+    private static void Send(IEnumerable<PlayerConnection> receivers, EntitySync sync)
+    {
+        foreach (var receiver in receivers)
+            receiver.Send(sync);
     }
 
     private void Autosave()

@@ -8,7 +8,8 @@ public enum WorldKind
     Island,
     Adventure,
     GuildIsland,
-    BlueprintStudio
+    BlueprintStudio,
+    BuildOff
 }
 
 public enum WorldAccess
