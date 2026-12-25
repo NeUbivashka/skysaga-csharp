@@ -40,6 +40,7 @@ public record JobChallengeInfo(
     public string MailReward { get; init; } = "";
     public string Adventure { get; init; } = "";
     public bool ResetOnDeath { get; init; }
+    public bool OnlyOnOwnIsland { get; init; }
     public string LearnRecipeVariant { get; init; } = "";
 }
 

@@ -160,6 +160,13 @@ public static class JobChallengeProgress
     public static void Harvested(PlayerConnection connection, uint itemCrc, int count)
         => Advance(connection, Harvest, challenge => ItemMatches(Property(challenge.Params, "ItemSpec"), itemCrc), (uint)Math.Max(count, 0));
 
+    public static void RaceCompleted(PlayerConnection connection)
+    {
+        var isOwnIsland = connection.CharacterId is { } character && connection.WorldManager.Info is { IsIsland: true } info && info.IsOwnedBy(character);
+
+        Advance(connection, "CompleteRace", challenge => isOwnIsland || !challenge.OnlyOnOwnIsland, 1);
+    }
+
     public static void Published(PlayerConnection connection, string activity)
     {
         Simple(connection, "PublishIsland");

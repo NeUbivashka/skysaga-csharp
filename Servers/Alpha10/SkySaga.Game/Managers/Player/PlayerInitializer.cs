@@ -155,7 +155,7 @@ public class PlayerInitializer(IWorldManager worldManager)
 
             clientPlayerAspectsComponent.CanEditMap = canBuild;
             clientPlayerAspectsComponent.CanDamageEntities = true;
-            clientPlayerAspectsComponent.CanDamagePlayers = GameModeTable.PlayersCanDamagePlayers(_worldManager.Info.GameMode);
+            clientPlayerAspectsComponent.CanDamagePlayers = GameModeTable.PlayersCanDamagePlayers(_worldManager.Info.GameMode) || _worldManager.IslandPvP.IsActive;
             clientPlayerAspectsComponent.CanCreateDevices = canBuild;
             clientPlayerAspectsComponent.CanDamageDevices = canBuild;
             clientPlayerAspectsComponent.IsDebugPlayer = true;

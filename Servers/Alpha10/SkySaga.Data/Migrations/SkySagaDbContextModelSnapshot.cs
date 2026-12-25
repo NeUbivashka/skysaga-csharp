@@ -1136,6 +1136,70 @@ namespace SkySaga.Data.Migrations
                     b.ToTable("island_visits", (string)null);
                 });
 
+            modelBuilder.Entity("SkySaga.Data.Entities.Leaderboard", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)")
+                        .HasColumnName("kind");
+
+                    b.Property<bool>("Published")
+                        .HasColumnType("boolean")
+                        .HasColumnName("published");
+
+                    b.Property<Guid>("WorldId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("world_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_leaderboards");
+
+                    b.HasIndex("WorldId", "Kind", "Published")
+                        .IsUnique()
+                        .HasDatabaseName("ix_leaderboards_world_id_kind_published");
+
+                    b.ToTable("leaderboards", (string)null);
+                });
+
+            modelBuilder.Entity("SkySaga.Data.Entities.LeaderboardEntry", b =>
+                {
+                    b.Property<Guid>("LeaderboardId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("leaderboard_id");
+
+                    b.Property<Guid>("CharacterId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("character_id");
+
+                    b.Property<int>("Score")
+                        .HasColumnType("integer")
+                        .HasColumnName("score");
+
+                    b.Property<DateTimeOffset>("ScoredAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("scored_at");
+
+                    b.HasKey("LeaderboardId", "CharacterId")
+                        .HasName("pk_leaderboard_entries");
+
+                    b.HasIndex("CharacterId")
+                        .HasDatabaseName("ix_leaderboard_entries_character_id");
+
+                    b.HasIndex("LeaderboardId", "Score")
+                        .HasDatabaseName("ix_leaderboard_entries_leaderboard_id_score");
+
+                    b.ToTable("leaderboard_entries", (string)null);
+                });
+
             modelBuilder.Entity("SkySaga.Data.Entities.LoadedWorld", b =>
                 {
                     b.Property<Guid>("WorldId")
@@ -2188,6 +2252,33 @@ namespace SkySaga.Data.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
                         .HasConstraintName("fk_island_visits_worlds_world_id");
+                });
+
+            modelBuilder.Entity("SkySaga.Data.Entities.Leaderboard", b =>
+                {
+                    b.HasOne("SkySaga.Data.Entities.World", null)
+                        .WithMany()
+                        .HasForeignKey("WorldId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_leaderboards_worlds_world_id");
+                });
+
+            modelBuilder.Entity("SkySaga.Data.Entities.LeaderboardEntry", b =>
+                {
+                    b.HasOne("SkySaga.Data.Entities.Character", null)
+                        .WithMany()
+                        .HasForeignKey("CharacterId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_leaderboard_entries_characters_character_id");
+
+                    b.HasOne("SkySaga.Data.Entities.Leaderboard", null)
+                        .WithMany()
+                        .HasForeignKey("LeaderboardId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_leaderboard_entries_leaderboards_leaderboard_id");
                 });
 
             modelBuilder.Entity("SkySaga.Data.Entities.OreVein", b =>

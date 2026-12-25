@@ -172,7 +172,7 @@ AUTH_PREFIXES = ("/api/authentication/", "/api/account/", "/api/persistent-recor
                  "/api/persistent-record/world/buildpermission/set",
                  "/api/persistent-record/world/buildpermission/character/batch",
                  "/api/persistent-record/character/favourite/", "/api/persistent-record/curatedcontent/",
-                 "/api/persistent-record/blueprints/",
+                 "/api/persistent-record/blueprints/", "/api/leaderboards/",
                  "/api/game-conductor/retrieve", "/api/binary-storage/photos/",
                  "/api/persistent-record/groups/", "/api/social-graph/")
 AUTH_HEADERS = ("Content-Type", "X-RWPVT", "X-RWPVTP")

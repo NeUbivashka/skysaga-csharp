@@ -44,6 +44,8 @@ public class SkySagaDbContext(DbContextOptions<SkySagaDbContext> options) : DbCo
     public DbSet<Blueprint> Blueprints => Set<Blueprint>();
     public DbSet<BlueprintProjector> BlueprintProjectors => Set<BlueprintProjector>();
     public DbSet<BlueprintLike> BlueprintLikes => Set<BlueprintLike>();
+    public DbSet<Leaderboard> Leaderboards => Set<Leaderboard>();
+    public DbSet<LeaderboardEntry> LeaderboardEntries => Set<LeaderboardEntry>();
 
     protected override void OnModelCreating(ModelBuilder model)
     {
@@ -262,6 +264,22 @@ public class SkySagaDbContext(DbContextOptions<SkySagaDbContext> options) : DbCo
             like.HasKey(l => new { l.BlueprintId, l.CharacterId });
             like.HasOne<Blueprint>().WithMany().HasForeignKey(l => l.BlueprintId).OnDelete(DeleteBehavior.Cascade);
             like.HasOne<Character>().WithMany().HasForeignKey(l => l.CharacterId).OnDelete(DeleteBehavior.Cascade);
+        });
+
+        model.Entity<Leaderboard>(board =>
+        {
+            board.Property(b => b.Id).ValueGeneratedNever();
+            board.Property(b => b.Kind).HasConversion<string>().HasMaxLength(16);
+            board.HasIndex(b => new { b.WorldId, b.Kind, b.Published }).IsUnique();
+            board.HasOne<World>().WithMany().HasForeignKey(b => b.WorldId).OnDelete(DeleteBehavior.Cascade);
+        });
+
+        model.Entity<LeaderboardEntry>(entry =>
+        {
+            entry.HasKey(e => new { e.LeaderboardId, e.CharacterId });
+            entry.HasIndex(e => new { e.LeaderboardId, e.Score });
+            entry.HasOne<Leaderboard>().WithMany().HasForeignKey(e => e.LeaderboardId).OnDelete(DeleteBehavior.Cascade);
+            entry.HasOne<Character>().WithMany().HasForeignKey(e => e.CharacterId).OnDelete(DeleteBehavior.Cascade);
         });
 
         model.Entity<IslandVisit>(visit =>

@@ -7,10 +7,12 @@ public static class IslandEngagements
 {
     private const string PhotoOfPlayer = "HI_TakePhotoOfPlayer";
     private const string PhotoOfViewpoint = "HI_TakePhotoOfViewpoints";
+    private const string WinRace = "HI_WinRace";
+    private const string KillPlayer = "HI_PVPKill";
     private const string PromotedIsland = "HI_EngageWithPromotedIsland";
     private const string OrdinaryIsland = "HI_EngageWithNonPromotedIsland";
 
-    private static readonly HashSet<string> Triggers = new([PhotoOfPlayer, PhotoOfViewpoint], StringComparer.OrdinalIgnoreCase);
+    private static readonly HashSet<string> Triggers = new([PhotoOfPlayer, PhotoOfViewpoint, WinRace, KillPlayer], StringComparer.OrdinalIgnoreCase);
     private static readonly Dictionary<(Guid Character, Guid Island), DateTime> Promises = [];
 
     public static bool IsIslandQuest(string challenge) => challenge.StartsWith("HI_", StringComparison.OrdinalIgnoreCase);
@@ -51,12 +53,19 @@ public static class IslandEngagements
         if (!reward && PublishStore.EngagementOf(island, characterId).Engaged)
             return;
 
-        var hasViewpoint = connection.WorldManager.EntityManager.Entities
-            .Any(entity => entity.Name.Equals(IslandPublishingTable.Data.ViewpointEntity, StringComparison.OrdinalIgnoreCase));
-
-        Start(connection, hasViewpoint ? PhotoOfViewpoint : PhotoOfPlayer);
+        Start(connection, TriggerOf(connection.WorldManager, island));
         Start(connection, reward ? PromotedIsland : OrdinaryIsland);
     }
+
+    private static string TriggerOf(IWorldManager world, Guid island)
+        => (IslandActivity?)PublishStore.Load(island)?.Settings.Activity switch
+        {
+            IslandActivity.PVP => KillPlayer,
+            IslandActivity.Race when world.Races.IsComplete => WinRace,
+            IslandActivity.PhotoLandmark when world.EntityManager.Entities
+                .Any(entity => entity.Name.Equals(IslandPublishingTable.Data.ViewpointEntity, StringComparison.OrdinalIgnoreCase)) => PhotoOfViewpoint,
+            _ => PhotoOfPlayer
+        };
 
     private static void Start(PlayerConnection connection, string name)
     {

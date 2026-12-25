@@ -54,6 +54,7 @@ public sealed class WorldInstance : IDisposable
         Ai.Tick();
         Manager.RegenerateVoxels(DateTime.UtcNow);
         Manager.Logic.Tick(DateTime.UtcNow);
+        Manager.Races.Tick();
         Ai.Devices.Tick(DateTime.UtcNow);
         Manager.Match?.Tick(Connections.GetAllConnections());
         SyncEntities();

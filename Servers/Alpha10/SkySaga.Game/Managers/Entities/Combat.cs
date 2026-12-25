@@ -55,13 +55,17 @@ public static class Combat
                 impact.LauncherCrc != impact.ItemCrc ? impact.Launcher : null, impact.Position, impact.ItemCrc, impact.Launch.SplashRadius <= 0);
     }
 
+    private static bool MayFight(PlayerConnection connection, int targetEntityId)
+        => connection.WorldManager.Match is { } match ? match.MayFight(connection.PlayerEntity.Id, targetEntityId)
+            : connection.WorldManager.IslandPvP.IsActive && targetEntityId != connection.PlayerEntity.Id && !connection.IsDown;
+
     private static void PlayerStrike(PlayerConnection connection, IReadOnlyList<ListAttack> attacks, float levelModifier, int targetEntityId, uint? usedItemCrc, Entity? usedItem, Vector3? blast,
         uint? knockbackItemCrc, bool avoidable)
     {
         var entityManager = connection.WorldManager.EntityManager;
 
         if (!entityManager.TryGetEntity(targetEntityId, out var target)
-            || target.TryGetComponent<ClientPlayerAspectsComponent>(out _) && connection.WorldManager.Match?.MayFight(connection.PlayerEntity.Id, targetEntityId) != true
+            || target.TryGetComponent<ClientPlayerAspectsComponent>(out _) && !MayFight(connection, targetEntityId)
             || connection.Ai.Devices.StrikeTarget(target)
             || !target.TryGetComponent<ClientHealthComponent>(out var health)
             || health.IsDead)
@@ -89,6 +93,7 @@ public static class Combat
         {
             ItemWear.ArmourHit(entityManager, target, damage);
             connection.WorldManager.Match?.Hurt(player.Id, target.Id, usedItemCrc);
+            connection.WorldManager.IslandPvP.Struck(connection, target, usedItemCrc);
         }
 
         if (usedItem is not null)

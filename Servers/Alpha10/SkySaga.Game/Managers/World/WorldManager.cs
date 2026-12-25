@@ -19,6 +19,10 @@ public sealed class WorldManager : IWorldManager, IDisposable
     public Entity? Airship { get; private set; }
     public LogicNetwork Logic { get; }
 
+    public RaceTimers Races { get; }
+
+    public IslandPvP IslandPvP { get; }
+
     public record StoredItem(uint ItemCrc, int Count, uint?[] Materials, uint? Durability = null, uint? TeachItem = null, Guid? IslandId = null);
 
     public record PlacedDevice(uint ItemCrc, int X, int Y, int Z, Guid? Owner, uint?[] Materials, byte Face = 0, float Yaw = 0)
@@ -103,6 +107,8 @@ public sealed class WorldManager : IWorldManager, IDisposable
         EntityManager = new EntityManager();
         _chunkManager = new MapChunkManager(info, playerConnectionManager);
         Logic = new LogicNetwork(this, playerConnectionManager);
+        Races = new RaceTimers(this, playerConnectionManager);
+        IslandPvP = new IslandPvP(this);
         _checkpoints = info.IsPersistent ? WorldStore.LoadCheckpoints(info.Id) : [];
 
         InitializeWorld();
@@ -248,6 +254,7 @@ public sealed class WorldManager : IWorldManager, IDisposable
         SpawnTimeOfDay();
         SpawnWorldComposition();
         SpawnIslandCustomisation();
+        Races.Spawn();
         BlueprintStudios.Prepare(this);
         Match = WorldMatch.Create(this);
     }
@@ -306,7 +313,23 @@ public sealed class WorldManager : IWorldManager, IDisposable
 
         _islandCustomisation = customisation;
         ShowPublishing(PublishStore.Load(Info.PublicId));
+        ShowPvPLeaderboard();
     }
+
+    private void ShowPvPLeaderboard()
+    {
+        if (_islandCustomisation is null || !_islandCustomisation.TryGetComponent<ClientHomeIslandCustomisationComponent>(out var customisation)
+            || customisation.PvpLeaderboardUuid is not null)
+            return;
+
+        if (IslandPvP.IsActive || EntityManager.Entities.Any(IsPvPLeaderboard))
+            customisation.PvpLeaderboardUuid = IslandPvP.Board;
+    }
+
+    private static readonly uint PvPLeaderboardDisplay = Util.ComputeCrc32("UserPvP");
+
+    private static bool IsPvPLeaderboard(Entity entity)
+        => entity.TryGetComponent<LeaderboardComponent>(out var leaderboard) && leaderboard.LeaderboardDisplay == PvPLeaderboardDisplay;
 
     public void ShowPublishing(PublishedView? published)
     {
@@ -785,6 +808,9 @@ public sealed class WorldManager : IWorldManager, IDisposable
 
         Logic.Register(entities[^1], placed.Logic);
         SpawnProjectorArea(entities, placed);
+
+        if (IsPvPLeaderboard(entities[^1]))
+            ShowPvPLeaderboard();
 
         if (placed.Items.Count > 0 && entities[^1].TryGetComponent<ClientInventoryComponent>(out var inventory))
         {
