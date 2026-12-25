@@ -66,7 +66,7 @@ public static class WorldStore
 
     public static void WorldUnloaded(WorldInfo world)
     {
-        if (world.IsShared && !world.IsCopy)
+        if (world.IsShared && !world.IsCopy && !world.IsStudio)
             return;
 
         using var context = GameDatabase.Context();
@@ -74,6 +74,9 @@ public static class WorldStore
 
         if (world.IsCopy)
             PublishStore.DeleteOutdatedCopies(world.Id);
+
+        if (world.IsStudio)
+            BlueprintStore.DeleteDestroyedStudios(world.Id);
     }
 
     public static void CompleteFtue(Guid characterId)
@@ -122,7 +125,7 @@ public static class WorldStore
         if (info.CanBuild(characterId))
             return true;
 
-        if (info.IsCopy || info.Kind != WorldKind.Island || info.OwnerCharacterId is not { } owner)
+        if (info.IsCopy || info.Kind is not (WorldKind.Island or WorldKind.BlueprintStudio) || info.OwnerCharacterId is not { } owner)
             return false;
 
         using var context = GameDatabase.Context();
@@ -132,7 +135,7 @@ public static class WorldStore
 
     public static bool FriendsCanBuild(WorldInfo info, Guid characterId)
     {
-        if (info.IsCopy || info.Kind != WorldKind.Island || info.OwnerCharacterId is not { } owner)
+        if (info.IsCopy || info.Kind is not (WorldKind.Island or WorldKind.BlueprintStudio) || info.OwnerCharacterId is not { } owner)
             return false;
 
         using var context = GameDatabase.Context();
@@ -180,6 +183,17 @@ public static class WorldStore
     {
         GameDatabase.Enqueue(context => context.Database.ExecuteSqlInterpolatedAsync($"""
             INSERT INTO voxel_edits (world_id, x, y, z, block) VALUES ({worldId}, {x}, {y}, {z}, {(short)block})
+            ON CONFLICT (world_id, x, y, z) DO UPDATE SET block = excluded.block
+            """));
+    }
+
+    public static void SaveVoxelEdits(Guid worldId, IReadOnlyCollection<(Vector3Int Position, byte Block)> voxels)
+    {
+        var (x, y, z) = (voxels.Select(v => v.Position.X).ToArray(), voxels.Select(v => v.Position.Y).ToArray(), voxels.Select(v => v.Position.Z).ToArray());
+        var blocks = voxels.Select(v => (short)v.Block).ToArray();
+
+        GameDatabase.Enqueue(context => context.Database.ExecuteSqlInterpolatedAsync($"""
+            INSERT INTO voxel_edits (world_id, x, y, z, block) SELECT {worldId}, e.x, e.y, e.z, e.block FROM unnest({x}, {y}, {z}, {blocks}) AS e(x, y, z, block)
             ON CONFLICT (world_id, x, y, z) DO UPDATE SET block = excluded.block
             """));
     }
@@ -248,7 +262,8 @@ public static class WorldStore
             Face = d.Face,
             Yaw = d.Yaw,
             DoorOpen = d.DoorOpen,
-            Logic = d.Logic
+            Logic = d.Logic,
+            ReferenceId = d.ReferenceId
         }).ToList();
 
         GameDatabase.Enqueue(async context =>

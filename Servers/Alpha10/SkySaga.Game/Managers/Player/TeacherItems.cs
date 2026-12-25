@@ -17,17 +17,19 @@ public static class TeacherItems
             "LearnRecipeAction" => ReadScroll(connection, teaches),
             "LearnEmoteAction" => LearnEmote(connection, teaches),
             "CreateGuildIslandAction" => Guilds.CreateIsland(connection, teaches),
+            "CreateBlueprintStudioAction" => BlueprintStudios.Create(connection, teaches),
             _ => false
         };
     }
 
     public static bool NeedsTeachItem(string itemName)
         => itemName.Equals("Recipe_Teacher", StringComparison.OrdinalIgnoreCase) || itemName.Equals("Emote_Teacher", StringComparison.OrdinalIgnoreCase)
-            || itemName.Equals(IslandDeed, StringComparison.OrdinalIgnoreCase);
+            || itemName.Equals(IslandDeed, StringComparison.OrdinalIgnoreCase) || itemName.Equals(BlueprintStudios.Scroll, StringComparison.OrdinalIgnoreCase);
 
     public static bool CanTeach(string itemName, uint? teaches)
         => teaches is { } crc && (itemName.Equals("Emote_Teacher", StringComparison.OrdinalIgnoreCase) ? EmoteTable.IndexOf(crc) != 0
             : itemName.Equals(IslandDeed, StringComparison.OrdinalIgnoreCase) ? Guilds.IsIslandDeed(crc)
+            : itemName.Equals(BlueprintStudios.Scroll, StringComparison.OrdinalIgnoreCase) ? BlueprintStudios.Teaches(crc)
             : RecipeVariantTable.TryGet(crc, out _));
 
     public static bool IsTeaching(PlayerConnection connection, ushort emote)

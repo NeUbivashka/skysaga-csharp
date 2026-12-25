@@ -7,7 +7,8 @@ public enum WorldKind
     Hub,
     Island,
     Adventure,
-    GuildIsland
+    GuildIsland,
+    BlueprintStudio
 }
 
 public enum WorldAccess
@@ -86,6 +87,7 @@ public class PlacedDevice
     public float Yaw { get; set; }
     public bool DoorOpen { get; set; }
     public string Logic { get; set; } = "{}";
+    public Guid? ReferenceId { get; set; }
 }
 
 public class Checkpoint

@@ -1,13 +1,14 @@
 namespace SkySaga.Game.Packets;
 
-public class BlueprintConstructionCompleteWithHardCurrency : ISerializablePacket
+public static class BlueprintConstructionCompleteWithHardCurrency
 {
-    public BitStream Serialize()
+    public static bool Handle(PlayerConnection connection, BitStream bitStream)
     {
-        var bitStream = new BitStream();
+        if (!bitStream.ReadFullWidthUInt32(out var projectorId) || !bitStream.ReadFullWidthUInt32(out _))
+            return false;
 
-        bitStream.WritePacketId(PacketId.BlueprintConstructionCompleteWithHardCurrency);
+        BlueprintConstruction.CompleteWithHardCurrency(connection, projectorId);
 
-        return bitStream;
+        return true;
     }
 }

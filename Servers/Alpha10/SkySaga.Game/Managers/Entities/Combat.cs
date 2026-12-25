@@ -115,7 +115,7 @@ public static class Combat
         if (connection.Ai.Devices.StrikeBarrel(target) || !health.IsDead)
             return;
 
-        if (connection.WorldManager.IsPublishedDevice(target))
+        if (connection.WorldManager.IsProtectedDevice(target))
         {
             health.Revive();
             return;

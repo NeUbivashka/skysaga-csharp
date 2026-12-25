@@ -21,6 +21,9 @@ public class InventoryItemRef
 
     public Guid? DetailUuid;
 
+    public static Guid? DetailOf(Entity item) => item.TryGetComponent<ClientHomeIslandReferenceComponent>(out var reference) ? reference.IslandUuid
+        : item.TryGetComponent<BlueprintDataStoreComponent>(out var store) ? store.Project?.BlueprintId : null;
+
     public void Encode(BitStream bitStream)
     {
         bitStream.WriteRangedIndex(Kind, ItemTableCount);

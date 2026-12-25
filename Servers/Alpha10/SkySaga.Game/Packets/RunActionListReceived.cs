@@ -117,7 +117,7 @@ public static class RunActionListReceived
             connection.Ai.Hear(connection.PlayerEntity, "Build");
             return true;
         }
-        var blockId = usedItemCrc is uint crc ? BlockCrcMapping.GetBlockId(crc) : connection.RightHandBlockId;
+        var blockId = usedItem is { } block ? BlockCrcMapping.GetBlockId(block.Crc, ResourcePickups.MaterialsOf(block.Entity)) : connection.RightHandBlockId;
 
         if (blockId is int placedBlock)
         {
@@ -129,6 +129,13 @@ public static class RunActionListReceived
             if (connection.WorldManager.IsDoorCell(placeAt))
             {
                 Console.WriteLine($"[Voxel] {placeAt} belongs to a door; ignored");
+                ResendVoxel(connection, placeAt, (byte)placedBlock);
+                return true;
+            }
+
+            if (!BlueprintStudios.MayEdit(connection.WorldManager, placeAt))
+            {
+                Console.WriteLine($"[Voxel] {placeAt} is outside the blueprint; ignored");
                 ResendVoxel(connection, placeAt, (byte)placedBlock);
                 return true;
             }
@@ -183,7 +190,7 @@ public static class RunActionListReceived
     {
         var voxelType = GetWorldVoxel(connection, voxel);
 
-        if (!VoxelTable.TryGet(voxelType, out var voxelStats) || !voxelStats.IsDiggable)
+        if (!VoxelTable.TryGet(voxelType, out var voxelStats) || !voxelStats.IsDiggable || !BlueprintStudios.MayEdit(connection.WorldManager, voxel))
             return;
 
         connection.Ai.Hear(connection.PlayerEntity, "Dig");
@@ -205,7 +212,7 @@ public static class RunActionListReceived
 
     internal static void BlastVoxel(IWorldManager world, PlayerConnectionManager connections, int sourceId, Vector3Int voxel, float strength, float powerTier)
     {
-        if (world.Info.IsCopy)
+        if (world.Info.IsCopy || !BlueprintStudios.MayEdit(world, voxel))
             return;
 
         var voxelType = GetWorldVoxel(world, voxel);
@@ -276,9 +283,15 @@ public static class RunActionListReceived
             voxel.Y + (int)MathF.Round(hitNormal.Y),
             voxel.Z + (int)MathF.Round(hitNormal.Z));
 
+        if (!BlueprintStudios.MayEdit(connection.WorldManager, placeAt))
+        {
+            Console.WriteLine($"[Device] {device.Entity} not placed at {placeAt}: outside the blueprint");
+            return;
+        }
+
         var owner = connection.PlayerEntity.TryGetComponent<ClientOwnerComponent>(out var playerOwner) ? playerOwner.Owner : null;
         var materials = item.TryGetComponent<MaterialCompositionComponent>(out var composition) ? composition.MaterialList : [];
-        var entities = connection.WorldManager.PlaceDevice(UsedCrc(item), device, placeAt, hitNormal, hitPoint, connection.LookYaw, owner, materials);
+        var entities = connection.WorldManager.PlaceDevice(UsedCrc(item), device, placeAt, hitNormal, hitPoint, connection.LookYaw, owner, materials, IslandPromoters.IslandOf(item));
 
         if (entities.Count == 0)
         {
@@ -359,7 +372,8 @@ public static class RunActionListReceived
     private static void ConsumeOne(PlayerConnection connection, Entity itemEntity)
     {
         if (!itemEntity.TryGetComponent<InventoryItemComponent>(out var item)
-            || !connection.PlayerEntity.TryGetComponent<ClientInventoryComponent>(out var inventory))
+            || !connection.PlayerEntity.TryGetComponent<ClientInventoryComponent>(out var inventory)
+            || item.InventorySlotData.IsUnlimited)
             return;
 
         if (item.InventorySlotData.Count > 1)

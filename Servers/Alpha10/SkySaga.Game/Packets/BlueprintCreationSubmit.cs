@@ -1,13 +1,14 @@
 namespace SkySaga.Game.Packets;
 
-public class BlueprintCreationSubmit : ISerializablePacket
+public static class BlueprintCreationSubmit
 {
-    public BitStream Serialize()
+    public static bool Handle(PlayerConnection connection, BitStream bitStream)
     {
-        var bitStream = new BitStream();
+        if (!bitStream.ReadFullWidthUInt32(out var creatorId) || !bitStream.ReadFullWidthUInt32(out _))
+            return false;
 
-        bitStream.WritePacketId(PacketId.BlueprintCreationSubmit);
+        BlueprintStudios.Submit(connection, creatorId);
 
-        return bitStream;
+        return true;
     }
 }

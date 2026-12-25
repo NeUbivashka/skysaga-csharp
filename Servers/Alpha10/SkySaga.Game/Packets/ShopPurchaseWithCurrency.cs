@@ -52,7 +52,7 @@ public static class ShopPurchaseWithCurrency
         var amount = (int)(item.Item.Quantity * count);
 
         var teachItem = item.Item.Item.TeachItemCrc;
-        var left = InventoryItems.GiveStacks(connection, bought, amount, teachItem: teachItem);
+        var left = connection.WorldManager.Info.IsStudio && !InventoryItems.IsWalletCurrency(connection, bought) ? amount : InventoryItems.GiveStacks(connection, bought, amount, teachItem: teachItem);
 
         if (left > 0)
         {

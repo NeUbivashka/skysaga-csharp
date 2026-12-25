@@ -20,11 +20,15 @@ public sealed record WorldInfo(
 
     public bool IsCopy => PublishedOf is not null;
 
-    public bool IsPersistent => IsIsland && !IsCopy;
+    public bool IsStudio => Kind == WorldKind.BlueprintStudio;
+
+    public bool HasSavedState => IsIsland || IsStudio;
+
+    public bool IsPersistent => HasSavedState && !IsCopy;
 
     public Guid PublicId => PublishedOf ?? Id;
 
-    public bool IsShared => Kind is WorldKind.Hub or WorldKind.Island or WorldKind.GuildIsland;
+    public bool IsShared => Kind is WorldKind.Hub or WorldKind.Island or WorldKind.GuildIsland or WorldKind.BlueprintStudio;
 
     public Guid? OwnerId => OwnerGuildId ?? OwnerCharacterId;
 
@@ -32,6 +36,7 @@ public sealed record WorldInfo(
     {
         WorldKind.Island => GameMode.HomeIsland,
         WorldKind.GuildIsland => GameMode.GuildIsland,
+        WorldKind.BlueprintStudio => GameMode.BlueprintStudio,
         WorldKind.Hub => GameMode.Social,
         _ => GameMode.Adventure
     };
@@ -42,6 +47,7 @@ public sealed record WorldInfo(
         WorldKind.Island or WorldKind.GuildIsland => Allows(VisitAccess, characterId),
         WorldKind.Adventure => OwnerCharacterId == characterId
             || OwnerCharacterId is { } owner && SkySaga.Game.Database.GroupStore.AreGrouped(owner, characterId),
+        WorldKind.BlueprintStudio => OwnerCharacterId == characterId || SkySaga.Game.Database.WorldStore.FriendsCanBuild(this, characterId),
         _ => OwnerCharacterId == characterId
     });
 
@@ -49,6 +55,7 @@ public sealed record WorldInfo(
     {
         WorldKind.Hub or WorldKind.CharacterCreation => false,
         WorldKind.Island or WorldKind.GuildIsland => Allows(BuildAccess, characterId),
+        WorldKind.BlueprintStudio => OwnerCharacterId == characterId,
         _ => true
     });
 
@@ -56,7 +63,7 @@ public sealed record WorldInfo(
         => characterId == OwnerCharacterId || OwnerGuildId is { } guild && SkySaga.Game.Database.GuildStore.IsMember(guild, characterId);
 
     public bool MayPublish(Guid characterId)
-        => IsPersistent && IsLedBy(characterId);
+        => IsIsland && !IsCopy && IsLedBy(characterId);
 
     public bool MayUnpublish(Guid characterId) => IsIsland && IsLedBy(characterId);
 

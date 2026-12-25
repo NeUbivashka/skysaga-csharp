@@ -1,13 +1,14 @@
 namespace SkySaga.Game.Packets;
 
-public class BlueprintCreationSetAllowGenericProps : ISerializablePacket
+public static class BlueprintCreationSetAllowGenericProps
 {
-    public BitStream Serialize()
+    public static bool Handle(PlayerConnection connection, BitStream bitStream)
     {
-        var bitStream = new BitStream();
+        if (!bitStream.ReadFullWidthUInt32(out var creatorId) || !bitStream.ReadInt32(1, out var allow))
+            return false;
 
-        bitStream.WritePacketId(PacketId.BlueprintCreationSetAllowGenericProps);
+        BlueprintStudios.SetAllowGenericProps(connection, creatorId, allow == 1);
 
-        return bitStream;
+        return true;
     }
 }

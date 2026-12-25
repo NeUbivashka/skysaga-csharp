@@ -3,7 +3,6 @@ namespace SkySaga.Game.Packets;
 public static class InventoryItemDestroy
 {
     private const byte SlotMax = 0xF9;
-    private const uint SmallQuantityMax = 0x40;
 
     public static bool Handle(PlayerConnection connection, BitStream bitStream)
     {
@@ -24,19 +23,12 @@ public static class InventoryItemDestroy
     {
         ownerId = slot = quantity = 0;
 
-        if (!bitStream.ReadFullWidthUInt32(out var owner) || !bitStream.ReadByte(SlotMax, out var slotByte) || bitStream.GetNumberOfUnreadBits() < 1)
+        if (!bitStream.ReadFullWidthUInt32(out var owner) || !bitStream.ReadByte(SlotMax, out var slotByte))
             return false;
 
         ownerId = (int)owner;
         slot = slotByte;
 
-        if (!bitStream.ReadBit())
-            return bitStream.ReadInt32(SmallQuantityMax, out quantity);
-
-        if (!bitStream.ReadFullWidthUInt32(out var large))
-            return false;
-
-        quantity = (int)large;
-        return true;
+        return bitStream.ReadItemAmount(out quantity);
     }
 }

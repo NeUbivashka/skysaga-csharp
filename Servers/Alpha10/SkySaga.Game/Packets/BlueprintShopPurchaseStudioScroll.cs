@@ -1,13 +1,10 @@
 namespace SkySaga.Game.Packets;
 
-public class BlueprintShopPurchaseStudioScroll : ISerializablePacket
+public static class BlueprintShopPurchaseStudioScroll
 {
-    public BitStream Serialize()
+    public static bool Handle(PlayerConnection connection, BitStream bitStream)
     {
-        var bitStream = new BitStream();
-
-        bitStream.WritePacketId(PacketId.BlueprintShopPurchaseStudioScroll);
-
-        return bitStream;
+        BlueprintShop.TakeScroll(connection);
+        return true;
     }
 }

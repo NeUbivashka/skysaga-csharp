@@ -33,7 +33,7 @@ def main():
     for voxel in sorted(geo["Voxels"], key=lambda v: v["VoxelIndex"]):
         resource = first_resource(voxel["LootTable"], tables, lists)
         if resource:
-            rows.append(f"{voxel['VoxelIndex']} {resource} {voxel['Name']}")
+            rows.append(f"{voxel['VoxelIndex']} {resource} {voxel['Name']} {voxel['Material'] or '-'}")
     with open(OUT, "w", encoding="utf-8", newline="\n") as f:
         f.write("\n".join(rows) + "\n")
     print(f"{len(rows)} voxels -> {OUT}")

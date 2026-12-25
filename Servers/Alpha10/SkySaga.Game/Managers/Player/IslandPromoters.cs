@@ -12,7 +12,8 @@ public static class IslandPromoters
     private static readonly uint CurrentPromoter = Util.ComputeCrc32("Current_Home_Island_Promoter");
 
     public static Guid? IslandOf(Entity item)
-        => item.TryGetComponent<ClientHomeIslandReferenceComponent>(out var reference) ? reference.IslandUuid : null;
+        => item.TryGetComponent<ClientHomeIslandReferenceComponent>(out var reference) ? reference.IslandUuid
+            : item.TryGetComponent<BlueprintDataStoreComponent>(out var store) ? store.Project?.Id : null;
 
     public static bool AppliesOnCollect(uint? itemCrc) => itemCrc == Promoter;
 

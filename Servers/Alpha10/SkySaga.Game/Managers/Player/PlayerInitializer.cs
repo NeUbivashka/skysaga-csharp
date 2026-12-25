@@ -87,7 +87,7 @@ public class PlayerInitializer(IWorldManager worldManager)
             if (saved.MiniMap is { } miniMap)
                 settings.MiniMap = miniMap;
 
-            foreach (var entry in saved.Hotbar ?? [])
+            foreach (var entry in _worldManager.Info.IsStudio ? [] : saved.Hotbar ?? [])
                 settings.SetHotbarItem(entry.Slot, entry.Hand,
                     new InventoryItemRef { Kind = ItemTable.IndexOf(entry.Item), ItemUuid = entry.ItemUuid, TeachItemCrc = entry.TeachItem });
         }
@@ -257,6 +257,10 @@ public class PlayerInitializer(IWorldManager worldManager)
             else if (save?.IsCharacterCustomised != true)
             {
             }
+            else if (_worldManager.Info.IsStudio)
+            {
+                FillStudioInventory(player, clientInventoryComponent, save.Inventory);
+            }
             else if (save is { Inventory.Count: > 0 })
             {
                 foreach (var entry in save.Inventory)
@@ -309,7 +313,10 @@ public class PlayerInitializer(IWorldManager worldManager)
 
             if (player.TryGetComponent<ClientSettingsComponent>(out var hotbarSettings))
             {
-                if (save?.Settings?.Hotbar is null)
+                if (_worldManager.Info.IsStudio)
+                {
+                }
+                else if (save?.Settings?.Hotbar is null)
                     FillDefaultHotbar(clientInventoryComponent, hotbarSettings);
                 else
                     AttachHotbarItems(clientInventoryComponent, hotbarSettings);
@@ -469,7 +476,41 @@ public class PlayerInitializer(IWorldManager worldManager)
             }
         }
 
+        if (_worldManager.Info.IsStudio && player.TryGetComponent<UserComponent>(out var user) && user.CharacterUuid is { } characterId && PlayerSaveStore.Load(characterId) is { } outside)
+        {
+            data.Inventory = outside.Inventory;
+            data.KnownResources = outside.KnownResources;
+
+            if (data.Settings is not null)
+                data.Settings.Hotbar = outside.Settings?.Hotbar;
+        }
+
         return data;
+    }
+
+    private void FillStudioInventory(Entity player, ClientInventoryComponent inventory, List<PlayerSaveData.InventoryEntry> saved)
+    {
+        foreach (var entry in saved.Where(entry => entry.Slot >= 0 && entry.Slot < inventory.MaxInventorySlots && BlueprintRules.IsKept(entry.NameHash)))
+            CreateAndEquipInventoryItem(inventory, entry.Slot, entry.NameHash, entry.Count, entry.ItemUuid, entry.Materials, entry.Durability, entry.TeachItem, entry.IslandId);
+
+        uint slot = 0;
+
+        foreach (var added in BlueprintRules.Data.AddItems)
+        {
+            var free = inventory.InventoryEntityList.IndexOf(0, (int)ClientEquippedItemComponent.SlotCount);
+            var materials = added.Materials.Select(name => name is null ? null : (uint?)Util.ComputeCrc32(name)).ToArray();
+
+            if (free < 0 || CreateAndEquipInventoryItem(inventory, free, Util.ComputeCrc32(added.Item), materials: materials) is not { } item
+                || !item.TryGetComponent<InventoryItemComponent>(out var component) || !player.TryGetComponent<ClientSettingsComponent>(out var settings))
+                continue;
+
+            settings.SetHotbarItem(slot++, 1, new InventoryItemRef
+            {
+                Kind = ItemTable.IndexOf(Util.ComputeCrc32(added.Item)),
+                Amounts = [.. ResourcePickups.MaterialsOf(item)],
+                ItemUuid = Guid.TryParse(component.InventorySlotData.ItemUUID, out var uuid) ? uuid : null
+            });
+        }
     }
 
     private void FillDefaultHotbar(ClientInventoryComponent inventory, ClientSettingsComponent settings)
@@ -510,7 +551,7 @@ public class PlayerInitializer(IWorldManager worldManager)
 
     private void AttachHotbarItems(ClientInventoryComponent inventory, ClientSettingsComponent settings)
     {
-        var itemsByUuid = new Dictionary<Guid, (uint?[] Materials, uint? TeachItem)>();
+        var itemsByUuid = new Dictionary<Guid, (uint?[] Materials, uint? TeachItem, Guid? Detail)>();
 
         foreach (var entityId in inventory.InventoryEntityList)
         {
@@ -518,7 +559,7 @@ public class PlayerInitializer(IWorldManager worldManager)
                 && _entityManager.TryGetEntity(entityId, out var itemEntity)
                 && itemEntity.TryGetComponent<InventoryItemComponent>(out var item)
                 && Guid.TryParse(item.InventorySlotData.ItemUUID, out var uuid))
-                itemsByUuid[uuid] = (ResourcePickups.MaterialsOf(itemEntity), item.TeachItemCrc);
+                itemsByUuid[uuid] = (ResourcePickups.MaterialsOf(itemEntity), item.TeachItemCrc, InventoryItemRef.DetailOf(itemEntity));
         }
 
         var items = (InventoryItemRef?[])settings.HotbarItems.Clone();
@@ -532,6 +573,7 @@ public class PlayerInitializer(IWorldManager worldManager)
             {
                 item.Amounts = [.. owned.Materials];
                 item.TeachItemCrc = owned.TeachItem;
+                item.DetailUuid = owned.Detail;
             }
             else if (item.TeachItemCrc is null && TeacherItems.NeedsTeachItem(ItemTable.NameOf(item.Kind)))
             {
@@ -675,7 +717,7 @@ public class PlayerInitializer(IWorldManager worldManager)
     public Entity? CreateInventoryItem(uint nameHash, int count, string? itemUuid = null, uint?[]? materialOverrides = null, uint? durability = null, uint? teachItem = null, Guid? islandId = null)
         => CreateInventoryItem(_entityManager, nameHash, count, itemUuid, materialOverrides, durability, teachItem, islandId);
 
-    public static Entity? CreateInventoryItem(IMapEntityManager entityManager, uint nameHash, int count, string? itemUuid = null, uint?[]? materialOverrides = null, uint? durability = null, uint? teachItem = null, Guid? islandId = null)
+    public static Entity? CreateInventoryItem(IMapEntityManager entityManager, uint nameHash, int count, string? itemUuid = null, uint?[]? materialOverrides = null, uint? durability = null, uint? teachItem = null, Guid? islandId = null, bool unlimited = false)
     {
         var durable = DurabilityTable.TryGetMax(nameHash, out var durabilityMax);
         var materialsAllowed = Environment.GetEnvironmentVariable("SKYSAGA_NO_MATERIALS") != "1";
@@ -708,11 +750,15 @@ public class PlayerInitializer(IWorldManager worldManager)
             if (item.TryGetComponent<ClientHomeIslandReferenceComponent>(out var reference))
                 reference.IslandUuid = islandId;
 
+            if (item.TryGetComponent<BlueprintDataStoreComponent>(out var blueprint))
+                blueprint.Project = BlueprintProject.Load(islandId);
+
             if (item.TryGetComponent<InventoryItemComponent>(out var inventoryItemComponent))
             {
                 inventoryItemComponent.InventorySlotData.Name = nameHash;
                 inventoryItemComponent.TeachItemCrc = RecipeVariantTable.Resolve(teachItem) ?? own?.TeachItemCrc;
-                inventoryItemComponent.InventorySlotData.Count = count;
+                inventoryItemComponent.InventorySlotData.Count = unlimited ? StackLimitTable.Get(nameHash) : count;
+                inventoryItemComponent.InventorySlotData.IsUnlimited = unlimited;
                 inventoryItemComponent.InventorySlotData.ItemUUID = UnequippableTable.Contains(nameHash) ? null : itemUuid ?? Util.NewGuid();
             }
         }

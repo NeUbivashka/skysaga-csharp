@@ -1,13 +1,14 @@
 namespace SkySaga.Game.Packets;
 
-public class BlueprintShopRevoke : ISerializablePacket
+public static class BlueprintShopRevoke
 {
-    public BitStream Serialize()
+    public static bool Handle(PlayerConnection connection, BitStream bitStream)
     {
-        var bitStream = new BitStream();
+        if (!bitStream.ReadClientUuid(out var blueprint))
+            return false;
 
-        bitStream.WritePacketId(PacketId.BlueprintShopRevoke);
+        BlueprintShop.Revoke(connection, blueprint);
 
-        return bitStream;
+        return true;
     }
 }

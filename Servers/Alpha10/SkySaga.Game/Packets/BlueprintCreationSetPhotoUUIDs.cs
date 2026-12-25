@@ -1,13 +1,14 @@
 namespace SkySaga.Game.Packets;
 
-public class BlueprintCreationSetPhotoUUIDs : ISerializablePacket
+public static class BlueprintCreationSetPhotoUUIDs
 {
-    public BitStream Serialize()
+    public static bool Handle(PlayerConnection connection, BitStream bitStream)
     {
-        var bitStream = new BitStream();
+        if (!bitStream.ReadFullWidthUInt32(out var creatorId) || !PublishSettings.TryReadPhotos(bitStream, out var photos))
+            return false;
 
-        bitStream.WritePacketId(PacketId.BlueprintCreationSetPhotoUUIDs);
+        BlueprintStudios.SetPhotos(connection, creatorId, photos);
 
-        return bitStream;
+        return true;
     }
 }

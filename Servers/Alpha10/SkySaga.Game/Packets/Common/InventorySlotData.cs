@@ -19,6 +19,9 @@ public class InventorySlotData : ISerializableType
 
     public InventorySlotData WithCount(int count)
     {
+        if (IsUnlimited)
+            return this;
+
         var copy = (InventorySlotData)MemberwiseClone();
         copy.Count = count;
         return copy;

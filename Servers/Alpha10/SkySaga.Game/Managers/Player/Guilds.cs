@@ -40,6 +40,7 @@ public static class Guilds
         if (connection.PlayerEntity.TryGetComponent<ClientIslandRestrictionComponent>(out var islands))
         {
             islands.HomeIslandCount = (uint)GuildStore.HomeIslandCount(characterId);
+            islands.BlueprintStudioCount = (uint)BlueprintStore.StudioCount(characterId);
             islands.GuildIslandCount = guild is null ? 0 : (uint)GuildStore.IslandCount(guild.Id);
         }
     }

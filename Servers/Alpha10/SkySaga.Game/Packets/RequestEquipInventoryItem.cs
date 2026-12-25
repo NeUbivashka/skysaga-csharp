@@ -34,25 +34,26 @@ public static class RequestEquipInventoryItem
         var itemIndex = ItemTable.IndexOf(nameCrc);
         var isHand = location is (int)ClientEquippedItemComponent.Slot.LeftHand or (int)ClientEquippedItemComponent.Slot.RightHand;
         var twoHanded = isHand && TwoHandedTable.Contains(itemIndex);
-        var blockID = BlockCrcMapping.GetBlockId(nameCrc);
+        var blockID = BlockCrcMapping.GetBlockId(nameCrc, ResourcePickups.MaterialsOf(itemEntity));
 
         if (location < ClientEquippedItemComponent.SlotCount
             && connection.PlayerEntity.TryGetComponent<ClientEquippedItemComponent>(out var equipped))
         {
             var uuid = Guid.TryParse(inventoryItemComponent.InventorySlotData.ItemUUID, out var parsed) ? parsed : (Guid?)null;
             var materials = itemEntity.TryGetComponent<MaterialCompositionComponent>(out var composition) ? composition.MaterialList : null;
+            var detail = InventoryItemRef.DetailOf(itemEntity);
             var otherHand = 1 - location;
 
             if (twoHanded)
             {
-                equipped.SetSlot((uint)ClientEquippedItemComponent.Slot.LeftHand, itemIndex, uuid, materials, inventoryItemComponent.TeachItemCrc);
-                equipped.SetSlot((uint)ClientEquippedItemComponent.Slot.RightHand, itemIndex, uuid, materials, inventoryItemComponent.TeachItemCrc);
+                equipped.SetSlot((uint)ClientEquippedItemComponent.Slot.LeftHand, itemIndex, uuid, materials, inventoryItemComponent.TeachItemCrc, detail);
+                equipped.SetSlot((uint)ClientEquippedItemComponent.Slot.RightHand, itemIndex, uuid, materials, inventoryItemComponent.TeachItemCrc, detail);
                 connection.LeftHandBlockId = blockID;
                 connection.RightHandBlockId = blockID;
             }
             else
             {
-                equipped.SetSlot((uint)location, itemIndex, uuid, materials, inventoryItemComponent.TeachItemCrc);
+                equipped.SetSlot((uint)location, itemIndex, uuid, materials, inventoryItemComponent.TeachItemCrc, detail);
 
                 if (isHand && TwoHandedTable.Contains(equipped.EquippedItems[otherHand]))
                 {

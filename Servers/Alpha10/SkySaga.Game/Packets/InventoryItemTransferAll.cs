@@ -27,6 +27,12 @@ public static class InventoryItemTransferAll
             return true;
         }
 
+        if (connection.WorldManager.IsStock(source) || connection.WorldManager.IsStock(target))
+        {
+            TransferStock(connection, source, from, to, existingOnly);
+            return true;
+        }
+
         var first = (int)ClientEquippedItemComponent.SlotCount;
         List<int> sourceList = [.. from.InventoryEntityList];
         List<int> targetList = [.. to.InventoryEntityList];
@@ -90,6 +96,26 @@ public static class InventoryItemTransferAll
 
         Console.WriteLine($"[Transfer] all {source.Name}#{sourceId} -> {target.Name}#{targetId}, existing only {existingOnly}: {moved} items moved, {left} stacks left without room");
         return true;
+    }
+
+    private static void TransferStock(PlayerConnection connection, Entity source, InventoryComponent from, InventoryComponent to, bool existingOnly)
+    {
+        var entityManager = connection.WorldManager.EntityManager;
+        var moved = 0;
+
+        for (var slot = (int)ClientEquippedItemComponent.SlotCount; slot < from.InventoryEntityList.Count; slot++)
+        {
+            if (!TryGetStack(entityManager, from.InventoryEntityList[slot], out var item, out var stack))
+                continue;
+
+            var stocked = to.InventoryEntityList.Any(id => IsSameItem(entityManager, id, item, stack));
+
+            if (source == connection.PlayerEntity ? stocked && InventoryItems.Take(connection, source.Id, slot, stack.InventorySlotData.Count) is not null
+                : (stocked || !existingOnly) && InventoryItemTransfer.TakeStock(connection, item))
+                moved++;
+        }
+
+        Console.WriteLine($"[Transfer] {moved} stacks {(source == connection.PlayerEntity ? "returned to" : "taken from")} the stock");
     }
 
     private static bool CanTransfer(PlayerConnection connection, int sourceId, int targetId)

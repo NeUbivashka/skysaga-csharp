@@ -65,7 +65,10 @@ public static class ExecuteEntityAction
             && connection.WorldManager.EntityManager.TryGetEntity((int)targetEntityId, out var device)
             && CanPickUp(connection, device)
             && ResourcePickups.RemoveDevice(connection, device, placedOnly: true))
+        {
+            connection.SaveState();
             Console.WriteLine($"[Device] {device.Name}#{device.Id} picked up by player {srcEntityId}");
+        }
 
         if (actionName == "InteractAction"
             && srcEntityId == connection.PlayerEntity.Id

@@ -3,7 +3,6 @@ namespace SkySaga.Game.Packets;
 public static class InventoryItemTransfer
 {
     private const uint SlotMax = 0xF9;
-    private const uint SmallQuantityMax = 0x40;
     private const uint OptionMax = 9;
 
     public static bool Handle(PlayerConnection connection, BitStream bitStream) => Read(connection, bitStream, toSlot: false);
@@ -15,7 +14,7 @@ public static class InventoryItemTransfer
         if (!bitStream.ReadFullWidthUInt32(out var sourceId)) return false;
         if (!bitStream.ReadFullWidthUInt32(out var targetId)) return false;
         if (!bitStream.ReadInt32(SlotMax, out var slot)) return false;
-        if (!ReadQuantity(bitStream, out var quantity)) return false;
+        if (!bitStream.ReadItemAmount(out var quantity)) return false;
 
         var targetSlot = -1;
 
@@ -68,6 +67,28 @@ public static class InventoryItemTransfer
         if (connection.WorldManager.IsPublishedDevice(source) || connection.WorldManager.IsPublishedDevice(target))
         {
             Console.WriteLine($"[Transfer] {source.Name}#{source.Id} -> {target.Name}#{target.Id} rejected: the island is published");
+            return;
+        }
+
+        if (fromMail && connection.WorldManager.Info.IsStudio && !(itemComponent.InventorySlotData.Name is uint attached && InventoryItems.IsWalletCurrency(connection, attached)))
+        {
+            Console.WriteLine($"[Transfer] {source.Name}#{source.Id} slot {slot} rejected: the inventory of a blueprint studio is not kept");
+            return;
+        }
+
+        if (connection.WorldManager.IsStock(source))
+        {
+            if (target == connection.PlayerEntity)
+                TakeStock(connection, item);
+
+            return;
+        }
+
+        if (connection.WorldManager.IsStock(target))
+        {
+            if (source == connection.PlayerEntity)
+                InventoryItems.Take(connection, source.Id, slot, quantity);
+
             return;
         }
 
@@ -155,6 +176,10 @@ public static class InventoryItemTransfer
             Mailbox.AttachmentTaken(connection, source, taken);
     }
 
+    internal static bool TakeStock(PlayerConnection connection, Entity item)
+        => item.TryGetComponent<InventoryItemComponent>(out var stock) && stock.InventorySlotData.Name is uint crc
+            && InventoryItems.Give(connection, crc, stock.InventorySlotData.Count, ResourcePickups.MaterialsOf(item), unlimited: true);
+
     private static bool IsAnotherCharacter(PlayerConnection connection, Entity entity)
         => entity != connection.PlayerEntity && (entity.TryGetComponent<ClientEquippedItemComponent>(out _) || entity.TryGetComponent<ClientEnemyAiComponent>(out _));
 
@@ -172,20 +197,5 @@ public static class InventoryItemTransfer
 
         connection.WorldManager.EntityManager.RemoveEntity(item.Id);
         connection.PlayerConnectionManager.BroadcastRemovedAfterSync(item.Id);
-    }
-
-    private static bool ReadQuantity(BitStream bitStream, out int quantity)
-    {
-        quantity = 0;
-
-        if (!bitStream.ReadInt32(1, out var large)) return false;
-
-        if (large == 0)
-            return bitStream.ReadInt32(SmallQuantityMax, out quantity);
-
-        if (!bitStream.ReadFullWidthUInt32(out var value)) return false;
-
-        quantity = (int)value;
-        return true;
     }
 }

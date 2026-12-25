@@ -36,7 +36,7 @@ public static class Crafting
                 if (left <= 0)
                     break;
 
-                if (InventoryItems.Take(connection, player.Id, slot, left) is { } taken)
+                if (InventoryItems.Take(connection, player.Id, slot, left, keepUnlimited: true) is { } taken)
                     left -= taken.Count;
             }
 
@@ -56,7 +56,7 @@ public static class Crafting
         {
             Recipe = recipe.WireIndex,
             OutputMaterials = OutputMaterials(recipe, inputs),
-            ReadyUtc = now.AddSeconds(recipe.Seconds * count)
+            ReadyUtc = now.AddSeconds(connection.WorldManager.Info.IsStudio ? Math.Min(recipe.Seconds * count, BlueprintRules.Data.CraftingSeconds) : recipe.Seconds * count)
         });
         crafting.CraftingSlots = slotsList;
 
@@ -90,7 +90,8 @@ public static class Crafting
 
         Console.WriteLine($"[Crafting] collected {entry.ReadyQuantity} x {recipe.Output} [{string.Join(",", entry.OutputMaterials)}]");
 
-        JobExperience.Award(connection, RecipeTable.ExperiencePerItem(recipe) * entry.ReadyQuantity);
+        if (!connection.WorldManager.Info.IsStudio)
+            JobExperience.Award(connection, RecipeTable.ExperiencePerItem(recipe) * entry.ReadyQuantity);
     }
 
     private static string? Reject(PlayerConnection connection, int entityId, ushort variant, int count, out RecipeInfo recipe)
@@ -115,7 +116,7 @@ public static class Crafting
         if (!player.TryGetComponent<ClientCraftingComponent>(out var crafting) || crafting.CraftingSlots.Count >= crafting.MaxCraftingSlots)
             return "no free crafting slot";
 
-        if (recipe.Device == RecipeTable.HandCrafting)
+        if (recipe.Device == RecipeTable.HandCrafting || connection.WorldManager.Info.IsStudio)
             return null;
 
         var deviceId = player.TryGetComponent<ClientUseEntityComponent>(out var use) ? use.UsingEntityId : 0;
@@ -171,7 +172,7 @@ public static class Crafting
                     || !ResourcePickups.MaterialsOf(item).SequenceEqual(input.Amounts))
                     continue;
 
-                var free = available.TryGetValue(slot, out var left) ? left : component.InventorySlotData.Count;
+                var free = available.TryGetValue(slot, out var left) ? left : FreeIn(component);
 
                 if (free <= 0)
                     continue;
@@ -183,7 +184,7 @@ public static class Crafting
                 else
                     slots.Add(slot);
 
-                total += free;
+                total = Math.Min(total + free, UnlimitedStack);
             }
 
             if (total < needed)
@@ -197,7 +198,7 @@ public static class Crafting
             foreach (var slot in slots)
             {
                 var free = available.TryGetValue(slot, out var left) ? left
-                    : entityManager.TryGetEntity(inventory.InventoryEntityList[slot], out var item) && item.TryGetComponent<InventoryItemComponent>(out var component) ? component.InventorySlotData.Count : 0;
+                    : entityManager.TryGetEntity(inventory.InventoryEntityList[slot], out var item) && item.TryGetComponent<InventoryItemComponent>(out var component) ? FreeIn(component) : 0;
                 var take = Math.Min(free, remaining);
 
                 available[slot] = free - take;
@@ -212,6 +213,10 @@ public static class Crafting
 
         return true;
     }
+
+    private const int UnlimitedStack = int.MaxValue / 2;
+
+    private static int FreeIn(InventoryItemComponent stack) => stack.InventorySlotData.IsUnlimited ? UnlimitedStack : stack.InventorySlotData.Count;
 
     private static uint?[] OutputMaterials(RecipeInfo recipe, IReadOnlyList<InventoryItemRef> inputs)
     {

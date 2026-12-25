@@ -40,6 +40,10 @@ public class SkySagaDbContext(DbContextOptions<SkySagaDbContext> options) : DbCo
     public DbSet<IslandLike> IslandLikes => Set<IslandLike>();
     public DbSet<IslandFavourite> IslandFavourites => Set<IslandFavourite>();
     public DbSet<IslandEngagement> IslandEngagements => Set<IslandEngagement>();
+    public DbSet<BlueprintDraft> BlueprintDrafts => Set<BlueprintDraft>();
+    public DbSet<Blueprint> Blueprints => Set<Blueprint>();
+    public DbSet<BlueprintProjector> BlueprintProjectors => Set<BlueprintProjector>();
+    public DbSet<BlueprintLike> BlueprintLikes => Set<BlueprintLike>();
 
     protected override void OnModelCreating(ModelBuilder model)
     {
@@ -225,6 +229,39 @@ public class SkySagaDbContext(DbContextOptions<SkySagaDbContext> options) : DbCo
             island.Property(i => i.Name).HasMaxLength(128);
             island.HasIndex(i => i.CopyId);
             island.HasOne<World>().WithOne().HasForeignKey<PublishedIsland>(i => i.WorldId).OnDelete(DeleteBehavior.Cascade);
+        });
+
+        model.Entity<BlueprintDraft>(draft =>
+        {
+            draft.HasKey(d => d.WorldId);
+            draft.Property(d => d.WorldId).ValueGeneratedNever();
+            draft.Property(d => d.State).HasConversion<string>().HasMaxLength(16);
+            draft.Property(d => d.Name).HasMaxLength(128);
+            draft.HasOne<World>().WithOne().HasForeignKey<BlueprintDraft>(d => d.WorldId).OnDelete(DeleteBehavior.Cascade);
+        });
+
+        model.Entity<Blueprint>(blueprint =>
+        {
+            blueprint.Property(b => b.Id).ValueGeneratedNever();
+            blueprint.Property(b => b.Name).HasMaxLength(128);
+            blueprint.HasIndex(b => new { b.CreatorId, b.CreatedAt });
+            blueprint.HasIndex(b => new { b.Listed, b.CreatedAt });
+            blueprint.HasOne<World>().WithMany().HasForeignKey(b => b.DraftWorldId).OnDelete(DeleteBehavior.SetNull);
+            blueprint.HasOne<Character>().WithMany().HasForeignKey(b => b.CreatorId).OnDelete(DeleteBehavior.Cascade);
+        });
+
+        model.Entity<BlueprintProjector>(projector =>
+        {
+            projector.Property(p => p.Id).ValueGeneratedNever();
+            projector.Property(p => p.Delivered).HasColumnType("jsonb");
+            projector.HasOne<Blueprint>().WithMany().HasForeignKey(p => p.BlueprintId).OnDelete(DeleteBehavior.Cascade);
+        });
+
+        model.Entity<BlueprintLike>(like =>
+        {
+            like.HasKey(l => new { l.BlueprintId, l.CharacterId });
+            like.HasOne<Blueprint>().WithMany().HasForeignKey(l => l.BlueprintId).OnDelete(DeleteBehavior.Cascade);
+            like.HasOne<Character>().WithMany().HasForeignKey(l => l.CharacterId).OnDelete(DeleteBehavior.Cascade);
         });
 
         model.Entity<IslandVisit>(visit =>

@@ -1,13 +1,14 @@
-namespace SkySaga.Game.Packets;
+﻿namespace SkySaga.Game.Packets;
 
-public class BlueprintClaimBlueprintSalesCommission : ISerializablePacket
+public static class BlueprintClaimBlueprintSalesCommission
 {
-    public BitStream Serialize()
+    public static bool Handle(PlayerConnection connection, BitStream bitStream)
     {
-        var bitStream = new BitStream();
+        if (!bitStream.ReadClientUuid(out var blueprint) || !bitStream.ReadFullWidthUInt32(out _))
+            return false;
 
-        bitStream.WritePacketId(PacketId.BlueprintClaimBlueprintSalesCommission);
+        BlueprintShop.Claim(connection, blueprint);
 
-        return bitStream;
+        return true;
     }
 }

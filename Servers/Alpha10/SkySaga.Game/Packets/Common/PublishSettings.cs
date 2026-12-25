@@ -12,12 +12,22 @@ public sealed record PublishSettings(IReadOnlyList<uint> Tags, IReadOnlyList<Gui
     {
         settings = null;
 
-        if (!bitStream.ReadEscapedCount(MaxTags, out var tagCount) || tagCount > MaxTags)
+        if (!TryReadTags(bitStream, out var tags) || !TryReadPhotos(bitStream, out var photos)
+            || !bitStream.ReadInt32(MaxActivity, out var activity) || activity > MaxActivity)
             return false;
 
-        List<uint> tags = [];
+        settings = new PublishSettings(tags, photos, activity, bitStream.ReadString());
+        return true;
+    }
 
-        for (var i = 0; i < tagCount; i++)
+    public static bool TryReadTags(BitStream bitStream, out List<uint> tags)
+    {
+        tags = [];
+
+        if (!bitStream.ReadEscapedCount(MaxTags, out var count) || count > MaxTags)
+            return false;
+
+        for (var i = 0; i < count; i++)
         {
             if (!InventoryItemRef.ReadOptionalUInt32(bitStream, out var tag))
                 return false;
@@ -26,12 +36,17 @@ public sealed record PublishSettings(IReadOnlyList<uint> Tags, IReadOnlyList<Gui
                 tags.Add(crc);
         }
 
-        if (!bitStream.ReadEscapedCount(MaxPhotos, out var photoCount) || photoCount > MaxPhotos)
+        return true;
+    }
+
+    public static bool TryReadPhotos(BitStream bitStream, out List<Guid> photos)
+    {
+        photos = [];
+
+        if (!bitStream.ReadEscapedCount(MaxPhotos, out var count) || count > MaxPhotos)
             return false;
 
-        List<Guid> photos = [];
-
-        for (var i = 0; i < photoCount; i++)
+        for (var i = 0; i < count; i++)
         {
             if (!bitStream.ReadClientUuid(out var photo))
                 return false;
@@ -40,10 +55,6 @@ public sealed record PublishSettings(IReadOnlyList<uint> Tags, IReadOnlyList<Gui
                 photos.Add(id);
         }
 
-        if (!bitStream.ReadInt32(MaxActivity, out var activity) || activity > MaxActivity)
-            return false;
-
-        settings = new PublishSettings(tags, photos, activity, bitStream.ReadString());
         return true;
     }
 

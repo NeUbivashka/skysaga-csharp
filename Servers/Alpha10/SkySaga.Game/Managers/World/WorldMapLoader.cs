@@ -52,7 +52,7 @@ public static class WorldMapLoader
 
         var spec = world.Spec ?? MapSpec.For(world.Kind, world.Seed);
 
-        if (world.Kind == SkySaga.Data.Entities.WorldKind.Adventure)
+        if (world.Kind == SkySaga.Data.Entities.WorldKind.Adventure || world.IsStudio)
             MapSettings.Apply(spec, data);
 
         var genericBlocks = MapSettings.GenericBlocks(spec, data);
@@ -113,7 +113,9 @@ public static class WorldMapLoader
             Console.WriteLine("[WorldMapLoader] SKYSAGA_SOLID_FLOOR - bottom chunk layer filled solid.");
         }
 
-        if (!spec.IsFtue && (sizeX, sizeY, sizeZ) == (6, 4, 6))
+        if (world.IsStudio)
+            spec.Searchable[MapSpec.MapSizeSlot] = MapSpec.BlueprintStudioMapSizeIndex;
+        else if (!spec.IsFtue && (sizeX, sizeY, sizeZ) == (6, 4, 6))
             spec.Searchable[MapSpec.MapSizeSlot] = MapSpec.HomeIslandMapSizeIndex;
         else if (MapSpec.TryGetMapSizeWireIndex(sizeX, sizeY, sizeZ, out var mapSizeIndex))
             spec.Searchable[MapSpec.MapSizeSlot] = mapSizeIndex;

@@ -2,6 +2,10 @@
 
 public interface IMapChunkManager
 {
+    void SetVoxels(IReadOnlyCollection<(Vector3Int Position, byte Block)> voxels);
+
+    int Revision { get; }
+
     bool TryGetChunk(Vector3Int chunkPosition, [NotNullWhen(true)] out WorldChunk? chunk);
 
     WorldChunk GetOrCreateChunk(Vector3Int chunkPosition);

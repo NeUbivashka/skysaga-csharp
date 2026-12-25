@@ -219,6 +219,21 @@ public class PlayerConnection
             PacketId.RewardTrackStageBuy => RewardTrackStageBuy.Handle(this, bitStream),
             PacketId.RewardTrackStageClaimCompleted => RewardTrackStageClaimCompleted.Handle(this, bitStream),
             PacketId.BuyIslandPromotions => BuyIslandPromotions.Handle(this, bitStream),
+            PacketId.BlueprintCreationSetName => BlueprintCreationSetName.Handle(this, bitStream),
+            PacketId.BlueprintCreationSetPhotoUUIDs => BlueprintCreationSetPhotoUUIDs.Handle(this, bitStream),
+            PacketId.BlueprintCreationSetTags => BlueprintCreationSetTags.Handle(this, bitStream),
+            PacketId.BlueprintCreationSetAllowGenericProps => BlueprintCreationSetAllowGenericProps.Handle(this, bitStream),
+            PacketId.BlueprintCreationDestroy => BlueprintCreationDestroy.Handle(this, bitStream),
+            PacketId.BlueprintCreationSubmit => BlueprintCreationSubmit.Handle(this, bitStream),
+            PacketId.BlueprintConstructionConsumeDroppedItems => BlueprintConstructionConsumeDroppedItems.Handle(this, bitStream),
+            PacketId.BlueprintConstructionPurchaseRemainingItems => BlueprintConstructionPurchaseRemainingItems.Handle(this, bitStream),
+            PacketId.BlueprintConstructionCompleteWithHardCurrency => BlueprintConstructionCompleteWithHardCurrency.Handle(this, bitStream),
+            PacketId.BlueprintConstructionComplete => BlueprintConstructionComplete.Handle(this, bitStream),
+            PacketId.BlueprintShopPurchaseStudioScroll => BlueprintShopPurchaseStudioScroll.Handle(this, bitStream),
+            PacketId.BlueprintShopPurchaseBlueprint => BlueprintShopPurchaseBlueprint.Handle(this, bitStream),
+            PacketId.BlueprintShopRevoke => BlueprintShopRevoke.Handle(this, bitStream),
+            PacketId.BlueprintRequestSourceData => BlueprintRequestSourceData.Handle(this, bitStream),
+            PacketId.BlueprintClaimBlueprintSalesCommission => BlueprintClaimBlueprintSalesCommission.Handle(this, bitStream),
             PacketId.PlayerKickConfirmed => IslandPublishing.KickConfirmed(this),
             PacketId.RequestAdventureStart => RequestAdventureStart.Handle(this, bitStream),
             PacketId.UISettingsSetUISettings => UISettingsSetUISettings.Handle(this, bitStream),
@@ -318,8 +333,17 @@ public class PlayerConnection
             IslandPublishing.KickConfirmed(this);
 
         JobChallenges.RefreshIfDue(this);
-        JobChallengeProgress.InventoryChanged(this);
-        ResourceEncounters.InventoryChanged(this);
+
+        if (WorldManager.Info.IsStudio)
+        {
+            BlueprintStudios.Tick(this);
+        }
+        else
+        {
+            JobChallengeProgress.InventoryChanged(this);
+            ResourceEncounters.InventoryChanged(this);
+            BlueprintConstruction.Tick(this);
+        }
 
         if (PlayerEntity.TryGetComponent<ClientHealthComponent>(out var health))
         {

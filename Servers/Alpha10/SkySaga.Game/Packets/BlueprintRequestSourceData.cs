@@ -1,13 +1,14 @@
 namespace SkySaga.Game.Packets;
 
-public class BlueprintRequestSourceData : ISerializablePacket
+public static class BlueprintRequestSourceData
 {
-    public BitStream Serialize()
+    public static bool Handle(PlayerConnection connection, BitStream bitStream)
     {
-        var bitStream = new BitStream();
+        if (!bitStream.ReadClientUuid(out var blueprint))
+            return false;
 
-        bitStream.WritePacketId(PacketId.BlueprintRequestSourceData);
+        BlueprintShop.SendSource(connection, blueprint);
 
-        return bitStream;
+        return true;
     }
 }

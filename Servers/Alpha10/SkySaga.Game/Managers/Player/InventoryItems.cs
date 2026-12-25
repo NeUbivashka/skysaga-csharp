@@ -4,7 +4,7 @@ public static class InventoryItems
 {
     public readonly record struct Taken(uint NameCrc, int Count, uint?[] Materials, uint? Durability = null, uint? TeachItem = null, Guid? IslandId = null);
 
-    public static Taken? Take(PlayerConnection connection, int ownerId, int slot, int quantity)
+    public static Taken? Take(PlayerConnection connection, int ownerId, int slot, int quantity, bool keepUnlimited = false)
     {
         var entityManager = connection.WorldManager.EntityManager;
 
@@ -17,6 +17,9 @@ public static class InventoryItems
             || quantity <= 0
             || item.Id == connection.OpeningMysteryBox?.BoxEntityId)
             return null;
+
+        if (keepUnlimited && component.InventorySlotData.IsUnlimited)
+            return new Taken(nameCrc, quantity, ResourcePickups.MaterialsOf(item), TeachItem: component.TeachItemCrc);
 
         var count = Math.Min(quantity, component.InventorySlotData.Count);
         var materials = ResourcePickups.MaterialsOf(item);
@@ -67,7 +70,7 @@ public static class InventoryItems
         return 0;
     }
 
-    public static bool Give(PlayerConnection connection, uint nameCrc, int count, uint?[]? materials = null, uint? teachItem = null, Guid? islandId = null)
+    public static bool Give(PlayerConnection connection, uint nameCrc, int count, uint?[]? materials = null, uint? teachItem = null, Guid? islandId = null, bool unlimited = false)
     {
         if (CollectCurrency(connection, nameCrc, count))
             return true;
@@ -77,7 +80,7 @@ public static class InventoryItems
 
         var entityManager = connection.WorldManager.EntityManager;
 
-        if (PlayerInitializer.CreateInventoryItem(entityManager, nameCrc, count, materialOverrides: materials, teachItem: teachItem, islandId: islandId) is not { } item)
+        if (PlayerInitializer.CreateInventoryItem(entityManager, nameCrc, count, materialOverrides: materials, teachItem: teachItem, islandId: islandId, unlimited: unlimited) is not { } item)
             return false;
 
         if (ResourcePickups.TryFindStack(entityManager, inventory, nameCrc, ResourcePickups.MaterialsOf(item), TeacherItems.TeachItemOf(item), IslandPromoters.IslandOf(item), count, out var stack))

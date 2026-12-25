@@ -187,6 +187,221 @@ namespace SkySaga.Data.Migrations
                     b.ToTable("auth_sessions", (string)null);
                 });
 
+            modelBuilder.Entity("SkySaga.Data.Entities.Blueprint", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<bool>("AllowGenericProps")
+                        .HasColumnType("boolean")
+                        .HasColumnName("allow_generic_props");
+
+                    b.Property<int>("Commission")
+                        .HasColumnType("integer")
+                        .HasColumnName("commission");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<Guid>("CreatorId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("creator_id");
+
+                    b.Property<Guid?>("DraftWorldId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("draft_world_id");
+
+                    b.Property<bool>("Listed")
+                        .HasColumnType("boolean")
+                        .HasColumnName("listed");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)")
+                        .HasColumnName("name");
+
+                    b.Property<int>("OriginX")
+                        .HasColumnType("integer")
+                        .HasColumnName("origin_x");
+
+                    b.Property<int>("OriginY")
+                        .HasColumnType("integer")
+                        .HasColumnName("origin_y");
+
+                    b.Property<int>("OriginZ")
+                        .HasColumnType("integer")
+                        .HasColumnName("origin_z");
+
+                    b.PrimitiveCollection<Guid[]>("Photos")
+                        .IsRequired()
+                        .HasColumnType("uuid[]")
+                        .HasColumnName("photos");
+
+                    b.Property<int>("PropCount")
+                        .HasColumnType("integer")
+                        .HasColumnName("prop_count");
+
+                    b.Property<int>("PropTypeCount")
+                        .HasColumnType("integer")
+                        .HasColumnName("prop_type_count");
+
+                    b.Property<int>("RetailCost")
+                        .HasColumnType("integer")
+                        .HasColumnName("retail_cost");
+
+                    b.Property<int>("Sales")
+                        .HasColumnType("integer")
+                        .HasColumnName("sales");
+
+                    b.Property<int>("SizeX")
+                        .HasColumnType("integer")
+                        .HasColumnName("size_x");
+
+                    b.Property<int>("SizeY")
+                        .HasColumnType("integer")
+                        .HasColumnName("size_y");
+
+                    b.Property<int>("SizeZ")
+                        .HasColumnType("integer")
+                        .HasColumnName("size_z");
+
+                    b.Property<byte[]>("Source")
+                        .IsRequired()
+                        .HasColumnType("bytea")
+                        .HasColumnName("source");
+
+                    b.Property<int>("SubmissionCost")
+                        .HasColumnType("integer")
+                        .HasColumnName("submission_cost");
+
+                    b.PrimitiveCollection<long[]>("Tags")
+                        .IsRequired()
+                        .HasColumnType("bigint[]")
+                        .HasColumnName("tags");
+
+                    b.Property<int>("UnclaimedSales")
+                        .HasColumnType("integer")
+                        .HasColumnName("unclaimed_sales");
+
+                    b.Property<int>("VoxelCount")
+                        .HasColumnType("integer")
+                        .HasColumnName("voxel_count");
+
+                    b.Property<int>("VoxelTypeCount")
+                        .HasColumnType("integer")
+                        .HasColumnName("voxel_type_count");
+
+                    b.HasKey("Id")
+                        .HasName("pk_blueprints");
+
+                    b.HasIndex("DraftWorldId")
+                        .HasDatabaseName("ix_blueprints_draft_world_id");
+
+                    b.HasIndex("CreatorId", "CreatedAt")
+                        .HasDatabaseName("ix_blueprints_creator_id_created_at");
+
+                    b.HasIndex("Listed", "CreatedAt")
+                        .HasDatabaseName("ix_blueprints_listed_created_at");
+
+                    b.ToTable("blueprints", (string)null);
+                });
+
+            modelBuilder.Entity("SkySaga.Data.Entities.BlueprintDraft", b =>
+                {
+                    b.Property<Guid>("WorldId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("world_id");
+
+                    b.Property<bool>("AllowGenericProps")
+                        .HasColumnType("boolean")
+                        .HasColumnName("allow_generic_props");
+
+                    b.Property<Guid>("BlueprintId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("blueprint_id");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)")
+                        .HasColumnName("name");
+
+                    b.PrimitiveCollection<Guid[]>("Photos")
+                        .IsRequired()
+                        .HasColumnType("uuid[]")
+                        .HasColumnName("photos");
+
+                    b.Property<string>("State")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)")
+                        .HasColumnName("state");
+
+                    b.PrimitiveCollection<long[]>("Tags")
+                        .IsRequired()
+                        .HasColumnType("bigint[]")
+                        .HasColumnName("tags");
+
+                    b.HasKey("WorldId")
+                        .HasName("pk_blueprint_drafts");
+
+                    b.ToTable("blueprint_drafts", (string)null);
+                });
+
+            modelBuilder.Entity("SkySaga.Data.Entities.BlueprintLike", b =>
+                {
+                    b.Property<Guid>("BlueprintId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("blueprint_id");
+
+                    b.Property<Guid>("CharacterId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("character_id");
+
+                    b.Property<DateTimeOffset>("LikedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("liked_at");
+
+                    b.HasKey("BlueprintId", "CharacterId")
+                        .HasName("pk_blueprint_likes");
+
+                    b.HasIndex("CharacterId")
+                        .HasDatabaseName("ix_blueprint_likes_character_id");
+
+                    b.ToTable("blueprint_likes", (string)null);
+                });
+
+            modelBuilder.Entity("SkySaga.Data.Entities.BlueprintProjector", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid>("BlueprintId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("blueprint_id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("Delivered")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("delivered");
+
+                    b.HasKey("Id")
+                        .HasName("pk_blueprint_projectors");
+
+                    b.HasIndex("BlueprintId")
+                        .HasDatabaseName("ix_blueprint_projectors_blueprint_id");
+
+                    b.ToTable("blueprint_projectors", (string)null);
+                });
+
             modelBuilder.Entity("SkySaga.Data.Entities.BuildPermission", b =>
                 {
                     b.Property<Guid>("OwnerId")
@@ -1194,6 +1409,10 @@ namespace SkySaga.Data.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("owner_character_id");
 
+                    b.Property<Guid?>("ReferenceId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("reference_id");
+
                     b.Property<Guid>("WorldId")
                         .HasColumnType("uuid")
                         .HasColumnName("world_id");
@@ -1552,6 +1771,59 @@ namespace SkySaga.Data.Migrations
                         .HasConstraintName("fk_auth_sessions_accounts_account_id");
 
                     b.Navigation("Account");
+                });
+
+            modelBuilder.Entity("SkySaga.Data.Entities.Blueprint", b =>
+                {
+                    b.HasOne("SkySaga.Data.Entities.Character", null)
+                        .WithMany()
+                        .HasForeignKey("CreatorId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_blueprints_characters_creator_id");
+
+                    b.HasOne("SkySaga.Data.Entities.World", null)
+                        .WithMany()
+                        .HasForeignKey("DraftWorldId")
+                        .OnDelete(DeleteBehavior.SetNull)
+                        .HasConstraintName("fk_blueprints_worlds_draft_world_id");
+                });
+
+            modelBuilder.Entity("SkySaga.Data.Entities.BlueprintDraft", b =>
+                {
+                    b.HasOne("SkySaga.Data.Entities.World", null)
+                        .WithOne()
+                        .HasForeignKey("SkySaga.Data.Entities.BlueprintDraft", "WorldId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_blueprint_drafts_worlds_world_id");
+                });
+
+            modelBuilder.Entity("SkySaga.Data.Entities.BlueprintLike", b =>
+                {
+                    b.HasOne("SkySaga.Data.Entities.Blueprint", null)
+                        .WithMany()
+                        .HasForeignKey("BlueprintId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_blueprint_likes_blueprints_blueprint_id");
+
+                    b.HasOne("SkySaga.Data.Entities.Character", null)
+                        .WithMany()
+                        .HasForeignKey("CharacterId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_blueprint_likes_characters_character_id");
+                });
+
+            modelBuilder.Entity("SkySaga.Data.Entities.BlueprintProjector", b =>
+                {
+                    b.HasOne("SkySaga.Data.Entities.Blueprint", null)
+                        .WithMany()
+                        .HasForeignKey("BlueprintId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_blueprint_projectors_blueprints_blueprint_id");
                 });
 
             modelBuilder.Entity("SkySaga.Data.Entities.BuildPermission", b =>

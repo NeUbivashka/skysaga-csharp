@@ -210,7 +210,7 @@ public static class PublishedIslandsApi
             return SocialApi.Refuse(StatusCodes.Status401Unauthorized, "No game session");
 
         await using var db = await factory.CreateDbContextAsync();
-        var changed = await db.Worlds.Where(w => w.Id == id && w.Kind == WorldKind.Island && w.PublishedOf == null && w.OwnerCharacterId == me)
+        var changed = await db.Worlds.Where(w => w.Id == id && (w.Kind == WorldKind.Island || w.Kind == WorldKind.BlueprintStudio) && w.PublishedOf == null && w.OwnerCharacterId == me)
             .ExecuteUpdateAsync(update => update.SetProperty(w => w.BuildAccess, canBuild ? WorldAccess.Friends : WorldAccess.Owner));
 
         if (changed == 0)

@@ -17,7 +17,8 @@ public sealed record RecipeInfo(
     bool[] OutputMaterialSlots,
     RecipeInput?[] MaterialInputs,
     RecipeInput[] ExtraInputs,
-    ushort[] Variants);
+    ushort[] Variants,
+    int Value);
 
 public readonly record struct CraftingXp(int Base, int PowerTen, int Min, int Max);
 
@@ -26,6 +27,9 @@ public static class RecipeTable
     public const string HandCrafting = "Hand_Crafting";
 
     private static readonly Lazy<(List<RecipeInfo> Recipes, uint VariantCount, CraftingXp Xp)> Data = new(Load);
+
+    private static readonly Lazy<Dictionary<uint, RecipeInfo>> Outputs = new(() => All.GroupBy(recipe => Util.ComputeCrc32(recipe.Output))
+        .ToDictionary(group => group.Key, group => group.Last()));
 
     private static (List<RecipeInfo>, uint, CraftingXp) Load()
     {
@@ -51,7 +55,7 @@ public static class RecipeTable
 
             var parts = line.Split(' ', StringSplitOptions.RemoveEmptyEntries);
 
-            if (parts.Length != 10)
+            if (parts.Length != 11)
                 continue;
 
             var inputs = parts[8].Split(',').Select(ParseInput).ToArray();
@@ -68,7 +72,8 @@ public static class RecipeTable
                 [.. parts[7].Select(c => c == '1')],
                 inputs[..4],
                 [.. inputs[4..].OfType<RecipeInput>()],
-                parts[9] == "-" ? [] : [.. parts[9].Split(',').Select(ushort.Parse)]));
+                parts[9] == "-" ? [] : [.. parts[9].Split(',').Select(ushort.Parse)],
+                int.Parse(parts[10], CultureInfo.InvariantCulture)));
         }
 
         return (recipes, variants, xp);
@@ -110,6 +115,9 @@ public static class RecipeTable
         recipe = Data.Value.Recipes.FirstOrDefault(entry => entry.Name.Equals(name, StringComparison.OrdinalIgnoreCase));
         return recipe is not null;
     }
+
+    public static bool TryGetByOutput(uint itemCrc, [NotNullWhen(true)] out RecipeInfo? recipe)
+        => Outputs.Value.TryGetValue(itemCrc, out recipe);
 
     public static bool TryGetByVariant(ushort variantWireIndex, [NotNullWhen(true)] out RecipeInfo? recipe)
     {

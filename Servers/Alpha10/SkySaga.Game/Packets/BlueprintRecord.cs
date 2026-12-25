@@ -1,96 +1,123 @@
+using SkySaga.Data.Entities;
+using System.Linq;
+
 namespace SkySaga.Game.Packets;
 
 public class BlueprintRecord
 {
-    private const uint PriceMax = 0x200;
+    private const uint TypeCountMax = 0x200;
     private const uint CountMax = 0x8000;
 
     private const uint SizeXMax = 0x400;
     private const uint SizeYMax = 0xE0;
     private const uint SizeZMax = 0x400;
 
-    private const uint BoundsXMax = 0x800;
-    private const uint BoundsYMax = 0x1C0;
-    private const uint BoundsZMax = 0x800;
-
-    private const uint PhotoCountMax = 5;
-    private const uint TagCountMax = 3;
-
-    public string? Name;
-    public string? Description;
+    public string? CreationName;
+    public string? DisplayName;
     public string? AuthorName;
 
     public Guid? BlueprintUuid;
     public Guid? AuthorUuid;
 
-    public uint PriceSoft;
-    public uint PriceHard;
-    public uint SalesCount;
-    public uint ViewCount;
+    public uint VoxelTypeCount;
+    public uint PropTypeCount;
+    public uint VoxelCount;
+    public uint PropCount;
 
     public Vector3Int Size;
-    public Vector3Int Bounds;
+    public Vector3Int Origin;
 
-    public bool IsPublic;
+    public bool AllowGenericProps;
 
-    public List<Guid?> PhotoUuids = [];
-    public List<uint?> Tags = [];
+    public IReadOnlyList<Guid> PhotoUuids = [];
+    public IReadOnlyList<uint> Tags = [];
 
-    public uint[] Words = new uint[7];
+    public uint Likes;
+    public uint RetailCost;
+    public uint SubmissionCost;
+    public uint Commission;
+    public uint TotalSales;
+    public uint UnclaimedSales;
+    public uint CreationTime;
 
-    public bool Flag;
+    public bool FakeData;
+
+    public static BlueprintRecord Of(Blueprint blueprint, string? authorName, int likes) => new()
+    {
+        CreationName = blueprint.Name,
+        DisplayName = blueprint.Name,
+        AuthorName = authorName,
+        BlueprintUuid = blueprint.Id,
+        AuthorUuid = blueprint.CreatorId,
+        VoxelTypeCount = (uint)blueprint.VoxelTypeCount,
+        PropTypeCount = (uint)blueprint.PropTypeCount,
+        VoxelCount = (uint)blueprint.VoxelCount,
+        PropCount = (uint)blueprint.PropCount,
+        Size = new Vector3Int(blueprint.SizeX, blueprint.SizeY, blueprint.SizeZ),
+        Origin = BlueprintGeometry.OriginOf(new Vector3Int(blueprint.SizeX, blueprint.SizeY, blueprint.SizeZ)),
+        AllowGenericProps = blueprint.AllowGenericProps,
+        PhotoUuids = blueprint.Photos,
+        Tags = [.. blueprint.Tags.Select(tag => (uint)tag)],
+        Likes = (uint)likes,
+        RetailCost = (uint)blueprint.RetailCost,
+        SubmissionCost = (uint)blueprint.SubmissionCost,
+        Commission = (uint)blueprint.Commission,
+        TotalSales = (uint)blueprint.Sales,
+        UnclaimedSales = (uint)blueprint.UnclaimedSales,
+        CreationTime = (uint)blueprint.CreatedAt.ToUnixTimeSeconds()
+    };
 
     public void Encode(BitStream bitStream)
     {
-        bitStream.WriteString(Name);
-        bitStream.WriteString(Description);
+        bitStream.WriteString(CreationName);
+        bitStream.WriteString(DisplayName);
         bitStream.WriteString(AuthorName);
 
-        InventoryItemRef.WriteOptionalUuid(bitStream, BlueprintUuid);
-        InventoryItemRef.WriteOptionalUuid(bitStream, AuthorUuid);
+        bitStream.WriteClientUuid(BlueprintUuid);
+        bitStream.WriteClientUuid(AuthorUuid);
 
-        bitStream.WriteRanged(Math.Min(PriceSoft, PriceMax), PriceMax);
-        bitStream.WriteRanged(Math.Min(PriceHard, PriceMax), PriceMax);
-        bitStream.WriteRanged(Math.Min(SalesCount, CountMax), CountMax);
-        bitStream.WriteRanged(Math.Min(ViewCount, CountMax), CountMax);
+        bitStream.WriteRanged(Math.Min(VoxelTypeCount, TypeCountMax), TypeCountMax);
+        bitStream.WriteRanged(Math.Min(PropTypeCount, TypeCountMax), TypeCountMax);
+        bitStream.WriteRanged(Math.Min(VoxelCount, CountMax), CountMax);
+        bitStream.WriteRanged(Math.Min(PropCount, CountMax), CountMax);
 
-        WriteClamped(bitStream, Size.X, SizeXMax);
-        WriteClamped(bitStream, Size.Y, SizeYMax);
-        WriteClamped(bitStream, Size.Z, SizeZMax);
+        bitStream.WriteRanged((uint)Math.Clamp(Size.X, 0, (int)SizeXMax), SizeXMax);
+        bitStream.WriteRanged((uint)Math.Clamp(Size.Y, 0, (int)SizeYMax), SizeYMax);
+        bitStream.WriteRanged((uint)Math.Clamp(Size.Z, 0, (int)SizeZMax), SizeZMax);
 
-        WriteClamped(bitStream, Bounds.X, BoundsXMax);
-        WriteClamped(bitStream, Bounds.Y, BoundsYMax);
-        WriteClamped(bitStream, Bounds.Z, BoundsZMax);
+        WriteOffset(bitStream, Origin);
 
-        bitStream.Write(IsPublic);
+        bitStream.Write(AllowGenericProps);
 
-        WriteCount(bitStream, (uint)PhotoUuids.Count, PhotoCountMax);
-        foreach (var uuid in PhotoUuids)
-            InventoryItemRef.WriteOptionalUuid(bitStream, uuid);
+        WritePhotos(bitStream, PhotoUuids);
+        WriteTags(bitStream, Tags);
 
-        WriteCount(bitStream, (uint)Tags.Count, TagCountMax);
-        foreach (var tag in Tags)
+        foreach (var value in new[] { Likes, RetailCost, SubmissionCost, Commission, TotalSales, UnclaimedSales, CreationTime })
+            bitStream.WriteFullWidthUInt32(value);
+
+        bitStream.Write(FakeData);
+    }
+
+    public static void WriteOffset(BitStream bitStream, Vector3Int value)
+    {
+        bitStream.WriteRanged((uint)Math.Clamp(value.X + (int)SizeXMax, 0, 2 * (int)SizeXMax), 2 * SizeXMax);
+        bitStream.WriteRanged((uint)Math.Clamp(value.Y + (int)SizeYMax, 0, 2 * (int)SizeYMax), 2 * SizeYMax);
+        bitStream.WriteRanged((uint)Math.Clamp(value.Z + (int)SizeZMax, 0, 2 * (int)SizeZMax), 2 * SizeZMax);
+    }
+
+    public static void WritePhotos(BitStream bitStream, IReadOnlyList<Guid> photos)
+    {
+        bitStream.WriteEscapedCount((uint)photos.Count, PublishSettings.MaxPhotos);
+
+        foreach (var photo in photos)
+            bitStream.WriteClientUuid(photo);
+    }
+
+    public static void WriteTags(BitStream bitStream, IReadOnlyList<uint> tags)
+    {
+        bitStream.WriteEscapedCount((uint)tags.Count, PublishSettings.MaxTags);
+
+        foreach (var tag in tags)
             InventoryItemRef.WriteOptionalUInt32(bitStream, tag);
-
-        for (var i = 0; i < 7; i++)
-            InventoryItemRef.WriteUInt32(bitStream, i < Words.Length ? Words[i] : 0);
-
-        bitStream.Write(Flag);
-    }
-
-    private static void WriteClamped(BitStream bitStream, int value, uint max)
-    {
-        bitStream.WriteRanged((uint)Math.Clamp(value, 0, (int)max), max);
-    }
-
-    private static void WriteCount(BitStream bitStream, uint count, uint max)
-    {
-        bitStream.WriteRanged(Math.Min(count, max), max);
-
-        if (count < max)
-            return;
-
-        bitStream.Write1();
-        InventoryItemRef.WriteUInt32(bitStream, count);
     }
 }

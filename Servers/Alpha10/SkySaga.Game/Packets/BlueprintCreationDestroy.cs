@@ -1,13 +1,14 @@
 namespace SkySaga.Game.Packets;
 
-public class BlueprintCreationDestroy : ISerializablePacket
+public static class BlueprintCreationDestroy
 {
-    public BitStream Serialize()
+    public static bool Handle(PlayerConnection connection, BitStream bitStream)
     {
-        var bitStream = new BitStream();
+        if (!bitStream.ReadFullWidthUInt32(out var creatorId) || !bitStream.ReadFullWidthUInt32(out _))
+            return false;
 
-        bitStream.WritePacketId(PacketId.BlueprintCreationDestroy);
+        BlueprintStudios.Destroy(connection, creatorId);
 
-        return bitStream;
+        return true;
     }
 }

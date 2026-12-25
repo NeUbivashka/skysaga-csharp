@@ -59,6 +59,15 @@ public static class JobChallengeProgress
             && Text(challenge.Params, "CurrencySourceType") == source
             && Text(challenge.Params, "CurrencyType") == currency, (uint)Math.Max(amount, 0));
 
+    public static void Spent(PlayerConnection connection, string sink, string currency, int amount)
+        => Advance(connection, "EarnOrSpendCoins", challenge => Text(challenge.Params, "Method") == "Spend"
+            && Text(challenge.Params, "CurrencySinkType") == sink
+            && Text(challenge.Params, "CurrencyType") == currency
+            && Property(challenge.Params, "MoreThan") is var minimum && (minimum.ValueKind != JsonValueKind.Number || amount > minimum.GetDouble()), (uint)Math.Max(amount, 0));
+
+    public static void BlueprintSold(PlayerConnection connection, int count)
+        => Advance(connection, "BlueprintSold", _ => true, (uint)Math.Max(count, 0));
+
     public static void TookFromMail(PlayerConnection connection, RewardMailType? rewardType, uint itemCrc)
         => Advance(connection, "LootStorage", challenge => Text(challenge.Params, "FromMail") == "Yes"
             && (Text(challenge.Params, "FromRewardMailType") is not { Length: > 0 } type || type == rewardType?.ToString())
@@ -263,7 +272,7 @@ public static class JobChallengeProgress
             var name = ItemTable.NameOf(ItemTable.IndexOf(drop.ItemCrc));
             var materials = LootTable.MaterialCrcs(drop.Materials);
 
-            if (InventoryItems.Give(connection, drop.ItemCrc, drop.Count, materials, drop.TeachItem))
+            if (!connection.WorldManager.Info.IsStudio && InventoryItems.Give(connection, drop.ItemCrc, drop.Count, materials, drop.TeachItem))
                 Console.WriteLine($"[Challenge] {challenge.Name} loot {drop.Count} x {name}");
             else
                 Console.WriteLine(Mailbox.SendItem(connection, "SHOP_SENTTOMAILPOPUP_TITLE", "SHOP_SENTTOMAILPOPUP_MESSAGE", drop.ItemCrc, drop.Count, materials, drop.TeachItem)
@@ -358,7 +367,7 @@ public static class JobChallengeProgress
 
     private static void TakeItems(PlayerConnection connection, JsonElement filter, int amount)
     {
-        if (!connection.PlayerEntity.TryGetComponent<ClientInventoryComponent>(out var inventory))
+        if (connection.WorldManager.Info.IsStudio || !connection.PlayerEntity.TryGetComponent<ClientInventoryComponent>(out var inventory))
             return;
 
         var entityManager = connection.WorldManager.EntityManager;

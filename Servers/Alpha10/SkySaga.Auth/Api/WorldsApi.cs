@@ -35,7 +35,7 @@ public static class WorldsApi
         app.MapPost("/api/persistent-record/worlds/multiGet", MultiGetAsync);
     }
 
-    private static async Task<IResult> ListForOwnerAsync(Guid owner, IDbContextFactory<SkySagaDbContext> factory, GameData gameData)
+    private static async Task<IResult> ListForOwnerAsync(Guid owner, HttpRequest request, AccountService accounts, IDbContextFactory<SkySagaDbContext> factory, GameData gameData)
     {
         await using var db = await factory.CreateDbContextAsync();
 
@@ -54,7 +54,15 @@ public static class WorldsApi
 
         var island = WorldCatalog.HomeIsland(db, gameData.Directory, owner);
 
-        return Results.Json(new[] { await CardAsync(db, gameData, island) });
+        List<Dictionary<string, object?>> owned = [await CardAsync(db, gameData, island)];
+
+        if (await SocialApi.RequesterAsync(request, accounts) == owner)
+            foreach (var studio in await db.Worlds.AsNoTracking()
+                .Where(w => w.OwnerCharacterId == owner && db.BlueprintDrafts.Any(d => d.WorldId == w.Id && d.State != BlueprintDraftState.Destroyed))
+                .OrderBy(w => w.CreatedAt).ToListAsync())
+                owned.Add(await CardAsync(db, gameData, studio));
+
+        return Results.Json(owned);
     }
 
     private static async Task<IResult> GetSpecificAsync(HttpRequest request, IDbContextFactory<SkySagaDbContext> factory, GameData gameData)
@@ -112,7 +120,9 @@ public static class WorldsApi
 
         var published = await db.PublishedIslands.AsNoTracking().SingleOrDefaultAsync(i => i.WorldId == world.Id);
 
-        return new Dictionary<string, object?>
+        var draft = world.Kind == WorldKind.BlueprintStudio ? await db.BlueprintDrafts.AsNoTracking().SingleOrDefaultAsync(d => d.WorldId == world.Id) : null;
+
+        var card = new Dictionary<string, object?>
         {
             ["uuid"] = world.Id.ToString(),
             ["mapSpec"] = mapSpec,
@@ -136,5 +146,15 @@ public static class WorldsApi
             ["engagement"] = Activities.ElementAtOrDefault(published?.Activity ?? 3) ?? Activities[3],
             ["tagCrcs"] = published?.Tags.Select(tag => (int)(uint)tag).ToArray() ?? []
         };
+
+        if (draft is not null)
+        {
+            card["blueprint"] = true;
+            card["submitted"] = draft.State == BlueprintDraftState.Submitted;
+            card["studioName"] = draft.Name;
+            card["photoIds"] = draft.Photos.Select(id => id.ToString()).ToArray();
+        }
+
+        return card;
     }
 }

@@ -39,12 +39,13 @@ def main():
             mask,
             ",".join(inputs),
             ",".join(variants.get(recipe["Name"], [])) or "-",
+            str(recipe.get("TotalValue", 0)),
         ]))
     xp = geo["GlobalConstantsCrafting"][0]["ResourceValueToXP"]
     header = [
         "# GeoData.json Recipes in Index order. Line n (1-based, comments excluded) is wire index n;",
         "# the client's recipe table has a null entry 0. Columns: name device seconds newplayers output",
-        "# quantity output-value output-material-slots inputs(Primary,Secondary,Tertiary,Quaternary,extras) variant-wire-indices",
+        "# quantity output-value output-material-slots inputs(Primary,Secondary,Tertiary,Quaternary,extras) variant-wire-indices recipe-value",
         f"# variants {len(geo['RecipeVariants'])}",
         "# xp " + " ".join(str(xp[key]) for key in ("BaseXP", "ValueStepPowerTenForBaseXP", "OutputXPMin", "OutputXPMax")),
     ]

@@ -43,7 +43,7 @@ public interface IWorldManager
     bool IsOreVein(int entityId);
     Entity? TakeOreVein(Vector3Int block);
     List<int> RemoveDevice(Entity entity, bool placedOnly, out WorldManager.PlacedDevice? placed);
-    List<Entity> PlaceDevice(uint itemCrc, DeviceInfo device, Vector3Int voxel, Vector3 surfaceNormal, Vector3 hitPoint, float lookYawDegrees, Guid? owner, uint?[] materials);
+    List<Entity> PlaceDevice(uint itemCrc, DeviceInfo device, Vector3Int voxel, Vector3 surfaceNormal, Vector3 hitPoint, float lookYawDegrees, Guid? owner, uint?[] materials, Guid? referenceId = null);
     List<Entity> RespawnMapCreature(Entity creature);
     (Vector3 Position, string? SpawnParams)? MapSpawnOf(int entityId);
     string TriggerEntitySpawner(string name, bool spawn);
@@ -54,4 +54,18 @@ public interface IWorldManager
     void ShowPublishing(PublishedView? published);
 
     bool IsPublishedDevice(Entity entity);
+
+    bool IsStock(Entity entity);
+
+    bool IsProtectedDevice(Entity entity);
+
+    IReadOnlyCollection<int> Projectors { get; }
+
+    bool IsAreaEmpty(IEnumerable<Vector3Int> cells);
+
+    List<Entity> AddDevices(List<WorldManager.PlacedDevice> devices);
+
+    List<DeviceFootprint> DeviceFootprints();
+
+    int Revision { get; }
 }

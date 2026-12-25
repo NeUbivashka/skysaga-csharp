@@ -27,6 +27,8 @@ public sealed class WorldManager : IWorldManager, IDisposable
 
         public bool DoorOpen { get; set; }
 
+        public Guid? ReferenceId { get; init; }
+
         public LogicNetwork.StoredNode Logic { get; set; } = new();
     }
 
@@ -60,6 +62,8 @@ public sealed class WorldManager : IWorldManager, IDisposable
     private static readonly uint?[] CactusMaterials = [Util.ComputeCrc32("Plant_Green"), Util.ComputeCrc32("Plant_Pink")];
 
     private readonly List<PlacedDevice> _devices = [];
+    private readonly HashSet<int> _stock = [];
+    private int _devicesRevision;
 
     private HashSet<Vector3Int> _doorCells = [];
     private HashSet<Vector3Int> _doorVoxels = [];
@@ -244,6 +248,7 @@ public sealed class WorldManager : IWorldManager, IDisposable
         SpawnTimeOfDay();
         SpawnWorldComposition();
         SpawnIslandCustomisation();
+        BlueprintStudios.Prepare(this);
     }
 
     private void SpawnAirship(Vector3? mapPosition)
@@ -309,6 +314,38 @@ public sealed class WorldManager : IWorldManager, IDisposable
 
     public bool IsPublishedDevice(Entity entity) => Info.IsCopy && (_deviceEntities.ContainsKey(entity.Id) || _islandMapDevices.ContainsKey(entity.Id));
 
+    public bool IsStock(Entity entity) => _stock.Contains(entity.Id);
+
+    public int Revision => ChunkManager.Revision + _devicesRevision;
+
+    public bool IsProtectedDevice(Entity entity)
+    {
+        lock (_devicesLock)
+            return IsPublishedDevice(entity) || Info.IsStudio && !_deviceEntities.ContainsKey(entity.Id);
+    }
+
+    public List<DeviceFootprint> DeviceFootprints()
+    {
+        lock (_devicesLock)
+            return [.. _deviceEntities.Select(entry => EntityManager.TryGetEntity(entry.Key, out var entity) && entity.TryGetComponent<TransformComponent>(out var transform)
+                    ? FootprintOf(entry.Value, entity, transform) : null)
+                .OfType<DeviceFootprint>()];
+    }
+
+    private static DeviceFootprint FootprintOf(PlacedDevice placed, Entity entity, TransformComponent transform)
+    {
+        var cell = ClientVoxelLinkComponent.WorldCell(transform.Position, transform.YawDegrees, new Vector3Int(0, 0, 0));
+        HashSet<Vector3Int> cells = [cell];
+
+        var mount = DeviceTable.MountOf(entity.Name);
+
+        if (!mount.OnWall && entity.TryGetComponent<ClientVoxelLinkComponent>(out var voxelLink))
+            cells.UnionWith(voxelLink.Voxels.Where(voxel => voxel.Offset.Y >= mount.Bottom && voxel.Offset.Y < mount.Top)
+                .Select(voxel => ClientVoxelLinkComponent.WorldCell(transform.Position, transform.YawDegrees, voxel.Offset)));
+
+        return new DeviceFootprint(placed, transform.Position, transform.YawDegrees, entity.TryGetComponent<ClientDynamicPlaceAgainstWallComponent>(out _), cell, cells);
+    }
+
     private const int StartTimeOfDay = 10 * TimeOfDayComponent.DayLength / 24;
     private const int DayNightCycleDuration = 30 * 64;
 
@@ -322,7 +359,7 @@ public sealed class WorldManager : IWorldManager, IDisposable
             clientTimeOfDayComponent.FixedTimeOfDay = false;
             clientTimeOfDayComponent.DayNightCycleDuration = DayNightCycleDuration;
             clientTimeOfDayComponent.RealWorldStartTime = RakNet.RakNet.GetTime();
-            clientTimeOfDayComponent.TimeStretch = Environment.GetEnvironmentVariable("SKYSAGA_TIME_FROZEN") == "1" ? 0 : TimeOfDayComponent.NormalStretch;
+            clientTimeOfDayComponent.TimeStretch = Info.IsStudio || Environment.GetEnvironmentVariable("SKYSAGA_TIME_FROZEN") == "1" ? 0 : TimeOfDayComponent.NormalStretch;
 
             clientTimeOfDayComponent.TimeOfDayOffset = clientTimeOfDayComponent.StartTimeOfDay;
         }
@@ -355,6 +392,10 @@ public sealed class WorldManager : IWorldManager, IDisposable
         var taken = DeviceCells();
 
         if (taken.Contains(ClientVoxelLinkComponent.WorldCell(origin, yawDegrees, new Vector3Int(0, 0, 0))))
+            return false;
+
+        if (Info.IsStudio && device.Cells.Append(new Vector3Int(0, 0, 0)).Any(cell => (mount.OnWall || cell.Y >= mount.Bottom && cell.Y < mount.Top)
+                && !BlueprintGeometry.IsBuildable(ClientVoxelLinkComponent.WorldCell(origin, yawDegrees, cell))))
             return false;
 
         if (wall is { } support && mount.OnWall)
@@ -507,7 +548,7 @@ public sealed class WorldManager : IWorldManager, IDisposable
         return yaw > 180f ? yaw - 360f : yaw <= -180f ? yaw + 360f : yaw;
     }
 
-    public List<Entity> PlaceDevice(uint itemCrc, DeviceInfo device, Vector3Int voxel, Vector3 surfaceNormal, Vector3 hitPoint, float lookYawDegrees, Guid? owner, uint?[] materials)
+    public List<Entity> PlaceDevice(uint itemCrc, DeviceInfo device, Vector3Int voxel, Vector3 surfaceNormal, Vector3 hitPoint, float lookYawDegrees, Guid? owner, uint?[] materials, Guid? referenceId = null)
     {
         var face = ClientDynamicPlaceAgainstWallComponent.FaceOf(surfaceNormal);
         var againstWall = PlacesAgainstWall(device.Entity);
@@ -526,12 +567,51 @@ public sealed class WorldManager : IWorldManager, IDisposable
         if (!CanPlaceDevice(device, anchor, againstWall ? 0f : yaw, againstWall ? wall : null))
             return [];
 
-        var placed = new PlacedDevice(itemCrc, anchor.X, anchor.Y, anchor.Z, owner, materials, face, yaw);
-        var entities = SpawnDevice(placed, device);
+        var placed = new PlacedDevice(itemCrc, anchor.X, anchor.Y, anchor.Z, owner, materials, face, yaw) { ReferenceId = referenceId };
 
-        if (entities.Count == 0)
-            return entities;
+        return AddDevices([placed]);
+    }
 
+    public bool IsAreaEmpty(IEnumerable<Vector3Int> cells)
+    {
+        var taken = DeviceCells();
+        var size = Definition.MapSizeChunks;
+
+        return cells.All(cell => cell.X >= 0 && cell.Y >= 0 && cell.Z >= 0
+            && cell.X < size.X * ChunkSize && cell.Y < size.Y * ChunkSize && cell.Z < size.Z * ChunkSize
+            && ChunkManager.GetVoxel(cell) == WorldChunk.Air && !taken.Contains(cell));
+    }
+
+    public List<Entity> AddDevices(List<PlacedDevice> devices)
+    {
+        List<Entity> all = [];
+        List<PlacedDevice> added = [];
+
+        foreach (var placed in devices)
+        {
+            if (!DeviceTable.TryGet(placed.ItemCrc, out var device) || SpawnDevice(placed, device) is not { Count: > 0 } entities)
+                continue;
+
+            PlaceDeviceVoxels(entities);
+            all.AddRange(entities);
+            added.Add(placed);
+        }
+
+        if (added.Count == 0)
+            return all;
+
+        lock (_devicesLock)
+        {
+            _devices.AddRange(added);
+            SaveDevices();
+        }
+
+        RefreshDoorCells();
+        return all;
+    }
+
+    private void PlaceDeviceVoxels(List<Entity> entities)
+    {
         if (entities[^1].TryGetComponent<ClientVoxelLinkComponent>(out var voxelLink)
             && entities[^1].TryGetComponent<TransformComponent>(out var transform))
         {
@@ -545,15 +625,34 @@ public sealed class WorldManager : IWorldManager, IDisposable
             }
         }
 
-        lock (_devicesLock)
+    }
+
+    private readonly HashSet<int> _projectors = [];
+
+    public IReadOnlyCollection<int> Projectors => _projectors;
+
+    private void SpawnProjectorArea(List<Entity> entities, PlacedDevice placed)
+    {
+        var projector = entities[^1];
+
+        if (!projector.TryGetComponent<ClientBlueprintConstructorComponent>(out var constructor))
+            return;
+
+        if (projector.TryGetComponent<BlueprintDataStoreComponent>(out var store))
+            store.Project = BlueprintProject.Load(placed.ReferenceId);
+
+        if (!EntityManager.TryCreateEntity(BlueprintRules.Data.ProjectorArea, out var area))
+            return;
+
+        if (projector.TryGetComponent<TransformComponent>(out var from) && area.TryGetComponent<TransformComponent>(out var to))
         {
-            _devices.Add(placed);
-            SaveDevices();
+            to.Position = from.Position;
+            to.YawDegrees = from.YawDegrees;
         }
 
-        RefreshDoorCells();
-
-        return entities;
+        constructor.BlueprintAreaEntity = area.Id;
+        entities.Insert(0, area);
+        _projectors.Add(projector.Id);
     }
 
     public List<int> RemoveDevice(Entity entity, bool placedOnly, out PlacedDevice? placed)
@@ -587,6 +686,9 @@ public sealed class WorldManager : IWorldManager, IDisposable
         List<int> removed = entity.TryGetComponent<ClientInventoryComponent>(out var inventory)
             ? [.. inventory.InventoryEntityList.Where(id => id != 0)]
             : [];
+
+        if (_projectors.Remove(entity.Id) && entity.TryGetComponent<ClientBlueprintConstructorComponent>(out var constructor))
+            removed.Add(constructor.BlueprintAreaEntity);
 
         foreach (var id in removed)
             EntityManager.RemoveEntity(id);
@@ -672,6 +774,7 @@ public sealed class WorldManager : IWorldManager, IDisposable
             door.DoorOpen = placed.DoorOpen;
 
         Logic.Register(entities[^1], placed.Logic);
+        SpawnProjectorArea(entities, placed);
 
         if (placed.Items.Count > 0 && entities[^1].TryGetComponent<ClientInventoryComponent>(out var inventory))
         {
@@ -720,7 +823,7 @@ public sealed class WorldManager : IWorldManager, IDisposable
             _devices.Clear();
             _deviceEntities.Clear();
 
-            if (Info.IsIsland)
+            if (Info.HasSavedState)
                 _devices.AddRange(WorldStore.LoadDevices(Info.Id).Select(FromRecord));
 
             Logic.Reset(_devices.Select(placed => placed.Logic));
@@ -908,6 +1011,8 @@ public sealed class WorldManager : IWorldManager, IDisposable
 
     private void SaveDevices()
     {
+        _devicesRevision++;
+
         if (Info.IsPersistent)
             WorldStore.SaveDevices(Info.Id, _devices.Select(ToRecord));
     }
@@ -924,7 +1029,8 @@ public sealed class WorldManager : IWorldManager, IDisposable
         Face = device.Face,
         Yaw = device.Yaw,
         DoorOpen = device.DoorOpen,
-        Logic = JsonSerializer.Serialize(device.Logic)
+        Logic = JsonSerializer.Serialize(device.Logic),
+        ReferenceId = device.ReferenceId
     };
 
     private static PlacedDevice FromRecord(Data.Entities.PlacedDevice record)
@@ -932,6 +1038,7 @@ public sealed class WorldManager : IWorldManager, IDisposable
         {
             Items = JsonSerializer.Deserialize<List<StoredItem?>>(record.Items) ?? [],
             DoorOpen = record.DoorOpen,
+            ReferenceId = record.ReferenceId,
             Logic = JsonSerializer.Deserialize<LogicNetwork.StoredNode>(record.Logic) ?? new()
         };
 
@@ -1073,13 +1180,27 @@ public sealed class WorldManager : IWorldManager, IDisposable
             var creature = SpawnCreature(spec.Name, position);
 
             if (spec.Items is { Count: > 0 } && creature.Count > 0)
-                FillInventory(creature[^1], spec.Items);
+                FillInventory(creature[^1], spec.Items, spec.UnlimitedItems);
+
+            if (spec.UnlimitedItems && creature.Count > 0)
+            {
+                _stock.Add(creature[^1].Id);
+
+                if (creature[^1].TryGetComponent<ClientPerUserInventoryStoreComponent>(out var stockStore))
+                    stockStore.IsLootFountain = false;
+            }
 
             if (spec.MentalState is { Length: > 0 } && creature.Count > 0)
                 SetMentalState(creature[^1], spec.MentalState);
 
             if (spec.Yaw is float yaw && creature.Count > 0)
                 SetYaw(creature[^1], yaw);
+
+            if (Info.Kind != Data.Entities.WorldKind.Adventure && Info.OwnerCharacterId is { } islandOwner && creature.Count > 0
+                && creature[^1].TryGetComponent<ClientOwnerComponent>(out var mapOwner)
+                && (DeviceTable.TryGetByEntity(spec.Name, out _)
+                    || creature[^1].TryGetComponent<ClientInteractionComponent>(out var mapInteraction) && mapInteraction.OwnerOnly))
+                mapOwner.Owner = islandOwner;
 
             if (creature.Count > 0 && DeviceTable.TryGetByEntity(spec.Name, out var linkedDevice))
             {
@@ -1089,10 +1210,6 @@ public sealed class WorldManager : IWorldManager, IDisposable
                 SetDeviceItemSpec(creature[^1], nameHash, spec.Materials is { Count: > 0 }
                     ? [.. spec.Materials.Select(name => (uint?)Util.ComputeCrc32(name))]
                     : MaterialTable.TryGet(nameHash, out var mapMaterials) ? mapMaterials : []);
-
-                if (Info.Kind != Data.Entities.WorldKind.Adventure
-                    && creature[^1].TryGetComponent<ClientOwnerComponent>(out var mapOwner) && Info.OwnerCharacterId is { } islandOwner)
-                    mapOwner.Owner = islandOwner;
 
                 if (Info.IsIsland)
                     _islandMapDevices[creature[^1].Id] = (nameHash, spec.X, spec.Y, spec.Z);
@@ -1114,15 +1231,17 @@ public sealed class WorldManager : IWorldManager, IDisposable
         Console.WriteLine($"[WorldManager] Spawned {spawned}/{entities.Count} entities from WorldMap.json.");
     }
 
-    private void FillInventory(Entity container, List<string> itemNames)
+    private void FillInventory(Entity container, List<string> itemSpecs, bool unlimited)
     {
         if (!container.TryGetComponent<ClientInventoryComponent>(out var inventory))
             return;
 
         var firstSlot = (int)ClientEquippedItemComponent.SlotCount;
-        List<int> items = [.. Enumerable.Repeat(0, firstSlot), .. itemNames
+        List<int> items = [.. Enumerable.Repeat(0, firstSlot), .. itemSpecs
             .Take(Math.Max(0, inventory.MaxInventorySlots - firstSlot))
-            .Select(name => PlayerInitializer.CreateInventoryItem(EntityManager, Util.ComputeCrc32(name), 1)?.Id ?? 0)];
+            .Select(spec => spec.Split('/'))
+            .Select(spec => PlayerInitializer.CreateInventoryItem(EntityManager, Util.ComputeCrc32(spec[0]), 1,
+                materialOverrides: [.. spec.Skip(1).Select(material => (uint?)Util.ComputeCrc32(material))], unlimited: unlimited)?.Id ?? 0)];
 
         inventory.InventoryEntityList = [.. items, .. Enumerable.Repeat(0, Math.Max(0, inventory.MaxInventorySlots - items.Count))];
     }
@@ -1529,6 +1648,8 @@ public sealed class WorldManager : IWorldManager, IDisposable
     public void Reset()
     {
         ((EntityManager)EntityManager).Clear();
+        _stock.Clear();
+        _projectors.Clear();
         _oreVeins.Clear();
         _mapCreatureSpawns.Clear();
         _islandMapDevices.Clear();

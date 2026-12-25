@@ -12,6 +12,8 @@ public class MapChunkManager(WorldInfo worldInfo, PlayerConnectionManager player
     private readonly Lock _editsLock = new();
     private readonly PlayerConnectionManager _playerConnectionManager = playerConnectionManager ?? throw new ArgumentNullException(nameof(playerConnectionManager));
 
+    public int Revision { get; private set; }
+
     public bool TryGetChunk(Vector3Int chunkPosition, [NotNullWhen(true)] out WorldChunk? chunk)
     {
         return _chunks.TryGetValue(chunkPosition, out chunk);
@@ -53,10 +55,37 @@ public class MapChunkManager(WorldInfo worldInfo, PlayerConnectionManager player
         byte oldBlockType = chunk.GetVoxel(voxelPosition);
 
         chunk.SetVoxel(voxelPosition, blockType, metaValue);
+        Revision++;
         RecordEdit(chunkPosition, voxelPosition, blockType);
 
         var partialSync = GetPartialChunkEditSync(chunkPosition, voxelPosition, oldBlockType, blockType);
         _playerConnectionManager.BroadcastToAll(partialSync);
+    }
+
+    public void SetVoxels(IReadOnlyCollection<(Vector3Int Position, byte Block)> voxels)
+    {
+        foreach (var group in voxels.GroupBy(voxel => Split(voxel.Position).Chunk))
+        {
+            var chunk = GetOrCreateChunk(group.Key);
+
+            foreach (var (position, block) in group)
+                chunk.SetVoxel(Split(position).Voxel, block);
+
+            _playerConnectionManager.BroadcastToAll(new PartialChunkEditsSync
+            {
+                ChunkCoord = group.Key,
+                ChunkEditList = [.. group.GroupBy(voxel => voxel.Block).Select(layer => new ChunkEdit { VoxelIndex = layer.Key, VoxelCoordList = [.. layer.Select(voxel => Split(voxel.Position).Voxel)] })]
+            });
+        }
+
+        Revision++;
+
+        lock (_editsLock)
+            foreach (var (position, block) in voxels)
+                _edits[position] = block;
+
+        if (worldInfo.IsPersistent)
+            WorldStore.SaveVoxelEdits(worldInfo.Id, voxels);
     }
 
     public void SetVoxelUnsaved(Vector3Int worldPosition, byte blockType)
@@ -85,7 +114,7 @@ public class MapChunkManager(WorldInfo worldInfo, PlayerConnectionManager player
 
     public void LoadSavedEdits()
     {
-        if (!worldInfo.IsIsland)
+        if (!worldInfo.HasSavedState)
             return;
 
         var edits = WorldStore.LoadVoxelEdits(worldInfo.Id);

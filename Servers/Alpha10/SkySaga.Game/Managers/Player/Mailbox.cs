@@ -110,9 +110,9 @@ public static class Mailbox
         return true;
     }
 
-    public static bool SendItem(PlayerConnection connection, string subjectKey, string messageKey, uint itemCrc, int count, uint?[]? materials = null, uint? teachItem = null)
+    public static bool SendItem(PlayerConnection connection, string subjectKey, string messageKey, uint itemCrc, int count, uint?[]? materials = null, uint? teachItem = null, Guid? referenceId = null)
     {
-        var stacks = Stacks(0, itemCrc, count, materials, teachItem);
+        var stacks = Stacks(0, itemCrc, count, materials, teachItem, referenceId);
 
         return stacks.Count <= MaxSlots
             && Send(connection, new Mail(Guid.NewGuid(), DateTimeOffset.UtcNow, subjectKey, messageKey, DefaultSender, Localised: true), stacks, Math.Max(DefaultSlots, stacks.Count));

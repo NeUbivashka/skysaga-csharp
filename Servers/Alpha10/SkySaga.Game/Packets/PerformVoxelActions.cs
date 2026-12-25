@@ -32,6 +32,9 @@ public static class PerformVoxelActions
         var chunkPos = new Vector3Int(chunkCoordX, chunkCoordY, chunkCoordZ);
         var voxelPos = new Vector3Int(voxelCoordX, voxelCoordY, voxelCoordZ);
 
+        if (world.Info.IsStudio)
+            return true;
+
         int blockId = WorldChunk.Air;
         if (location == ActionLocation.LeftHand && connection.LeftHandBlockId.HasValue)
         {

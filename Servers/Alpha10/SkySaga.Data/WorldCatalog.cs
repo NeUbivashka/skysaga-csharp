@@ -120,6 +120,29 @@ public static class WorldCatalog
         return island;
     }
 
+    public static World BlueprintStudio(SkySagaDbContext db, string dataDirectory, Guid characterId, MapSpecInfo spec, string name)
+    {
+        var template = Template(dataDirectory, WorldKind.BlueprintStudio);
+        var studio = new World
+        {
+            Id = Guid.NewGuid(),
+            Kind = WorldKind.BlueprintStudio,
+            Template = template,
+            TemplateVersion = Snapshot(db, dataDirectory, template),
+            Seed = DefaultSeed,
+            OwnerCharacterId = characterId,
+            Name = name,
+            MapSpec = spec.Name,
+            VisitAccess = WorldAccess.Owner,
+            BuildAccess = WorldAccess.Owner,
+            CreatedAt = DateTimeOffset.UtcNow
+        };
+
+        db.Worlds.Add(studio);
+        db.BlueprintDrafts.Add(new BlueprintDraft { WorldId = studio.Id, BlueprintId = Guid.NewGuid() });
+        return studio;
+    }
+
     public static void EnsureOreVeins(SkySagaDbContext db, string dataDirectory, Guid worldId)
     {
         lock (CreateLock)

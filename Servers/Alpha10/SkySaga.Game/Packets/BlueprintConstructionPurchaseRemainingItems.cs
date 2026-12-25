@@ -1,13 +1,16 @@
 namespace SkySaga.Game.Packets;
 
-public class BlueprintConstructionPurchaseRemainingItems : ISerializablePacket
+public static class BlueprintConstructionPurchaseRemainingItems
 {
-    public BitStream Serialize()
+    private const int MaxRow = 0x200;
+
+    public static bool Handle(PlayerConnection connection, BitStream bitStream)
     {
-        var bitStream = new BitStream();
+        if (!bitStream.ReadFullWidthUInt32(out var projectorId) || !bitStream.ReadFullWidthUInt32(out _) || !bitStream.ReadInt32(MaxRow, out var row))
+            return false;
 
-        bitStream.WritePacketId(PacketId.BlueprintConstructionPurchaseRemainingItems);
+        BlueprintConstruction.PurchaseRow(connection, projectorId, row);
 
-        return bitStream;
+        return true;
     }
 }

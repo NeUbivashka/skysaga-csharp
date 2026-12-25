@@ -70,6 +70,8 @@ public class MapSpec
 
     public const uint HomeIslandMapSizeIndex = 4;
 
+    public const uint BlueprintStudioMapSizeIndex = 1;
+
     public static MapSpec DestinationSelection(uint seed)
     {
         return new MapSpec

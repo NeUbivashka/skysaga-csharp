@@ -37,7 +37,8 @@ public static class ResourcePickups
         if (!collect || voxelType == WorldChunk.Air || BlockCrcMapping.GetItemCrc(voxelType) is not uint itemCrc)
             return;
 
-        Spawn(connection, itemCrc, 1, new Vector3(voxel.X + 0.5f, voxel.Y + 0.5f, voxel.Z + 0.5f), voxel, connection.PlayerEntity.Id);
+        Spawn(connection, itemCrc, 1, new Vector3(voxel.X + 0.5f, voxel.Y + 0.5f, voxel.Z + 0.5f), voxel, connection.PlayerEntity.Id,
+            BlockCrcMapping.GetMaterial(voxelType) is { } colour ? [colour] : null);
     }
 
     public static void ClearVoxel(IWorldManager world, PlayerConnectionManager connections, Vector3Int voxel, byte voxelType)
@@ -88,7 +89,7 @@ public static class ResourcePickups
             }
         }
         else
-            Spawn(connection, device.ItemCrc, 1, start, voxel, owner, device.Materials);
+            Spawn(connection, device.ItemCrc, 1, start, voxel, owner, device.Materials, islandId: device.ReferenceId);
 
         foreach (var stored in device.Items)
             if (stored is not null)
@@ -307,7 +308,7 @@ public static class ResourcePickups
 
         Remove(connection, pickup.Id);
 
-        if (collected && slotData.Name is uint itemCrc)
+        if (collected && !connection.WorldManager.Info.IsStudio && slotData.Name is uint itemCrc)
         {
             JobChallengeProgress.Harvested(connection, itemCrc, slotData.Count);
             JobExperience.Grinder(connection, "Grinder_Harvest", itemSpec: new InventoryItemRef { Kind = ItemTable.IndexOf(itemCrc), Amounts = [.. MaterialsOf(item)] });
@@ -338,7 +339,7 @@ public static class ResourcePickups
                 && candidate.TeachItemCrc == teachItem
                 && IslandPromoters.IslandOf(entity) == islandId
                 && MaterialsOf(entity).SequenceEqual(materials)
-                && candidate.InventorySlotData.Count + count <= StackLimitTable.Get(name))
+                && (candidate.InventorySlotData.IsUnlimited || candidate.InventorySlotData.Count + count <= StackLimitTable.Get(name)))
             {
                 stack = candidate;
                 return true;

@@ -16,6 +16,8 @@ public class RecipeBookComponent : Component
 
     public bool Knows(ushort recipe, ushort variant) => RecipeList.Exists(entry => entry.Recipe == recipe && entry.Variants.Contains(variant));
 
+    public bool Knows(ushort recipe) => RecipeList.Exists(entry => entry.Recipe == recipe);
+
     public bool Learn(ushort recipe, IReadOnlyList<ushort> variants)
     {
         var known = RecipeList.Find(entry => entry.Recipe == recipe);

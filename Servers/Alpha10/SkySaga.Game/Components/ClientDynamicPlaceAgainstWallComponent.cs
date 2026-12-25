@@ -25,6 +25,16 @@ public class ClientDynamicPlaceAgainstWallComponent : Component
         };
     }
 
+    public static byte Turn(byte face, int quarters)
+        => face switch
+        {
+            0 => FaceOf(BlueprintGeometry.Rotate(Vector3.UnitX, quarters)),
+            1 => FaceOf(BlueprintGeometry.Rotate(-Vector3.UnitX, quarters)),
+            4 => FaceOf(BlueprintGeometry.Rotate(Vector3.UnitZ, quarters)),
+            5 => FaceOf(BlueprintGeometry.Rotate(-Vector3.UnitZ, quarters)),
+            _ => face
+        };
+
     public override bool TrySync(string parameterName, BitStream bitStream)
     {
         if (parameterName.Equals(nameof(PlacedOnFace), StringComparison.OrdinalIgnoreCase))

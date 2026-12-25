@@ -110,6 +110,27 @@ public static class BitStreamExtensions
         return true;
     }
 
+    public static bool ReadItemAmount(this BitStream bitStream, out int amount)
+    {
+        const uint smallAmountMax = 0x40;
+
+        amount = 0;
+
+        if (bitStream.GetNumberOfUnreadBits() < 1)
+            return false;
+
+        if (!bitStream.ReadBit())
+            return bitStream.ReadInt32(smallAmountMax, out amount);
+
+        var buffer = new byte[4];
+
+        if (!bitStream.ReadBits(buffer, 32, alignBitsToRight: true))
+            return false;
+
+        amount = (int)Math.Min(BitConverter.ToUInt32(buffer), int.MaxValue);
+        return true;
+    }
+
     public static bool ReadClientUuid(this BitStream bitStream, out Guid? result)
     {
         result = null;
