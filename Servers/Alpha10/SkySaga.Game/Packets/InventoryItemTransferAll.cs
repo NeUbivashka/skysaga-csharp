@@ -21,6 +21,7 @@ public static class InventoryItemTransferAll
             || !target.TryGetComponent<ClientInventoryComponent>(out var to)
             || connection.WorldManager.IsPublishedDevice(source)
             || connection.WorldManager.IsPublishedDevice(target)
+            || LogicDevices.IsFireworkLauncher(target)
             || target.TryGetComponent<ClientPerUserInventoryStoreComponent>(out var store) && store.IsLootFountain)
         {
             Console.WriteLine($"[Transfer] all {sourceId} -> {targetId} rejected");

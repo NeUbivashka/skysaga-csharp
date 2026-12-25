@@ -344,7 +344,8 @@ def main():
     launched = set()
     for action in geo["EquippedActions"]:
         for entry in (action.get("OnActiveWindowEntered") or {}).get("AlwaysActions") or []:
-            launch = always.get(entry.get("ActionAlways", "").lower(), {}).get("LaunchProjectileAction")
+            always_action = always.get(entry.get("ActionAlways", "").lower(), {})
+            launch = always_action.get("LaunchProjectileAction") or always_action.get("LaunchMysteryCraftingProjectileAction")
             if not launch or action["Name"] in launched:
                 continue
             blueprint = blueprints.get(launch["Projectile"].lower())

@@ -365,7 +365,7 @@ public static class RunActionListReceived
             return;
         }
 
-        if (connection.Ai.Projectiles.LaunchFromPlayer(connection, origin, aim, projectile, launch.Resource, ResourcePickups.MaterialsOf(thrown), launcher.Crc, launcher.Entity) && launch.ConsumesResource)
+        if (connection.Ai.Projectiles.LaunchFromPlayer(connection, origin, aim, projectile, launch.Resource, thrown, launcher.Crc, launcher.Entity) && launch.ConsumesResource)
             ConsumeOne(connection, thrown);
     }
 

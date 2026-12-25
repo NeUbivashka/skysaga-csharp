@@ -47,11 +47,15 @@ public class Projectiles(IWorldManager worldManager, PlayerConnectionManager pla
         Fly(owner, creatureVictim, start, target - start, ability, null, launch, Util.ComputeCrc32(launch.Entity), null, now, hitsAnyone);
     }
 
-    public bool LaunchFromPlayer(PlayerConnection thrower, Vector3 from, Vector3 aim, ProjectileLaunch launch, uint itemCrc, IReadOnlyList<uint?>? materials, uint launcherCrc, Entity launcher)
-        => aim.LengthSquared() > 0.0001f && Fly(thrower.PlayerEntity, null, from, aim, null, thrower, launch, itemCrc, materials, DateTime.UtcNow, launcherCrc: launcherCrc, launcher: launcher);
+    public bool LaunchFromPlayer(PlayerConnection thrower, Vector3 from, Vector3 aim, ProjectileLaunch launch, uint itemCrc, Entity thrown, uint launcherCrc, Entity launcher)
+        => aim.LengthSquared() > 0.0001f && Fly(thrower.PlayerEntity, null, from, aim, null, thrower, launch, itemCrc, ResourcePickups.MaterialsOf(thrown), DateTime.UtcNow,
+            launcherCrc: launcherCrc, launcher: launcher, reference: IslandPromoters.IslandOf(thrown));
+
+    public bool LaunchCopy(Entity owner, Vector3 from, Vector3 aim, ProjectileLaunch launch, uint itemCrc, Entity item, DateTime now)
+        => Fly(owner, null, from, aim, null, null, launch, itemCrc, ResourcePickups.MaterialsOf(item), now, reference: IslandPromoters.IslandOf(item));
 
     private bool Fly(Entity owner, Entity? target, Vector3 start, Vector3 aim, CreatureAbility? ability, PlayerConnection? thrower,
-        ProjectileLaunch launch, uint itemCrc, IReadOnlyList<uint?>? materials, DateTime now, bool hitsAnyone = false, uint launcherCrc = 0, Entity? launcher = null)
+        ProjectileLaunch launch, uint itemCrc, IReadOnlyList<uint?>? materials, DateTime now, bool hitsAnyone = false, uint launcherCrc = 0, Entity? launcher = null, Guid? reference = null)
     {
         if (!worldManager.EntityManager.TryCreateEntity(launch.Entity, out var projectile))
             return false;
@@ -78,6 +82,9 @@ public class Projectiles(IWorldManager worldManager, PlayerConnectionManager pla
 
         if (materials is not null && projectile.TryGetComponent<MaterialCompositionComponent>(out var composition))
             composition.MaterialList = [.. materials];
+
+        if (projectile.TryGetComponent<MysteryCraftingPropertiesComponent>(out var crafted))
+            crafted.Reference = reference;
 
         if (projectile.TryGetComponent<ClientProjectileComponent>(out var component))
         {
@@ -166,7 +173,7 @@ public class Projectiles(IWorldManager worldManager, PlayerConnectionManager pla
                 continue;
             }
 
-            if (flight.Ability is not { } ability)
+            if (flight.Thrower is not null)
                 continue;
 
             for (var elapsed = 0f; elapsed < delta; elapsed += StepSeconds)
@@ -178,7 +185,7 @@ public class Projectiles(IWorldManager worldManager, PlayerConnectionManager pla
                 var from = flight.Position;
                 flight.Position += flight.Velocity * step;
 
-                if (players.Append(flight.Target).Concat(flight.HitsAnyone ? creatures : [])
+                if (flight.Ability is { } ability && players.Append(flight.Target).Concat(flight.HitsAnyone ? creatures : [])
                         .FirstOrDefault(entity => entity is not null && entity.TryGetComponent<ClientHealthComponent>(out var health) && !health.IsDead
                             && Combat.PositionOf(entity) is Vector3 position && Crosses(from, flight.Position, position)) is { } victim)
                 {
@@ -192,7 +199,10 @@ public class Projectiles(IWorldManager worldManager, PlayerConnectionManager pla
                 if (SpawnFinder.IsSolidAt(worldManager.ChunkManager, flight.Position) || flight.Position.Y < 0f)
                 {
                     Console.WriteLine($"[Projectiles] {flight.Projectile.Name}#{flight.Projectile.Id} hit the world at {flight.Position}");
-                    Splash(flight, ability, players, null);
+
+                    if (flight.Ability is { } blast)
+                        Splash(flight, blast, players, null);
+
                     Remove(flight, flight.Position);
                     break;
                 }

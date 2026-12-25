@@ -21,6 +21,8 @@ public sealed class LogicDevices(IWorldManager world, PlayerConnectionManager co
     private const string TargetPrefix = "LogicNetwork_Input_Target_";
     private const string BarrelPrefix = "LogicNetwork_Exploding_Barrel";
     private const string TurretPrefix = "LogicNetwork_Output_DartTrap";
+    private const string FireworkLauncher = "Lumo_Out_FireworkLauncher_Xu";
+    private const string FireworkAction = "Launch_Firework";
     private const string DartAction = "Launch_Dart_Trap_Arrow";
     private const string BlastAction = "HeavyAttack_BombExplode";
 
@@ -40,6 +42,8 @@ public sealed class LogicDevices(IWorldManager world, PlayerConnectionManager co
     private const float BlastPitch = 15f;
     private const uint BlastDuration = 1;
 
+    private const float FireworkCycle = 5f;
+
     private const int CageMinRadius = 2;
     private const int CageMaxRadius = 6;
 
@@ -51,11 +55,17 @@ public sealed class LogicDevices(IWorldManager world, PlayerConnectionManager co
     private static readonly CreatureAbility Dart = new(DartAction, Util.ComputeCrc32(DartAction), Util.ComputeCrc32("Action_LaunchProjectile"),
         TurretRange, 0.1f, 0.5f, 0.4f, 0f, 1f, ["ActionProjectile"]);
 
+    private static readonly CreatureAbility Firework = new(FireworkAction, Util.ComputeCrc32(FireworkAction), Util.ComputeCrc32("Action_FireworkLauncher_LaunchFirework"),
+        0f, 0f, FireworkCycle, 0f, 0f, 1f, ["ActionProjectile"]);
+
     private static readonly CreatureAbility Blast = new(BlastAction, Util.ComputeCrc32(BlastAction), 0, BlastRange, 0f, 0f, 0f, 0f, 1f, []);
 
     private readonly Dictionary<int, Cage> _cages = [];
     private readonly Dictionary<int, Turret> _turrets = [];
     private readonly Dictionary<int, DateTime> _fuses = [];
+    private readonly Dictionary<int, DateTime> _nextFireworks = [];
+
+    public static bool IsFireworkLauncher(Entity entity) => entity.Name == FireworkLauncher;
 
     public bool StrikeTarget(Entity target)
     {
@@ -100,12 +110,17 @@ public sealed class LogicDevices(IWorldManager world, PlayerConnectionManager co
         foreach (var id in _fuses.Keys.Where(id => !ids.Contains(id)).ToList())
             _fuses.Remove(id);
 
+        foreach (var id in _nextFireworks.Keys.Where(id => !ids.Contains(id)).ToList())
+            _nextFireworks.Remove(id);
+
         foreach (var device in devices)
         {
             if (IsBarrel(device))
                 UpdateBarrel(device, now);
             else if (device.Name.StartsWith(TurretPrefix, StringComparison.Ordinal))
                 UpdateTurret(device, now);
+            else if (IsFireworkLauncher(device))
+                UpdateFireworkLauncher(device, now);
             else if (LogicCageTable.TryGet(device.Name, out var creature))
                 UpdateCage(device, creature, now);
             else if (device.Name.StartsWith(TargetPrefix, StringComparison.Ordinal))
@@ -234,18 +249,46 @@ public sealed class LogicDevices(IWorldManager world, PlayerConnectionManager co
         turret.NextShot = now.AddSeconds(TurretCycle);
         turret.LaunchAt = now.AddSeconds(TurretWindUp);
 
-        connections.BroadcastToAll(new EntityPerformedAbility
+        ShowAbility(device, Dart, transform.Position, forward);
+    }
+
+    private void ShowAbility(Entity device, CreatureAbility ability, Vector3 position, Vector3 forward)
+        => connections.BroadcastToAll(new EntityPerformedAbility
         {
             EntityId = device.Id,
             PerformerKey = PerformerKey,
-            PropertiesCrc = Dart.PropertiesCrc,
-            Position = transform.Position,
+            PropertiesCrc = ability.PropertiesCrc,
+            Position = position,
             Direction = Direction(forward),
             Power = 1f,
             Impact = new AbilityTarget { Flag = true },
-            ActionCrc = Dart.ActionCrc,
+            ActionCrc = ability.ActionCrc,
             Flag = true
         });
+
+    private void UpdateFireworkLauncher(Entity device, DateTime now)
+    {
+        if (_nextFireworks.TryGetValue(device.Id, out var next) && now < next
+            || world.Logic.IsDriven(device) && !world.Logic.IsSignalled(device)
+            || !connections.GetAllConnections().Any(connection => connection.IsPlayerInitialized)
+            || !device.TryGetComponent<TransformComponent>(out var transform)
+            || !device.TryGetComponent<ClientInventoryComponent>(out var inventory)
+            || !CreatureAiTable.TryGetProjectile(FireworkAction, out var launch))
+            return;
+
+        var loaded = inventory.InventoryEntityList
+            .Select(id => id != 0 && world.EntityManager.TryGetEntity(id, out var item) ? item : null)
+            .FirstOrDefault(item => item is not null);
+
+        if (loaded is null || !loaded.TryGetComponent<InventoryItemComponent>(out var stack) || stack.InventorySlotData.Name is not { } itemCrc)
+            return;
+
+        _nextFireworks[device.Id] = now.AddSeconds(FireworkCycle);
+
+        var forward = Forward(transform);
+
+        ShowAbility(device, Firework, transform.Position, forward);
+        ai.Projectiles.LaunchCopy(device, transform.Position + Vector3.UnitY * launch.Offset.Y, forward, launch, itemCrc, loaded, now);
     }
 
     private bool SeesTarget(Entity device, Vector3 position, Vector3 forward)

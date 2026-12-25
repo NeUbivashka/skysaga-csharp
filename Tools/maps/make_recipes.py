@@ -9,6 +9,8 @@ SLOTS = ("Primary", "Secondary", "Tertiary", "Quaternary")
 
 
 def entry(value):
+    if value and value.get("RequiredTag"):
+        return f"#{value['RequiredTag']}*{value.get('Quantity', 1)}"
     if not value or not value.get("Resource"):
         return "-"
     return f"{value['Resource']}*{value.get('Quantity', 1)}"

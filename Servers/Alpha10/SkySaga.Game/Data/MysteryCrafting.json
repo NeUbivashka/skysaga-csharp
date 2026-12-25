@@ -1,0 +1,1510 @@
+{
+ "Output": "Firecracker",
+ "Stats": [
+  {
+   "Name": "ProjectileSpinFactor",
+   "Input": "Rarity",
+   "Slots": [
+    3,
+    4
+   ],
+   "Pick": "Min",
+   "IsColour": false,
+   "Map": {
+    "Common": 0.01,
+    "Epic": 1.0,
+    "Legendary": 1.0,
+    "Rare": 0.5,
+    "Uncommon": 0.3,
+    "Unknown": 0.0
+   },
+   "Multiply": 1.0,
+   "Add": 0.0,
+   "Min": null,
+   "Max": null
+  },
+  {
+   "Name": "NumOnDeathEffects",
+   "Input": "Value",
+   "Slots": [
+    4
+   ],
+   "Pick": "None",
+   "IsColour": false,
+   "Map": {},
+   "Multiply": 0.2,
+   "Add": 0.0,
+   "Min": 1.0,
+   "Max": 7.0
+  },
+  {
+   "Name": "OnDeathEffectColour",
+   "Input": "PrimaryColour",
+   "Slots": [
+    3
+   ],
+   "Pick": "None",
+   "IsColour": true,
+   "Map": {
+    "Black": 1,
+    "Blue": 2,
+    "Brown": 3,
+    "Cyan": 4,
+    "Green": 5,
+    "Grey": 6,
+    "Lime": 7,
+    "None": 12,
+    "Orange": 8,
+    "Pink": 9,
+    "Purple": 10,
+    "PVP_Blue": 15,
+    "PVP_Red": 14,
+    "Red": 11,
+    "White": 12,
+    "Yellow": 13
+   }
+  },
+  {
+   "Name": "OnDeathEffectScale",
+   "Input": "Rarity",
+   "Slots": [
+    3,
+    4
+   ],
+   "Pick": "Max",
+   "IsColour": false,
+   "Map": {
+    "Common": 0.4,
+    "Epic": 1.0,
+    "Legendary": 1.0,
+    "Rare": 0.8,
+    "Uncommon": 0.6,
+    "Unknown": 0.0
+   },
+   "Multiply": 1.0,
+   "Add": 0.0,
+   "Min": null,
+   "Max": null
+  },
+  {
+   "Name": "TrailEffectColour",
+   "Input": "PrimaryColour",
+   "Slots": [
+    4
+   ],
+   "Pick": "None",
+   "IsColour": true,
+   "Map": {
+    "Black": 1,
+    "Blue": 2,
+    "Brown": 3,
+    "Cyan": 4,
+    "Green": 5,
+    "Grey": 6,
+    "Lime": 7,
+    "None": 12,
+    "Orange": 8,
+    "Pink": 9,
+    "Purple": 10,
+    "PVP_Blue": 15,
+    "PVP_Red": 14,
+    "Red": 11,
+    "White": 12,
+    "Yellow": 13
+   }
+  },
+  {
+   "Name": "OnDeathEffectPattern",
+   "Input": "Rarity",
+   "Slots": [
+    3
+   ],
+   "Pick": "None",
+   "IsColour": false,
+   "Map": {
+    "Common": 1.0,
+    "Epic": 4.0,
+    "Legendary": 4.0,
+    "Rare": 3.0,
+    "Uncommon": 2.0,
+    "Unknown": 0.0
+   },
+   "Multiply": 1.0,
+   "Add": -1.0,
+   "Min": null,
+   "Max": null
+  },
+  {
+   "Name": "TrailEffectScale",
+   "Input": "Rarity",
+   "Slots": [
+    3
+   ],
+   "Pick": "None",
+   "IsColour": false,
+   "Map": {
+    "Common": 0.7,
+    "Epic": 1.0,
+    "Legendary": 1.0,
+    "Rare": 0.9,
+    "Uncommon": 0.8,
+    "Unknown": 0.0
+   },
+   "Multiply": 1.0,
+   "Add": 0.0,
+   "Min": null,
+   "Max": null
+  },
+  {
+   "Name": "OnDeathEffectSoundIndex",
+   "Input": "PrimaryColour",
+   "Slots": [
+    3,
+    4
+   ],
+   "Pick": "Min",
+   "IsColour": false,
+   "Map": {
+    "Black": 0.0,
+    "Blue": 1.0,
+    "Brown": 2.0,
+    "Cyan": 3.0,
+    "Green": 4.0,
+    "Grey": 5.0,
+    "Lime": 6.0,
+    "None": 0.0,
+    "Orange": 7.0,
+    "Pink": 8.0,
+    "Purple": 9.0,
+    "PVP_Blue": 0.0,
+    "PVP_Red": 0.0,
+    "Red": 10.0,
+    "White": 11.0,
+    "Yellow": 12.0
+   },
+   "Multiply": 1.0,
+   "Add": 0.0,
+   "Min": null,
+   "Max": null
+  },
+  {
+   "Name": "TrailEffectSoundIndex",
+   "Input": "PrimaryColour",
+   "Slots": [
+    3,
+    4
+   ],
+   "Pick": "Max",
+   "IsColour": false,
+   "Map": {
+    "Black": 0.0,
+    "Blue": 1.0,
+    "Brown": 2.0,
+    "Cyan": 3.0,
+    "Green": 4.0,
+    "Grey": 5.0,
+    "Lime": 6.0,
+    "None": 0.0,
+    "Orange": 7.0,
+    "Pink": 8.0,
+    "Purple": 9.0,
+    "PVP_Blue": 0.0,
+    "PVP_Red": 0.0,
+    "Red": 10.0,
+    "White": 11.0,
+    "Yellow": 12.0
+   },
+   "Multiply": 1.0,
+   "Add": 0.0,
+   "Min": null,
+   "Max": null
+  },
+  {
+   "Name": "PrimaryResourceColour",
+   "Input": "PrimaryColour",
+   "Slots": [
+    3
+   ],
+   "Pick": "None",
+   "IsColour": true,
+   "Map": {
+    "Black": 1,
+    "Blue": 2,
+    "Brown": 3,
+    "Cyan": 4,
+    "Green": 5,
+    "Grey": 6,
+    "Lime": 7,
+    "None": 12,
+    "Orange": 8,
+    "Pink": 9,
+    "Purple": 10,
+    "PVP_Blue": 15,
+    "PVP_Red": 14,
+    "Red": 11,
+    "White": 12,
+    "Yellow": 13
+   }
+  },
+  {
+   "Name": "SecondaryResourceColour",
+   "Input": "PrimaryColour",
+   "Slots": [
+    4
+   ],
+   "Pick": "None",
+   "IsColour": true,
+   "Map": {
+    "Black": 1,
+    "Blue": 2,
+    "Brown": 3,
+    "Cyan": 4,
+    "Green": 5,
+    "Grey": 6,
+    "Lime": 7,
+    "None": 12,
+    "Orange": 8,
+    "Pink": 9,
+    "Purple": 10,
+    "PVP_Blue": 15,
+    "PVP_Red": 14,
+    "Red": 11,
+    "White": 12,
+    "Yellow": 13
+   }
+  }
+ ],
+ "Ingredients": {
+  "Animal_Horn": {
+   "Value": 25,
+   "Rarity": "Common"
+  },
+  "Animal_Meat": {
+   "Value": 70,
+   "Rarity": "Common"
+  },
+  "Animal_Meat_Raw": {
+   "Value": 10,
+   "Rarity": "Common"
+  },
+  "Apple": {
+   "Value": 35,
+   "Rarity": "Common"
+  },
+  "Arrow": {
+   "Value": 1,
+   "Rarity": "Common"
+  },
+  "Bamboo": {
+   "Value": 8,
+   "Rarity": "Common"
+  },
+  "Bear_Skin_Rug_A": {
+   "Value": 200,
+   "Rarity": "Uncommon"
+  },
+  "Beehive_A": {
+   "Value": 200,
+   "Rarity": "Common"
+  },
+  "BeetleSpit": {
+   "Value": 0,
+   "Rarity": "Common"
+  },
+  "BiomeDrop_Arctic_A": {
+   "Value": 600,
+   "Rarity": "Uncommon"
+  },
+  "BiomeDrop_Arctic_B": {
+   "Value": 1200,
+   "Rarity": "Rare"
+  },
+  "BiomeDrop_Arctic_C": {
+   "Value": 2400,
+   "Rarity": "Epic"
+  },
+  "BiomeDrop_Arctic_D": {
+   "Value": 4800,
+   "Rarity": "Legendary"
+  },
+  "BiomeDrop_Desert_A": {
+   "Value": 600,
+   "Rarity": "Uncommon"
+  },
+  "BiomeDrop_Desert_B": {
+   "Value": 1200,
+   "Rarity": "Rare"
+  },
+  "BiomeDrop_Desert_C": {
+   "Value": 2400,
+   "Rarity": "Epic"
+  },
+  "BiomeDrop_Desert_D": {
+   "Value": 4800,
+   "Rarity": "Legendary"
+  },
+  "BiomeDrop_Forest_A": {
+   "Value": 600,
+   "Rarity": "Uncommon"
+  },
+  "BiomeDrop_Forest_B": {
+   "Value": 1200,
+   "Rarity": "Rare"
+  },
+  "BiomeDrop_Forest_C": {
+   "Value": 2400,
+   "Rarity": "Epic"
+  },
+  "BiomeDrop_Forest_D": {
+   "Value": 4800,
+   "Rarity": "Legendary"
+  },
+  "BiomeDrop_Jungle_A": {
+   "Value": 600,
+   "Rarity": "Uncommon"
+  },
+  "BiomeDrop_Jungle_B": {
+   "Value": 1200,
+   "Rarity": "Rare"
+  },
+  "BiomeDrop_Jungle_C": {
+   "Value": 2400,
+   "Rarity": "Epic"
+  },
+  "BiomeDrop_Jungle_D": {
+   "Value": 4800,
+   "Rarity": "Legendary"
+  },
+  "Bone_Fragment": {
+   "Value": 5,
+   "Rarity": "Common"
+  },
+  "Bone_GiantRib_A": {
+   "Value": 200,
+   "Rarity": "Common"
+  },
+  "Bone_GiantRib_B": {
+   "Value": 200,
+   "Rarity": "Common"
+  },
+  "Bone_GiantRib_C": {
+   "Value": 200,
+   "Rarity": "Common"
+  },
+  "Bone_GiantSkull_A": {
+   "Value": 1250,
+   "Rarity": "Rare"
+  },
+  "Bone_GiantSkull_B": {
+   "Value": 1250,
+   "Rarity": "Rare"
+  },
+  "Bone_GiantSkull_C": {
+   "Value": 1250,
+   "Rarity": "Epic"
+  },
+  "Bone_Pile_A": {
+   "Value": 200,
+   "Rarity": "Common"
+  },
+  "Bone_Pile_B": {
+   "Value": 200,
+   "Rarity": "Common"
+  },
+  "Bone_Ribs_A": {
+   "Value": 200,
+   "Rarity": "Common"
+  },
+  "Bone_Skull_A": {
+   "Value": 200,
+   "Rarity": "Common"
+  },
+  "Bottle": {
+   "Value": 1,
+   "Rarity": "Common"
+  },
+  "Bug_Egg_A": {
+   "Value": 600,
+   "Rarity": "Uncommon"
+  },
+  "Bug_Egg_Large_A": {
+   "Value": 600,
+   "Rarity": "Uncommon"
+  },
+  "Bug_Plant_A": {
+   "Value": 600,
+   "Rarity": "Uncommon"
+  },
+  "Bush": {
+   "Value": 0,
+   "Rarity": "Uncommon"
+  },
+  "Cactus_Pulp": {
+   "Value": 25,
+   "Rarity": "Common"
+  },
+  "Catalyst_Metal_Weapon": {
+   "Value": 300,
+   "Rarity": "Uncommon"
+  },
+  "Cave_Crystal_Clump_A": {
+   "Value": 200,
+   "Rarity": "Common"
+  },
+  "Cave_Crystal_Clump_A_Lit": {
+   "Value": 200,
+   "Rarity": "Common"
+  },
+  "Cave_Crystal_Clump_Large": {
+   "Value": 200,
+   "Rarity": "Common"
+  },
+  "Cave_Crystal_Hanging_A": {
+   "Value": 2500,
+   "Rarity": "Epic"
+  },
+  "Christmas_Snowman": {
+   "Value": 24,
+   "Rarity": "Uncommon"
+  },
+  "Christmas_Tree": {
+   "Value": 0,
+   "Rarity": "Legendary"
+  },
+  "Clay": {
+   "Value": 1,
+   "Rarity": "Common"
+  },
+  "Cotton": {
+   "Value": 20,
+   "Rarity": "Common"
+  },
+  "Crop_Cactus_A": {
+   "Value": 0,
+   "Rarity": "Uncommon"
+  },
+  "Crop_Dates_A": {
+   "Value": 0,
+   "Rarity": "Common"
+  },
+  "Crop_Fruit_Apple_A": {
+   "Value": 0,
+   "Rarity": "Common"
+  },
+  "Crop_Fruit_Jungle_A": {
+   "Value": 0,
+   "Rarity": "Common"
+  },
+  "Crop_Pumpkin_A": {
+   "Value": 0,
+   "Rarity": "Common"
+  },
+  "Crop_Wheat_A": {
+   "Value": 0,
+   "Rarity": "Common"
+  },
+  "CrystalGem": {
+   "Value": 11,
+   "Rarity": "Common"
+  },
+  "Dates": {
+   "Value": 35,
+   "Rarity": "Common"
+  },
+  "Dirt": {
+   "Value": 1,
+   "Rarity": "Common"
+  },
+  "Fabric": {
+   "Value": 5,
+   "Rarity": "Common"
+  },
+  "Feather": {
+   "Value": 20,
+   "Rarity": "Common"
+  },
+  "Fertile_Soil": {
+   "Value": 0,
+   "Rarity": "Common"
+  },
+  "Glass": {
+   "Value": 0,
+   "Rarity": "Common"
+  },
+  "Glass_Voxel": {
+   "Value": 10,
+   "Rarity": "Common"
+  },
+  "Glowing_Crystal": {
+   "Value": 10,
+   "Rarity": "Common"
+  },
+  "Glowing_Mushroom": {
+   "Value": 10,
+   "Rarity": "Common"
+  },
+  "Grass": {
+   "Value": 1,
+   "Rarity": "Common"
+  },
+  "Grass_Clump_Dead_A": {
+   "Value": 0,
+   "Rarity": "Uncommon"
+  },
+  "Grass_Clump_Dead_B": {
+   "Value": 0,
+   "Rarity": "Uncommon"
+  },
+  "Grass_Clump_Green_A": {
+   "Value": 0,
+   "Rarity": "Uncommon"
+  },
+  "Grass_Clump_Wild_A": {
+   "Value": 0,
+   "Rarity": "Uncommon"
+  },
+  "Grass_Clump_Wild_B": {
+   "Value": 0,
+   "Rarity": "Uncommon"
+  },
+  "Gravel": {
+   "Value": 1,
+   "Rarity": "Common"
+  },
+  "Gunpowder": {
+   "Value": 100,
+   "Rarity": "Rare"
+  },
+  "Hanging_Christmas_Lights": {
+   "Value": 24,
+   "Rarity": "Uncommon"
+  },
+  "Hanging_Christmas_Stocking": {
+   "Value": 24,
+   "Rarity": "Uncommon"
+  },
+  "Hanging_Christmas_Wreath": {
+   "Value": 24,
+   "Rarity": "Uncommon"
+  },
+  "Hanging_Herbs_A": {
+   "Value": 200,
+   "Rarity": "Common"
+  },
+  "Hay_Bale_A": {
+   "Value": 200,
+   "Rarity": "Common"
+  },
+  "Hay_Bale_B": {
+   "Value": 200,
+   "Rarity": "Common"
+  },
+  "Hexapus": {
+   "Value": 10,
+   "Rarity": "Common"
+  },
+  "Honey": {
+   "Value": 10,
+   "Rarity": "Common"
+  },
+  "Ice": {
+   "Value": 1,
+   "Rarity": "Common"
+  },
+  "Juice_Bottle": {
+   "Value": 201,
+   "Rarity": "Common"
+  },
+  "Jungle_Fruit": {
+   "Value": 35,
+   "Rarity": "Common"
+  },
+  "Keystone_Component_1": {
+   "Value": 500,
+   "Rarity": "Rare"
+  },
+  "Keystone_Fragment": {
+   "Value": 50,
+   "Rarity": "Common"
+  },
+  "Leaves": {
+   "Value": 1,
+   "Rarity": "Common"
+  },
+  "Log_Pile_A": {
+   "Value": 3,
+   "Rarity": "Common"
+  },
+  "Magma": {
+   "Value": 10,
+   "Rarity": "Common"
+  },
+  "Metal": {
+   "Value": 48,
+   "Rarity": "Common"
+  },
+  "Metal_Ore": {
+   "Value": 6,
+   "Rarity": "Common"
+  },
+  "Midwinter_Bauble": {
+   "Value": 0,
+   "Rarity": "Uncommon"
+  },
+  "Midwinter_CandyCane": {
+   "Value": 25,
+   "Rarity": "Rare"
+  },
+  "Midwinter_Leaf": {
+   "Value": 0,
+   "Rarity": "Uncommon"
+  },
+  "Midwinter_Star": {
+   "Value": 0,
+   "Rarity": "Legendary"
+  },
+  "Midwinter_Tree_Pot": {
+   "Value": 0,
+   "Rarity": "Uncommon"
+  },
+  "Mud": {
+   "Value": 1,
+   "Rarity": "Common"
+  },
+  "Mushroom": {
+   "Value": 35,
+   "Rarity": "Common"
+  },
+  "Mushroom_Cave_A": {
+   "Value": 0,
+   "Rarity": "Common"
+  },
+  "Mushroom_Cave_B": {
+   "Value": 0,
+   "Rarity": "Common"
+  },
+  "Mushroom_Field_A": {
+   "Value": 0,
+   "Rarity": "Common"
+  },
+  "Mushroom_Field_B": {
+   "Value": 0,
+   "Rarity": "Common"
+  },
+  "Pelt": {
+   "Value": 40,
+   "Rarity": "Common"
+  },
+  "Pillar_Stone_Titan": {
+   "Value": 112,
+   "Rarity": "Uncommon"
+  },
+  "PlantSpit": {
+   "Value": 0,
+   "Rarity": "Common"
+  },
+  "Pumpkin": {
+   "Value": 35,
+   "Rarity": "Common"
+  },
+  "Quest_HeartFlames": {
+   "Value": 1024,
+   "Rarity": "Epic"
+  },
+  "Quest_Item_3": {
+   "Value": 0,
+   "Rarity": "Common"
+  },
+  "Quest_Item_4": {
+   "Value": 0,
+   "Rarity": "Common"
+  },
+  "Quest_JewelNorth": {
+   "Value": 1024,
+   "Rarity": "Epic"
+  },
+  "Quest_Jungle": {
+   "Value": 1164,
+   "Rarity": "Epic"
+  },
+  "Quest_MarkBravery": {
+   "Value": 2030,
+   "Rarity": "Epic"
+  },
+  "Quest_MarkGlory": {
+   "Value": 2030,
+   "Rarity": "Epic"
+  },
+  "Quest_MarkHonour": {
+   "Value": 2030,
+   "Rarity": "Epic"
+  },
+  "Quest_MarkTriumph": {
+   "Value": 2030,
+   "Rarity": "Epic"
+  },
+  "Quest_QueenJewel": {
+   "Value": 2045,
+   "Rarity": "Epic"
+  },
+  "Quest_SecretDunes": {
+   "Value": 1045,
+   "Rarity": "Epic"
+  },
+  "Realm_Travelling_Object": {
+   "Value": 300,
+   "Rarity": "Uncommon"
+  },
+  "Rock_A": {
+   "Value": 200,
+   "Rarity": "Common"
+  },
+  "Rock_B": {
+   "Value": 200,
+   "Rarity": "Common"
+  },
+  "Rock_Pile_A": {
+   "Value": 12,
+   "Rarity": "Common"
+  },
+  "Sand": {
+   "Value": 1,
+   "Rarity": "Common"
+  },
+  "Shrub_A": {
+   "Value": 0,
+   "Rarity": "Common"
+  },
+  "Shrub_B": {
+   "Value": 0,
+   "Rarity": "Common"
+  },
+  "Shrub_Broadleaf_Plant_A": {
+   "Value": 0,
+   "Rarity": "Common"
+  },
+  "Shrub_Bulbous_Flower_A": {
+   "Value": 0,
+   "Rarity": "Common"
+  },
+  "Shrub_CottonPlant_A": {
+   "Value": 0,
+   "Rarity": "Common"
+  },
+  "Shrub_Fern_A": {
+   "Value": 0,
+   "Rarity": "Common"
+  },
+  "Shrub_Fern_Large_A": {
+   "Value": 0,
+   "Rarity": "Common"
+  },
+  "Shrub_Large_Flower_A": {
+   "Value": 0,
+   "Rarity": "Common"
+  },
+  "Shrub_Large_Flower_B": {
+   "Value": 0,
+   "Rarity": "Common"
+  },
+  "Shrub_Small_Tree_A": {
+   "Value": 0,
+   "Rarity": "Common"
+  },
+  "Snow": {
+   "Value": 1,
+   "Rarity": "Common"
+  },
+  "Soap": {
+   "Value": 10,
+   "Rarity": "Common"
+  },
+  "SparseTree": {
+   "Value": 0,
+   "Rarity": "Common"
+  },
+  "SparseTreeCactus": {
+   "Value": 0,
+   "Rarity": "Common"
+  },
+  "SparseTreeClimbable": {
+   "Value": 0,
+   "Rarity": "Common"
+  },
+  "SparseTreeIvy": {
+   "Value": 0,
+   "Rarity": "Common"
+  },
+  "SparseTreeVine": {
+   "Value": 0,
+   "Rarity": "Common"
+  },
+  "SpiderWeb_A": {
+   "Value": 200,
+   "Rarity": "Common"
+  },
+  "SpiderWeb_B": {
+   "Value": 200,
+   "Rarity": "Common"
+  },
+  "SpiderWeb_C": {
+   "Value": 200,
+   "Rarity": "Common"
+  },
+  "Stalacmite_Ice_Large": {
+   "Value": 625,
+   "Rarity": "Uncommon"
+  },
+  "Stalacmite_Ice_Medium": {
+   "Value": 625,
+   "Rarity": "Uncommon"
+  },
+  "Stalacmite_Ice_Small": {
+   "Value": 625,
+   "Rarity": "Uncommon"
+  },
+  "Stalacmite_Large": {
+   "Value": 200,
+   "Rarity": "Common"
+  },
+  "Stalacmite_Medium": {
+   "Value": 200,
+   "Rarity": "Common"
+  },
+  "Stalacmite_Small": {
+   "Value": 200,
+   "Rarity": "Common"
+  },
+  "Stalactite_Ice_Medium": {
+   "Value": 625,
+   "Rarity": "Uncommon"
+  },
+  "Stalactite_Ice_Small": {
+   "Value": 625,
+   "Rarity": "Uncommon"
+  },
+  "Stalactite_Large": {
+   "Value": 200,
+   "Rarity": "Common"
+  },
+  "Stalactite_Medium": {
+   "Value": 200,
+   "Rarity": "Common"
+  },
+  "Stalactite_Small": {
+   "Value": 200,
+   "Rarity": "Common"
+  },
+  "Stone": {
+   "Value": 2,
+   "Rarity": "Common"
+  },
+  "Straw": {
+   "Value": 0,
+   "Rarity": "Common"
+  },
+  "Thatch": {
+   "Value": 8,
+   "Rarity": "Common"
+  },
+  "Tiger_Pelt": {
+   "Value": 200,
+   "Rarity": "Common"
+  },
+  "Tool_Explorer_Generic_Pickaxe_0": {
+   "Value": 12,
+   "Rarity": "Common"
+  },
+  "Tree": {
+   "Value": 0,
+   "Rarity": "Common"
+  },
+  "TreeClimbable": {
+   "Value": 0,
+   "Rarity": "Common"
+  },
+  "TreeIvy": {
+   "Value": 0,
+   "Rarity": "Common"
+  },
+  "TreeVine": {
+   "Value": 0,
+   "Rarity": "Common"
+  },
+  "Tree_Log_A": {
+   "Value": 1,
+   "Rarity": "Common"
+  },
+  "Tree_MossyLog_A": {
+   "Value": 200,
+   "Rarity": "Common"
+  },
+  "Tree_Stump_A": {
+   "Value": 600,
+   "Rarity": "Uncommon"
+  },
+  "Vine": {
+   "Value": 8,
+   "Rarity": "Common"
+  },
+  "Vine_Jungle_A": {
+   "Value": 0,
+   "Rarity": "Common"
+  },
+  "Vine_Jungle_B": {
+   "Value": 0,
+   "Rarity": "Common"
+  },
+  "Water": {
+   "Value": 1,
+   "Rarity": "Common"
+  },
+  "Wax": {
+   "Value": 6,
+   "Rarity": "Common"
+  },
+  "Wheat": {
+   "Value": 20,
+   "Rarity": "Common"
+  },
+  "Wolf_Teeth": {
+   "Value": 12,
+   "Rarity": "Common"
+  },
+  "Wood": {
+   "Value": 4,
+   "Rarity": "Common"
+  },
+  "Wooden_Log": {
+   "Value": 1,
+   "Rarity": "Common"
+  },
+  "Wool": {
+   "Value": 50,
+   "Rarity": "Common"
+  }
+ },
+ "MaterialColours": {
+  "Arctic_Blue": "Blue",
+  "Arctic_Green": "Green",
+  "Arctic_Grey": "Grey",
+  "Arctic_Pink": "Pink",
+  "Arctic_Purple": "Purple",
+  "Arctic_White": "White",
+  "Arctic_Yeti_Pink": "Pink",
+  "Bear_Eyes_Brown": "Brown",
+  "Bear_Eyes_Red": "Red",
+  "Bear_Eyes_Yellow": "Yellow",
+  "Bear_Hair_Black": "Black",
+  "Bear_Hair_Blue": "Blue",
+  "Bear_Hair_Brown": "Brown",
+  "Bear_Hair_Green": "Green",
+  "Bear_Hair_Orange": "Orange",
+  "Bear_Hair_Red": "Red",
+  "Bear_Hair_White": "White",
+  "Bear_Meat": "Pink",
+  "Bear_Skin_Black": "Black",
+  "Bear_Skin_Blue": "Blue",
+  "Bear_Skin_Brown": "Brown",
+  "Bear_Skin_Green": "Green",
+  "Bear_Skin_Grey": "Grey",
+  "Bear_Skin_Orange": "Orange",
+  "Bear_Skin_Purple": "Purple",
+  "Bear_Skin_Red": "Red",
+  "Bear_Skin_White": "White",
+  "Beetle_Eyes_Blue": "Blue",
+  "Beetle_Eyes_Yellow": "Yellow",
+  "Beetle_Meat": "Blue",
+  "Beetle_Skin_Blue": "Blue",
+  "Beetle_Skin_Green": "Green",
+  "Beetle_Skin_Orange": "Orange",
+  "Beetle_Skin_Red": "Red",
+  "BigCat_Eyes_Brown": "Brown",
+  "BigCat_Eyes_Red": "Red",
+  "BigCat_Eyes_Yellow": "Yellow",
+  "BigCat_Hair_Black": "Black",
+  "BigCat_Hair_Blue": "Blue",
+  "BigCat_Hair_Brown": "Brown",
+  "BigCat_Hair_Green": "Green",
+  "BigCat_Hair_Orange": "Orange",
+  "BigCat_Hair_Red": "Red",
+  "BigCat_Hair_White": "White",
+  "BigCat_Skin_Black": "Black",
+  "BigCat_Skin_Blue": "Blue",
+  "BigCat_Skin_Brown": "Brown",
+  "BigCat_Skin_Green": "Green",
+  "BigCat_Skin_Grey": "Grey",
+  "BigCat_Skin_Orange": "Orange",
+  "BigCat_Skin_Purple": "Purple",
+  "BigCat_Skin_Red": "Red",
+  "BigCat_Skin_White": "White",
+  "Bone_Black": "Black",
+  "Bone_Blue": "Blue",
+  "Bone_Brown": "Brown",
+  "Bone_Cyan": "Cyan",
+  "Bone_Green": "Green",
+  "Bone_Grey": "Grey",
+  "Bone_Lime": "Lime",
+  "Bone_Orange": "Orange",
+  "Bone_Pink": "Pink",
+  "Bone_Purple": "Purple",
+  "Bone_Red": "Red",
+  "Bone_White": "White",
+  "Bone_Yellow": "Yellow",
+  "Cactus_Skin_Green": "Green",
+  "Cactus_Skin_Lime": "Lime",
+  "Cat_Eyes_Blue": "Blue",
+  "Cat_Eyes_Brown": "Brown",
+  "Cat_Eyes_Green": "Green",
+  "Cat_Eyes_Red": "Red",
+  "Cat_Eyes_Yellow": "Yellow",
+  "Cat_Hair_Beige": "None",
+  "Cat_Hair_Blonde": "None",
+  "Cat_Hair_Brown": "Brown",
+  "Cat_Hair_Dark_Red": "Red",
+  "Cat_Hair_Grey": "Grey",
+  "Cat_Hair_Orange": "Orange",
+  "Cat_Hair_Purple": "Purple",
+  "Cat_Hair_Red": "Red",
+  "Cat_Hair_White": "White",
+  "Cat_Skin_Blue": "Blue",
+  "Cat_Skin_Brown": "Brown",
+  "Cat_Skin_Grey": "Grey",
+  "Cat_Skin_Orange": "Orange",
+  "Cat_Skin_White": "White",
+  "Cat_Skin_Yellow": "Yellow",
+  "Chicken_Eyes_Brown": "Brown",
+  "Chicken_Hair_Brown": "Brown",
+  "Chicken_Meat": "Grey",
+  "Chicken_Skin_Black": "Black",
+  "Chicken_Skin_Brown": "Brown",
+  "Chicken_Skin_Orange": "Orange",
+  "Chicken_Skin_Red": "Red",
+  "Chicken_Skin_White": "White",
+  "Chicken_Skin_Yellow": "Yellow",
+  "ColossaurPrey_Skin_Blue": "Blue",
+  "ColossaurPrey_Skin_Green": "Green",
+  "ColossaurPrey_Skin_Orange": "Orange",
+  "ColossaurPrey_Skin_Purple": "Purple",
+  "ColossaurPrey_Skin_Red": "Red",
+  "Colossaur_Skin_Blue": "Blue",
+  "Colossaur_Skin_Green": "Green",
+  "Colossaur_Skin_Orange": "Orange",
+  "Colossaur_Skin_Purple": "Purple",
+  "Colossaur_Skin_Red": "Red",
+  "Creature_Skin_Boss_Blue": "Blue",
+  "Creature_Skin_Boss_Brown": "Brown",
+  "Creature_Skin_Boss_Green": "Green",
+  "Creature_Skin_Boss_Grey": "Grey",
+  "Creature_Skin_Boss_Orange": "Purple",
+  "Creature_Skin_Boss_Purple": "Brown",
+  "Creature_Skin_Boss_Red": "Red",
+  "Creature_Skin_Boss_White": "White",
+  "Creature_Skin_Generic_Blue": "Blue",
+  "Creature_Skin_Generic_Brown": "Brown",
+  "Creature_Skin_Generic_Green": "Green",
+  "Creature_Skin_Generic_Grey": "Grey",
+  "Creature_Skin_Generic_Orange": "Orange",
+  "Creature_Skin_Generic_Purple": "Purple",
+  "Creature_Skin_Generic_Red": "Red",
+  "Creature_Skin_Generic_White": "White",
+  "Default_Clothing_Blue": "Blue",
+  "Default_Clothing_Cyan": "Cyan",
+  "Default_Clothing_Grey": "Grey",
+  "Default_Clothing_Orange": "Orange",
+  "Default_Clothing_Red": "Red",
+  "Default_Clothing_White": "White",
+  "Default_Clothing_Yellow": "Yellow",
+  "Desert": "Yellow",
+  "DesertCat_Eyes_Brown": "Brown",
+  "DesertCat_Hair_Orange": "Orange",
+  "Desert_Cat_Meat": "Yellow",
+  "Dinosaur_Meat": "Green",
+  "Dino_Eyes_Blue": "Blue",
+  "Dino_Eyes_Green": "Green",
+  "Dino_Eyes_Red": "Red",
+  "Dino_Eyes_Yellow": "Yellow",
+  "Dino_Hair_White": "White",
+  "EvilCat_Eyes_Evil_Blue": "Blue",
+  "EvilCat_Eyes_MysteryBox_Blue": "Blue",
+  "EvilCat_Hair_Dark": "Black",
+  "EvilCat_Skin_EvilBlue": "Blue",
+  "EvilCat_Skin_MysteryBox_Blue": "Blue",
+  "EvilHuman_Eyes_Evil_Blue": "Blue",
+  "EvilHuman_Hair_Dark": "Black",
+  "EvilHuman_Skin_EvilBlue": "Blue",
+  "EvilLizard_Eyes_Evil_Blue": "Blue",
+  "EvilLizard_Hair_Dark": "Black",
+  "EvilLizard_Skin_EvilBlue": "Blue",
+  "EvilMonkey_Eyes_Evil_Blue": "Blue",
+  "EvilMonkey_Hair_Dark": "Black",
+  "EvilMonkey_Skin_EvilBlue": "Blue",
+  "ExplodingFrog_Skin_Green": "Green",
+  "ExplodingFrog_Skin_Purple": "Purple",
+  "ExplodingFrog_Skin_Yellow": "Yellow",
+  "Fabric_Black": "Black",
+  "Fabric_Blue": "Blue",
+  "Fabric_Brown": "Brown",
+  "Fabric_Cyan": "Cyan",
+  "Fabric_Green": "Green",
+  "Fabric_Grey": "Grey",
+  "Fabric_Lime": "Lime",
+  "Fabric_Orange": "Orange",
+  "Fabric_Pink": "Pink",
+  "Fabric_Purple": "Purple",
+  "Fabric_Red": "Red",
+  "Fabric_White": "White",
+  "Fabric_Yellow": "Yellow",
+  "Fennec_Eyes_Brown": "Brown",
+  "Fennec_Eyes_Green": "Green",
+  "Fennec_Skin_Blue": "Blue",
+  "Fennec_Skin_Brown": "Brown",
+  "Fennec_Skin_Green": "Green",
+  "Fennec_Skin_Orange": "Orange",
+  "Fennec_Skin_Red": "Red",
+  "Fennec_Skin_White": "White",
+  "Food_Black": "Black",
+  "Food_Blue": "Blue",
+  "Food_Brown": "Brown",
+  "Food_Cyan": "Cyan",
+  "Food_Green": "Green",
+  "Food_Grey": "Grey",
+  "Food_Lime": "Lime",
+  "Food_Orange": "Orange",
+  "Food_Pink": "Pink",
+  "Food_Purple": "Purple",
+  "Food_Red": "Red",
+  "Food_White": "White",
+  "Food_Yellow": "Yellow",
+  "Forest": "Green",
+  "Fox_Meat": "Brown",
+  "Frog_Eyes_Brown": "Brown",
+  "Goat_Meat": "White",
+  "Human_Eyes_Amber": "Orange",
+  "Human_Eyes_Blue": "Blue",
+  "Human_Eyes_Dark_Brown": "Brown",
+  "Human_Eyes_Grey": "Grey",
+  "Human_Eyes_Hazel": "Brown",
+  "Human_Hair_Beige": "None",
+  "Human_Hair_Blonde": "None",
+  "Human_Hair_Brown": "Brown",
+  "Human_Hair_Dark_Red": "Red",
+  "Human_Hair_Grey": "Grey",
+  "Human_Hair_Orange": "Orange",
+  "Human_Hair_Purple": "Purple",
+  "Human_Hair_Red": "Red",
+  "Human_Hair_White": "White",
+  "Human_Skin_Dark": "None",
+  "Human_Skin_Light": "None",
+  "Human_Skin_Light1": "None",
+  "Human_Skin_Mid1": "None",
+  "Human_Skin_Mid2": "None",
+  "Human_Skin_Pink1": "Pink",
+  "Jewel_Black": "Black",
+  "Jewel_Blue": "Blue",
+  "Jewel_Brown": "Brown",
+  "Jewel_Cyan": "Cyan",
+  "Jewel_Green": "Green",
+  "Jewel_Grey": "Grey",
+  "Jewel_Lime": "Lime",
+  "Jewel_Orange": "Orange",
+  "Jewel_Pink": "Pink",
+  "Jewel_Purple": "Purple",
+  "Jewel_Red": "Red",
+  "Jewel_White": "White",
+  "Jewel_Yellow": "Yellow",
+  "Jungle": "Purple",
+  "Keystone_Inactive": "White",
+  "Lamb_Meat": "Red",
+  "Lizard_Eyes_Blue": "Blue",
+  "Lizard_Eyes_Brown": "Brown",
+  "Lizard_Eyes_Green": "Green",
+  "Lizard_Eyes_Red": "Red",
+  "Lizard_Eyes_Yellow": "Yellow",
+  "Lizard_Hair_Black": "Black",
+  "Lizard_Hair_Brown": "Brown",
+  "Lizard_Hair_Green": "Green",
+  "Lizard_Hair_Purple": "Purple",
+  "Lizard_Hair_Red": "Red",
+  "Lizard_Hair_Yellow": "Yellow",
+  "Lizard_Skin_Black": "Black",
+  "Lizard_Skin_Brown": "Brown",
+  "Lizard_Skin_green": "Green",
+  "Lizard_Skin_Purple": "Purple",
+  "Lizard_Skin_Red": "Red",
+  "Lizard_Skin_Yellow": "Yellow",
+  "Lynx_Skin_Orange": "Orange",
+  "Lynx_Skin_Red": "Red",
+  "Metal_Black": "Black",
+  "Metal_Blue": "Blue",
+  "Metal_Brown": "Brown",
+  "Metal_Cyan": "Cyan",
+  "Metal_Green": "Green",
+  "Metal_Grey": "Grey",
+  "Metal_Lime": "Lime",
+  "Metal_Orange": "Orange",
+  "Metal_Pink": "Pink",
+  "Metal_Purple": "Purple",
+  "Metal_Red": "Red",
+  "Metal_White": "White",
+  "Metal_Yellow": "Yellow",
+  "MineCritter_Eyes_Blue": "Blue",
+  "MineCritter_Eyes_Cyan": "Cyan",
+  "MineCritter_Eyes_Green": "Green",
+  "MineCritter_Eyes_Orange": "Orange",
+  "MineCritter_Eyes_Purple": "Purple",
+  "MineCritter_Eyes_White": "White",
+  "MineCritter_Eyes_Yellow": "Yellow",
+  "MineCritter_Skin_Black": "Black",
+  "MineCritter_Skin_Blue": "Blue",
+  "MineCritter_Skin_White": "White",
+  "Monkey_Eyes_Amber": "Green",
+  "Monkey_Eyes_Blue": "Blue",
+  "Monkey_Eyes_DarkBlue": "Blue",
+  "Monkey_Eyes_Green": "Green",
+  "Monkey_Eyes_Red": "Red",
+  "Monkey_Hair_Brown": "Brown",
+  "Monkey_Hair_Grey": "Grey",
+  "Monkey_Hair_Maroon": "Red",
+  "Monkey_Hair_Orange": "Orange",
+  "Monkey_Hair_Purple": "Purple",
+  "Monkey_Hair_Yellow": "Yellow",
+  "Monkey_Skin_Base": "None",
+  "Monkey_Skin_Dark": "None",
+  "Monkey_Skin_Light": "None",
+  "Monkey_Skin_Mid": "None",
+  "Monkey_Skin_Prune": "None",
+  "Monkey_Skin_Yellow": "Yellow",
+  "Mountain": "White",
+  "Penguin_Eyes_Yellow": "Yellow",
+  "Penguin_Skin_White": "White",
+  "Pig_Eyes_Brown": "Brown",
+  "Pig_Eyes_Hazel": "Brown",
+  "Pig_Eyes_Yellow": "Yellow",
+  "Pig_Hair_Blue": "Blue",
+  "Pig_Hair_Brown": "Brown",
+  "Pig_Meat": "Pink",
+  "Pig_Skin_Brown": "Brown",
+  "Pig_Skin_Grey": "Grey",
+  "Pig_Skin_Pink": "Pink",
+  "Pig_Skin_Yellow": "Yellow",
+  "Plant_Black": "Black",
+  "Plant_Blue": "Blue",
+  "Plant_Brown": "Brown",
+  "Plant_Cyan": "Cyan",
+  "Plant_Green": "Green",
+  "Plant_Grey": "Grey",
+  "Plant_Lime": "Lime",
+  "Plant_Orange": "Orange",
+  "Plant_Pink": "Pink",
+  "Plant_Purple": "Purple",
+  "Plant_Red": "Red",
+  "Plant_White": "White",
+  "Plant_Yellow": "Yellow",
+  "PVP_Blue_CharacterDefaultClothing": "PVP_Blue",
+  "PVP_Blue_Fabric": "PVP_Blue",
+  "PVP_Blue_Jewel": "PVP_Blue",
+  "PVP_Blue_Metal": "PVP_Blue",
+  "PVP_Blue_Stone": "PVP_Blue",
+  "PVP_Blue_Wood": "PVP_Blue",
+  "PVP_Red_CharacterDefaultClothing": "PVP_Red",
+  "PVP_Red_Fabric": "PVP_Red",
+  "PVP_Red_Jewel": "PVP_Red",
+  "PVP_Red_Metal": "PVP_Red",
+  "PVP_Red_Stone": "PVP_Red",
+  "PVP_Red_Wood": "PVP_Red",
+  "Quadrasaur_Eyes_Green": "Green",
+  "Quadrasaur_Hair_White": "White",
+  "QueenBug_Eyes_Neutral": "None",
+  "QueenBug_Eyes_Yellow": "Yellow",
+  "QueenBug_Hair_Green": "Green",
+  "QueenBug_Hair_Neutral": "None",
+  "QueenBug_Hair_Orange": "Orange",
+  "QueenBug_Skin_Blue": "Blue",
+  "QueenBug_Skin_Green": "Green",
+  "QueenBug_Skin_Orange": "Orange",
+  "QueenBug_Skin_Purple": "Purple",
+  "QueenBug_Skin_Red": "Red",
+  "Rabbit_Eyes_Brown": "Brown",
+  "Rabbit_Meat": "Grey",
+  "Rabbit_Skin_Black": "Black",
+  "Rabbit_Skin_Blue": "Blue",
+  "Rabbit_Skin_Brown": "Brown",
+  "Rabbit_Skin_Grey": "Grey",
+  "Rabbit_Skin_Orange": "Orange",
+  "Rabbit_Skin_Pink": "Pink",
+  "Rabbit_Skin_Red": "Red",
+  "Rabbit_Skin_White": "White",
+  "Rabbit_Skin_Yellow": "Yellow",
+  "Raptor_Skin_Blue": "Blue",
+  "Raptor_Skin_Green": "Green",
+  "Raptor_Skin_Orange": "Orange",
+  "Raptor_Skin_Purple": "Purple",
+  "Raptor_Skin_Red": "Red",
+  "Rarity_Common": "None",
+  "Rarity_Epic": "None",
+  "Rarity_Legendary": "None",
+  "Rarity_Rare": "None",
+  "Rarity_Uncommon": "None",
+  "Rarity_Unknown": "None",
+  "Sheep_Eyes_Brown": "Brown",
+  "Sheep_Eyes_Red": "Red",
+  "Sheep_Hair_Black": "Black",
+  "Sheep_Hair_Blue": "Blue",
+  "Sheep_Hair_Brown": "Brown",
+  "Sheep_Hair_White": "White",
+  "Sheep_Skin_Black": "Black",
+  "Sheep_Skin_Blue": "Blue",
+  "Sheep_Skin_Brown": "Brown",
+  "Sheep_Skin_Grey": "Grey",
+  "Sheep_Skin_Orange": "Orange",
+  "Sheep_Skin_Red": "Red",
+  "Sheep_Skin_White": "White",
+  "SkeletonBomber_Eyes_Purple": "Red",
+  "SkeletonBomber_Eyes_Red": "Red",
+  "SkeletonBomber_Skin_Bone": "None",
+  "Skeleton_Eyes_Black": "Black",
+  "Skeleton_Eyes_Blue": "Blue",
+  "Skeleton_Eyes_Brown": "Brown",
+  "Skeleton_Eyes_Green": "Green",
+  "Skeleton_Eyes_Grey": "Grey",
+  "Skeleton_Eyes_Orange": "Orange",
+  "Skeleton_Eyes_Purple": "Purple",
+  "Skeleton_Eyes_Red": "Red",
+  "Skeleton_Eyes_White": "White",
+  "Skeleton_Eyes_Yellow": "Yellow",
+  "Skeleton_Hair_White": "White",
+  "Skeleton_Skin_Bone": "None",
+  "SoldierBug_Eyes_Blue": "Blue",
+  "SoldierBug_Eyes_Green": "Green",
+  "SoldierBug_Eyes_Lime": "Brown",
+  "SoldierBug_Eyes_Orange": "Orange",
+  "SoldierBug_Hair_Brown": "Brown",
+  "SoldierBug_Hair_Green": "Green",
+  "SoldierBug_Hair_Purple": "Purple",
+  "SoldierBug_Hair_Red": "Red",
+  "SoldierBug_Skin_Brown": "Orange",
+  "SoldierBug_Skin_Green": "Lime",
+  "SoldierBug_Skin_Grey": "Grey",
+  "SoldierBug_Skin_Orange": "Blue",
+  "SoldierBug_Skin_Pink": "Pink",
+  "SoldierBug_Skin_Purple": "Purple",
+  "SoldierBug_Skin_Red": "Red",
+  "Spider_Eyes_Glow_Black": "Black",
+  "Spider_Eyes_Glow_Blue": "Blue",
+  "Spider_Eyes_Glow_Brown": "Brown",
+  "Spider_Eyes_Glow_Cyan": "Cyan",
+  "Spider_Eyes_Glow_Green": "Green",
+  "Spider_Eyes_Glow_Grey": "Grey",
+  "Spider_Eyes_Glow_Lime": "Lime",
+  "Spider_Eyes_Glow_Orange": "Orange",
+  "Spider_Eyes_Glow_Pink": "Pink",
+  "Spider_Eyes_Glow_Purple": "Purple",
+  "Spider_Eyes_Glow_Red": "Red",
+  "Spider_Eyes_Glow_White": "White",
+  "Spider_Eyes_Glow_Yellow": "Yellow",
+  "Spider_Skin_Black": "Black",
+  "Spider_Skin_Blue": "Blue",
+  "Spider_Skin_Brown": "Brown",
+  "Spider_Skin_Cyan": "Cyan",
+  "Spider_Skin_Green": "Green",
+  "Spider_Skin_Grey": "Grey",
+  "Spider_Skin_Lime": "Lime",
+  "Spider_Skin_Orange": "Orange",
+  "Spider_Skin_Pink": "Pink",
+  "Spider_Skin_Purple": "Purple",
+  "Spider_Skin_Red": "Red",
+  "Spider_Skin_White": "White",
+  "Spider_Skin_Yellow": "Yellow",
+  "SpittingPlant_Eyes_Glow_Red": "Red",
+  "SpittingPlant_Skin_Green": "Green",
+  "Stone_Black": "Black",
+  "Stone_Blue": "Blue",
+  "Stone_Brown": "Brown",
+  "Stone_Cyan": "Cyan",
+  "Stone_Green": "Green",
+  "Stone_Grey": "Grey",
+  "Stone_Lime": "Lime",
+  "Stone_Orange": "Orange",
+  "Stone_Pink": "Pink",
+  "Stone_Purple": "Purple",
+  "Stone_Red": "Red",
+  "Stone_White": "White",
+  "Stone_Yellow": "Yellow",
+  "Tiger_Meat": "Orange",
+  "TreasureCrab_Eyes_Blue": "Blue",
+  "TreasureCrab_Skin_Orange": "Orange",
+  "TreasureCrab_Skin_Red": "Red",
+  "TreasureGoblin_Eyes_Lime": "Lime",
+  "TreasureGoblin_Eyes_Yellow": "Yellow",
+  "TreasureGoblin_Skin_Blue": "Blue",
+  "TreasureGoblin_Skin_Pink": "Pink",
+  "TreasureGoblin_Skin_Red": "Red",
+  "Wax_Black": "Black",
+  "Wax_Blue": "Blue",
+  "Wax_Brown": "Brown",
+  "Wax_Cyan": "Cyan",
+  "Wax_Green": "Green",
+  "Wax_Grey": "Grey",
+  "Wax_Lime": "Lime",
+  "Wax_Orange": "Orange",
+  "Wax_Pink": "Pink",
+  "Wax_Purple": "Purple",
+  "Wax_Red": "Red",
+  "Wax_White": "White",
+  "Wax_Yellow": "Yellow",
+  "WinterGoblin_Eyes_Yellow": "Yellow",
+  "WinterGoblin_Skin_Pink": "Pink",
+  "Wolf_Eyes_Brown": "Brown",
+  "Wolf_Eyes_Glow_Orange": "Orange",
+  "Wolf_Eyes_Glow_Purple": "Purple",
+  "Wolf_Eyes_Glow_Red": "Red",
+  "Wolf_Eyes_Glow_White": "White",
+  "Wolf_Meat": "Brown",
+  "Wolf_Skin_Arctic_Blue": "Blue",
+  "Wolf_Skin_Arctic_Grey": "Grey",
+  "Wolf_Skin_Arctic_Purple": "Purple",
+  "Wolf_Skin_Black": "Black",
+  "Wolf_Skin_Blue": "Blue",
+  "Wolf_Skin_Brown": "Brown",
+  "Wolf_Skin_Grey": "Grey",
+  "Wolf_Skin_Lime": "Lime",
+  "Wolf_Skin_Orange": "Orange",
+  "Wolf_Skin_Purple": "Purple",
+  "Wolf_Skin_Red": "Red",
+  "Wolf_Skin_White": "White",
+  "Wood_Black": "Black",
+  "Wood_Blue": "Blue",
+  "Wood_Brown": "Brown",
+  "Wood_Cyan": "Cyan",
+  "Wood_Green": "Green",
+  "Wood_Grey": "Grey",
+  "Wood_Lime": "Lime",
+  "Wood_Orange": "Orange",
+  "Wood_Pink": "Pink",
+  "Wood_Purple": "Purple",
+  "Wood_Red": "Red",
+  "Wood_White": "White",
+  "Wood_Yellow": "Yellow",
+  "Yeti_Eyes_Blue": "Blue",
+  "Yeti_Eyes_Grey": "Grey",
+  "Yeti_Eyes_Purple": "Purple",
+  "Yeti_Eyes_Red": "Red",
+  "Yeti_Hair_Black": "Black",
+  "Yeti_Hair_Blue": "Blue",
+  "Yeti_Hair_Brown": "Brown",
+  "Yeti_Hair_Green": "Green",
+  "Yeti_Hair_Orange": "Orange",
+  "Yeti_Hair_Red": "Red",
+  "Yeti_Hair_White": "White",
+  "Yeti_Skin_Black": "Black",
+  "Yeti_Skin_Blue": "Blue",
+  "Yeti_Skin_Brown": "Brown",
+  "Yeti_Skin_Green": "Green",
+  "Yeti_Skin_Grey": "Grey",
+  "Yeti_Skin_Pink": "Pink",
+  "Yeti_Skin_Purple": "Purple",
+  "Yeti_Skin_Red": "White",
+  "Yeti_Skin_White": "White"
+ }
+}

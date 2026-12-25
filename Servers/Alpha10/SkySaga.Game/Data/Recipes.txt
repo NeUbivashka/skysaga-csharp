@@ -317,7 +317,7 @@ Build_Fence_Panel_A Crafting_Device 0.0 1 Fence_Panel_A 1 2 1000 Wooden_Log*2,-,
 Build_Fence_Rope_A Crafting_Device 0.0 0 Fence_Rope_A 1 88 1100 Cotton*4,Bamboo*1,-,- 2747,2748,2749,2750,2751,2752,2753,2754,2755 2400 CrafterCurrency
 Build_Fence_Stone_A Crafting_Device 0.0 0 Fence_Stone_A 1 16 1000 Stone*8,-,-,- 2756,2757,2758,2759,2760,2761,2762,2763,2764 2400 CrafterCurrency
 Build_Fence_Wood_A Crafting_Device 0.0 0 Fence_Wood_A 1 12 1000 Wooden_Log*12,-,-,- 2765,2766,2767,2768,2769,2770,2771,2772,2773 2400 CrafterCurrency
-Build_Firecracker Fireworks_Device 0.0 0 Firecracker 1 121 1100 Wooden_Log*1,Cotton*1,-,-,Gunpowder*1,-,- 2774 300 CrafterCurrency
+Build_Firecracker Fireworks_Device 0.0 0 Firecracker 1 121 1100 Wooden_Log*1,Cotton*1,-,-,Gunpowder*1,#Firework_Mystery_Crafting_Ingredient*1,#Firework_Mystery_Crafting_Ingredient*1 2774 300 CrafterCurrency
 Build_Fireworks_Device Crafting_Device 0.0 0 Fireworks_Device 1 180 1111 Metal_Ore*16,Metal_Ore*8,Metal_Ore*4,Metal_Ore*2 2775,2776,2777,2778,2779,2780,2781,2782,2783 2400 CrafterCurrency
 Build_Fire_Pit_A Crafting_Device 0.0 0 Fire_Pit_A 1 222 1100 Metal_Ore*36,Wooden_Log*6,-,- 2784,2785,2786,2787,2788,2789,2790,2791,2792 2400 CrafterCurrency
 Build_Fishing_Net_A Crafting_Device 0.0 0 Fishing_Net_A 1 528 1110 Bamboo*4,Cotton*24,Vine*2,- 2793,2794,2795,2796,2797,2798,2799,2800,2801 2400 CrafterCurrency

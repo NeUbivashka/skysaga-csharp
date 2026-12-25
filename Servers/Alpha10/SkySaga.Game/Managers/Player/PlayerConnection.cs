@@ -171,6 +171,7 @@ public class PlayerConnection
             PacketId.ExecuteEntityAction => ExecuteEntityAction.Handle(this, bitStream),
             PacketId.AddLogicNetworkConnection => AddLogicNetworkConnection.Handle(this, bitStream),
             PacketId.RemoveLogicNetworkConnection => RemoveLogicNetworkConnection.Handle(this, bitStream),
+            PacketId.LogicNetworkAlphaNumericChange => LogicNetworkAlphaNumericChange.Handle(this, bitStream),
             PacketId.EndInteractionWithEntity => EndInteractionWithEntity.Handle(this, bitStream),
             PacketId.ActivateJobChallenge => ActivateJobChallenge.Handle(this, bitStream),
             PacketId.TodoListSetTaskTimestamp => TodoListSetTaskTimestamp.Handle(this, bitStream),

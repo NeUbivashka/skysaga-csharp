@@ -13,6 +13,7 @@ public static class IslandPromoters
 
     public static Guid? IslandOf(Entity item)
         => item.TryGetComponent<ClientHomeIslandReferenceComponent>(out var reference) ? reference.IslandUuid
+            : item.TryGetComponent<MysteryCraftingPropertiesComponent>(out var crafted) ? crafted.Reference
             : item.TryGetComponent<BlueprintDataStoreComponent>(out var store) ? store.Project?.Id : null;
 
     public static bool AppliesOnCollect(uint? itemCrc) => itemCrc == Promoter;

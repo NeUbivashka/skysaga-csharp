@@ -1,13 +1,19 @@
 namespace SkySaga.Game.Packets;
 
-public class LogicNetworkAlphaNumericChange : ISerializablePacket
+public static class LogicNetworkAlphaNumericChange
 {
-    public BitStream Serialize()
+    public static bool Handle(PlayerConnection connection, BitStream bitStream)
     {
-        var bitStream = new BitStream();
+        if (!bitStream.ReadFullWidthUInt32(out var entityId))
+            return false;
 
-        bitStream.WritePacketId(PacketId.LogicNetworkAlphaNumericChange);
+        if (!bitStream.ReadBit())
+            return true;
 
-        return bitStream;
+        if (!bitStream.ReadFullWidthUInt32(out var nodeCrc))
+            return false;
+
+        connection.WorldManager.Logic.SetLetter(connection, (int)entityId, nodeCrc);
+        return true;
     }
 }

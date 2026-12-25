@@ -812,15 +812,16 @@ public sealed class WorldManager : IWorldManager, IDisposable
         if (IsPvPLeaderboard(entities[^1]))
             ShowPvPLeaderboard();
 
-        if (placed.Items.Count > 0 && entities[^1].TryGetComponent<ClientInventoryComponent>(out var inventory))
+        if (entities[^1].TryGetComponent<ClientInventoryComponent>(out var inventory) && inventory.MaxInventorySlots > 0)
         {
+            var slots = inventory.MaxInventorySlots + (LogicDevices.IsFireworkLauncher(entities[^1]) ? (int)ClientEquippedItemComponent.SlotCount : 0);
             var items = placed.Items
                 .Select(stored => stored is null ? 0
                     : PlayerInitializer.CreateInventoryItem(EntityManager, stored.ItemCrc, stored.Count, materialOverrides: stored.Materials, durability: stored.Durability, teachItem: stored.TeachItem, islandId: stored.IslandId)?.Id ?? 0)
-                .Take(inventory.MaxInventorySlots)
+                .Take(slots)
                 .ToList();
 
-            inventory.InventoryEntityList = [.. items, .. Enumerable.Repeat(0, Math.Max(0, inventory.MaxInventorySlots - items.Count))];
+            inventory.InventoryEntityList = [.. items, .. Enumerable.Repeat(0, Math.Max(0, slots - items.Count))];
         }
 
         return entities;

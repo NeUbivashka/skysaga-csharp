@@ -22,6 +22,7 @@ public class InventoryItemRef
     public Guid? DetailUuid;
 
     public static Guid? DetailOf(Entity item) => item.TryGetComponent<ClientHomeIslandReferenceComponent>(out var reference) ? reference.IslandUuid
+        : item.TryGetComponent<MysteryCraftingPropertiesComponent>(out var crafted) ? crafted.Reference
         : item.TryGetComponent<BlueprintDataStoreComponent>(out var store) ? store.Project?.BlueprintId : null;
 
     public void Encode(BitStream bitStream)
@@ -43,6 +44,13 @@ public class InventoryItemRef
 
         WriteOptionalUInt32(bitStream, TeachItemCrc);
         WriteOptionalUuid(bitStream, ItemUuid);
+
+        if (DetailUuid is { } crafted && MysteryCrafting.IsOutput(Util.ComputeCrc32(ItemTable.NameOf(Kind))))
+        {
+            bitStream.WriteRanged(1, DetailKindMax);
+            bitStream.WriteString(MysteryCrafting.Describe(crafted));
+            return;
+        }
 
         var detailKind = Math.Min(DetailKind, DetailKindMax);
 

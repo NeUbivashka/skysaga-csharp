@@ -36,6 +36,8 @@
 1638 Launch_Bomb_4_Brute - 0 -
 1641 Launch_Bomb_4_NPC - 0 -
 1644 Launch_Dart_Trap_Arrow - 0 -
+1647 Launch_Firecracker Firecracker 1 Firecracker
+1650 Launch_Firework - 0 -
 1653 Launch_ImmobiliseAttack - 0 -
 1656 Launch_Rock - 0 -
 1659 Launch_Rock_2Handed - 0 -

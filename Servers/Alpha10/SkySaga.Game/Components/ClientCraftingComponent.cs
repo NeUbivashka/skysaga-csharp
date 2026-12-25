@@ -14,6 +14,8 @@ public record CraftingSlot(
 
     public uint?[] OutputMaterials { get; init; } = [];
 
+    public Guid? OutputReference { get; init; }
+
     public DateTime ReadyUtc { get; init; }
 }
 

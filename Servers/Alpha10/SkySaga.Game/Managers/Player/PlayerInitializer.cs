@@ -741,6 +741,9 @@ public class PlayerInitializer(IWorldManager worldManager)
             if (item.TryGetComponent<ClientHomeIslandReferenceComponent>(out var reference))
                 reference.IslandUuid = islandId;
 
+            if (item.TryGetComponent<MysteryCraftingPropertiesComponent>(out var crafted))
+                crafted.Reference = islandId;
+
             if (item.TryGetComponent<BlueprintDataStoreComponent>(out var blueprint))
                 blueprint.Project = BlueprintProject.Load(islandId);
 

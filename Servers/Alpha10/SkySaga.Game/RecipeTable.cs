@@ -3,7 +3,15 @@ using System.Linq;
 
 namespace SkySaga.Game;
 
-public readonly record struct RecipeInput(string Resource, int Quantity);
+public readonly record struct RecipeInput(string Resource, int Quantity)
+{
+    private const char TagMark = '#';
+
+    public bool Takes(uint itemCrc)
+        => Resource[0] == TagMark
+            ? ItemTagTable.TryGet(itemCrc, out var tags) && tags.Contains(Util.ComputeCrc32(Resource[1..]))
+            : itemCrc == Util.ComputeCrc32(Resource);
+}
 
 public sealed record RecipeInfo(
     ushort WireIndex,

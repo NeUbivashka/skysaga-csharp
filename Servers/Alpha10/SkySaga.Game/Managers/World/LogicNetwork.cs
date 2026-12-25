@@ -11,6 +11,7 @@ public sealed class LogicNetwork(WorldManager world, PlayerConnectionManager con
         public uint? NodeId { get; set; }
         public bool On { get; set; }
         public List<StoredWire> Wires { get; set; } = [];
+        public uint? Letter { get; set; }
     }
 
     private enum NodeKind
@@ -43,12 +44,17 @@ public sealed class LogicNetwork(WorldManager world, PlayerConnectionManager con
 
     private const string CastingWand = "CastingWandInventoryItem";
     private const string PressurePadPrefix = "LogicNetwork_Input_PressurePad";
+    private const string LetterDevice = "LogicNetwork_Output_3DLetters_A";
+    private const string LetterPrefix = "LogicNetwork_Output_3DLetters_";
+    private const string Letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
     private const int OutputsPerState = 32;
     private const int MaxWiresPerNode = 255;
     private const int MaxStepsPerTick = 12;
     private const float PadReach = 0.3f;
     private const float PadBelow = 0.1f;
     private const float PadAbove = 1.2f;
+
+    private static readonly Dictionary<uint, char> LetterNodes = Letters.ToDictionary(letter => Util.ComputeCrc32(LetterPrefix + letter));
 
     private readonly Dictionary<int, Node> _nodes = [];
     private readonly HashSet<ulong> _synced = [];
@@ -82,6 +88,29 @@ public sealed class LogicNetwork(WorldManager world, PlayerConnectionManager con
         _nodes[entity.Id] = new Node(entity, logic, stored) { On = stored?.On ?? false };
         Array.Resize(ref _outputs, (int)_nextOutputId);
         _synced.Clear();
+
+        if (stored?.Letter is { } letter && entity.TryGetComponent<ClientNodeComponent>(out var model))
+            model.NodeCrc = letter;
+    }
+
+    public void SetLetter(PlayerConnection connection, int entityId, uint nodeCrc)
+    {
+        if (!_nodes.TryGetValue(entityId, out var node)
+            || node.Entity.Name != LetterDevice
+            || !LetterNodes.TryGetValue(nodeCrc, out var letter)
+            || !world.CanInteract(node.Entity, connection.CharacterId)
+            || !node.Entity.TryGetComponent<ClientNodeComponent>(out var model))
+            return;
+
+        model.NodeCrc = nodeCrc;
+
+        if (node.Stored is not null)
+        {
+            node.Stored.Letter = nodeCrc;
+            world.SaveLogic();
+        }
+
+        Console.WriteLine($"[Logic] {node.Entity.Name}#{entityId} shows {letter}");
     }
 
     public void RestoreWires()

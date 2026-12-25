@@ -56,6 +56,7 @@ public static class Crafting
         {
             Recipe = recipe.WireIndex,
             OutputMaterials = OutputMaterials(recipe, inputs),
+            OutputReference = MysteryCrafting.Craft(recipe.Output, [.. stacks.Select(stack => stack.Input)]),
             ReadyUtc = now.AddSeconds(Math.Min(recipe.Seconds * count,
                 connection.WorldManager.Info.IsStudio ? BlueprintRules.Data.CraftingSeconds : connection.WorldManager.Match?.CraftingSeconds ?? double.MaxValue))
         });
@@ -79,7 +80,7 @@ public static class Crafting
         if (DateTime.UtcNow < entry.ReadyUtc || !RecipeTable.TryGetByWireIndex(entry.Recipe, out var recipe))
             return;
 
-        if (!InventoryItems.Give(connection, Util.ComputeCrc32(recipe.Output), (int)entry.ReadyQuantity, entry.OutputMaterials))
+        if (!InventoryItems.Give(connection, Util.ComputeCrc32(recipe.Output), (int)entry.ReadyQuantity, entry.OutputMaterials, islandId: entry.OutputReference))
         {
             Console.WriteLine($"[Crafting] {recipe.Output} not collected, inventory full");
             return;
@@ -149,8 +150,8 @@ public static class Crafting
 
         foreach (var requirement in requirements)
         {
-            var kind = ItemTable.IndexOf(requirement.Resource);
-            var index = Enumerable.Range(0, inputs.Count).FirstOrDefault(i => !used[i] && inputs[i].Kind == kind, -1);
+            var index = Enumerable.Range(0, inputs.Count)
+                .FirstOrDefault(i => !used[i] && requirement.Takes(Util.ComputeCrc32(ItemTable.NameOf(inputs[i].Kind))), -1);
 
             if (index < 0)
             {
@@ -161,6 +162,7 @@ public static class Crafting
             used[index] = true;
 
             var input = inputs[index];
+            var itemCrc = Util.ComputeCrc32(ItemTable.NameOf(input.Kind));
             var needed = requirement.Quantity * count;
             List<int> slots = [];
             var total = 0;
@@ -169,7 +171,7 @@ public static class Crafting
             {
                 if (!entityManager.TryGetEntity(inventory.InventoryEntityList[slot], out var item)
                     || !item.TryGetComponent<InventoryItemComponent>(out var component)
-                    || component.InventorySlotData.Name != Util.ComputeCrc32(requirement.Resource)
+                    || component.InventorySlotData.Name != itemCrc
                     || !ResourcePickups.MaterialsOf(item).SequenceEqual(input.Amounts))
                     continue;
 

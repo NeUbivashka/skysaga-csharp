@@ -22,7 +22,8 @@ def main():
     with open(GEODATA, encoding="utf-8") as f:
         geo = json.load(f)
     table = geo["AlwaysActions"] if ALPHA else geo["Actions"]
-    launches = {a["Name"]: a["LaunchProjectileAction"] for a in table if a.get("LaunchProjectileAction")}
+    launches = {a["Name"]: a.get("LaunchProjectileAction") or a["LaunchMysteryCraftingProjectileAction"] for a in table
+                if a.get("LaunchProjectileAction") or a.get("LaunchMysteryCraftingProjectileAction")}
     items = launching_items(geo)
     rows = []
     for list_id, _, action, actions in equipped_action_lists(geo):

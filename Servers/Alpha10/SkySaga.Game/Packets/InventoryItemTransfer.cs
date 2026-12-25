@@ -1,3 +1,5 @@
+using System.Linq;
+
 namespace SkySaga.Game.Packets;
 
 public static class InventoryItemTransfer
@@ -118,6 +120,21 @@ public static class InventoryItemTransfer
                 Mailbox.AttachmentTaken(connection, source, currency);
 
             return;
+        }
+
+        if (LogicDevices.IsFireworkLauncher(source) && !connection.WorldManager.CanInteract(source, connection.CharacterId))
+            return;
+
+        if (LogicDevices.IsFireworkLauncher(target))
+        {
+            if (!MysteryCrafting.IsOutput(name) || to.InventoryEntityList.Any(id => id != 0)
+                || !connection.WorldManager.CanInteract(target, connection.CharacterId))
+            {
+                Console.WriteLine($"[Transfer] {item.Name}#{item.Id} -> {target.Name}#{target.Id} rejected");
+                return;
+            }
+
+            (moved, targetSlot) = (1, (int)ClientEquippedItemComponent.SlotCount);
         }
 
         if (targetSlot < 0 && ResourcePickups.TryFindStack(entityManager, to, name, materials, itemComponent.TeachItemCrc, IslandPromoters.IslandOf(item), moved, out var stack))
