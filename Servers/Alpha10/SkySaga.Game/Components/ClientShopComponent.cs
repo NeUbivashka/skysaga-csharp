@@ -13,11 +13,11 @@ public class ClientShopComponent : Component
         public uint? Id;
         public required ItemStack Item;
         public List<ItemStack> Costs = [];
-        public List<ItemStack> SecondList = [];
-        public List<ItemStack> ThirdList = [];
-        public byte Byte;
-        public bool FlagA;
-        public bool FlagB;
+        public List<ItemStack> AlternateCosts = [];
+        public List<ItemStack> PreSaleCosts = [];
+        public byte SalePercent;
+        public bool IsExpensive;
+        public bool IsPromoted;
     }
 
     public class Shop
@@ -25,6 +25,8 @@ public class ClientShopComponent : Component
         public List<ShopItem> Items = [];
         public ulong Timestamp;
     }
+
+    public uint RefreshIndex { get; set; }
 
     public List<Shop> ShopList { get; set => SetIfChanged(ref field, value); } = [];
 
@@ -58,11 +60,11 @@ public class ClientShopComponent : Component
         InventoryItemRef.WriteOptionalUInt32(bitStream, item.Id);
         WriteStack(bitStream, item.Item);
         WriteStacks(bitStream, item.Costs);
-        WriteStacks(bitStream, item.SecondList);
-        WriteStacks(bitStream, item.ThirdList);
-        bitStream.WriteBits([item.Byte], 8, true);
-        bitStream.Write(item.FlagA);
-        bitStream.Write(item.FlagB);
+        WriteStacks(bitStream, item.AlternateCosts);
+        WriteStacks(bitStream, item.PreSaleCosts);
+        bitStream.WriteBits([item.SalePercent], 8, true);
+        bitStream.Write(item.IsExpensive);
+        bitStream.Write(item.IsPromoted);
     }
 
     private static void WriteStacks(BitStream bitStream, List<ItemStack> stacks)

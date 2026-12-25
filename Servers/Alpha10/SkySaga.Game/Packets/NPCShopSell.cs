@@ -6,7 +6,9 @@ public static class NPCShopSell
 {
     private const float SellMultiplier = 0.25f;
 
-    private static readonly uint Coins = Util.ComputeCrc32("Coins");
+    private const float CoinsPerFactionCoin = 60f;
+    private const float MaximumFactionCoins = 100f;
+    private const string Coins = "Coins";
 
     public static bool Handle(PlayerConnection connection, BitStream bitStream)
     {
@@ -33,7 +35,7 @@ public static class NPCShopSell
             return true;
         }
 
-        if (!ItemValueTable.TryGet(crc, out var value) || !value.IsSellable)
+        if (ValueOf(crc, component.TeachItemCrc) is not var (value, currency))
         {
             Console.WriteLine($"[Sell] {ItemTable.NameOf(offered.Kind)} cannot be sold");
             return true;
@@ -42,17 +44,33 @@ public static class NPCShopSell
         var condition = item.TryGetComponent<ClientDurabilityComponent>(out var durability) && durability.DurabilityMax > 0
             ? (int)(durability.Durability / (float)durability.DurabilityMax * 100f) * 0.01f
             : 1f;
-        var price = value.Value * condition * DurabilityTable.QualityOf(crc) * SellMultiplier;
-        var coins = (int)MathF.Round(price * quantity, MidpointRounding.ToEven);
+        var price = value * condition * DurabilityTable.QualityOf(crc) * SellMultiplier;
+
+        if (currency != Coins && price / CoinsPerFactionCoin >= 1f)
+            price = Math.Min(price / CoinsPerFactionCoin, MaximumFactionCoins);
+        else
+            currency = Coins;
+
+        var paid = (int)MathF.Floor(price * quantity);
 
         if (InventoryItems.Take(connection, connection.PlayerEntity.Id, slot, (int)quantity) is null)
             return true;
 
-        wallet.Add(Coins, coins);
+        wallet.Add(Util.ComputeCrc32(currency), paid);
         JobChallengeProgress.Sold(connection, crc, (int)quantity);
-        JobChallengeProgress.Earned(connection, "NPCShop", "Coins", coins);
+        JobChallengeProgress.Earned(connection, "NPCShop", currency, paid);
 
-        Console.WriteLine($"[Sell] {quantity} x {ItemTable.NameOf(offered.Kind)} at {condition:P0} for {coins} coins (entity {entityId}, client says {durabilityPercent}%)");
+        Console.WriteLine($"[Sell] {quantity} x {ItemTable.NameOf(offered.Kind)} at {condition:P0} for {paid} {currency} (entity {entityId}, client says {durabilityPercent}%)");
         return true;
+    }
+
+    private static (int Value, string Currency)? ValueOf(uint itemCrc, uint? teaches)
+    {
+        if (teaches is { } taught)
+            return RecipeVariantTable.TryGet(taught, out var variant) && RecipeTable.TryGetByVariant(variant.WireIndex, out var recipe)
+                ? (recipe.Value, recipe.TradeInCurrency)
+                : EmoteTable.ValueOf(taught) is { } emote ? (emote, Coins) : null;
+
+        return ItemValueTable.TryGet(itemCrc, out var value) && value.IsSellable ? (value.Value, Coins) : null;
     }
 }

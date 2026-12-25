@@ -4,9 +4,9 @@ namespace SkySaga.Game;
 
 public static class EmoteTable
 {
-    private static readonly Lazy<List<(string Name, bool ForNewPlayers)>> Emotes = new(Load);
+    private static readonly Lazy<List<(string Name, bool ForNewPlayers, int Value)>> Emotes = new(Load);
 
-    private static List<(string Name, bool ForNewPlayers)> Load()
+    private static List<(string Name, bool ForNewPlayers, int Value)> Load()
     {
         var path = Path.Combine(AppContext.BaseDirectory, "Data", "Emotes.txt");
 
@@ -16,8 +16,8 @@ public static class EmoteTable
         return [.. File.ReadLines(path)
             .Where(line => line.Length > 0 && !line.StartsWith('#'))
             .Select(line => line.Split(' ', StringSplitOptions.RemoveEmptyEntries))
-            .Where(parts => parts.Length == 2)
-            .Select(parts => (parts[0], parts[1] == "1"))];
+            .Where(parts => parts.Length == 3)
+            .Select(parts => (parts[0], parts[1] == "1", int.Parse(parts[2])))];
     }
 
     public static uint Max => (uint)Emotes.Value.Count;
@@ -29,6 +29,8 @@ public static class EmoteTable
         var index = Emotes.Value.FindIndex(emote => emote.Name.Equals(name, StringComparison.OrdinalIgnoreCase));
         return (ushort)(index + 1);
     }
+
+    public static int? ValueOf(uint nameCrc) => IndexOf(nameCrc) is var index and > 0 ? Emotes.Value[index - 1].Value : null;
 
     public static string NameOf(ushort index) => index >= 1 && index <= Emotes.Value.Count ? Emotes.Value[index - 1].Name : "";
 

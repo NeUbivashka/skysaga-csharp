@@ -33,6 +33,8 @@ public class PlayerConnection
 
     public int? LastUsedItemId { get; set; }
 
+    public uint ShopRefreshIndex { get; set; }
+
     public DateTime? ReturnHomeDueUtc { get; set; }
 
     public MysteryBoxOpening? OpeningMysteryBox { get; set; }
@@ -197,6 +199,7 @@ public class PlayerConnection
             PacketId.SetFullBodyAnimationData => SetFullBodyAnimationData.Handle(this, bitStream),
             PacketId.CompleteCollectionMysteryBox => CompleteCollectionMysteryBox.Handle(this, bitStream),
             PacketId.ShopPurchaseWithCurrency => ShopPurchaseWithCurrency.Handle(this, bitStream),
+            PacketId.ShopPurchaseWithInventoryItem => ShopPurchaseWithInventoryItem.Handle(this, bitStream),
             PacketId.QueueRecipeOnEntity => QueueRecipeOnEntity.Handle(this, bitStream),
             PacketId.CollectCraftedItemInSlot => CollectCraftedItemInSlot.Handle(this, bitStream),
 
@@ -344,6 +347,7 @@ public class PlayerConnection
             IslandPublishing.KickConfirmed(this);
 
         JobChallenges.RefreshIfDue(this);
+        ShopPurchases.RefreshIfDue(this);
 
         if (WorldManager.Info.IsStudio)
         {

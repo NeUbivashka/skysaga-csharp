@@ -48,6 +48,15 @@ public class PlayerSaveData
 
     public List<InventoryEntry> MysteryBoxPrizes { get; set; } = [];
 
+    public List<ShopPurchaseEntry> ShopPurchases { get; set; } = [];
+
+    public class ShopPurchaseEntry
+    {
+        public uint Day { get; set; }
+        public uint ItemCrc { get; set; }
+        public int Amount { get; set; }
+    }
+
     public class MailEntry
     {
         public Guid Id { get; set; }

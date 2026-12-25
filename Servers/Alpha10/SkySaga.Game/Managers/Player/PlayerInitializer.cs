@@ -55,7 +55,9 @@ public class PlayerInitializer(IWorldManager worldManager)
             user.CharacterUuid = characterId;
 
         if (player.TryGetComponent<ClientShopComponent>(out var shop))
-            shop.ShopList = [new ClientShopComponent.Shop { Items = GlobalShopItems() }, new ClientShopComponent.Shop()];
+            NpcShops.FillPlayer(shop);
+
+        ShopPurchases.Restore(player, save);
 
         if (player.TryGetComponent<TagsComponent>(out var tags))
             tags.TagList = [Util.ComputeCrc32("Player")];
@@ -347,6 +349,8 @@ public class PlayerInitializer(IWorldManager worldManager)
 
         if (player.TryGetComponent<ClientPlayernameComponent>(out var playername))
             data.CurrentSigil = playername.CurrentSigil;
+
+        data.ShopPurchases = ShopPurchases.Save(player);
 
         if (player.TryGetComponent<ClientEmoteComponent>(out var emotes))
         {
@@ -663,23 +667,6 @@ public class PlayerInitializer(IWorldManager worldManager)
     }
 
     private static readonly (string Currency, int Amount)[] StartingCurrencies = [("Coins", 10000), ("SkySagaHardCurrency", 500), ("CrafterCurrency", 1000), ("ExplorerCurrency", 1000), ("GladiatorCurrency", 1000)];
-
-    private static readonly (string Item, uint Quantity, uint Price)[] GlobalShopStock =
-    [
-        ("Tool_Explorer_Generic_Pickaxe_1", 1, 250),
-        ("Weapon_Forest_Royalist_Sword_0", 1, 400),
-        ("Armour_Forest_Royalist_Heavy_1_Head", 1, 600),
-        ("Camp_Fire", 1, 150),
-        ("Tool_Explorer_Generic_Torch", 10, 50),
-        ("Apple", 5, 20),
-    ];
-
-    private static List<ClientShopComponent.ShopItem> GlobalShopItems()
-        => [.. GlobalShopStock.Select(entry => new ClientShopComponent.ShopItem
-        {
-            Item = new ClientShopComponent.ItemStack(NpcShops.ItemRef(entry.Item), entry.Quantity),
-            Costs = [new ClientShopComponent.ItemStack(NpcShops.ItemRef("Coins"), entry.Price)],
-        })];
 
     private void EnsureItem(ClientInventoryComponent inventory, List<PlayerSaveData.InventoryEntry> saved, string itemName)
     {

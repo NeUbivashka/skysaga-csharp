@@ -86,6 +86,7 @@ public class SkySagaDbContext(DbContextOptions<SkySagaDbContext> options) : DbCo
             });
             character.OwnsMany(c => c.KnownResources, known => known.ToJson());
             character.Property(c => c.MysteryBoxPrizes).HasColumnType("jsonb").HasDefaultValue("[]");
+            character.Property(c => c.ShopPurchases).HasColumnType("jsonb").HasDefaultValue("[]");
             character.HasMany(c => c.Currencies).WithOne().HasForeignKey(c => c.CharacterId).OnDelete(DeleteBehavior.Cascade);
             character.HasMany(c => c.Inventory).WithOne().HasForeignKey(i => i.CharacterId).OnDelete(DeleteBehavior.Cascade);
             character.HasMany(c => c.Jobs).WithOne().HasForeignKey(j => j.CharacterId).OnDelete(DeleteBehavior.Cascade);

@@ -14,10 +14,22 @@ def entry(value):
     return f"{value['Resource']}*{value.get('Quantity', 1)}"
 
 
+def trade_in_currency(recipe, jobs, sigils):
+    requirements = recipe.get("Requirements") or {}
+    job = jobs.get(requirements.get("Job"))
+    if job and job.get("IsFaction"):
+        faction = job.get("Faction")
+    else:
+        faction = sigils.get(requirements.get("Sigil"), {}).get("Faction")
+    return jobs.get(faction, {}).get("CurrencyType") or "Coins"
+
+
 def main():
     with open(GEODATA, encoding="utf-8") as f:
         geo = json.load(f)
     resources = {r["Name"]: r for r in geo["Resources"]}
+    jobs = {job["Name"]: job for job in geo["Jobs"]}
+    sigils = {sigil["Name"]: sigil for sigil in geo["PlayerSigils"]}
     variants = {}
     for variant in sorted(geo["RecipeVariants"], key=lambda v: v["Index"]):
         variants.setdefault(variant["Recipe"], []).append(str(variant["Index"] + 1))
@@ -40,12 +52,13 @@ def main():
             ",".join(inputs),
             ",".join(variants.get(recipe["Name"], [])) or "-",
             str(recipe.get("TotalValue", 0)),
+            trade_in_currency(recipe, jobs, sigils),
         ]))
     xp = geo["GlobalConstantsCrafting"][0]["ResourceValueToXP"]
     header = [
         "# GeoData.json Recipes in Index order. Line n (1-based, comments excluded) is wire index n;",
         "# the client's recipe table has a null entry 0. Columns: name device seconds newplayers output",
-        "# quantity output-value output-material-slots inputs(Primary,Secondary,Tertiary,Quaternary,extras) variant-wire-indices recipe-value",
+        "# quantity output-value output-material-slots inputs(Primary,Secondary,Tertiary,Quaternary,extras) variant-wire-indices recipe-value trade-in-currency",
         f"# variants {len(geo['RecipeVariants'])}",
         "# xp " + " ".join(str(xp[key]) for key in ("BaseXP", "ValueStepPowerTenForBaseXP", "OutputXPMin", "OutputXPMax")),
     ]

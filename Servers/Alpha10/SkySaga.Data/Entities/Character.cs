@@ -37,6 +37,8 @@ public class Character
     public List<KnownResource> KnownResources { get; set; } = [];
     public string MysteryBoxPrizes { get; set; } = "[]";
 
+    public string ShopPurchases { get; set; } = "[]";
+
     public List<CharacterCurrency> Currencies { get; set; } = [];
     public List<InventoryItem> Inventory { get; set; } = [];
     public List<CharacterJob> Jobs { get; set; } = [];

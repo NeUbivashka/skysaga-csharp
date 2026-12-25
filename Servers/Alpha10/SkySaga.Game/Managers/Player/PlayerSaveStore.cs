@@ -137,6 +137,7 @@ public static class PlayerSaveStore
         character.KnownResources = [.. data.KnownResources.Select(r => new KnownResource { NameHash = r.NameHash, Materials = [.. r.Materials.Select(m => (long)m)] })];
         character.CompletedChallenges = data.CompletedChallenges;
         character.MysteryBoxPrizes = JsonSerializer.Serialize(data.MysteryBoxPrizes);
+        character.ShopPurchases = JsonSerializer.Serialize(data.ShopPurchases);
 
         character.Currencies = [.. data.Currencies.Select(c => new CharacterCurrency { CharacterId = character.Id, NameHash = c.NameHash, Value = c.Value })];
         character.Inventory = [.. data.Inventory.Select(i => new InventoryItem
@@ -215,6 +216,7 @@ public static class PlayerSaveStore
         KnownResources = [.. character.KnownResources.Select(r => new PlayerSaveData.KnownResourceEntry { NameHash = (uint)r.NameHash, Materials = [.. r.Materials.Select(m => (uint)m)] })],
         CompletedChallenges = character.CompletedChallenges,
         MysteryBoxPrizes = JsonSerializer.Deserialize<List<PlayerSaveData.InventoryEntry>>(character.MysteryBoxPrizes) ?? [],
+        ShopPurchases = JsonSerializer.Deserialize<List<PlayerSaveData.ShopPurchaseEntry>>(character.ShopPurchases) ?? [],
         Currencies = [.. character.Currencies.Select(c => new PlayerSaveData.CurrencyEntry { NameHash = (uint)c.NameHash, Value = c.Value })],
         Inventory = [.. character.Inventory.OrderBy(i => i.Slot).Select(i => new PlayerSaveData.InventoryEntry
         {
