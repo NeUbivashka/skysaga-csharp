@@ -346,7 +346,7 @@ public sealed class WorldManager : IWorldManager, IDisposable
     public bool IsProtectedDevice(Entity entity)
     {
         lock (_devicesLock)
-            return IsPublishedDevice(entity) || Info.HasTemporaryInventory && !_deviceEntities.ContainsKey(entity.Id);
+            return IsPublishedDevice(entity) || LootChests.IsLootChest(entity) || Info.HasTemporaryInventory && !_deviceEntities.ContainsKey(entity.Id);
     }
 
     public List<DeviceFootprint> DeviceFootprints()
@@ -1273,6 +1273,9 @@ public sealed class WorldManager : IWorldManager, IDisposable
                 Console.WriteLine($"[WorldManager] Unknown entity name '{spec.Name}' in WorldMap.json, skipping.");
                 continue;
             }
+
+            if (Info.Kind == Data.Entities.WorldKind.Adventure && spec.Items is null && LootChests.TableOf(spec.Name) is not null)
+                LootChests.Setup(creature[^1]);
 
             _mapCreatureSpawns[creature[^1].Id] = (position, spec.Yaw, spec.SpawnParams);
 

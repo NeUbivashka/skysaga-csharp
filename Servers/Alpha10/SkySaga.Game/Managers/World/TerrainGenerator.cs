@@ -30,6 +30,12 @@ public static class TerrainGenerator
     private const int VeinAttempts = 40000;
     private const int VeinSpacing = 12;
     private const int VeinLength = 3;
+    private const int MaxMajorChests = 6;
+    private const int MaxMinorChests = 8;
+    private const int ChestSpacing = 24;
+    private const int ChestRoom = 4;
+    private const int GuardDistance = 7;
+    private const int GoldenChestChance = 25;
 
     private static readonly Lazy<JsonElement> Tables = new(()
         => JsonDocument.Parse(File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory, "Data", "Terrain.json"))).RootElement);
@@ -41,6 +47,8 @@ public static class TerrainGenerator
         ["Jungle"] = ["PalmTree", "BambooTree"],
         ["Mountain"] = ["MountainTree"],
     };
+
+    private static readonly string[] ChestKinds = ["Cotton", "Gunpowder", "Knots", "Metal", "Pelt", "Sand", "Stone", "Wax", "Wood"];
 
     private static readonly string[] Metals = ["Metal_1", "Metal_2", "Metal_3"];
 
@@ -73,6 +81,7 @@ public static class TerrainGenerator
         private readonly byte[] _topography;
         private readonly string[] _selected = new string[2];
         private readonly Random _random;
+        private readonly List<(int X, int Z)> _trees = [], _packs = [];
         private readonly Dictionary<string, Noise> _noises = [];
         private readonly Dictionary<string, byte> _blocks = [];
 
@@ -440,7 +449,7 @@ public static class TerrainGenerator
             yield return new WorldMapEntityData { Name = "SeaLevel", SeaLevel = _seaLevel, SeaFloorLevel = 0 };
             yield return new WorldMapEntityData { Name = "Airship", X = arrival.X, Y = arrival.Y, Z = arrival.Z };
 
-            foreach (var entity in Trees(arrival).Concat(Creatures(arrival, creatures)).Concat(Veins()))
+            foreach (var entity in Trees(arrival).Concat(Creatures(arrival, creatures)).Concat(Chests(arrival)).Concat(Veins()))
                 yield return entity;
         }
 
@@ -450,13 +459,12 @@ public static class TerrainGenerator
         private IEnumerable<WorldMapEntityData> Trees(Vector3Int arrival)
         {
             var types = BiomeTrees.GetValueOrDefault(_biome) ?? [];
-            var spots = new List<(int X, int Z)>();
 
             if (types.Length == 0)
                 yield break;
 
             foreach (var kind in new[] { "TreeSpread", "TreeClumped" })
-                for (var attempt = 0; attempt < _height.Length / 60 && spots.Count < MaxTrees; attempt++)
+                for (var attempt = 0; attempt < _height.Length / 60 && _trees.Count < MaxTrees; attempt++)
                 {
                     var (x, z) = (_random.Next(TreeRoom, _sizeX - TreeRoom), _random.Next(TreeRoom, _sizeZ - TreeRoom));
                     var placer = Table("Topographies", _selected[_topography[z * _sizeX + x]]).GetProperty("SpawnPointPlacers").GetProperty("SpawnPointPlacers")
@@ -472,33 +480,83 @@ public static class TerrainGenerator
 
                     var separation = Math.Max((int)Number(placer, "Separation"), TreeRoom);
 
-                    if (spots.Any(spot => Near(x, z, spot.X, spot.Z, separation)))
+                    if (_trees.Any(spot => Near(x, z, spot.X, spot.Z, separation)))
                         continue;
 
-                    spots.Add((x, z));
+                    _trees.Add((x, z));
                     yield return new WorldMapEntityData { Name = "Tree", X = x, Y = HeightAt(x, z), Z = z, TreeType = types[_random.Next(types.Length)], Seed = _random.Next(1, 100000) };
                 }
         }
 
         private IEnumerable<WorldMapEntityData> Creatures(Vector3Int arrival, IReadOnlyList<string> creatures)
         {
-            var packs = new List<(int X, int Z)>();
-
-            for (var attempt = 0; attempt < 4000 && packs.Count < MaxPacks && creatures.Count > 0; attempt++)
+            for (var attempt = 0; attempt < 4000 && _packs.Count < MaxPacks && creatures.Count > 0; attempt++)
             {
                 var (x, z) = (_random.Next(8, _sizeX - 8), _random.Next(8, _sizeZ - 8));
 
-                if (Near(x, z, arrival.X, arrival.Z, CreatureClearance) || Unevenness(x, z, 3) > 2 || packs.Any(pack => Near(x, z, pack.X, pack.Z, CreatureSpacing)))
+                if (Near(x, z, arrival.X, arrival.Z, CreatureClearance) || Unevenness(x, z, 3) > 2 || _packs.Any(pack => Near(x, z, pack.X, pack.Z, CreatureSpacing)))
                     continue;
 
-                packs.Add((x, z));
-                var name = creatures[(packs.Count - 1) % creatures.Count];
+                _packs.Add((x, z));
+                var name = creatures[(_packs.Count - 1) % creatures.Count];
 
                 for (var member = 0; member < PackSize; member++)
                 {
                     var (memberX, memberZ) = (x + member * 2 - 2, z + _random.Next(-2, 3));
                     yield return new WorldMapEntityData { Name = name, X = memberX, Y = HeightAt(memberX, memberZ), Z = memberZ };
                 }
+            }
+        }
+
+        private IEnumerable<WorldMapEntityData> Chests(Vector3Int arrival)
+        {
+            var chests = new List<(int X, int Z)>();
+
+            bool Fits(int x, int z, int spacing)
+                => x > ChestRoom && z > ChestRoom && x < _sizeX - ChestRoom && z < _sizeZ - ChestRoom
+                    && HeightAt(x, z) > _seaLevel && Unevenness(x, z, 1) == 0
+                    && !Near(x, z, arrival.X, arrival.Z, ArrivalClearance)
+                    && !_trees.Any(tree => Near(x, z, tree.X, tree.Z, ChestRoom))
+                    && !chests.Any(chest => Near(x, z, chest.X, chest.Z, spacing));
+
+            WorldMapEntityData Place(string name, int x, int z)
+            {
+                chests.Add((x, z));
+                return new WorldMapEntityData { Name = name, X = x, Y = HeightAt(x, z), Z = z };
+            }
+
+            string Kind() => ChestKinds[_random.Next(ChestKinds.Length)];
+
+            var golden = _random.Next(100) < GoldenChestChance;
+
+            foreach (var pack in _packs.OrderByDescending(pack => Math.Pow(pack.X - arrival.X, 2) + Math.Pow(pack.Z - arrival.Z, 2)))
+            {
+                if (chests.Count > MaxMajorChests)
+                    break;
+
+                var spots = (from dx in Enumerable.Range(-GuardDistance, GuardDistance * 2 + 1)
+                             from dz in Enumerable.Range(-GuardDistance, GuardDistance * 2 + 1)
+                             where !Near(dx, dz, 0, 0, GuardDistance - 3) && Fits(pack.X + dx, pack.Z + dz, ChestSpacing)
+                             select (X: pack.X + dx, Z: pack.Z + dz)).ToArray();
+
+                if (spots.Length == 0)
+                    continue;
+
+                var (x, z) = spots[_random.Next(spots.Length)];
+                yield return Place(chests.Count == 0 ? "Chest_Big" : chests.Count == 1 && golden ? "Chest_Golden" : $"Chest_Major_{Kind()}", x, z);
+            }
+
+            var minor = 0;
+
+            for (var attempt = 0; attempt < 4000 && minor < MaxMinorChests; attempt++)
+            {
+                var (x, z) = (_random.Next(ChestRoom, _sizeX - ChestRoom), _random.Next(ChestRoom, _sizeZ - ChestRoom));
+
+                if (!Fits(x, z, ChestSpacing) || _packs.Any(pack => Near(x, z, pack.X, pack.Z, GuardDistance)))
+                    continue;
+
+                minor++;
+                yield return Place($"Chest_Minor_{Kind()}", x, z);
             }
         }
 

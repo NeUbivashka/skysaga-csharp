@@ -95,6 +95,12 @@ public static class ExecuteEntityAction
                 return true;
             }
 
+            if (LootChests.IsLootChest(target))
+            {
+                LootChests.Open(connection, target);
+                return true;
+            }
+
             if (connection.PlayerEntity.TryGetComponent<ClientUseEntityComponent>(out var useEntity))
                 useEntity.UsingEntityId = target.Id;
 

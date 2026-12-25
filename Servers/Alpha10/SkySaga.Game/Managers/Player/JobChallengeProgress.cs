@@ -15,8 +15,9 @@ public static class JobChallengeProgress
     public const string Possess = "Possess";
     public const string IslandVisits = "IslandVisits";
     public const string IslandLikes = "GetIslandLike";
+    public const string FindChest = "FindChest";
 
-    public static readonly IReadOnlySet<string> SupportedActions = new HashSet<string>([Kill, Equip, Harvest, Possess, IslandVisits, IslandLikes], StringComparer.OrdinalIgnoreCase);
+    public static readonly IReadOnlySet<string> SupportedActions = new HashSet<string>([Kill, Equip, Harvest, Possess, IslandVisits, IslandLikes, FindChest], StringComparer.OrdinalIgnoreCase);
 
     public static void Killed(PlayerConnection connection, Entity target, uint? weaponCrc, bool inOneHit)
         => Advance(connection, Kill, challenge => KillMatches(challenge.Params, target, weaponCrc, inOneHit), 1);
@@ -154,6 +155,33 @@ public static class JobChallengeProgress
     public static void MysteryBoxOpened(PlayerConnection connection, MysteryBoxRarity rarity)
         => Advance(connection, "OpenMysteryBox", challenge => !Enum.TryParse<MysteryBoxRarity>(Text(challenge.Params, "MinimumRarity"), out var minimum)
             || rarity >= minimum, 1);
+
+    public static void ChestFound(PlayerConnection connection, string chest)
+        => Advance(connection, FindChest, challenge => LootChests.HasTag(chest, Text(Property(challenge.Params, "ChestCheck"), "ChestTag")), 1);
+
+    public static IReadOnlyList<(uint ItemCrc, int Count)> ItemsInChest(PlayerConnection connection, string chest)
+    {
+        if (!connection.PlayerEntity.TryGetComponent<ClientJobRankComponent>(out var jobRank))
+            return [];
+
+        List<(uint, int)> items = [];
+
+        foreach (var active in jobRank.ActiveJobChallengeList)
+        {
+            if (!JobChallengeTable.TryGet(active.Name, out var challenge) || !IsPossess(challenge) || active.Progress >= challenge.Number)
+                continue;
+
+            var drop = Property(challenge.Params, "DropInChests");
+            var filter = Property(challenge.Params, "ItemSpec");
+            var count = (int)Number(drop, "NumberToDrop");
+
+            if (count > 0 && Flag(filter, "SpecificItem") && LootChests.HasTag(chest, Text(Property(drop, "ChestCheck"), "ChestTag"))
+                && Text(Property(Property(filter, "ItemSpec"), "ItemSpec"), "Resource") is { Length: > 0 } resource)
+                items.Add((Util.ComputeCrc32(resource), count));
+        }
+
+        return items;
+    }
 
     public static void RecipeScrollUsed(PlayerConnection connection, string variant, bool alreadyKnown)
         => Advance(connection, "LearnRecipe", challenge => Text(challenge.Params, "LearnMethod") == "Scroll"

@@ -7,7 +7,11 @@ public class ClientInteractionComponent : Component
 
     public bool Enabled { get; set; } = true;
 
-    public bool OwnerOnly { get; set; }
+    public bool OwnerOnly { get; set => SetIfChanged(ref field, value); }
+
+    public bool IsLootChest { get; set => SetIfChanged(ref field, value); }
+
+    public bool HasBeenOpened { get; set => SetIfChanged(ref field, value); }
 
     public bool Sealed { get; set; }
 
@@ -19,6 +23,24 @@ public class ClientInteractionComponent : Component
 
     public override bool TrySync(string parameterName, BitStream bitStream)
     {
+        if (parameterName.Equals(nameof(OwnerOnly), StringComparison.OrdinalIgnoreCase))
+        {
+            bitStream.Write(OwnerOnly);
+            return true;
+        }
+
+        if (parameterName.Equals(nameof(IsLootChest), StringComparison.OrdinalIgnoreCase))
+        {
+            bitStream.Write(IsLootChest);
+            return true;
+        }
+
+        if (parameterName.Equals(nameof(HasBeenOpened), StringComparison.OrdinalIgnoreCase))
+        {
+            bitStream.Write(HasBeenOpened);
+            return true;
+        }
+
         if (parameterName.Equals("keyrequirementcrc", StringComparison.OrdinalIgnoreCase))
         {
             if (KeyRequirementCrc is uint crc)

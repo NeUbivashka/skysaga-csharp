@@ -6,7 +6,7 @@ public static class JobExperience
 
     public static bool Grinder(PlayerConnection connection, string challengeName, uint? targetCrc = null, InventoryItemRef? itemSpec = null)
         => JobChallengeTable.TryGet(challengeName, out var challenge)
-            && Award(connection, GrinderExperience, challenge.Index, targetCrc, itemSpec);
+            && Award(connection, Math.Max(GrinderExperience, (uint)challenge.GrinderXp), challenge.Index, targetCrc, itemSpec);
 
     public static bool Award(PlayerConnection connection, uint amount, int? jobChallengeIndex = null, uint? targetCrc = null, InventoryItemRef? itemSpec = null, string? playerName = null)
     {

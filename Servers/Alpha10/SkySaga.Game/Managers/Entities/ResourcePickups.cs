@@ -11,6 +11,7 @@ public static class ResourcePickups
     private const float PopSpeed = 4f;
     private const float FallSpeed = 3f;
     private const float CreatureDropHeight = 0.75f;
+    private const float ChestDropHeight = 1.25f;
 
     public static void SpawnFromVoxel(PlayerConnection connection, Vector3Int voxel, byte voxelType, bool collect = true)
     {
@@ -185,6 +186,30 @@ public static class ResourcePickups
         foreach (var drop in drops)
             Spawn(connection, drop.ItemCrc, drop.Count, position + new Vector3(0, CreatureDropHeight, 0), voxel, owner: 0,
                 ResolveMaterials(drop, creature.Name), teachItem: drop.TeachItem);
+    }
+
+    public static void SpawnChestLoot(PlayerConnection connection, Entity chest, Vector3 position, string tableName, IReadOnlyList<(uint ItemCrc, int Count)> questItems)
+    {
+        var start = position + new Vector3(0, ChestDropHeight, 0);
+        var voxel = new Vector3Int((int)MathF.Floor(start.X), (int)MathF.Floor(start.Y) + 1, (int)MathF.Floor(start.Z));
+        var stacks = LootTable.Roll(tableName, MapSettings.BiomeOf(connection.WorldManager.Definition.Spec))
+            .Select(drop => (drop.ItemCrc, drop.Count, Materials: ResolveMaterials(drop, ""), drop.TeachItem))
+            .GroupBy(drop => (drop.ItemCrc, drop.TeachItem, Materials: string.Join(',', drop.Materials)))
+            .Select(group => (group.Key.ItemCrc, Count: group.Sum(drop => drop.Count), group.First().Materials, group.Key.TeachItem))
+            .Concat(questItems.Select(item => (item.ItemCrc, item.Count, Materials: Array.Empty<uint?>(), TeachItem: (uint?)null)))
+            .ToList();
+
+        Console.WriteLine($"[Chest] {chest.Name}#{chest.Id} opened by player {connection.PlayerEntity.Id}, {tableName}: "
+            + string.Join(", ", stacks.Select(stack => $"{stack.Count} x {ItemTable.NameOf(ItemTable.IndexOf(stack.ItemCrc))}")));
+
+        foreach (var stack in stacks)
+        {
+            var limit = Math.Max(1, StackLimitTable.Get(stack.ItemCrc));
+
+            for (var left = stack.Count; left > 0; left -= limit)
+                Spawn(connection, stack.ItemCrc, Math.Min(left, limit), start, voxel, connection.PlayerEntity.Id,
+                    stack.Materials.Any(material => material is not null) ? stack.Materials : null, teachItem: stack.TeachItem);
+        }
     }
 
     private static readonly Dictionary<string, string> SpeciesMeats = new(StringComparer.OrdinalIgnoreCase)
