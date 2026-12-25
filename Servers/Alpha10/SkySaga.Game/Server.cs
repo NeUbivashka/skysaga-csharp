@@ -100,8 +100,7 @@ public class Server : IDisposable
             try
             {
                 var players = _connections.Values.Where(c => c.IsPlayerInitialized).ToList();
-                var connection = players.FirstOrDefault(c => string.Equals(c.CharacterName, command.Nickname, StringComparison.OrdinalIgnoreCase))
-                    ?? players.FirstOrDefault();
+                var connection = players.FirstOrDefault(c => string.Equals(c.CharacterName, command.Nickname, StringComparison.OrdinalIgnoreCase));
 
                 command.Reply.SetResult(connection?.World is not { } world ? "No player in the world." : world.Commands.Execute(connection, command.Text));
             }
