@@ -45,6 +45,7 @@ public interface IWorldManager
     bool IsDoorCell(Vector3Int voxel);
     void DeviceInventoryChanged(Entity entity);
     bool IsOreVein(int entityId);
+    bool HasOreVein(Vector3Int block);
     Entity? TakeOreVein(Vector3Int block);
     List<int> RemoveDevice(Entity entity, bool placedOnly, out WorldManager.PlacedDevice? placed);
     List<Entity> PlaceDevice(uint itemCrc, DeviceInfo device, Vector3Int voxel, Vector3 surfaceNormal, Vector3 hitPoint, float lookYawDegrees, Guid? owner, uint?[] materials, Guid? referenceId = null);
@@ -64,6 +65,8 @@ public interface IWorldManager
     bool IsProtectedDevice(Entity entity);
 
     IReadOnlyCollection<int> Projectors { get; }
+
+    HashSet<Vector3Int> DeviceCells();
 
     bool IsAreaEmpty(IEnumerable<Vector3Int> cells);
 

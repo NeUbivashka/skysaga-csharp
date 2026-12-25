@@ -50,6 +50,16 @@ public class UpdateVoxelDamage : ISerializablePacket
         return true;
     }
 
+    public static bool TryUnpackVoxelId(MapDefinition map, uint id, out Vector3Int voxel)
+    {
+        var sizeX = map.MapSizeChunks.X * 32;
+        var sizeZ = map.MapSizeChunks.Z * 32;
+        var index = (int)(id & ((1u << VoxelIndexBits) - 1));
+
+        voxel = new Vector3Int(index % sizeX, index / sizeX / sizeZ, index / sizeX % sizeZ);
+        return voxel.Y < map.MapSizeChunks.Y * 32 && TryPackVoxelId(map, voxel, out var packed) && packed == id;
+    }
+
     public static void SendAll(PlayerConnection connection)
     {
         foreach (var (voxel, damage) in connection.WorldManager.VoxelDamage)

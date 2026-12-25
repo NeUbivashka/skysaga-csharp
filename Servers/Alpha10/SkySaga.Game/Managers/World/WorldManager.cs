@@ -448,7 +448,7 @@ public sealed class WorldManager : IWorldManager, IDisposable
         return true;
     }
 
-    private HashSet<Vector3Int> DeviceCells()
+    public HashSet<Vector3Int> DeviceCells()
     {
         var cells = new HashSet<Vector3Int>();
 
@@ -1032,6 +1032,8 @@ public sealed class WorldManager : IWorldManager, IDisposable
 
     public bool IsOreVein(int entityId) => _oreVeins.ContainsValue(entityId);
 
+    public bool HasOreVein(Vector3Int block) => _oreVeins.ContainsKey(block);
+
     public Entity? TakeOreVein(Vector3Int block)
     {
         if (!_oreVeins.Remove(block, out var entityId))
@@ -1521,6 +1523,8 @@ public sealed class WorldManager : IWorldManager, IDisposable
         }
 
         playerInitializer.InitializePlayer(player, characterId, connection.CharacterName ?? connection.AccountName ?? "");
+        connection.LeftHandBlockId = playerInitializer.BlockInHand(player, ClientEquippedItemComponent.Slot.LeftHand);
+        connection.RightHandBlockId = playerInitializer.BlockInHand(player, ClientEquippedItemComponent.Slot.RightHand);
 
         if (player.TryGetComponent<SmoothedTransformComponent>(out var transform))
             connection.LookYaw = transform.YawDegrees;

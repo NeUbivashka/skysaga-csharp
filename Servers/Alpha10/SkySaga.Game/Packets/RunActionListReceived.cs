@@ -162,6 +162,9 @@ public static class RunActionListReceived
             return true;
         }
 
+        if (!ActionListVoxelActionTable.Has(actionListId, "DigAction"))
+            return true;
+
         var (digLevel, powerTier) = usedItemCrc is uint toolCrc && ToolStatTable.TryGet(toolCrc, out var tool)
             ? (tool.DigLevel, tool.MiningPowerTier)
             : (HandDigLevel, HandMiningPowerTier);
@@ -210,7 +213,7 @@ public static class RunActionListReceived
         var hitDamage = DigDamage(strength - voxelStats.Resistance);
 
         if (digger is not null)
-            ItemWear.ToolHit(digger, hitDamage);
+            ItemWear.ToolHit(digger, 1);
 
         if (DamageVoxel(connection.WorldManager, connection.PlayerConnectionManager, connection.PlayerEntity.Id, voxel, voxelType, voxelStats.Durability, hitDamage))
             ResourcePickups.SpawnFromVoxel(connection, voxel, voxelType, collect);
@@ -255,7 +258,7 @@ public static class RunActionListReceived
         return true;
     }
 
-    private static float DigDamage(float input)
+    internal static float DigDamage(float input)
     {
         if (input <= DigDamageLut[0].Input)
             return DigDamageLut[0].Output;

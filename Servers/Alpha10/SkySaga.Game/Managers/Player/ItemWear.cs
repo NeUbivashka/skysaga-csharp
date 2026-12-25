@@ -20,6 +20,9 @@ public static class ItemWear
     public static uint? DurabilityOf(Entity item)
         => item.TryGetComponent<ClientDurabilityComponent>(out var durability) && durability.Durability < durability.DurabilityMax ? durability.Durability : null;
 
+    public static bool CanTake(Entity item, int amount)
+        => !item.TryGetComponent<ClientDurabilityComponent>(out var durability) || durability.Indestructible || durability.Durability >= amount;
+
     public static void WeaponHit(Entity weapon, int damage)
         => Wear(weapon, Math.Min(damage, MaxWeaponDurabilityDamage));
 

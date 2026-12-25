@@ -112,6 +112,8 @@ public class PlayerSaveData
         public uint CameraState { get; set; }
         public bool ControlFlag { get; set; }
         public uint LastActivatedSlot { get; set; }
+        public Guid? HeldLeft { get; set; }
+        public Guid? HeldRight { get; set; }
         public MiniMapSettings? MiniMap { get; set; }
 
         public List<HotbarEntry>? Hotbar { get; set; }

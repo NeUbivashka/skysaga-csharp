@@ -41,6 +41,24 @@ public static class ResourcePickups
             BlockCrcMapping.GetMaterial(voxelType) is { } colour ? [colour] : null);
     }
 
+    public static void SpawnFromVolume(PlayerConnection connection, IReadOnlyCollection<(Vector3Int Cell, byte Type)> blocks)
+    {
+        List<(Vector3Int Cell, uint Item, uint? Material)> plain = [];
+
+        foreach (var (cell, type) in blocks)
+        {
+            if (type == TreeGrowth.TreeVoxel || connection.WorldManager.HasOreVein(cell))
+                SpawnFromVoxel(connection, cell, type);
+            else if (BlockCrcMapping.GetItemCrc(type) is uint item)
+                plain.Add((cell, item, BlockCrcMapping.GetMaterial(type)));
+        }
+
+        foreach (var stack in plain.GroupBy(block => (block.Item, block.Material)))
+            foreach (var part in stack.Chunk(Math.Max(1, StackLimitTable.Get(stack.Key.Item))))
+                Spawn(connection, stack.Key.Item, part.Length, new Vector3(part[0].Cell.X + 0.5f, part[0].Cell.Y + 0.5f, part[0].Cell.Z + 0.5f), part[0].Cell,
+                    connection.PlayerEntity.Id, stack.Key.Material is { } colour ? [colour] : null);
+    }
+
     public static void ClearVoxel(IWorldManager world, PlayerConnectionManager connections, Vector3Int voxel, byte voxelType)
     {
         if (world.TakeOreVein(voxel) is { } vein)

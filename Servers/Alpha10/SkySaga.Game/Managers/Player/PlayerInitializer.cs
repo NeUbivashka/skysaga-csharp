@@ -312,7 +312,11 @@ public class PlayerInitializer(IWorldManager worldManager)
             }
 
             if (player.TryGetComponent<ClientEquippedItemComponent>(out var equipped))
+            {
                 EquipArmourFromInventory(clientInventoryComponent, equipped);
+                HoldItem(clientInventoryComponent, equipped, ClientEquippedItemComponent.Slot.LeftHand, save?.Settings?.HeldLeft);
+                HoldItem(clientInventoryComponent, equipped, ClientEquippedItemComponent.Slot.RightHand, save?.Settings?.HeldRight);
+            }
 
             if (player.TryGetComponent<ClientSettingsComponent>(out var hotbarSettings))
             {
@@ -391,6 +395,12 @@ public class PlayerInitializer(IWorldManager worldManager)
                         TeachItem = x.item.TeachItemCrc,
                     })],
             };
+
+            if (player.TryGetComponent<ClientEquippedItemComponent>(out var equipped))
+            {
+                data.Settings.HeldLeft = equipped.EquippedItemUuids[(int)ClientEquippedItemComponent.Slot.LeftHand];
+                data.Settings.HeldRight = equipped.EquippedItemUuids[(int)ClientEquippedItemComponent.Slot.RightHand];
+            }
         }
 
         if (player.TryGetComponent<SmoothedTransformComponent>(out var smoothedTransformComponent))
@@ -487,7 +497,11 @@ public class PlayerInitializer(IWorldManager worldManager)
             data.KnownResources = outside.KnownResources;
 
             if (data.Settings is not null)
+            {
                 data.Settings.Hotbar = outside.Settings?.Hotbar;
+                data.Settings.HeldLeft = outside.Settings?.HeldLeft;
+                data.Settings.HeldRight = outside.Settings?.HeldRight;
+            }
         }
 
         return data;
@@ -625,6 +639,30 @@ public class PlayerInitializer(IWorldManager worldManager)
         equipped.EquippedItems = items;
         equipped.EquippedItemUuids = uuids;
     }
+
+    private void HoldItem(ClientInventoryComponent inventory, ClientEquippedItemComponent equipped, ClientEquippedItemComponent.Slot hand, Guid? held)
+    {
+        if (held is null)
+            return;
+
+        foreach (var entityId in inventory.InventoryEntityList)
+        {
+            if (entityId == 0
+                || !_entityManager.TryGetEntity(entityId, out var itemEntity)
+                || !itemEntity.TryGetComponent<InventoryItemComponent>(out var item)
+                || item.InventorySlotData.Name is not { } crc
+                || !Guid.TryParse(item.InventorySlotData.ItemUUID, out var uuid) || uuid != held)
+                continue;
+
+            equipped.SetSlot((uint)hand, ItemTable.IndexOf(crc), uuid, ResourcePickups.MaterialsOf(itemEntity), item.TeachItemCrc, InventoryItemRef.DetailOf(itemEntity));
+            return;
+        }
+    }
+
+    public int? BlockInHand(Entity player, ClientEquippedItemComponent.Slot hand)
+        => player.TryGetComponent<ClientEquippedItemComponent>(out var equipped) && equipped.EquippedItems[(int)hand] is not 0 and var item
+            ? BlockCrcMapping.GetBlockId(Util.ComputeCrc32(ItemTable.NameOf(item)), equipped.EquippedItemMaterials[(int)hand] ?? [])
+            : null;
 
     private void PutArmourInItsSlots(ClientInventoryComponent inventory)
     {

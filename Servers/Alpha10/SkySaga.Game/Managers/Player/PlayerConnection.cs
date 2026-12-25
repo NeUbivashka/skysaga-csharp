@@ -281,6 +281,7 @@ public class PlayerConnection
             PacketId.RequestEquipInventoryItem => RequestEquipInventoryItem.Handle(this, bitStream),
             PacketId.RequestUnEquipInventoryItem => RequestUnEquipInventoryItem.Handle(this, bitStream),
             PacketId.EnteredGameplay => EnteredGameplay.Handle(this, bitStream),
+            PacketId.UnlockPosition or PacketId.QuestContinueChoice => true,
             PacketId.FullScreenVideoCompleted => FullScreenVideoCompleted.Handle(this, bitStream),
             PacketId.RequestStartAnimationSequence => RequestStartAnimationSequenceReceived.Handle(this, bitStream),
             PacketId.AnimationSequenceFadeComplete => RequestStartAnimationSequenceReceived.FadeComplete(this, bitStream),
@@ -290,6 +291,8 @@ public class PlayerConnection
             PacketId.MenuOpened => MenuChanged.Opened(this, bitStream),
             PacketId.MenuClosed => MenuChanged.Closed(this, bitStream),
             PacketId.InputStateChanged => MenuChanged.InputState(this, bitStream),
+
+            PacketId.RequestBuildVolume => RequestBuildVolume.Handle(this, bitStream),
 
             (PacketId)241 => PerformVoxelActions.Handle(this, bitStream),
             (PacketId)242 => RequestChatChannelData.Handle(this, bitStream),

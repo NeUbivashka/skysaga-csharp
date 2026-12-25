@@ -57,6 +57,8 @@ public class CharacterSettings
     public long CameraState { get; set; }
     public bool ControlFlag { get; set; }
     public long LastActivatedSlot { get; set; }
+    public Guid? HeldLeft { get; set; }
+    public Guid? HeldRight { get; set; }
     public string? MiniMap { get; set; }
     public List<HotbarSlot>? Hotbar { get; set; }
 }

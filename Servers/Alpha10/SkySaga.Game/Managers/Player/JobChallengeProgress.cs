@@ -33,6 +33,9 @@ public static class JobChallengeProgress
     public static void Placed(PlayerConnection connection, string entity)
         => Advance(connection, "Place", challenge => Text(challenge.Params, "PlaceInEntity") == entity, 1);
 
+    public static void UsedGauntlet(PlayerConnection connection, string mode, int size)
+        => Advance(connection, "UseVoxelCreationTool", challenge => Text(challenge.Params, "Mode") == mode && size >= Number(challenge.Params, "Size"), 1);
+
     public static void PlacedItem(PlayerConnection connection, uint itemCrc)
     {
         if (connection.WorldManager.Match is SkySaga.Game.Managers.World.BuildOffMatch)

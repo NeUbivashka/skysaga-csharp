@@ -1939,6 +1939,10 @@ namespace SkySaga.Data.Migrations
 
                             b1.Property<long>("DisplayTimeMode");
 
+                            b1.Property<Guid?>("HeldLeft");
+
+                            b1.Property<Guid?>("HeldRight");
+
                             b1.Property<long>("LastActivatedSlot");
 
                             b1.Property<string>("MiniMap");

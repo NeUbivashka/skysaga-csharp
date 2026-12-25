@@ -277,6 +277,8 @@ public static class PlayerSaveStore
         CameraState = settings.CameraState,
         ControlFlag = settings.ControlFlag,
         LastActivatedSlot = settings.LastActivatedSlot,
+        HeldLeft = settings.HeldLeft,
+        HeldRight = settings.HeldRight,
         MiniMap = settings.MiniMap is null ? null : JsonSerializer.Serialize(settings.MiniMap),
         Hotbar = settings.Hotbar?.Select(h => new HotbarSlot { Slot = h.Slot, Hand = h.Hand, Item = h.Item, ItemUuid = h.ItemUuid, TeachItem = h.TeachItem }).ToList()
     };
@@ -292,6 +294,8 @@ public static class PlayerSaveStore
         CameraState = (uint)settings.CameraState,
         ControlFlag = settings.ControlFlag,
         LastActivatedSlot = (uint)settings.LastActivatedSlot,
+        HeldLeft = settings.HeldLeft,
+        HeldRight = settings.HeldRight,
         MiniMap = settings.MiniMap is null ? null : JsonSerializer.Deserialize<MiniMapSettings>(settings.MiniMap),
         Hotbar = settings.Hotbar?.Select(h => new PlayerSaveData.HotbarEntry { Slot = (uint)h.Slot, Hand = (uint)h.Hand, Item = h.Item, ItemUuid = h.ItemUuid, TeachItem = (uint?)h.TeachItem }).ToList()
     };
