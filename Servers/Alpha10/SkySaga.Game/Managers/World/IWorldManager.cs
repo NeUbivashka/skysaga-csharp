@@ -37,7 +37,7 @@ public interface IWorldManager
     bool InArea(string name, Vector3Int voxel);
     bool FirstAreaEntry(string name);
     void OpenPressurePadDoors(PlayerConnection connection);
-    string? CutTreeBlock(Vector3Int block);
+    IReadOnlyList<TreeDrop> CutTreeBlock(Vector3Int block);
     bool CanUseDoor(Entity door, Guid? character);
     bool CanInteract(Entity entity, Guid? character);
     bool SetDoorOpen(Entity door, bool open, bool save = true);

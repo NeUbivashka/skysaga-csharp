@@ -32,7 +32,8 @@ public static class TreeGrowth
         "BambooTree" => GrowBamboo(type, random),
         "DesertCactus" => GrowCactus(type, random),
         "Vine" => GrowVine(type, random),
-        _ => GrowForest(type, random)
+        "ForestTree" or "MountainTree" => GrowForest(type, random),
+        _ => []
     };
 
     private static List<Placed> GrowVine(TreeTypeInfo type, Random random)
@@ -68,20 +69,10 @@ public static class TreeGrowth
 
         public TreePartInfo? Pick(List<TreePartInfo> options) => options.Count == 0 ? null : options[random.Next(options.Count)];
 
-        public void Crown(int top, List<TreePartInfo> leaves)
+        public void Frond(int top, string mesh, float yaw)
         {
-            foreach (var yaw in new[] { 0f, 90f, 180f, -90f })
-            {
-                var meshes = leaves.Select(part => part.MeshName).Distinct().ToList();
-
-                if (meshes.Count == 0)
-                    return;
-
-                var mesh = meshes[random.Next(meshes.Count)];
-
-                if (leaves.FirstOrDefault(part => part.MeshName == mesh && part.Rotation.Y == yaw) is { } frond)
-                    Add(frond, top, Same, true);
-            }
+            if (Named(mesh).FirstOrDefault(part => part.Rotation.Y == yaw) is { } frond)
+                Add(frond, top, Same, true);
         }
     }
 
@@ -100,7 +91,13 @@ public static class TreeGrowth
         if (tree.Pick(tree.Prefixed("ScatterPalmTreeTop")) is { } top)
             current = tree.Add(top, current, Up);
 
-        tree.Crown(current, tree.Prefixed("ScatterPalmTreeLeaf"));
+        var (corner, straight) = random.Next(2) == 0 ? ('A', 'B') : ('C', 'D');
+
+        foreach (var yaw in new[] { 0f, 90f, 180f, -90f })
+        {
+            tree.Frond(current, $"ScatterPalmTreeLeaf{corner}{"AB"[random.Next(2)]}", yaw);
+            tree.Frond(current, $"ScatterPalmTreeLeaf{straight}{"AB"[random.Next(2)]}", yaw);
+        }
 
         return tree.Parts;
     }
@@ -129,7 +126,10 @@ public static class TreeGrowth
         if (Facing("ScatterBambooTreeTop") is { } top)
             current = tree.Add(top, current, Up);
 
-        tree.Crown(current, [.. tree.Prefixed("ScatterBambooTreeLeaf").Where(part => !part.MeshName.Contains("Mid", StringComparison.OrdinalIgnoreCase))]);
+        var crown = "AB"[random.Next(2)];
+
+        foreach (var segment in "ABC")
+            tree.Frond(current, $"ScatterBambooTreeLeaf{crown}{segment}", yaw);
 
         return tree.Parts;
     }

@@ -25,11 +25,12 @@ public static class ResourcePickups
             return;
         }
 
-        if (voxelType == TreeGrowth.TreeVoxel && connection.WorldManager.CutTreeBlock(voxel) is { } treeTable)
+        if (voxelType == TreeGrowth.TreeVoxel)
         {
-            foreach (var drop in collect ? LootTable.Roll(treeTable, "") : [])
-                Spawn(connection, drop.ItemCrc, drop.Count, new Vector3(voxel.X + 0.5f, voxel.Y + 0.5f, voxel.Z + 0.5f), voxel,
-                    connection.PlayerEntity.Id);
+            var cut = connection.WorldManager.CutTreeBlock(voxel);
+
+            if (collect)
+                SpawnTreeLoot(connection, cut, voxel);
 
             return;
         }
@@ -123,6 +124,31 @@ public static class ResourcePickups
         var voxel = new Vector3Int((int)MathF.Floor(position.X), (int)MathF.Floor(position.Y) + 1, (int)MathF.Floor(position.Z));
 
         Spawn(connection, itemCrc, count, position + new Vector3(0, CreatureDropHeight, 0), voxel, owner: 0, materials, durability, teachItem, islandId);
+    }
+
+    private static void SpawnTreeLoot(PlayerConnection connection, IReadOnlyList<TreeDrop> cut, Vector3Int voxel)
+    {
+        var biome = MapSettings.BiomeOf(connection.WorldManager.Definition.Spec);
+        var position = new Vector3(voxel.X + 0.5f, voxel.Y + 0.5f, voxel.Z + 0.5f);
+
+        var stacks = cut
+            .SelectMany(part => LootTable.Roll(part.LootTable, biome).Select(drop => (drop.ItemCrc, drop.Count,
+                Material: drop.Materials.FirstOrDefault() switch
+                {
+                    LootTable.EntityMaterial => part.Material,
+                    null => null,
+                    var name => Util.ComputeCrc32(name)
+                })))
+            .GroupBy(drop => (drop.ItemCrc, drop.Material));
+
+        foreach (var stack in stacks)
+        {
+            var limit = Math.Max(1, StackLimitTable.Get(stack.Key.ItemCrc));
+
+            for (var left = stack.Sum(drop => drop.Count); left > 0; left -= limit)
+                Spawn(connection, stack.Key.ItemCrc, Math.Min(left, limit), position, voxel, connection.PlayerEntity.Id,
+                    stack.Key.Material is { } material ? [material] : null);
+        }
     }
 
     private static void SpawnOreVeinLoot(PlayerConnection connection, Entity vein, Vector3Int voxel)

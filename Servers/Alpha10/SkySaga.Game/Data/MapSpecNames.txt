@@ -369,6 +369,7 @@ Palette1 Stone_3 9
 Palette1 Wood_1 5
 Palette1 Wood_2 15
 Palette1 Wood_3 15
+Palette1 Plant_1 2198150115
 Palette2 Bedrock 37
 Palette2 Biome_1 102
 Palette2 Biome_2 121
@@ -396,6 +397,7 @@ Palette2 Water 50
 Palette2 Wood_1 57
 Palette2 Wood_2 15
 Palette2 Wood_3 15
+Palette2 Plant_1 3756217312
 Palette3 Bedrock 37
 Palette3 Biome_1 101
 Palette3 Biome_2 113
@@ -423,6 +425,7 @@ Palette3 Water 50
 Palette3 Wood_1 32
 Palette3 Wood_2 60
 Palette3 Wood_3 60
+Palette3 Plant_1 3756217312
 Palette4 Bedrock 37
 Palette4 Biome_1 104
 Palette4 Biome_2 116
@@ -450,6 +453,7 @@ Palette4 Water 50
 Palette4 Wood_1 59
 Palette4 Wood_2 59
 Palette4 Wood_3 59
+Palette4 Plant_1 3756217312
 Palette5 Bedrock 37
 Palette5 Biome_1 102
 Palette5 Biome_2 120
@@ -477,6 +481,7 @@ Palette5 Water 50
 Palette5 Wood_1 57
 Palette5 Wood_2 15
 Palette5 Wood_3 15
+Palette5 Plant_1 3756217312
 Palette6 Bedrock 37
 Palette6 Biome_1 109
 Palette6 Biome_2 121
@@ -504,6 +509,7 @@ Palette6 Water 50
 Palette6 Wood_1 64
 Palette6 Wood_2 15
 Palette6 Wood_3 15
+Palette6 Plant_1 3756217312
 Palette7 Bedrock 37
 Palette7 Biome_1 13
 Palette7 Biome_2 14
@@ -531,6 +537,7 @@ Palette7 Water 50
 Palette7 Wood_1 5
 Palette7 Wood_2 15
 Palette7 Wood_3 15
+Palette7 Plant_1 3756217312
 Palette8 Bedrock 37
 Palette8 Biome_1 13
 Palette8 Biome_2 14
@@ -558,6 +565,7 @@ Palette8 Water 50
 Palette8 Wood_1 5
 Palette8 Wood_2 15
 Palette8 Wood_3 15
+Palette8 Plant_1 3663682354
 Palette10 Bedrock 37
 Palette10 Biome_1 102
 Palette10 Biome_2 114
@@ -582,6 +590,7 @@ Palette10 Water 50
 Palette10 Wood_1 57
 Palette10 Wood_2 57
 Palette10 Wood_3 57
+Palette10 Plant_1 648225263
 Palette12 Bedrock 37
 Palette12 Biome_1 13
 Palette12 Biome_2 122
@@ -609,6 +618,7 @@ Palette12 Water 50
 Palette12 Wood_1 5
 Palette12 Wood_2 15
 Palette12 Wood_3 15
+Palette12 Plant_1 2680167528
 Palette13 Bedrock 37
 Palette13 Biome_1 109
 Palette13 Biome_2 122
@@ -636,6 +646,7 @@ Palette13 Water 50
 Palette13 Wood_1 64
 Palette13 Wood_2 15
 Palette13 Wood_3 15
+Palette13 Plant_1 2901186151
 Palette14 Bedrock 37
 Palette14 Biome_1 103
 Palette14 Biome_2 124
@@ -663,6 +674,7 @@ Palette14 Water 50
 Palette14 Wood_1 5
 Palette14 Wood_2 15
 Palette14 Wood_3 15
+Palette14 Plant_1 2910118562
 Palette15 Bedrock 37
 Palette15 Biome_1 13
 Palette15 Biome_2 123
@@ -690,6 +702,7 @@ Palette15 Water 50
 Palette15 Wood_1 5
 Palette15 Wood_2 5
 Palette15 Wood_3 15
+Palette15 Plant_1 3211468182
 Palette16 Bedrock 37
 Palette16 Biome_1 103
 Palette16 Biome_2 14
@@ -717,6 +730,7 @@ Palette16 Water 50
 Palette16 Wood_1 5
 Palette16 Wood_2 5
 Palette16 Wood_3 5
+Palette16 Plant_1 2910118562
 Palette17 Bedrock 37
 Palette17 Biome_1 103
 Palette17 Biome_2 14
@@ -744,6 +758,7 @@ Palette17 Water 50
 Palette17 Wood_1 5
 Palette17 Wood_2 5
 Palette17 Wood_3 15
+Palette17 Plant_1 2910118562
 Palette18 Bedrock 37
 Palette18 Biome_1 103
 Palette18 Biome_2 117
@@ -771,6 +786,7 @@ Palette18 Water 50
 Palette18 Wood_1 60
 Palette18 Wood_2 15
 Palette18 Wood_3 15
+Palette18 Plant_1 1498733678
 Palette19 Bedrock 37
 Palette19 Biome_1 13
 Palette19 Biome_2 122
@@ -798,6 +814,7 @@ Palette19 Water 50
 Palette19 Wood_1 5
 Palette19 Wood_2 15
 Palette19 Wood_3 15
+Palette19 Plant_1 2901186151
 Palette20 Bedrock 37
 Palette20 Biome_1 13
 Palette20 Biome_2 122
@@ -825,6 +842,7 @@ Palette20 Water 50
 Palette20 Wood_1 5
 Palette20 Wood_2 15
 Palette20 Wood_3 15
+Palette20 Plant_1 2198150115
 Palette21 Bedrock 37
 Palette21 Biome_1 109
 Palette21 Biome_2 113
@@ -851,6 +869,7 @@ Palette21 Water 50
 Palette21 Wood_1 64
 Palette21 Wood_2 64
 Palette21 Wood_3 64
+Palette21 Plant_1 1100465502
 Palette22 Bedrock 37
 Palette22 Biome_1 13
 Palette22 Biome_2 119
@@ -878,6 +897,7 @@ Palette22 Water 50
 Palette22 Wood_1 5
 Palette22 Wood_2 15
 Palette22 Wood_3 15
+Palette22 Plant_1 2910118562
 Palette23 Bedrock 37
 Palette23 Biome_1 13
 Palette23 Biome_2 118
@@ -905,6 +925,7 @@ Palette23 Water 50
 Palette23 Wood_1 5
 Palette23 Wood_2 15
 Palette23 Wood_3 15
+Palette23 Plant_1 2198150115
 Palette24 Bedrock 37
 Palette24 Biome_1 109
 Palette24 Biome_2 122
@@ -932,6 +953,7 @@ Palette24 Water 50
 Palette24 Wood_1 64
 Palette24 Wood_2 5
 Palette24 Wood_3 5
+Palette24 Plant_1 2680167528
 Palette25 Bedrock 37
 Palette25 Biome_1 103
 Palette25 Biome_2 119
@@ -959,6 +981,7 @@ Palette25 Water 50
 Palette25 Wood_1 15
 Palette25 Wood_2 5
 Palette25 Wood_3 5
+Palette25 Plant_1 1100465502
 Palette26 Bedrock 37
 Palette26 Biome_1 13
 Palette26 Biome_2 118
@@ -986,6 +1009,7 @@ Palette26 Water 50
 Palette26 Wood_1 5
 Palette26 Wood_2 15
 Palette26 Wood_3 15
+Palette26 Plant_1 2198150115
 Palette27 Bedrock 37
 Palette27 Biome_1 13
 Palette27 Biome_2 118
@@ -1013,6 +1037,7 @@ Palette27 Water 50
 Palette27 Wood_1 5
 Palette27 Wood_2 15
 Palette27 Wood_3 15
+Palette27 Plant_1 2198150115
 Palette28 Bedrock 37
 Palette28 Biome_1 13
 Palette28 Biome_2 118
@@ -1039,6 +1064,7 @@ Palette28 Water 50
 Palette28 Wood_1 5
 Palette28 Wood_2 15
 Palette28 Wood_3 15
+Palette28 Plant_1 2198150115
 Palette29 Bedrock 37
 Palette29 Biome_1 13
 Palette29 Biome_2 118
@@ -1063,6 +1089,7 @@ Palette29 Water 50
 Palette29 Wood_1 5
 Palette29 Wood_2 15
 Palette29 Wood_3 15
+Palette29 Plant_1 2198150115
 Palette30 Stone_1 8
 Palette30 Stone_2 8
 Palette30 Stone_3 8
@@ -1098,6 +1125,7 @@ Palette32 Water 50
 Palette32 Wood_1 62
 Palette32 Wood_2 15
 Palette32 Wood_3 15
+Palette32 Plant_1 198021060
 Palette33 Bedrock 37
 Palette33 Biome_1 109
 Palette33 Biome_2 118
@@ -1125,6 +1153,7 @@ Palette33 Water 50
 Palette33 Wood_1 64
 Palette33 Wood_2 15
 Palette33 Wood_3 15
+Palette33 Plant_1 2680167528
 Palette34 Bedrock 37
 Palette34 Biome_1 109
 Palette34 Biome_2 120
@@ -1152,6 +1181,7 @@ Palette34 Water 50
 Palette34 Wood_1 64
 Palette34 Wood_2 15
 Palette34 Wood_3 15
+Palette34 Plant_1 2680167528
 Palette35 Bedrock 37
 Palette35 Biome_1 112
 Palette35 Biome_2 115
@@ -1179,6 +1209,7 @@ Palette35 Water 50
 Palette35 Wood_1 66
 Palette35 Wood_2 15
 Palette35 Wood_3 15
+Palette35 Plant_1 2901186151
 Palette36 Bedrock 37
 Palette36 Biome_1 102
 Palette36 Biome_2 122
@@ -1206,6 +1237,7 @@ Palette36 Water 50
 Palette36 Wood_1 57
 Palette36 Wood_2 15
 Palette36 Wood_3 15
+Palette36 Plant_1 2198150115
 Palette37 Bedrock 37
 Palette37 Biome_1 13
 Palette37 Biome_2 14
@@ -1233,6 +1265,7 @@ Palette37 Water 50
 Palette37 Wood_1 5
 Palette37 Wood_2 15
 Palette37 Wood_3 15
+Palette37 Plant_1 198021060
 Palette38 Bedrock 37
 Palette38 Biome_1 13
 Palette38 Biome_2 14
@@ -1260,6 +1293,7 @@ Palette38 Water 50
 Palette38 Wood_1 5
 Palette38 Wood_2 15
 Palette38 Wood_3 15
+Palette38 Plant_1 198021060
 Palette39 Bedrock 37
 Palette39 Biome_1 13
 Palette39 Biome_2 14
@@ -1284,6 +1318,7 @@ Palette39 Water 50
 Palette39 Wood_1 5
 Palette39 Wood_2 15
 Palette39 Wood_3 15
+Palette39 Plant_1 3756217312
 Palette40 Stone_1 2
 Palette41 Stone_1 23
 Palette42 RiverBank 12
@@ -1312,6 +1347,7 @@ Palette43 Water 50
 Palette43 Wood_1 5
 Palette43 Wood_2 15
 Palette43 Wood_3 15
+Palette43 Plant_1 198021060
 Palette44 Bedrock 37
 Palette44 Biome_1 13
 Palette44 Biome_2 118
@@ -1339,6 +1375,7 @@ Palette44 Water 50
 Palette44 Wood_1 5
 Palette44 Wood_2 15
 Palette44 Wood_3 15
+Palette44 Plant_1 2198150115
 Palette45 Stone_1 45
 Palette45 Stone_2 37
 Palette45 Stone_3 37

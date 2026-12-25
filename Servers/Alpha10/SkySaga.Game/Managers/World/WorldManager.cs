@@ -61,10 +61,6 @@ public sealed class WorldManager : IWorldManager, IDisposable
     private const string TriggerPrefix = "OldCity_Trigger_";
     private static readonly string[] AreaEntities = [PressurePad, "PickupEntitySpawner", "OldCity_PuzzleBridge", "OldCity_PuzzleStonePile"];
 
-    private static readonly uint?[] TreeMaterials = [Util.ComputeCrc32("Wood_Brown"), Util.ComputeCrc32("Plant_Green")];
-
-    private static readonly uint?[] CactusMaterials = [Util.ComputeCrc32("Plant_Green"), Util.ComputeCrc32("Plant_Pink")];
-
     private readonly List<PlacedDevice> _devices = [];
     private readonly HashSet<int> _stock = [];
     private int _devicesRevision;
@@ -1397,12 +1393,16 @@ public sealed class WorldManager : IWorldManager, IDisposable
             transform.Position = new Vector3(root.X, root.Y, root.Z);
 
         if (entity.TryGetComponent<MaterialCompositionComponent>(out var composition))
+        {
+            var (wood, leaves, flower) = MapSettings.TreeMaterials(Definition.Spec);
+
             composition.MaterialList = type.Name switch
             {
-                "DesertCactus" => CactusMaterials,
-                "Vine" => [Util.ComputeCrc32("Plant_Green")],
-                _ => TreeMaterials
+                "DesertCactus" => [leaves, flower],
+                "Vine" => [leaves],
+                _ => [wood, leaves]
             };
+        }
 
         tree.TreeType = type.Crc;
         tree.Description = [.. parts.Select(part => part.Part)];
@@ -1423,6 +1423,13 @@ public sealed class WorldManager : IWorldManager, IDisposable
         "BambooTree" => "Bamboo_LootTable",
         "Vine" => "Vine_LootTable",
         _ => "Tree_Trunk_LootTable"
+    };
+
+    private static string? LeavesLootTable(uint treeType) => TreeTable.NameOf(treeType) switch
+    {
+        "ForestTree" or "PalmTree" or "BambooTree" => "Tree_Leaves_LootTable",
+        "MountainTree" => "Tree_Pine_Leaves_LootTable",
+        _ => null
     };
 
     public bool IsDugEntity(int entityId) => _treeBlocks.ContainsKey(entityId) || IsOreVein(entityId);
@@ -1455,23 +1462,78 @@ public sealed class WorldManager : IWorldManager, IDisposable
         RefreshDoorCells();
     }
 
-    public string? CutTreeBlock(Vector3Int block)
+    public IReadOnlyList<TreeDrop> CutTreeBlock(Vector3Int block)
     {
         if (!_treeLoot.Remove(block, out var table))
-            return null;
+            return [];
 
         foreach (var (id, blocks) in _treeBlocks)
         {
             if (!blocks.Contains(block) || !EntityManager.TryGetEntity(id, out var entity))
                 continue;
 
-            if (entity.TryGetComponent<ClientTreeComponent>(out var tree))
-                tree.PartsDestroyed = [.. tree.PartsDestroyed.Select((gone, index) => gone || blocks[index] == block)];
-            else if (entity.TryGetComponent<ClientSparseTreeComponent>(out var sparseTree))
+            var materials = entity.TryGetComponent<MaterialCompositionComponent>(out var composition) ? composition.MaterialList : [];
+            var trunk = materials.Length > 0 ? materials[0] : null;
+
+            if (entity.TryGetComponent<ClientSparseTreeComponent>(out var sparseTree))
+            {
                 sparseTree.PartsDestroyed = [.. sparseTree.PartsDestroyed.Select((gone, index) => gone || blocks[index] == block)];
+                return [new TreeDrop(table, trunk)];
+            }
+
+            if (entity.TryGetComponent<ClientTreeComponent>(out var tree))
+                return FellTree(tree, blocks, block, table, trunk, materials.Length > 1 ? materials[1] : trunk);
         }
 
-        return table;
+        return [new TreeDrop(table, null)];
+    }
+
+    private List<TreeDrop> FellTree(ClientTreeComponent tree, List<Vector3Int> blocks, Vector3Int cut, string table, uint? trunk, uint? leaves)
+    {
+        var destroyed = tree.PartsDestroyed.ToArray();
+        var falls = new bool[destroyed.Length];
+        var fallen = new HashSet<Vector3Int>();
+        var drops = new List<TreeDrop>();
+
+        for (var index = 0; index < destroyed.Length; index++)
+        {
+            var part = tree.Description[index];
+            falls[index] = blocks[index] == cut || part.ParentIndex >= 0 && falls[part.ParentIndex];
+
+            if (!falls[index] || destroyed[index])
+                continue;
+
+            destroyed[index] = true;
+
+            if (part.IsDecoration)
+            {
+                if (tree.TreeType is { } type && LeavesLootTable(type) is { } leavesTable)
+                    drops.Add(new TreeDrop(leavesTable, leaves));
+            }
+            else
+                drops.Add(new TreeDrop(table, trunk));
+
+            if (blocks[index] != cut)
+                fallen.Add(blocks[index]);
+        }
+
+        tree.PartsDestroyed = destroyed;
+
+        var cleared = fallen.Where(block => _treeLoot.Remove(block) && ChunkManager.GetVoxel(block) == TreeGrowth.TreeVoxel).ToList();
+
+        if (cleared.Count > 0)
+            ChunkManager.SetVoxels([.. cleared.Select(block => (block, WorldChunk.Air))]);
+
+        foreach (var block in cleared)
+        {
+            VoxelRegeneration.TryRemove(block, out _);
+
+            if (VoxelDamage.TryRemove(block, out _) && UpdateVoxelDamage.TryPackVoxelId(Definition, block, out var voxelId))
+                _playerConnectionManager.BroadcastToAll(new RemoveVoxelDamage { VoxelId = voxelId });
+        }
+
+        Console.WriteLine($"[Trees] cut at {cut}: {drops.Count} parts gone, {cleared.Count} blocks fell");
+        return drops;
     }
 
     public void SendInitialChunks(PlayerConnection connection)

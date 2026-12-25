@@ -36,6 +36,8 @@ public static class TreeTable
         static float Number(string text) => float.Parse(text, CultureInfo.InvariantCulture);
     }
 
+    public static string? NameOf(uint crc) => Table.Value.Values.FirstOrDefault(type => type.Crc == crc)?.Name;
+
     public static bool TryGet(string name, out TreeTypeInfo type) => Table.Value.TryGetValue(name, out type!);
 
     public static IEnumerable<string> Names => Table.Value.Keys;

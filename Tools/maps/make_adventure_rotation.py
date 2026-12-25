@@ -1,6 +1,7 @@
 import json
 import os
 
+from make_trees import crc32_name
 from targets import GAME, GEODATA
 OUT = os.path.join(GAME, "Data", "AdventureRotation.txt")
 NAMES_OUT = os.path.join(GAME, "Data", "MapSpecNames.txt")
@@ -68,6 +69,9 @@ def main():
     for palette in sorted(geo["BiomePalettes"], key=lambda p: p["Index"]):
         names += [f"Palette{palette['Index'] + 1} {slot} {voxels[entry['Voxel']]}"
                   for slot, entry in palette["Voxels"]["GenericVoxels"].items() if entry["Voxel"] in voxels]
+        flower = palette["Materials"]["DefaultMaterialInfo"]["Plant"]["Material1"]
+        if flower:
+            names.append(f"Palette{palette['Index'] + 1} Plant_1 {crc32_name(flower)}")
     with open(NAMES_OUT, "w", encoding="utf-8", newline="\n") as f:
         f.write("\n".join(names) + "\n")
     print(f"{len(names)} names -> {NAMES_OUT}")

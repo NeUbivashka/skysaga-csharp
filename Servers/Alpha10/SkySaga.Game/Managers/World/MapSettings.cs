@@ -115,6 +115,16 @@ public static class MapSettings
         return System.Text.Json.JsonSerializer.Serialize(new object[] { named, cost, Array.Empty<object>(), spec.Version });
     }
 
+    public static (uint Wood, uint Leaves, uint Flower) TreeMaterials(MapSpec spec)
+    {
+        uint? BlockMaterial(string slot)
+            => Names.Value.TryGetValue(($"Palette{spec.Palette}", slot), out var voxel) ? BlockCrcMapping.GetMaterial((int)voxel) : null;
+
+        return (BlockMaterial("Wood_1") ?? Util.ComputeCrc32("Wood_Brown"),
+            BlockMaterial("Biome_2") ?? Util.ComputeCrc32("Plant_Green"),
+            Names.Value.TryGetValue(($"Palette{spec.Palette}", "Plant_1"), out var flower) ? flower : Util.ComputeCrc32("Plant_Pink"));
+    }
+
     public static Dictionary<byte, byte> GenericBlocks(MapSpec spec, WorldMapData map)
     {
         var blocks = new Dictionary<byte, byte>();
