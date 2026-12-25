@@ -1,13 +1,14 @@
+using SkySaga.Game.Managers.World;
+
 namespace SkySaga.Game.Packets;
 
-public class PvPPlayerRequestJoinTeam : ISerializablePacket
+public static class PvPPlayerRequestJoinTeam
 {
-    public BitStream Serialize()
+    public static bool Handle(PlayerConnection connection, BitStream bitStream)
     {
-        var bitStream = new BitStream();
+        if (!bitStream.ReadInt32(TeamComponent.NoTeam, out var team)) return false;
 
-        bitStream.WritePacketId(PacketId.PvPPlayerRequestJoinTeam);
-
-        return bitStream;
+        (connection.WorldManager.Match as TeamMatch)?.JoinTeam(connection, (uint)team);
+        return true;
     }
 }

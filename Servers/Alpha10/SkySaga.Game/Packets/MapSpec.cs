@@ -105,6 +105,16 @@ public class MapSpec
         return spec;
     }
 
+    public static MapSpec TeamDeathmatchArena(uint seed)
+    {
+        var spec = HomeIsland(seed);
+
+        spec.Searchable[AdventureSlot] = TeamDeathmatchAdventureIndex;
+        spec.FeatureName = "PvP_Map_3_Castle";
+
+        return spec;
+    }
+
     public static MapSpec For(WorldKind kind, uint seed) => kind switch
     {
         WorldKind.CharacterCreation => DestinationSelection(seed),
@@ -112,6 +122,7 @@ public class MapSpec
         WorldKind.Hub => SocialHub(seed),
         WorldKind.Island => HomeIsland(seed),
         WorldKind.BuildOff => BuildOffArena(seed),
+        WorldKind.TeamDeathmatch => TeamDeathmatchArena(seed),
         _ => throw new NotSupportedException($"{kind} worlds have no map spec yet.")
     };
 
@@ -126,6 +137,8 @@ public class MapSpec
     private const uint SocialHubAdventureIndex = 110;
 
     private const uint BuildOffAdventureIndex = 116;
+
+    private const uint TeamDeathmatchAdventureIndex = 129;
 
     private const uint SocialHubPaletteIndex = 43;
 

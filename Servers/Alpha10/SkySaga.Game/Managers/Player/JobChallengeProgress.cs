@@ -3,6 +3,8 @@ using System.Text.Json;
 
 namespace SkySaga.Game.Managers.Player;
 
+public sealed record PlayerKill(string Victim, uint? WeaponCrc, bool Falling, bool IsFirstOfRound, bool IsRevenge);
+
 public static class JobChallengeProgress
 {
     private const string BuildOffArena = "PVP_Build_Off_Arena";
@@ -33,7 +35,7 @@ public static class JobChallengeProgress
 
     public static void PlacedItem(PlayerConnection connection, uint itemCrc)
     {
-        if (connection.WorldManager.Match is not null)
+        if (connection.WorldManager.Match is SkySaga.Game.Managers.World.BuildOffMatch)
             Advance(connection, "Place", challenge => challenge.Adventure == BuildOffArena && ItemMatches(Property(challenge.Params, "ItemSpec"), itemCrc), 1);
     }
 
@@ -42,6 +44,56 @@ public static class JobChallengeProgress
         Advance(connection, "BuildOff", challenge => (int)Number(challenge.Params, "RankRequired") is var required && (required == 0 || rank <= required), 1);
         Advance(connection, "PvPMatchOrRoundEnd", challenge => Text(challenge.Params, "EndType") == "Match" && Text(challenge.Params, "GameMode") == GameQueueTable.BuildOff, 1);
     }
+
+    public static void PlayerKilled(PlayerConnection connection, PlayerKill kill, bool isAssist)
+    {
+        if (isAssist)
+            Advance(connection, "KillAssist", challenge => Text(challenge.Params, "EnemyType") is null or "" or "Player", 1);
+        else if (JobChallengeTable.TryGet("Grinder_PVPKill", out var grinder))
+            JobExperience.Award(connection, (uint)grinder.GrinderXp, grinder.Index, playerName: kill.Victim);
+
+        Advance(connection, "PvPKill", challenge => (!isAssist || Flag(challenge.Params, "AssistsCountAsKills"))
+            && (!Flag(challenge.Params, "Falling") || kill.Falling)
+            && (!Flag(challenge.Params, "MustBeFirstKill") || kill.IsFirstOfRound)
+            && (!Flag(challenge.Params, "MustBeLastEnemyToKillMe") || kill.IsRevenge)
+            && !Flag(challenge.Params, "RequireVictimCarryingFlag")
+            && Number(challenge.Params, "MinimumArmourValue") <= 0
+            && (!Flag(Property(challenge.Params, "ItemSpecFilter"), "TestForItem")
+                || kill.WeaponCrc is { } weapon && ItemMatches(Property(challenge.Params, "ItemSpecFilter"), weapon)), 1);
+    }
+
+    public static void LastKill(PlayerConnection connection, string of)
+        => Advance(connection, "PVPLastKill", challenge => Text(challenge.Params, "MustBeLastKillOf") == of, 1);
+
+    public static void TeamGameEnded(PlayerConnection connection, string end, string mode, string? wonBy)
+    {
+        Advance(connection, "PvPMatchOrRoundEnd", challenge => Text(challenge.Params, "EndType") == end && IsGameMode(challenge, mode), 1);
+
+        if (wonBy is null)
+            return;
+
+        Advance(connection, "PvPWin", challenge => Text(challenge.Params, "WinType") == end && IsGameMode(challenge, mode)
+            && Flag(Property(Property(challenge.Params, "ValidWinMethods"), wonBy), "Value"), 1);
+
+        if (end == "Match" && JobChallengeTable.TryGet("Grinder_PVPWinMatch", out var grinder))
+            JobExperience.Award(connection, (uint)grinder.GrinderXp, grinder.Index);
+    }
+
+    private static bool IsGameMode(JobChallengeInfo challenge, string mode)
+        => Text(challenge.Params, "GameMode") is "None" or null || Text(challenge.Params, "GameMode") == mode;
+
+    public static void Died(PlayerConnection connection)
+    {
+        if (!connection.PlayerEntity.TryGetComponent<ClientJobRankComponent>(out var jobRank)
+            || !jobRank.ActiveJobChallengeList.Any(IsResetByDeath))
+            return;
+
+        jobRank.ActiveJobChallengeList = [.. jobRank.ActiveJobChallengeList.Select(active => IsResetByDeath(active) ? active with { Progress = 0 } : active)];
+        connection.SaveState();
+    }
+
+    private static bool IsResetByDeath(ActiveJobChallenge active)
+        => active.Progress > 0 && JobChallengeTable.TryGet(active.Name, out var challenge) && challenge.ResetOnDeath && active.Progress < challenge.Number;
 
     public static void Interacted(PlayerConnection connection, string entity)
         => Advance(connection, "InteractWithEntity", challenge => Text(challenge.Params, "Entity") == entity, 1);

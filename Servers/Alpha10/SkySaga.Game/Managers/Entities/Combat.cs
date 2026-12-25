@@ -8,6 +8,9 @@ public static class Combat
     private static readonly (float Input, float Output)[] PlayerVersusCreatureDamage =
         [(-30, 0), (-20, 20), (-10, 50), (0, 142), (10, 290), (20, 460), (30, 600), (40, 710), (60, 885), (80, 975), (100, 1000)];
 
+    private static readonly (float Input, float Output)[] PlayerVersusPlayerDamage =
+        [(-20, 65), (-10, 80), (0, 125), (10, 290), (20, 1050)];
+
     private static readonly int[] ArmourSlots =
     [
         (int)ClientEquippedItemComponent.Slot.Head,
@@ -58,28 +61,35 @@ public static class Combat
         var entityManager = connection.WorldManager.EntityManager;
 
         if (!entityManager.TryGetEntity(targetEntityId, out var target)
-            || target.TryGetComponent<ClientPlayerAspectsComponent>(out _)
+            || target.TryGetComponent<ClientPlayerAspectsComponent>(out _) && connection.WorldManager.Match?.MayFight(connection.PlayerEntity.Id, targetEntityId) != true
             || connection.Ai.Devices.StrikeTarget(target)
             || !target.TryGetComponent<ClientHealthComponent>(out var health)
             || health.IsDead)
             return;
 
         var player = connection.PlayerEntity;
+        var isPlayer = target.TryGetComponent<ClientPlayerAspectsComponent>(out _);
 
         if (avoidable && (connection.Ai.TryDodge(target, player) || connection.Ai.TryBlock(target, player)))
             return;
 
         var hit = HitContext.Of(connection.WorldManager, player, target);
         var weaponLevel = AttackLevel(entityManager, player, usedItemCrc, levelModifier, hit);
-        var armourLevel = CharacterStats(target).ArmourLevel + EquipmentStats(entityManager, target, hit).ArmourLevel + CharacterStats(target).CreatureLevel;
+        var armourLevel = CharacterStats(target).ArmourLevel + EquipmentStats(entityManager, target, hit).ArmourLevel + (isPlayer ? 0 : CharacterStats(target).CreatureLevel);
 
         var damage = attacks.Sum(attack => attack.ForceZeroDamage
             ? 0
-            : (int)MathF.Round(Lookup(attack.DamageLut ?? PlayerVersusCreatureDamage, weaponLevel - armourLevel)));
+            : (int)MathF.Round(Lookup(isPlayer ? PlayerVersusPlayerDamage : attack.DamageLut ?? PlayerVersusCreatureDamage, weaponLevel - armourLevel)));
 
         var wasUnhurt = (health.SyncedFullHPValues ?? health.MaxHP) >= health.MaxHP;
 
-        health.Damage(damage);
+        health.Damage(damage, HealthComponent.DamageReasonAttack, player.Id);
+
+        if (isPlayer)
+        {
+            ItemWear.ArmourHit(entityManager, target, damage);
+            connection.WorldManager.Match?.Hurt(player.Id, target.Id, usedItemCrc);
+        }
 
         if (usedItem is not null)
             ItemWear.WeaponHit(usedItem, damage);
@@ -114,6 +124,18 @@ public static class Combat
 
         if (connection.Ai.Devices.StrikeBarrel(target) || !health.IsDead)
             return;
+
+        if (isPlayer)
+        {
+            connection.PlayerConnectionManager.BroadcastToAll(new KillOccurred
+            {
+                SourceEntityId = player.Id,
+                TargetEntityId = target.Id,
+                Item = usedItemCrc is uint weaponCrc ? new InventoryItemRef { Kind = ItemTable.IndexOf(weaponCrc) } : new(),
+                Kind = HealthComponent.DamageReasonAttack
+            });
+            return;
+        }
 
         if (connection.WorldManager.IsProtectedDevice(target))
         {

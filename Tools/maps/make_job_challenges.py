@@ -49,6 +49,7 @@ def challenge(c):
         "MailReward": (c.get("Awards") or {}).get("MailReward", ""),
         "LearnRecipeVariant": (c.get("Awards") or {}).get("LearnRecipeVariant", ""),
         "Adventure": (c.get("BiomeSettings") or {}).get("Adventure", ""),
+        "ResetOnDeath": bool((c.get("ResetProgressWhen") or {}).get("PlayerDies")),
         "Params": params,
     }
 

@@ -1,3 +1,5 @@
+using SkySaga.Game.Managers.World;
+
 namespace SkySaga.Game.Packets;
 
 public static class SetBuildOffScores
@@ -21,7 +23,7 @@ public static class SetBuildOffScores
                 scores.Add((target, (uint)score));
         }
 
-        connection.WorldManager.Match?.Vote(connection, scores);
+        (connection.WorldManager.Match as BuildOffMatch)?.Vote(connection, scores);
         return true;
     }
 }

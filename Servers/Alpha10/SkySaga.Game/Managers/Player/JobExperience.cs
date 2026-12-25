@@ -8,7 +8,7 @@ public static class JobExperience
         => JobChallengeTable.TryGet(challengeName, out var challenge)
             && Award(connection, GrinderExperience, challenge.Index, targetCrc, itemSpec);
 
-    public static bool Award(PlayerConnection connection, uint amount, int? jobChallengeIndex = null, uint? targetCrc = null, InventoryItemRef? itemSpec = null)
+    public static bool Award(PlayerConnection connection, uint amount, int? jobChallengeIndex = null, uint? targetCrc = null, InventoryItemRef? itemSpec = null, string? playerName = null)
     {
         if (amount == 0
             || !JobTable.TryGet(JobTable.HudJob, out var job)
@@ -23,7 +23,8 @@ public static class JobExperience
             JobChallengeIndex = jobChallengeIndex,
             JobIndex = job.Index,
             TargetCrc = targetCrc,
-            ItemSpec = itemSpec
+            ItemSpec = itemSpec,
+            PlayerName = playerName
         });
 
         connection.SaveState();

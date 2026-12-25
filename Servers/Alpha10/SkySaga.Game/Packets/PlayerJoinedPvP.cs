@@ -1,12 +1,25 @@
 namespace SkySaga.Game.Packets;
 
+public enum PvPGameKind : uint
+{
+    Pvp,
+    TeamDeathmatch,
+    CaptureTheFlag,
+    BuildOff,
+    SoleSurvivor,
+    ShatteredFrontier,
+    Strike,
+    Fortress,
+    Lair
+}
+
 public class PlayerJoinedPvP : ISerializablePacket
 {
     private const uint KindMax = 9;
 
     public string? PlayerName;
 
-    public uint Kind;
+    public PvPGameKind Kind;
 
     public BitStream Serialize()
     {
@@ -16,7 +29,7 @@ public class PlayerJoinedPvP : ISerializablePacket
 
         bitStream.WriteString(PlayerName);
 
-        bitStream.WriteRanged(Math.Min(Kind, KindMax), KindMax);
+        bitStream.WriteRanged(Math.Min((uint)Kind, KindMax), KindMax);
 
         return bitStream;
     }

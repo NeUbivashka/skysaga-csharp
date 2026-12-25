@@ -249,10 +249,10 @@ public sealed class WorldManager : IWorldManager, IDisposable
         SpawnWorldComposition();
         SpawnIslandCustomisation();
         BlueprintStudios.Prepare(this);
-        Match = BuildOffMatch.Create(this);
+        Match = WorldMatch.Create(this);
     }
 
-    public BuildOffMatch? Match { get; private set; }
+    public WorldMatch? Match { get; private set; }
 
     public bool MayEdit(int entityId, Vector3Int voxel) => BlueprintStudios.MayEdit(this, voxel) && Match?.MayEdit(entityId, voxel) != false;
 
@@ -361,7 +361,7 @@ public sealed class WorldManager : IWorldManager, IDisposable
         {
             clientTimeOfDayComponent.StartTimeOfDay =
                 int.TryParse(Environment.GetEnvironmentVariable("SKYSAGA_TIME_OF_DAY"), out var tod) ? tod
-                    : Info.Kind == Data.Entities.WorldKind.BuildOff ? TimeOfDayComponent.DayLength / 2 : StartTimeOfDay;
+                    : Info.IsMatch ? TimeOfDayComponent.DayLength / 2 : StartTimeOfDay;
             clientTimeOfDayComponent.FixedTimeOfDay = false;
             clientTimeOfDayComponent.DayNightCycleDuration = DayNightCycleDuration;
             clientTimeOfDayComponent.RealWorldStartTime = RakNet.RakNet.GetTime();

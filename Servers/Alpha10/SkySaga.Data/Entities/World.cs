@@ -9,7 +9,8 @@ public enum WorldKind
     Adventure,
     GuildIsland,
     BlueprintStudio,
-    BuildOff
+    BuildOff,
+    TeamDeathmatch
 }
 
 public enum WorldAccess

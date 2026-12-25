@@ -4,7 +4,7 @@ namespace SkySaga.Game.Managers.World;
 public interface IWorldManager
 {
     WorldInfo Info { get; }
-    BuildOffMatch? Match { get; }
+    WorldMatch? Match { get; }
     bool MayEdit(int entityId, Vector3Int voxel);
     System.Collections.Concurrent.ConcurrentDictionary<Vector3Int, float> VoxelDamage { get; }
     System.Collections.Concurrent.ConcurrentDictionary<Vector3Int, DateTime> VoxelRegeneration { get; }

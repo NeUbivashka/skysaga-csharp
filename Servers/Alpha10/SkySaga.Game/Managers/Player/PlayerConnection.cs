@@ -153,7 +153,7 @@ public class PlayerConnection
             return true;
         }
 
-        if (ControlPackets.Contains(packetId) && IsDead)
+        if (ControlPackets.Contains(packetId) && IsDown)
             return true;
 
         return packetId switch
@@ -237,6 +237,7 @@ public class PlayerConnection
             PacketId.BlueprintClaimBlueprintSalesCommission => BlueprintClaimBlueprintSalesCommission.Handle(this, bitStream),
             PacketId.GameQueueRequest => GameQueueRequest.Handle(this, bitStream),
             PacketId.GameQueueRespondToInvite => GameQueueRespondToInvite.Handle(this, bitStream),
+            PacketId.PvPPlayerRequestJoinTeam => PvPPlayerRequestJoinTeam.Handle(this, bitStream),
             PacketId.SetBuildOffScores => SetBuildOffScores.Handle(this, bitStream),
             PacketId.PlayerKickConfirmed => IslandPublishing.KickConfirmed(this),
             PacketId.RequestAdventureStart => RequestAdventureStart.Handle(this, bitStream),
@@ -326,6 +327,12 @@ public class PlayerConnection
         while (_sentAfterSync.TryDequeue(out var packet))
             Send(packet);
 
+        if (_matchStateDue)
+        {
+            _matchStateDue = false;
+            SendMatchState();
+        }
+
         if (_pendingWorldTravel is { } travel && DateTime.UtcNow >= travel.Due)
         {
             _pendingWorldTravel = null;
@@ -351,18 +358,20 @@ public class PlayerConnection
 
         if (PlayerEntity.TryGetComponent<ClientHealthComponent>(out var health))
         {
-            if (health.IsDead && (DateTime.UtcNow - health.DiedUtc).TotalSeconds >= GameModeTable.RespawnDelay(WorldManager.Info.GameMode))
-            {
-                GameEvents.Record("player.death", WorldManager.Info.Id, CharacterId);
-                Respawn();
-            }
+            if (health.IsDead && GameModeTable.SpectateDelay(WorldManager.Info.GameMode) is { } spectateDelay
+                && (DateTime.UtcNow - health.DiedUtc).TotalSeconds >= spectateDelay
+                && PlayerEntity.TryGetComponent<ClientPlayerAspectsComponent>(out var aspects))
+                aspects.IsSpectator = true;
 
-            if (health.IsDead && PlayerEntity.TryGetComponent<ClientCharacterPhysicsComponent>(out var physics))
+            if (MayRespawn(health))
+                RespawnAfterDeath();
+
+            if (IsDown && PlayerEntity.TryGetComponent<ClientCharacterPhysicsComponent>(out var physics))
                 physics.InputMovementSpeed = 0;
 
-            if (health.IsDead != _groupKnowsDead)
+            if (IsDown != _groupKnowsDead)
             {
-                _groupKnowsDead = health.IsDead;
+                _groupKnowsDead = IsDown;
                 Groups.HealthStateChanged(this, _groupKnowsDead);
             }
 
@@ -414,6 +423,33 @@ public class PlayerConnection
         }
     }
 
+    private bool MayRespawn(ClientHealthComponent health)
+        => IsDown && WorldManager.Match?.MayRespawn != false
+            && (DateTime.UtcNow - health.DiedUtc).TotalSeconds >= GameModeTable.RespawnDelay(WorldManager.Info.GameMode);
+
+    private void RespawnAfterDeath()
+    {
+        GameEvents.Record("player.death", WorldManager.Info.Id, CharacterId);
+        Respawn();
+        _matchStateDue = true;
+    }
+
+    private bool _matchStateDue;
+
+    private void SendMatchState()
+    {
+        if (WorldManager.Match is { } match && WorldManager.EntityManager.TryGetEntity(match.EntityId, out var entity) && entity.TryGetComponent<ClientPvPComponent>(out _))
+            Send(new EntitySync { Id = entity.Id, SyncData = entity.GetSyncData(newEntity: false, onlyParameter: nameof(ClientPvPComponent.GameState)) });
+    }
+
+    public void RequestRespawn()
+    {
+        if (PlayerEntity.TryGetComponent<ClientHealthComponent>(out var health) && MayRespawn(health))
+            RespawnAfterDeath();
+        else
+            Console.WriteLine($"[PlayerConnection] {CharacterName} may not respawn yet.");
+    }
+
     private static readonly HashSet<PacketId> ControlPackets =
     [
         PacketId.SetInputMovement,
@@ -423,7 +459,8 @@ public class PlayerConnection
         (PacketId)241,
     ];
 
-    private bool IsDead => PlayerEntity.TryGetComponent<ClientHealthComponent>(out var health) && health.IsDead;
+    public bool IsDown => PlayerEntity.TryGetComponent<ClientHealthComponent>(out var health) && health.IsDead
+        || PlayerEntity.TryGetComponent<ClientPlayerAspectsComponent>(out var aspects) && aspects.IsSpectator;
     private const float HeadHeight = 1.6f;
     private const uint DrownedKillKind = 3;
     private const byte MagmaVoxel = 135;
@@ -455,7 +492,7 @@ public class PlayerConnection
 
     private void ApplyVoxelTouch(HealthComponent health, DateTime now)
     {
-        if (health.IsDead || now < _nextVoxelTouchUtc)
+        if (IsDown || now < _nextVoxelTouchUtc)
             return;
 
         if (!TouchedVoxels.Any(voxel => WorldManager.GetVoxelByTouchId(voxel) == MagmaVoxel))
@@ -480,12 +517,32 @@ public class PlayerConnection
         if (PlayerEntity.TryGetComponent<ClientHealthComponent>(out var health))
             health.Revive();
 
+        if (PlayerEntity.TryGetComponent<ClientPlayerAspectsComponent>(out var aspects))
+            aspects.IsSpectator = false;
+
         var (position, yawDegrees) = WorldManager.GetRespawnPoint(CharacterId);
 
         Teleport(position, yawDegrees);
         Ai.PlayerSpawned(PlayerEntity, respawn: true);
 
         Console.WriteLine($"[PlayerConnection] Respawned player {PlayerEntity.Id} at {position}.");
+    }
+
+    public void FallDamage(int damage)
+    {
+        if (!PlayerEntity.TryGetComponent<ClientHealthComponent>(out var health) || IsDown)
+            return;
+
+        health.Damage(damage, HealthComponent.DamageReasonFell);
+        BroadcastSelfHit(damage, HealthComponent.DamageReasonFell);
+
+        if (health.IsDead)
+            PlayerConnectionManager.BroadcastToAll(new KillOccurred
+            {
+                SourceEntityId = PlayerEntity.Id,
+                TargetEntityId = PlayerEntity.Id,
+                Kind = HealthComponent.DamageReasonFell
+            });
     }
 
     public Guid? CharacterId { get; set; }

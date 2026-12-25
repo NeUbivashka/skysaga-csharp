@@ -3,6 +3,7 @@
 public static class EntityMoved
 {
     private const float FallLimitY = -16f;
+    private const int DeadlyDamage = 0x7FFF;
     private static readonly TimeSpan FallRespawnCooldown = TimeSpan.FromSeconds(3);
 
     public static bool Handle(PlayerConnection connection, BitStream bitStream)
@@ -17,7 +18,9 @@ public static class EntityMoved
             smoothedTransformComponent.Position = new Vector3(x / 64f, (y - 0x3FC0) / 64f, z / 64f);
             smoothedTransformComponent.YawDegrees = (yaw - 0x3200) * 0.03125f;
 
-            if (smoothedTransformComponent.Position.Y < FallLimitY)
+            if (smoothedTransformComponent.Position.Y < FallLimitY && connection.WorldManager.Match is { FallsAreDeadly: true })
+                connection.FallDamage(DeadlyDamage);
+            else if (smoothedTransformComponent.Position.Y < FallLimitY)
                 RespawnAfterFall(connection, smoothedTransformComponent);
 
             if (connection.WorldManager.Areas.Count > 0)

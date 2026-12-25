@@ -49,7 +49,7 @@ public static class NotifyPhotoCaptured
             cameraPosition, playerPosition, facingDirection, cameraDirection, entityIds);
 
         if (avatar == 0)
-            connection.WorldManager.Match?.PhotoTaken(characterId, photo.Id);
+            (connection.WorldManager.Match as BuildOffMatch)?.PhotoTaken(characterId, photo.Id);
 
         connection.Send(new PhotoValidated { CaptureId = captureId, PhotoUuid = photo.Id, UploadToken = photo.UploadToken });
 

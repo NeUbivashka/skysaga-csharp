@@ -88,7 +88,7 @@ public class PlayerInitializer(IWorldManager worldManager)
                 settings.MiniMap = miniMap;
 
             foreach (var entry in (saved.Hotbar ?? []).Where(entry => !_worldManager.Info.HasTemporaryInventory
-                || _worldManager.Match is not null && BuildOffRules.IsKept(Util.ComputeCrc32(entry.Item))))
+                || _worldManager.Match?.ItemLimit(Util.ComputeCrc32(entry.Item)) > 0))
                 settings.SetHotbarItem(entry.Slot, entry.Hand,
                     new InventoryItemRef { Kind = ItemTable.IndexOf(entry.Item), ItemUuid = entry.ItemUuid, TeachItemCrc = entry.TeachItem });
         }
@@ -491,8 +491,8 @@ public class PlayerInitializer(IWorldManager worldManager)
 
     private void FillTemporaryInventory(Entity player, ClientInventoryComponent inventory, List<PlayerSaveData.InventoryEntry> saved)
     {
-        foreach (var entry in saved.Where(entry => entry.Slot >= 0 && entry.Slot < inventory.MaxInventorySlots && (_worldManager.Info.IsStudio ? BlueprintRules.IsKept(entry.NameHash) : BuildOffRules.IsKept(entry.NameHash))))
-            CreateAndEquipInventoryItem(inventory, entry.Slot, entry.NameHash, entry.Count, entry.ItemUuid, entry.Materials, entry.Durability, entry.TeachItem, entry.IslandId);
+        foreach (var entry in saved.Where(entry => entry.Slot >= 0 && entry.Slot < inventory.MaxInventorySlots && LimitOf(entry.NameHash) > 0))
+            CreateAndEquipInventoryItem(inventory, entry.Slot, entry.NameHash, Math.Min(entry.Count, LimitOf(entry.NameHash)), entry.ItemUuid, entry.Materials, entry.Durability, entry.TeachItem, entry.IslandId);
 
         uint slot = 0;
 
@@ -513,6 +513,9 @@ public class PlayerInitializer(IWorldManager worldManager)
             });
         }
     }
+
+    private int LimitOf(uint itemCrc)
+        => _worldManager.Match?.ItemLimit(itemCrc) ?? (BlueprintRules.IsKept(itemCrc) ? int.MaxValue : 0);
 
     private void FillDefaultHotbar(ClientInventoryComponent inventory, ClientSettingsComponent settings)
     {

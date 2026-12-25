@@ -23,7 +23,7 @@ BANNER, BANNER_X, BANNER_Z = "Social_Freestanding_Banner_BuildOff_3x9x1", (-5, 5
 TOOL = "Tool_Explorer_Generic_Pickaxe_2/Metal_Black/Wood_Black"
 CHALLENGE_ITEM = "Flag_A"
 GRASS, SOIL, ROCK, FLOOR, BORDER = "Grass_Green", "Dirt", "Rock_Grey", "Stone_White", "Stone_Orange"
-PLAYABLE = {"BuildOff"}
+PLAYABLE = {"BuildOff", "TDM"}
 
 
 def shore(x, z):

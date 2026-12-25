@@ -1,4 +1,5 @@
 using System.Linq;
+using SkySaga.Data.Entities;
 
 namespace SkySaga.Game;
 
@@ -21,6 +22,15 @@ public sealed record GameQueueInfo(
 public static class GameQueueTable
 {
     public const string BuildOff = "BuildOff";
+
+    public const string TeamDeathmatch = "TDM";
+
+    public static WorldKind WorldKindOf(GameQueueInfo queue) => queue.Name switch
+    {
+        BuildOff => WorldKind.BuildOff,
+        TeamDeathmatch => WorldKind.TeamDeathmatch,
+        _ => throw new NotSupportedException($"{queue.Name} has no matches yet.")
+    };
 
     private static readonly Lazy<GameQueueInfo[]> Loaded = new(() => JsonSerializer.Deserialize<GameQueueInfo[]>(
         File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Data", "GameQueues.json")))!);

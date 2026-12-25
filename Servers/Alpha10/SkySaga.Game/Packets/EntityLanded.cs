@@ -26,21 +26,8 @@ public static class EntityLanded
 
         Console.WriteLine($"[EntityLanded] fell {fallHeight:0.##} voxels, damage {Math.Max(damage, 0)}");
 
-        if (damage > 0 && connection.PlayerEntity.TryGetComponent<ClientHealthComponent>(out var health))
-        {
-            var wasDead = health.IsDead;
-
-            health.Damage(damage, HealthComponent.DamageReasonFell);
-            connection.BroadcastSelfHit(damage, HealthComponent.DamageReasonFell);
-
-            if (health.IsDead && !wasDead)
-                connection.PlayerConnectionManager.BroadcastToAll(new KillOccurred
-                {
-                    SourceEntityId = connection.PlayerEntity.Id,
-                    TargetEntityId = connection.PlayerEntity.Id,
-                    Kind = HealthComponent.DamageReasonFell
-                });
-        }
+        if (damage > 0)
+            connection.FallDamage(damage);
 
         return true;
     }

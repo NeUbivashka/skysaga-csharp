@@ -6,3 +6,4 @@ Adventure TestZoo
 GuildIsland GuildIsland
 BlueprintStudio BlueprintStudio
 BuildOff BuildOffArena
+TeamDeathmatch TeamDeathmatchArena

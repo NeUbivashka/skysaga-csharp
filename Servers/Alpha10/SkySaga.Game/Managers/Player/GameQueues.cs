@@ -262,7 +262,7 @@ public sealed class GameQueues(Server server)
             return;
         }
 
-        var match = WorldStore.Match(invite.Instance, WorldKind.BuildOff, players);
+        var match = WorldStore.Match(invite.Instance, GameQueueTable.WorldKindOf(invite.Queue), players);
 
         Refresh(invite.Answers.Keys.Except(players));
         Console.WriteLine($"[Queues] {invite.Queue.Name} invite {invite.Id} starts {match.Id} with {players.Count} players.");

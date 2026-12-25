@@ -129,7 +129,7 @@ public static class WorldMapLoader
 
             Spec = spec,
             GameMode = (uint)world.GameMode,
-            GameQueueCRC = world.Kind == SkySaga.Data.Entities.WorldKind.BuildOff ? Util.ComputeCrc32(GameQueueTable.BuildOff) : null,
+            GameQueueCRC = world.IsMatch ? Util.ComputeCrc32(world.GameMode.ToString()) : null,
             AdventureType = "Adventure",
 
             MapFileName = "TestMap"

@@ -1,0 +1,262 @@
+{
+ "TDM": {
+  "Entity": "TeamDeathmatch",
+  "MinimumPlayers": 1,
+  "RoundSeconds": 300,
+  "RoundScore": 20,
+  "RoundsToWin": 2,
+  "MaximumRounds": 3,
+  "KillAssistSeconds": 15.0,
+  "KnockOffSeconds": 1.0,
+  "Phases": {
+   "WaitingForPlayers": 60,
+   "Preparing": 10,
+   "CountdownThree": 1,
+   "CountdownTwo": 1,
+   "CountdownOne": 1,
+   "RoundOver": 10,
+   "MatchOver": 15
+  },
+  "LimitItems": {
+   "Weapon_Explorer_Generic_Bomb_2": 0,
+   "Animal_Meat": 0,
+   "Animal_Meat_Raw": 0,
+   "Apple": 0,
+   "Cactus_Pulp": 0,
+   "Dates": 0,
+   "Juice_Bottle": 0,
+   "Midwinter_CandyCane": 0,
+   "Mushroom": 0,
+   "Pumpkin": 0,
+   "Recipe_Teacher": 0,
+   "MysteryBox_Arctic_1_Common": 0,
+   "MysteryBox_Arctic_2_Uncommon": 0,
+   "MysteryBox_Arctic_3_Rare": 0,
+   "MysteryBox_Desert_1_Common": 0,
+   "MysteryBox_Desert_2_Uncommon": 0,
+   "MysteryBox_Desert_3_Rare": 0,
+   "MysteryBox_Forest_1_Common": 0,
+   "MysteryBox_Forest_2_Uncommon": 0,
+   "MysteryBox_Forest_3_Rare": 0,
+   "MysteryBox_Jungle_1_Common": 0,
+   "MysteryBox_Jungle_2_Uncommon": 0,
+   "MysteryBox_Jungle_3_Rare": 0,
+   "MysteryBox_Gladiator_Recipe": 0,
+   "HomeIslandCreator": 0,
+   "Armour_Event_MidwinterSnowman_Head": 0,
+   "Armour_Settler_Generic_GridVision_Head": 0,
+   "Armour_Settler_Generic_AutoPlace_Legs": 0,
+   "Armour_Settler_Generic_Flight_Torso": 0,
+   "Armour_Settler_Generic_RangePlace_Arms": 0,
+   "Tool_Settler_Generic_PickaxeOfArc": 0,
+   "Tool_Settler_Generic_PickaxeOfRange": 0,
+   "Tool_Settler_Generic_PickaxeOfFlattening": 0,
+   "BlueprintConstructor": 0,
+   "BlueprintCreator": 0,
+   "BlueprintStudioCreator": 0,
+   "MysteryBox_Settler_Core_1": 1,
+   "MysteryBox_Settler_Core_2": 1,
+   "MysteryBox_Settler_Core_3": 1,
+   "MysteryBox_Settler_Core_4": 1,
+   "MysteryBox_Settler_Core_5": 1,
+   "MysteryBox_Settler_Core_6": 1,
+   "MysteryBox_Settler_Core_7": 1,
+   "MysteryBox_Settler_Core_8": 1,
+   "MysteryBox_Settler_Core_9": 1,
+   "MysteryBox_Settler_Core_10": 1,
+   "MysteryBox_Settler_S1_1": 1
+  },
+  "Teams": [
+   {
+    "Min": [
+     148,
+     47,
+     198
+    ],
+    "Max": [
+     172,
+     63,
+     212
+    ],
+    "Yaw": 180,
+    "Spawns": [
+     [
+      161,
+      51,
+      207
+     ],
+     [
+      158,
+      51,
+      207
+     ],
+     [
+      164,
+      51,
+      207
+     ],
+     [
+      155,
+      51,
+      207
+     ],
+     [
+      166,
+      51,
+      207
+     ],
+     [
+      153,
+      51,
+      207
+     ],
+     [
+      168,
+      51,
+      207
+     ],
+     [
+      151,
+      51,
+      207
+     ],
+     [
+      161,
+      51,
+      204
+     ],
+     [
+      158,
+      51,
+      204
+     ],
+     [
+      164,
+      51,
+      204
+     ],
+     [
+      155,
+      51,
+      204
+     ],
+     [
+      166,
+      51,
+      204
+     ],
+     [
+      153,
+      51,
+      204
+     ],
+     [
+      168,
+      51,
+      204
+     ],
+     [
+      151,
+      51,
+      204
+     ]
+    ]
+   },
+   {
+    "Min": [
+     148,
+     47,
+     108
+    ],
+    "Max": [
+     172,
+     63,
+     122
+    ],
+    "Yaw": 0,
+    "Spawns": [
+     [
+      158,
+      51,
+      112
+     ],
+     [
+      161,
+      51,
+      112
+     ],
+     [
+      155,
+      51,
+      112
+     ],
+     [
+      164,
+      51,
+      112
+     ],
+     [
+      153,
+      51,
+      112
+     ],
+     [
+      166,
+      51,
+      112
+     ],
+     [
+      151,
+      51,
+      112
+     ],
+     [
+      168,
+      51,
+      112
+     ],
+     [
+      158,
+      51,
+      115
+     ],
+     [
+      161,
+      51,
+      115
+     ],
+     [
+      155,
+      51,
+      115
+     ],
+     [
+      164,
+      51,
+      115
+     ],
+     [
+      153,
+      51,
+      115
+     ],
+     [
+      166,
+      51,
+      115
+     ],
+     [
+      151,
+      51,
+      115
+     ],
+     [
+      168,
+      51,
+      115
+     ]
+    ]
+   }
+  ]
+ }
+}

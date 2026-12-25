@@ -39,6 +39,7 @@ public record JobChallengeInfo(
     public bool PutAwardsInInventory { get; init; }
     public string MailReward { get; init; } = "";
     public string Adventure { get; init; } = "";
+    public bool ResetOnDeath { get; init; }
     public string LearnRecipeVariant { get; init; } = "";
 }
 

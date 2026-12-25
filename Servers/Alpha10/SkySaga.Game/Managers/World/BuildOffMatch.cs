@@ -4,7 +4,7 @@ using SkySaga.Game.Database;
 
 namespace SkySaga.Game.Managers.World;
 
-public sealed class BuildOffMatch
+public sealed class BuildOffMatch : WorldMatch
 {
     private const string EntityName = "BuildOff";
     private const string MailTitle = "BUILDOFF_REWARD_MAIL_TITLE";
@@ -33,11 +33,15 @@ public sealed class BuildOffMatch
     private int _visitRound;
     private bool _over;
 
-    public int EntityId { get; }
+    public override int EntityId { get; }
+
+    public override int MinimumPlayers => BuildOffRules.Data.MinimumPlayers;
+
+    public override double? CraftingSeconds => BuildOffRules.Data.CraftingSeconds;
 
     public BuildOffStage Stage => _component.CurrentState;
 
-    public bool IsBuilding => Stage == BuildOffStage.Build && !_over;
+    public override bool IsBuilding => Stage == BuildOffStage.Build && !_over;
 
     private BuildOffMatch(IWorldManager world, Entity entity, ClientBuildOffComponent component)
     {
@@ -52,22 +56,24 @@ public sealed class BuildOffMatch
         ShowContestants();
     }
 
-    public static BuildOffMatch? Create(IWorldManager world)
-        => world.Info.Kind == WorldKind.BuildOff && world.EntityManager.TryCreateEntity(EntityName, out var entity)
+    public static new BuildOffMatch? Create(IWorldManager world)
+        => world.EntityManager.TryCreateEntity(EntityName, out var entity)
             && entity.TryGetComponent<ClientBuildOffComponent>(out var component) ? new BuildOffMatch(world, entity, component) : null;
 
     private Contestant? Find(Guid? character) => _contestants.Find(contestant => contestant.Character == character);
 
-    public (Vector3 Position, float YawDegrees)? PointFor(Guid? character)
+    public override (Vector3 Position, float YawDegrees)? PointFor(Guid? character)
         => Find(character) is not { } contestant ? null
             : (contestant.Visiting?.Plot.VisitorPoint ?? contestant.Plot.SpawnPoint, 0f);
 
-    public bool IsBuildable(Vector3Int voxel) => _contestants.Any(contestant => contestant.Plot.Contains(voxel));
+    public override bool IsBuildable(Vector3Int voxel) => _contestants.Any(contestant => contestant.Plot.Contains(voxel));
 
-    public bool MayEdit(int entityId, Vector3Int voxel)
+    public override bool MayEdit(int entityId, Vector3Int voxel)
         => IsBuilding && _contestants.Find(contestant => contestant.EntityId == entityId)?.Plot.Contains(voxel) == true;
 
-    public void Entered(PlayerConnection connection)
+    public override int ItemLimit(uint itemCrc) => BuildOffRules.IsKept(itemCrc) ? int.MaxValue : 0;
+
+    public override void Entered(PlayerConnection connection)
     {
         if (Find(connection.CharacterId) is not { } contestant)
             return;
@@ -93,7 +99,7 @@ public sealed class BuildOffMatch
         => _component.UserDataList = [.. _contestants.Select(contestant => new BuildOffUser(contestant.Character, contestant.Photo,
             (uint)contestant.Score, (uint)contestant.Rank, contestant.Disqualified, contestant.Visiting?.Character))];
 
-    public void Tick(IEnumerable<PlayerConnection> connections)
+    public override void Tick(IEnumerable<PlayerConnection> connections)
     {
         if (_over)
             return;

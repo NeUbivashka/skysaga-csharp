@@ -6,7 +6,7 @@ public static class RequestRespawn
     {
         Console.WriteLine($"[RequestRespawn] {bitStream.GetNumberOfUnreadBits()} payload bits");
 
-        connection.Respawn();
+        connection.RequestRespawn();
 
         bitStream.IgnoreBits(bitStream.GetNumberOfUnreadBits());
 
