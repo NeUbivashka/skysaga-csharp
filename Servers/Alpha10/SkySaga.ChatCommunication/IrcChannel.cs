@@ -7,6 +7,7 @@ public class IrcChannel(string name)
 {
     private readonly string _name = name;
     private readonly List<IrcClient> _clients = [];
+    private readonly Lock _clientsLock = new();
 
     /// <summary>
     /// Gets the channel name.
@@ -18,9 +19,10 @@ public class IrcChannel(string name)
     /// </summary>
     public void AddClient(IrcClient client)
     {
-        if (!_clients.Contains(client))
+        lock (_clientsLock)
         {
-            _clients.Add(client);
+            if (!_clients.Contains(client))
+                _clients.Add(client);
         }
     }
 
@@ -29,7 +31,8 @@ public class IrcChannel(string name)
     /// </summary>
     public void RemoveClient(IrcClient client)
     {
-        _clients.Remove(client);
+        lock (_clientsLock)
+            _clients.Remove(client);
     }
 
     /// <summary>
@@ -37,7 +40,12 @@ public class IrcChannel(string name)
     /// </summary>
     public async Task BroadcastAsync(string message, IrcClient? excludeClient = null, IReadOnlyCollection<string>? excludeNicknames = null)
     {
-        var tasks = _clients
+        List<IrcClient> clients;
+
+        lock (_clientsLock)
+            clients = [.. _clients];
+
+        var tasks = clients
             .Where(client => client != excludeClient)
             .Where(client => excludeNicknames is null || client.Nickname is null || !excludeNicknames.Contains(client.Nickname, StringComparer.OrdinalIgnoreCase))
             .Select(client => client.SendAsync(message))

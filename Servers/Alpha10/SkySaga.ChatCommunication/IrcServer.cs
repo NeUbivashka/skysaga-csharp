@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 namespace SkySaga.ChatCommunication;
 
 /// <summary>
@@ -8,8 +9,8 @@ public class IrcServer(ILogger<IrcServer> logger) : IDisposable
     private readonly int _port = 444;
     private readonly ILogger<IrcServer> _logger = logger;
     private TcpListener? _listener;
-    private readonly Dictionary<string, IrcClient> _clients = [];
-    private readonly Dictionary<string, IrcChannel> _channels = [];
+    private readonly ConcurrentDictionary<string, IrcClient> _clients = new();
+    private readonly ConcurrentDictionary<string, IrcChannel> _channels = new();
     private CancellationTokenSource? _cancellationTokenSource;
     private Task? _serverTask;
 
@@ -91,7 +92,7 @@ public class IrcServer(ILogger<IrcServer> logger) : IDisposable
             return;
         }
 
-        var client = new IrcClient(tcpClient, this, _logger);
+        using var client = new IrcClient(tcpClient, this, _logger);
         await client.ProcessAsync(cancellationToken);
     }
 
@@ -107,9 +108,11 @@ public class IrcServer(ILogger<IrcServer> logger) : IDisposable
     /// <summary>
     /// Unregisters a client from the server.
     /// </summary>
-    public void UnregisterClient(string nickname)
+    public void UnregisterClient(string nickname, IrcClient client)
     {
-        _clients.Remove(nickname);
+        if (!_clients.TryRemove(new KeyValuePair<string, IrcClient>(nickname, client)))
+            return;
+
         _logger.LogInformation("Client unregistered: {Nickname} (Total clients: {ClientCount})", nickname, _clients.Count);
     }
 
@@ -126,12 +129,15 @@ public class IrcServer(ILogger<IrcServer> logger) : IDisposable
     /// </summary>
     public IrcChannel GetOrCreateChannel(string name)
     {
-        if (!_channels.TryGetValue(name, out var channel))
-        {
-            channel = new IrcChannel(name);
-            _channels[name] = channel;
+        if (_channels.TryGetValue(name, out var channel))
+            return channel;
+
+        var created = new IrcChannel(name);
+        channel = _channels.GetOrAdd(name, created);
+
+        if (channel == created)
             _logger.LogInformation("New channel created: {ChannelName} (Total channels: {ChannelCount})", name, _channels.Count);
-        }
+
         return channel;
     }
 

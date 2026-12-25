@@ -14,6 +14,7 @@ public class IrcClient : IDisposable
     private string? _username;
     private bool _isRegistered;
     private readonly List<IrcChannel> _channels = [];
+    private readonly SemaphoreSlim _writeLock = new(1, 1);
 
     public IrcClient(TcpClient tcpClient, IrcServer server, ILogger logger)
     {
@@ -133,7 +134,7 @@ public class IrcClient : IDisposable
 
         if (_nickname != null)
         {
-            _server.UnregisterClient(_nickname);
+            _server.UnregisterClient(_nickname, this);
         }
 
         _nickname = newNick;
@@ -341,9 +342,18 @@ public class IrcClient : IDisposable
         try
         {
             _logger.LogDebug("Sending to {Nickname}: {Message}", _nickname ?? "Unknown", message);
-            await _writer.WriteLineAsync(message);
+            await _writeLock.WaitAsync();
+
+            try
+            {
+                await _writer.WriteLineAsync(message);
+            }
+            finally
+            {
+                _writeLock.Release();
+            }
         }
-        catch (IOException ex)
+        catch (Exception ex) when (ex is IOException or ObjectDisposedException)
         {
             _logger.LogWarning(ex, "Failed to send message to {Nickname}", _nickname ?? "Unknown");
             Disconnect();
@@ -356,7 +366,7 @@ public class IrcClient : IDisposable
 
         if (_nickname != null)
         {
-            _server.UnregisterClient(_nickname);
+            _server.UnregisterClient(_nickname, this);
         }
 
         foreach (var channel in _channels.ToList())
