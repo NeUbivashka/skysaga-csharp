@@ -1,13 +1,12 @@
 namespace SkySaga.Game.Packets;
 
-public class BuyIslandPromotions : ISerializablePacket
+public static class BuyIslandPromotions
 {
-    public BitStream Serialize()
+    public static bool Handle(PlayerConnection connection, BitStream bitStream)
     {
-        var bitStream = new BitStream();
+        if (!bitStream.ReadClientUuid(out var island)) return false;
 
-        bitStream.WritePacketId(PacketId.BuyIslandPromotions);
-
-        return bitStream;
+        IslandPromoters.Buy(connection, island);
+        return true;
     }
 }

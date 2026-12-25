@@ -35,6 +35,11 @@ public class SkySagaDbContext(DbContextOptions<SkySagaDbContext> options) : DbCo
     public DbSet<Friendship> Friendships => Set<Friendship>();
     public DbSet<CharacterBlock> CharacterBlocks => Set<CharacterBlock>();
     public DbSet<BuildPermission> BuildPermissions => Set<BuildPermission>();
+    public DbSet<PublishedIsland> PublishedIslands => Set<PublishedIsland>();
+    public DbSet<IslandVisit> IslandVisits => Set<IslandVisit>();
+    public DbSet<IslandLike> IslandLikes => Set<IslandLike>();
+    public DbSet<IslandFavourite> IslandFavourites => Set<IslandFavourite>();
+    public DbSet<IslandEngagement> IslandEngagements => Set<IslandEngagement>();
 
     protected override void OnModelCreating(ModelBuilder model)
     {
@@ -209,7 +214,46 @@ public class SkySagaDbContext(DbContextOptions<SkySagaDbContext> options) : DbCo
             world.Property(w => w.Kind).HasConversion<string>().HasMaxLength(32);
             world.Property(w => w.VisitAccess).HasConversion<string>().HasMaxLength(16);
             world.Property(w => w.BuildAccess).HasConversion<string>().HasMaxLength(16);
+            world.HasIndex(w => w.PublishedOf);
+            world.HasOne<World>().WithMany().HasForeignKey(w => w.PublishedOf).OnDelete(DeleteBehavior.Cascade);
             world.HasOne<MapTemplate>().WithMany().HasForeignKey(w => w.TemplateVersion).OnDelete(DeleteBehavior.Restrict);
+        });
+
+        model.Entity<PublishedIsland>(island =>
+        {
+            island.HasKey(i => i.WorldId);
+            island.Property(i => i.Name).HasMaxLength(128);
+            island.HasIndex(i => i.CopyId);
+            island.HasOne<World>().WithOne().HasForeignKey<PublishedIsland>(i => i.WorldId).OnDelete(DeleteBehavior.Cascade);
+        });
+
+        model.Entity<IslandVisit>(visit =>
+        {
+            visit.HasKey(v => new { v.WorldId, v.CharacterId, v.Day });
+            visit.HasIndex(v => new { v.WorldId, v.VisitedAt });
+            visit.HasOne<World>().WithMany().HasForeignKey(v => v.WorldId).OnDelete(DeleteBehavior.Cascade);
+            visit.HasOne<Character>().WithMany().HasForeignKey(v => v.CharacterId).OnDelete(DeleteBehavior.Cascade);
+        });
+
+        model.Entity<IslandLike>(like =>
+        {
+            like.HasKey(l => new { l.WorldId, l.CharacterId });
+            like.HasOne<World>().WithMany().HasForeignKey(l => l.WorldId).OnDelete(DeleteBehavior.Cascade);
+            like.HasOne<Character>().WithMany().HasForeignKey(l => l.CharacterId).OnDelete(DeleteBehavior.Cascade);
+        });
+
+        model.Entity<IslandFavourite>(favourite =>
+        {
+            favourite.HasKey(f => new { f.CharacterId, f.WorldId });
+            favourite.HasOne<World>().WithMany().HasForeignKey(f => f.WorldId).OnDelete(DeleteBehavior.Cascade);
+            favourite.HasOne<Character>().WithMany().HasForeignKey(f => f.CharacterId).OnDelete(DeleteBehavior.Cascade);
+        });
+
+        model.Entity<IslandEngagement>(engagement =>
+        {
+            engagement.HasKey(e => new { e.WorldId, e.CharacterId });
+            engagement.HasOne<World>().WithMany().HasForeignKey(e => e.WorldId).OnDelete(DeleteBehavior.Cascade);
+            engagement.HasOne<Character>().WithMany().HasForeignKey(e => e.CharacterId).OnDelete(DeleteBehavior.Cascade);
         });
 
         model.Entity<MapTemplate>(template =>

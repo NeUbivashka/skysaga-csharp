@@ -9,6 +9,8 @@ public record JobProgress(string Job, byte Rank, uint Experience, uint PrestigeR
 
 public record ActiveJobChallenge(string Name, uint Progress);
 
+public record ActiveRewardTrack(string Challenge, int Index, Guid Island, uint Stage, uint Progress);
+
 public record QuestOffer(int EntityId, List<string> Quests);
 
 public record JobChallengeRefresh(ulong ActiveTime, uint LastRefreshIndex, uint ActiveRefreshIndex);
@@ -22,6 +24,8 @@ public class ClientJobRankComponent : Component
     private const uint CompletedJobChallengeListEscape = 0x4000;
     private const uint QuestsForEntityListEscape = 8;
     private const uint QuestsEscape = 10;
+    private const uint RewardTrackListEscape = 10;
+    private const uint RewardTrackStageMax = 200;
 
     public bool LocationSpecificQuestsReady { get; set => SetIfChanged(ref field, value); } = true;
 
@@ -30,6 +34,8 @@ public class ClientJobRankComponent : Component
     public List<ActiveJobChallenge> ActiveJobChallengeList { get; set => SetIfChanged(ref field, value); } = [];
 
     public List<string> CompletedJobChallengeList { get; set => SetIfChanged(ref field, value); } = [];
+
+    public List<ActiveRewardTrack> ActiveRewardTrackList { get; set => SetIfChanged(ref field, value); } = [];
 
     public List<QuestOffer> QuestsForEntityList { get; set => SetIfChanged(ref field, value); } = [];
 
@@ -67,15 +73,22 @@ public class ClientJobRankComponent : Component
             bitStream.WriteEscapedCount((uint)ActiveJobChallengeList.Count, ActiveJobChallengeListEscape);
 
             foreach (var challenge in ActiveJobChallengeList)
+                WriteActive(bitStream, challenge.Name, challenge.Progress);
+
+            return true;
+        }
+
+        if (parameterName.Equals(nameof(ActiveRewardTrackList), StringComparison.OrdinalIgnoreCase))
+        {
+            bitStream.WriteEscapedCount((uint)ActiveRewardTrackList.Count, RewardTrackListEscape);
+
+            foreach (var track in ActiveRewardTrackList)
             {
-                WriteCrc(bitStream, challenge.Name);
-                bitStream.WriteFullWidthUInt32(challenge.Progress);
-                bitStream.Write0();
-                bitStream.WriteUInt64(0);
-                bitStream.WriteUInt64(0);
-                bitStream.WriteUInt64(0);
-                bitStream.Write0();
-                bitStream.Write0();
+                bitStream.WriteRanged((uint)track.Index + 1, (uint)JobChallengeTable.Count);
+                bitStream.WriteClientUuid(track.Island);
+                WriteActive(bitStream, track.Challenge, track.Progress);
+                bitStream.WriteRanged(Math.Min(track.Stage, RewardTrackStageMax), RewardTrackStageMax);
+                bitStream.WriteFullWidthUInt32(track.Progress);
             }
 
             return true;
@@ -120,6 +133,18 @@ public class ClientJobRankComponent : Component
         }
 
         return false;
+    }
+
+    private static void WriteActive(BitStream bitStream, string name, uint progress)
+    {
+        WriteCrc(bitStream, name);
+        bitStream.WriteFullWidthUInt32(progress);
+        bitStream.Write0();
+        bitStream.WriteUInt64(0);
+        bitStream.WriteUInt64(0);
+        bitStream.WriteUInt64(0);
+        bitStream.Write0();
+        bitStream.Write0();
     }
 
     private static void WriteRefresh(BitStream bitStream, JobChallengeRefresh refresh)

@@ -1,3 +1,5 @@
+using System.Linq;
+using System.Numerics;
 using SkySaga.Game.Database;
 
 namespace SkySaga.Game.Packets;
@@ -17,8 +19,8 @@ public static class NotifyPhotoCaptured
     public static bool Handle(PlayerConnection connection, BitStream bitStream)
     {
         if (!ReadCaptureId(bitStream, out var captureId)
-            || !ReadPosition(bitStream, out var cameraPosition)
             || !ReadPosition(bitStream, out var playerPosition)
+            || !ReadPosition(bitStream, out var cameraPosition)
             || !ReadDirection(bitStream, out var facingDirection)
             || !ReadDirection(bitStream, out var cameraDirection)
             || !bitStream.ReadInt32(1, out var avatar)
@@ -43,7 +45,7 @@ public static class NotifyPhotoCaptured
             return true;
         }
 
-        var photo = PhotoStore.Create(characterId, connection.WorldManager.Info.Id, avatar != 0, captureOption != 0,
+        var photo = PhotoStore.Create(characterId, connection.WorldManager.Info.PublicId, avatar != 0, captureOption != 0,
             cameraPosition, playerPosition, facingDirection, cameraDirection, entityIds);
 
         connection.Send(new PhotoValidated { CaptureId = captureId, PhotoUuid = photo.Id, UploadToken = photo.UploadToken });
@@ -51,6 +53,9 @@ public static class NotifyPhotoCaptured
         Console.WriteLine($"[Photo] {connection.CharacterName} captured {(avatar != 0 ? "avatar " : "")}photo {photo.Id} (capture {captureId}) "
             + $"at {string.Join(", ", playerPosition)}, {count} entities in view");
 
+        JobChallengeProgress.PhotoTaken(connection, [.. entityIds.Select(id => (int)id)],
+            new Vector3(cameraPosition[0], cameraPosition[1], cameraPosition[2]),
+            new Vector3(cameraDirection[0], cameraDirection[1], cameraDirection[2]));
         return true;
     }
 

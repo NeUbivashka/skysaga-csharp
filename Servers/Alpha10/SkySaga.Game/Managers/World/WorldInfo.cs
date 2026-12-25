@@ -13,9 +13,16 @@ public sealed record WorldInfo(
     WorldAccess VisitAccess,
     WorldAccess BuildAccess,
     MapSpec? Spec = null,
-    Guid? OwnerGuildId = null)
+    Guid? OwnerGuildId = null,
+    Guid? PublishedOf = null)
 {
-    public bool IsPersistent => Kind is WorldKind.Island or WorldKind.GuildIsland;
+    public bool IsIsland => Kind is WorldKind.Island or WorldKind.GuildIsland;
+
+    public bool IsCopy => PublishedOf is not null;
+
+    public bool IsPersistent => IsIsland && !IsCopy;
+
+    public Guid PublicId => PublishedOf ?? Id;
 
     public bool IsShared => Kind is WorldKind.Hub or WorldKind.Island or WorldKind.GuildIsland;
 
@@ -29,21 +36,32 @@ public sealed record WorldInfo(
         _ => GameMode.Adventure
     };
 
-    public bool CanVisit(Guid characterId) => Kind switch
+    public bool CanVisit(Guid characterId) => IsCopy || (Kind switch
     {
         WorldKind.Hub => true,
         WorldKind.Island or WorldKind.GuildIsland => Allows(VisitAccess, characterId),
         WorldKind.Adventure => OwnerCharacterId == characterId
             || OwnerCharacterId is { } owner && SkySaga.Game.Database.GroupStore.AreGrouped(owner, characterId),
         _ => OwnerCharacterId == characterId
-    };
+    });
 
-    public bool CanBuild(Guid characterId) => Kind switch
+    public bool CanBuild(Guid characterId) => !IsCopy && (Kind switch
     {
         WorldKind.Hub or WorldKind.CharacterCreation => false,
         WorldKind.Island or WorldKind.GuildIsland => Allows(BuildAccess, characterId),
         _ => true
-    };
+    });
+
+    public bool IsOwnedBy(Guid characterId)
+        => characterId == OwnerCharacterId || OwnerGuildId is { } guild && SkySaga.Game.Database.GuildStore.IsMember(guild, characterId);
+
+    public bool MayPublish(Guid characterId)
+        => IsPersistent && IsLedBy(characterId);
+
+    public bool MayUnpublish(Guid characterId) => IsIsland && IsLedBy(characterId);
+
+    private bool IsLedBy(Guid characterId)
+        => characterId == OwnerCharacterId || OwnerGuildId is { } guild && SkySaga.Game.Database.GuildStore.Load(guild)?.Leader == characterId;
 
     private bool Allows(WorldAccess access, Guid characterId)
         => characterId == OwnerCharacterId || access == WorldAccess.Everyone

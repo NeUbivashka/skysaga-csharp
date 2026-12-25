@@ -64,7 +64,7 @@ public static class SocialApi
                 c.OnlineWorldId,
                 c.CurrentSigil,
                 c.CustomisationData,
-                OnlineWorld = db.Worlds.Where(w => w.Id == c.OnlineWorldId).Select(w => new { w.Kind, w.MapSpec }).FirstOrDefault(),
+                OnlineWorld = db.Worlds.Where(w => w.Id == c.OnlineWorldId).Select(w => new { w.Kind, w.MapSpec, w.PublishedOf }).FirstOrDefault(),
                 Guild = db.GuildMembers.Where(m => m.CharacterId == c.Id)
                     .Join(db.Guilds, m => m.GuildId, g => g.Id, (m, g) => new { g.Id, g.Name, g.LeaderId }).FirstOrDefault()
             })
@@ -74,7 +74,7 @@ public static class SocialApi
 
         var result = characters.Select(c =>
         {
-            var data = OnlineData(c.Id, c.Name, c.OnlineWorldId, c.OnlineWorld?.Kind, catalog.Find(c.OnlineWorld?.MapSpec), SigilList(tables, c.CurrentSigil),
+            var data = OnlineData(c.Id, c.Name, c.OnlineWorldId, c.OnlineWorld?.PublishedOf, c.OnlineWorld?.Kind, catalog.Find(c.OnlineWorld?.MapSpec), SigilList(tables, c.CurrentSigil),
                 tables.SignatureMaterial(c.CustomisationData));
 
             if (c.Guild is { } guild)
@@ -107,7 +107,7 @@ public static class SocialApi
         };
     }
 
-    private static Dictionary<string, object> OnlineData(Guid id, string name, Guid? worldId, WorldKind? kind, MapSpecInfo? spec, Dictionary<string, object> sigilList,
+    private static Dictionary<string, object> OnlineData(Guid id, string name, Guid? worldId, Guid? publishedOf, WorldKind? kind, MapSpecInfo? spec, Dictionary<string, object> sigilList,
         string? playerMaterial)
     {
         var data = new Dictionary<string, object>
@@ -124,7 +124,7 @@ public static class SocialApi
         if (worldId is not { } world)
             return data;
 
-        data["currentWorld"] = world.ToString();
+        data["currentWorld"] = (publishedOf ?? world).ToString();
         data["instanceUuid"] = world.ToString();
 
         (string Biome, string Adventure)? location = kind switch
@@ -153,8 +153,10 @@ public static class SocialApi
         await using var db = await factory.CreateDbContextAsync();
 
         var openIslands = await db.Worlds.AsNoTracking()
-            .Where(w => w.Kind == WorldKind.Island && w.BuildAccess == WorldAccess.Everyone && w.OwnerCharacterId != null)
-            .Select(w => w.OwnerCharacterId!.Value)
+            .Where(w => w.Kind == WorldKind.Island && w.PublishedOf == null && w.OwnerCharacterId != null
+                && (w.OwnerCharacterId == requester || others.Contains(w.OwnerCharacterId.Value))
+                && (w.BuildAccess == WorldAccess.Everyone || w.BuildAccess == WorldAccess.Friends))
+            .Select(w => new { Owner = w.OwnerCharacterId!.Value, w.BuildAccess })
             .ToListAsync();
 
         var known = await db.Characters.AsNoTracking().Where(c => others.Contains(c.Id)).Select(c => c.Id).ToListAsync();
@@ -176,6 +178,8 @@ public static class SocialApi
             .Select(f => f.FriendId)
             .ToListAsync();
 
+        bool Open(Guid owner, Guid other) => openIslands.Any(w => w.Owner == owner && (w.BuildAccess == WorldAccess.Everyone || friends.Contains(other)));
+
         var result = known.Select(other => new Dictionary<string, object>
         {
             ["character"] = other.ToString(),
@@ -183,8 +187,8 @@ public static class SocialApi
             ["blockedBy"] = blocks.Any(b => b.BlockerId == other && b.BlockedId == requester),
             ["follows"] = follows.Any(f => f.FollowerId == requester && f.FollowedId == other),
             ["followedBy"] = follows.Any(f => f.FollowerId == other && f.FollowedId == requester),
-            ["requesterCanBuildOnPlayersWorld"] = openIslands.Contains(other) || grants.Any(p => p.OwnerId == other && p.GranteeId == requester),
-            ["playerCanBuildOnRequesterWorld"] = openIslands.Contains(requester) || grants.Any(p => p.OwnerId == requester && p.GranteeId == other),
+            ["requesterCanBuildOnPlayersWorld"] = Open(other, other) || grants.Any(p => p.OwnerId == other && p.GranteeId == requester),
+            ["playerCanBuildOnRequesterWorld"] = Open(requester, other) || grants.Any(p => p.OwnerId == requester && p.GranteeId == other),
             ["Friend"] = friends.Contains(other),
             ["incomingFriendRequest"] = requests.Any(r => r.RequesterId == requester && r.RecipientId == other),
             ["outgoingFriendRequest"] = requests.Any(r => r.RequesterId == other && r.RecipientId == requester)
@@ -442,9 +446,9 @@ public static class SocialApi
 
     private static object Entry(Guid id, string name) => new { characterUuid = id.ToString(), characterName = name };
 
-    private static IResult Refuse(int status, string message) => Results.Json(new { error = new { errorCode = status, message } }, statusCode: status);
+    internal static IResult Refuse(int status, string message) => Results.Json(new { error = new { errorCode = status, message } }, statusCode: status);
 
-    private static async Task<Guid?> RequesterAsync(HttpRequest request, AccountService accounts)
+    internal static async Task<Guid?> RequesterAsync(HttpRequest request, AccountService accounts)
         => await accounts.FindSessionAsync(request.Headers[SessionHeader].ToString(), SessionKind.Game) is { } session
            && await accounts.GetCharacterAsync(session.AccountId) is { } character
             ? character.Id
@@ -515,7 +519,7 @@ public static class SocialApi
         return Results.Json(new { total, characterOnlineData = page.Select(m => Entry(m.CharacterId, m.Name)) });
     }
 
-    private static bool? Flag(JsonElement body, string name)
+    internal static bool? Flag(JsonElement body, string name)
         => body.ValueKind != JsonValueKind.Object || !body.TryGetProperty(name, out var value) ? null : value.ValueKind switch
         {
             JsonValueKind.True => true,
@@ -523,7 +527,7 @@ public static class SocialApi
             _ => null
         };
 
-    private static async Task<JsonElement> BodyAsync(HttpRequest request)
+    internal static async Task<JsonElement> BodyAsync(HttpRequest request)
     {
         try
         {
@@ -538,7 +542,7 @@ public static class SocialApi
         }
     }
 
-    private static List<Guid> Uuids(JsonElement body, string name)
+    internal static List<Guid> Uuids(JsonElement body, string name)
     {
         if (body.ValueKind != JsonValueKind.Object || !body.TryGetProperty(name, out var value))
             return [];
@@ -550,10 +554,10 @@ public static class SocialApi
             .Where(id => id != Guid.Empty)];
     }
 
-    private static string? Text(JsonElement body, string name)
+    internal static string? Text(JsonElement body, string name)
         => body.ValueKind == JsonValueKind.Object && body.TryGetProperty(name, out var value) && value.ValueKind == JsonValueKind.String ? value.GetString() : null;
 
-    private static int? Number(JsonElement body, string name)
+    internal static int? Number(JsonElement body, string name)
     {
         if (body.ValueKind != JsonValueKind.Object || !body.TryGetProperty(name, out var value))
             return null;

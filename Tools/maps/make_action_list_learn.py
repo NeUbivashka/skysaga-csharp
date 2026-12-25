@@ -4,7 +4,7 @@ import os
 from action_lists import ALPHA, equipped_action_lists, list_entries
 from targets import GAME, GEODATA
 OUT = os.path.join(GAME, "Data", "ActionListLearn.txt")
-CATEGORIES = ("LearnRecipeAction", "LearnEmoteAction", "CreateGuildIslandAction")
+CATEGORIES = ("LearnRecipeAction", "LearnEmoteAction", "CreateGuildIslandAction", "PromoteIslandAction")
 
 
 def main():

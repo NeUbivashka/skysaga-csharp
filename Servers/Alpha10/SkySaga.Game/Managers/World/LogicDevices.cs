@@ -297,11 +297,15 @@ public sealed class LogicDevices(IWorldManager world, PlayerConnectionManager co
             Console.WriteLine($"[Logic] the creature of {device.Name}#{device.Id} is gone");
         }
 
-        if (cage.Creature is null && now >= cage.NextSpawn && world.Logic.IsSignalled(device))
+        if (cage.Creature is null && now >= cage.NextSpawn && CageIsOpen(device))
             Spawn(device, cage, creatureName, now);
 
         world.Logic.SetActive(device, cage.Creature is not null);
     }
+
+    private bool CageIsOpen(Entity device)
+        => !(world.Info.Kind == SkySaga.Data.Entities.WorldKind.Island && !world.Info.IsCopy)
+            && (world.Info.IsCopy && !world.Logic.IsDriven(device) || world.Logic.IsSignalled(device));
 
     private void Spawn(Entity device, Cage cage, string creatureName, DateTime now)
     {

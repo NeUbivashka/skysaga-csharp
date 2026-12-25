@@ -1,13 +1,13 @@
 namespace SkySaga.Game.Packets;
 
-public class RewardTrackStageBuy : ISerializablePacket
+public static class RewardTrackStageBuy
 {
-    public BitStream Serialize()
+    public static bool Handle(PlayerConnection connection, BitStream bitStream)
     {
-        var bitStream = new BitStream();
+        if (!bitStream.ReadInt32((uint)JobChallengeTable.Count, out var challenge)) return false;
+        if (!bitStream.ReadClientUuid(out var island)) return false;
 
-        bitStream.WritePacketId(PacketId.RewardTrackStageBuy);
-
-        return bitStream;
+        IslandRewardTrack.Buy(connection, challenge - 1, island);
+        return true;
     }
 }

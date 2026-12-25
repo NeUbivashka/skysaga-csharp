@@ -25,7 +25,7 @@ public static class PhotosApi
         app.MapPost(Route + "/_searchByCharacterAndWorldId", SearchByCharacterAndWorldAsync);
         app.MapPost(Route + "/_searchAvatarByCharacterId", SearchAvatarAsync);
         app.MapPost(Route + "/_searchByName", EmptySearch);
-        app.MapPost(Route + "/_searchRandomByWorldId", EmptySearch);
+        app.MapPost(Route + "/_searchRandomByWorldId", SearchRandomByWorldAsync);
         app.MapPost(Route + "/_searchByMapSpec", EmptySearch);
         app.MapPost(Route + "/_multiLikeGet", () => Results.Json(new { result = new { likes = new { } } }));
         app.MapPost(Route + "/_whichIsCooler", () => Results.Text(""));
@@ -77,7 +77,7 @@ public static class PhotosApi
         if (await db.Photos.AsNoTracking().SingleOrDefaultAsync(p => p.Id == id && p.UploadedAt != null) is not { } photo)
             return NotFound();
 
-        return Results.Json(new { result = new { results = new[] { await RecordAsync(db, photo, request) } } });
+        return Results.Json(new { result = await RecordAsync(db, photo, request) });
     }
 
     private static async Task<IResult> GetFileAsync(Guid id, IDbContextFactory<SkySagaDbContext> factory)
@@ -137,6 +137,22 @@ public static class PhotosApi
         return Results.Json(new { result = new { totalHits, results } });
     }
 
+    private static async Task<IResult> SearchRandomByWorldAsync(HttpRequest request, IDbContextFactory<SkySagaDbContext> factory)
+    {
+        var worldId = Uuid(await ParametersAsync(request), "id");
+
+        await using var db = await factory.CreateDbContextAsync();
+
+        var photo = await db.Photos.AsNoTracking()
+            .Where(p => p.WorldId == worldId && worldId != null && p.UploadedAt != null && !p.IsAvatar && p.VisiblePublic)
+            .OrderBy(_ => EF.Functions.Random())
+            .FirstOrDefaultAsync();
+
+        var results = photo is null ? [] : new[] { await RecordAsync(db, photo, request) };
+
+        return Results.Json(new { result = new { totalHits = results.Length, results } });
+    }
+
     private static async Task<IResult> SearchAvatarAsync(HttpRequest request, IDbContextFactory<SkySagaDbContext> factory)
     {
         var parameters = await ParametersAsync(request);
@@ -160,7 +176,7 @@ public static class PhotosApi
 
     private static IResult NotFound() => Results.Json(new { error = new { errorCode = 404, message = "Photo not found" } }, statusCode: StatusCodes.Status404NotFound);
 
-    private static async Task<object> RecordAsync(SkySagaDbContext db, Photo photo, HttpRequest request)
+    public static async Task<object> RecordAsync(SkySagaDbContext db, Photo photo, HttpRequest request)
     {
         var ownerName = await db.Characters.Where(c => c.Id == photo.OwnerCharacterId).Select(c => c.Name).SingleOrDefaultAsync();
         var image = new { url = $"http://{PublicHost(request)}{FileUrl(photo.Id)}", hash = photo.Md5 ?? "" };

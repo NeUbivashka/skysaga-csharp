@@ -1,3 +1,4 @@
+using SkySaga.Game.Database;
 namespace SkySaga.Game.Managers.World;
 
 public interface IWorldManager
@@ -47,4 +48,10 @@ public interface IWorldManager
     (Vector3 Position, string? SpawnParams)? MapSpawnOf(int entityId);
     string TriggerEntitySpawner(string name, bool spawn);
     void Reset();
+
+    void SaveLogic();
+
+    void ShowPublishing(PublishedView? published);
+
+    bool IsPublishedDevice(Entity entity);
 }

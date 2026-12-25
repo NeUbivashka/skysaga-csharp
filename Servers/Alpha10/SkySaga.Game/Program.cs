@@ -35,6 +35,7 @@ try
 {
     SkySaga.Game.Database.GameDatabase.Initialize();
     SkySaga.Game.Database.WorldStore.ClearOnline();
+    SkySaga.Game.Database.PublishStore.DeleteOutdatedCopies();
 }
 catch (Exception exception)
 {

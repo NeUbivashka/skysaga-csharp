@@ -103,6 +103,7 @@ app.MapStaticAssets();
 
 app.MapGameApi();
 app.MapWorldsApi();
+app.MapPublishedIslandsApi();
 app.MapConductorApi();
 app.MapPhotosApi();
 app.MapSocialApi();

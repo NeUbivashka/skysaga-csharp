@@ -148,7 +148,8 @@ public static class PlayerSaveStore
             ItemUuid = i.ItemUuid,
             Materials = i.Materials?.Select(m => (long?)m).ToArray(),
             Durability = i.Durability,
-            TeachItem = i.TeachItem
+            TeachItem = i.TeachItem,
+            IslandId = i.IslandId
         })];
         character.Jobs = [.. data.Jobs.Select(j => new CharacterJob
         {
@@ -183,6 +184,7 @@ public static class PlayerSaveStore
             BoostCost = m.BoostCost,
             ForceBoost = m.ForceBoost,
             JobChallenge = m.JobChallenge,
+            IslandId = m.IslandId,
             RewardCount = (short)m.RewardCount,
             Slots = (short)m.Slots,
             Items = JsonSerializer.Serialize(m.Items)
@@ -222,7 +224,8 @@ public static class PlayerSaveStore
             ItemUuid = i.ItemUuid,
             Materials = i.Materials?.Select(m => (uint?)m).ToArray(),
             Durability = (uint?)i.Durability,
-            TeachItem = (uint?)i.TeachItem
+            TeachItem = (uint?)i.TeachItem,
+            IslandId = i.IslandId
         })],
         Jobs = [.. character.Jobs.Select(j => new PlayerSaveData.JobEntry
         {
@@ -254,6 +257,7 @@ public static class PlayerSaveStore
             BoostCost = (uint)m.BoostCost,
             ForceBoost = m.ForceBoost,
             JobChallenge = m.JobChallenge,
+            IslandId = m.IslandId,
             RewardCount = m.RewardCount,
             Slots = m.Slots,
             Items = JsonSerializer.Deserialize<List<PlayerSaveData.InventoryEntry>>(m.Items) ?? []

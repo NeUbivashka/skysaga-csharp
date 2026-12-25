@@ -19,6 +19,8 @@ public static class InventoryItemTransferAll
             || !entityManager.TryGetEntity((int)targetId, out var target)
             || !source.TryGetComponent<ClientInventoryComponent>(out var from)
             || !target.TryGetComponent<ClientInventoryComponent>(out var to)
+            || connection.WorldManager.IsPublishedDevice(source)
+            || connection.WorldManager.IsPublishedDevice(target)
             || target.TryGetComponent<ClientPerUserInventoryStoreComponent>(out var store) && store.IsLootFountain)
         {
             Console.WriteLine($"[Transfer] all {sourceId} -> {targetId} rejected");
@@ -125,6 +127,7 @@ public static class InventoryItemTransferAll
         => TryGetStack(entityManager, candidateId, out var candidate, out var candidateStack)
             && candidateStack.InventorySlotData.Name == stack.InventorySlotData.Name
             && candidateStack.TeachItemCrc == stack.TeachItemCrc
+            && IslandPromoters.IslandOf(candidate) == IslandPromoters.IslandOf(item)
             && ResourcePickups.MaterialsOf(candidate).SequenceEqual(ResourcePickups.MaterialsOf(item));
 
     private static bool TryGetStack(IMapEntityManager entityManager, int entityId, out Entity item, out InventoryItemComponent stack)

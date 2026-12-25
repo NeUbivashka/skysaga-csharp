@@ -463,6 +463,10 @@ namespace SkySaga.Data.Migrations
                         .HasColumnType("boolean")
                         .HasColumnName("force_boost");
 
+                    b.Property<Guid?>("IslandId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("island_id");
+
                     b.Property<string>("Items")
                         .IsRequired()
                         .HasColumnType("jsonb")
@@ -780,6 +784,10 @@ namespace SkySaga.Data.Migrations
                         .HasColumnType("bigint")
                         .HasColumnName("durability");
 
+                    b.Property<Guid?>("IslandId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("island_id");
+
                     b.Property<string>("ItemUuid")
                         .HasColumnType("text")
                         .HasColumnName("item_uuid");
@@ -800,6 +808,117 @@ namespace SkySaga.Data.Migrations
                         .HasName("pk_inventory_items");
 
                     b.ToTable("inventory_items", (string)null);
+                });
+
+            modelBuilder.Entity("SkySaga.Data.Entities.IslandEngagement", b =>
+                {
+                    b.Property<Guid>("WorldId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("world_id");
+
+                    b.Property<Guid>("CharacterId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("character_id");
+
+                    b.Property<DateTimeOffset>("EngagedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("engaged_at");
+
+                    b.Property<bool>("Rewarded")
+                        .HasColumnType("boolean")
+                        .HasColumnName("rewarded");
+
+                    b.HasKey("WorldId", "CharacterId")
+                        .HasName("pk_island_engagements");
+
+                    b.HasIndex("CharacterId")
+                        .HasDatabaseName("ix_island_engagements_character_id");
+
+                    b.ToTable("island_engagements", (string)null);
+                });
+
+            modelBuilder.Entity("SkySaga.Data.Entities.IslandFavourite", b =>
+                {
+                    b.Property<Guid>("CharacterId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("character_id");
+
+                    b.Property<Guid>("WorldId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("world_id");
+
+                    b.Property<DateTimeOffset>("AddedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("added_at");
+
+                    b.HasKey("CharacterId", "WorldId")
+                        .HasName("pk_island_favourites");
+
+                    b.HasIndex("WorldId")
+                        .HasDatabaseName("ix_island_favourites_world_id");
+
+                    b.ToTable("island_favourites", (string)null);
+                });
+
+            modelBuilder.Entity("SkySaga.Data.Entities.IslandLike", b =>
+                {
+                    b.Property<Guid>("WorldId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("world_id");
+
+                    b.Property<Guid>("CharacterId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("character_id");
+
+                    b.Property<bool>("Counted")
+                        .HasColumnType("boolean")
+                        .HasColumnName("counted");
+
+                    b.Property<bool>("Liked")
+                        .HasColumnType("boolean")
+                        .HasColumnName("liked");
+
+                    b.Property<DateTimeOffset>("LikedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("liked_at");
+
+                    b.HasKey("WorldId", "CharacterId")
+                        .HasName("pk_island_likes");
+
+                    b.HasIndex("CharacterId")
+                        .HasDatabaseName("ix_island_likes_character_id");
+
+                    b.ToTable("island_likes", (string)null);
+                });
+
+            modelBuilder.Entity("SkySaga.Data.Entities.IslandVisit", b =>
+                {
+                    b.Property<Guid>("WorldId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("world_id");
+
+                    b.Property<Guid>("CharacterId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("character_id");
+
+                    b.Property<DateOnly>("Day")
+                        .HasColumnType("date")
+                        .HasColumnName("day");
+
+                    b.Property<DateTimeOffset>("VisitedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("visited_at");
+
+                    b.HasKey("WorldId", "CharacterId", "Day")
+                        .HasName("pk_island_visits");
+
+                    b.HasIndex("CharacterId")
+                        .HasDatabaseName("ix_island_visits_character_id");
+
+                    b.HasIndex("WorldId", "VisitedAt")
+                        .HasDatabaseName("ix_island_visits_world_id_visited_at");
+
+                    b.ToTable("island_visits", (string)null);
                 });
 
             modelBuilder.Entity("SkySaga.Data.Entities.LoadedWorld", b =>
@@ -1183,6 +1302,81 @@ namespace SkySaga.Data.Migrations
                     b.ToTable("player_group_members", (string)null);
                 });
 
+            modelBuilder.Entity("SkySaga.Data.Entities.PublishedIsland", b =>
+                {
+                    b.Property<Guid>("WorldId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("world_id");
+
+                    b.Property<short>("Activity")
+                        .HasColumnType("smallint")
+                        .HasColumnName("activity");
+
+                    b.Property<Guid?>("CopyId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("copy_id");
+
+                    b.Property<bool>("Featured")
+                        .HasColumnType("boolean")
+                        .HasColumnName("featured");
+
+                    b.Property<DateTimeOffset>("FirstPublishedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("first_published_at");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)")
+                        .HasColumnName("name");
+
+                    b.PrimitiveCollection<Guid[]>("Photos")
+                        .IsRequired()
+                        .HasColumnType("uuid[]")
+                        .HasColumnName("photos");
+
+                    b.Property<int>("Promotions")
+                        .HasColumnType("integer")
+                        .HasColumnName("promotions");
+
+                    b.Property<int>("PublishId")
+                        .HasColumnType("integer")
+                        .HasColumnName("publish_id");
+
+                    b.Property<DateTimeOffset>("PublishedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("published_at");
+
+                    b.Property<int>("RewardProgress")
+                        .HasColumnType("integer")
+                        .HasColumnName("reward_progress");
+
+                    b.Property<int>("RewardStage")
+                        .HasColumnType("integer")
+                        .HasColumnName("reward_stage");
+
+                    b.PrimitiveCollection<long[]>("Tags")
+                        .IsRequired()
+                        .HasColumnType("bigint[]")
+                        .HasColumnName("tags");
+
+                    b.Property<int>("UnseenLikes")
+                        .HasColumnType("integer")
+                        .HasColumnName("unseen_likes");
+
+                    b.Property<int>("UnseenVisits")
+                        .HasColumnType("integer")
+                        .HasColumnName("unseen_visits");
+
+                    b.HasKey("WorldId")
+                        .HasName("pk_published_islands");
+
+                    b.HasIndex("CopyId")
+                        .HasDatabaseName("ix_published_islands_copy_id");
+
+                    b.ToTable("published_islands", (string)null);
+                });
+
             modelBuilder.Entity("SkySaga.Data.Entities.RemovedMapDevice", b =>
                 {
                     b.Property<Guid>("WorldId")
@@ -1292,6 +1486,10 @@ namespace SkySaga.Data.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("owner_guild_id");
 
+                    b.Property<Guid?>("PublishedOf")
+                        .HasColumnType("uuid")
+                        .HasColumnName("published_of");
+
                     b.Property<int>("Seed")
                         .HasColumnType("integer")
                         .HasColumnName("seed");
@@ -1315,6 +1513,9 @@ namespace SkySaga.Data.Migrations
 
                     b.HasKey("Id")
                         .HasName("pk_worlds");
+
+                    b.HasIndex("PublishedOf")
+                        .HasDatabaseName("ix_worlds_published_of");
 
                     b.HasIndex("Template")
                         .HasDatabaseName("ix_worlds_template");
@@ -1649,6 +1850,74 @@ namespace SkySaga.Data.Migrations
                         .HasConstraintName("fk_inventory_items_characters_character_id");
                 });
 
+            modelBuilder.Entity("SkySaga.Data.Entities.IslandEngagement", b =>
+                {
+                    b.HasOne("SkySaga.Data.Entities.Character", null)
+                        .WithMany()
+                        .HasForeignKey("CharacterId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_island_engagements_characters_character_id");
+
+                    b.HasOne("SkySaga.Data.Entities.World", null)
+                        .WithMany()
+                        .HasForeignKey("WorldId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_island_engagements_worlds_world_id");
+                });
+
+            modelBuilder.Entity("SkySaga.Data.Entities.IslandFavourite", b =>
+                {
+                    b.HasOne("SkySaga.Data.Entities.Character", null)
+                        .WithMany()
+                        .HasForeignKey("CharacterId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_island_favourites_characters_character_id");
+
+                    b.HasOne("SkySaga.Data.Entities.World", null)
+                        .WithMany()
+                        .HasForeignKey("WorldId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_island_favourites_worlds_world_id");
+                });
+
+            modelBuilder.Entity("SkySaga.Data.Entities.IslandLike", b =>
+                {
+                    b.HasOne("SkySaga.Data.Entities.Character", null)
+                        .WithMany()
+                        .HasForeignKey("CharacterId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_island_likes_characters_character_id");
+
+                    b.HasOne("SkySaga.Data.Entities.World", null)
+                        .WithMany()
+                        .HasForeignKey("WorldId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_island_likes_worlds_world_id");
+                });
+
+            modelBuilder.Entity("SkySaga.Data.Entities.IslandVisit", b =>
+                {
+                    b.HasOne("SkySaga.Data.Entities.Character", null)
+                        .WithMany()
+                        .HasForeignKey("CharacterId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_island_visits_characters_character_id");
+
+                    b.HasOne("SkySaga.Data.Entities.World", null)
+                        .WithMany()
+                        .HasForeignKey("WorldId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_island_visits_worlds_world_id");
+                });
+
             modelBuilder.Entity("SkySaga.Data.Entities.OreVein", b =>
                 {
                     b.HasOne("SkySaga.Data.Entities.World", null)
@@ -1737,6 +2006,16 @@ namespace SkySaga.Data.Migrations
                     b.Navigation("Character");
                 });
 
+            modelBuilder.Entity("SkySaga.Data.Entities.PublishedIsland", b =>
+                {
+                    b.HasOne("SkySaga.Data.Entities.World", null)
+                        .WithOne()
+                        .HasForeignKey("SkySaga.Data.Entities.PublishedIsland", "WorldId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_published_islands_worlds_world_id");
+                });
+
             modelBuilder.Entity("SkySaga.Data.Entities.RemovedMapDevice", b =>
                 {
                     b.HasOne("SkySaga.Data.Entities.World", null)
@@ -1759,6 +2038,12 @@ namespace SkySaga.Data.Migrations
 
             modelBuilder.Entity("SkySaga.Data.Entities.World", b =>
                 {
+                    b.HasOne("SkySaga.Data.Entities.World", null)
+                        .WithMany()
+                        .HasForeignKey("PublishedOf")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .HasConstraintName("fk_worlds_worlds_published_of");
+
                     b.HasOne("SkySaga.Data.Entities.MapTemplate", null)
                         .WithMany()
                         .HasForeignKey("TemplateVersion")

@@ -66,11 +66,14 @@ public static class WorldStore
 
     public static void WorldUnloaded(WorldInfo world)
     {
-        if (world.IsShared)
+        if (world.IsShared && !world.IsCopy)
             return;
 
         using var context = GameDatabase.Context();
         context.LoadedWorlds.Where(w => w.WorldId == world.Id).ExecuteDelete();
+
+        if (world.IsCopy)
+            PublishStore.DeleteOutdatedCopies(world.Id);
     }
 
     public static void CompleteFtue(Guid characterId)
@@ -119,13 +122,27 @@ public static class WorldStore
         if (info.CanBuild(characterId))
             return true;
 
-        if (info.Kind != WorldKind.Island || info.OwnerCharacterId is not { } owner)
+        if (info.IsCopy || info.Kind != WorldKind.Island || info.OwnerCharacterId is not { } owner)
             return false;
 
         using var context = GameDatabase.Context();
 
-        return context.BuildPermissions.Any(p => p.OwnerId == owner && p.GranteeId == characterId);
+        return context.BuildPermissions.Any(p => p.OwnerId == owner && p.GranteeId == characterId) || FriendsCanBuild(context, info.Id, owner, characterId);
     }
+
+    public static bool FriendsCanBuild(WorldInfo info, Guid characterId)
+    {
+        if (info.IsCopy || info.Kind != WorldKind.Island || info.OwnerCharacterId is not { } owner)
+            return false;
+
+        using var context = GameDatabase.Context();
+
+        return FriendsCanBuild(context, info.Id, owner, characterId);
+    }
+
+    private static bool FriendsCanBuild(Data.SkySagaDbContext context, Guid worldId, Guid owner, Guid characterId)
+        => context.Worlds.Any(w => w.Id == worldId && w.BuildAccess == WorldAccess.Friends)
+            && context.Friendships.Any(f => f.CharacterId == owner && f.FriendId == characterId);
 
     public static void Visited(Guid worldId)
     {
@@ -145,7 +162,7 @@ public static class WorldStore
         var spec = MapSpecCatalog.For(TemplateStore.DataDirectory).Find(world.MapSpec);
 
         return new WorldInfo(world.Id, world.Kind, world.Template, world.TemplateVersion, (uint)world.Seed,
-            world.OwnerCharacterId, ownerName, world.VisitAccess, world.BuildAccess, spec is null ? null : MapSettings.SpecOf(spec, (uint)world.Seed), world.OwnerGuildId);
+            world.OwnerCharacterId, ownerName, world.VisitAccess, world.BuildAccess, spec is null ? null : MapSettings.SpecOf(spec, (uint)world.Seed), world.OwnerGuildId, world.PublishedOf);
     }
 
     public static List<(int X, int Y, int Z, byte Block)> LoadVoxelEdits(Guid worldId)

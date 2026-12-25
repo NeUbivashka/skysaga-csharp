@@ -1,0 +1,53 @@
+{
+ "FirstPublishMail": "Published_Island_Reward_Mail",
+ "ViewpointEntity": "Lumo_Viewpoint_Titan",
+ "RewardPromisedSeconds": 600,
+ "PromotionCost": 5,
+ "PromotionCount": 50,
+ "PromoterItem": "Home_Island_Promoter",
+ "RewardTrack": "RewardTrack_PublishedHomeIsland",
+ "ProgressForOneHardCurrency": 1.0,
+ "RepeatFinalStage": true,
+ "Stages": [
+  {
+   "Required": 3,
+   "Mail": "Island_Visits_Reward_Track_Mail_01"
+  },
+  {
+   "Required": 10,
+   "Mail": "Island_Visits_Reward_Track_Mail_02"
+  },
+  {
+   "Required": 15,
+   "Mail": "Island_Visits_Reward_Track_Mail_03"
+  },
+  {
+   "Required": 25,
+   "Mail": "Island_Visits_Reward_Track_Mail_04"
+  },
+  {
+   "Required": 50,
+   "Mail": "Island_Visits_Reward_Track_Mail_05"
+  },
+  {
+   "Required": 60,
+   "Mail": "Island_Visits_Reward_Track_Mail_06"
+  },
+  {
+   "Required": 75,
+   "Mail": "Island_Visits_Reward_Track_Mail_07"
+  },
+  {
+   "Required": 80,
+   "Mail": "Island_Visits_Reward_Track_Mail_08"
+  },
+  {
+   "Required": 90,
+   "Mail": "Island_Visits_Reward_Track_Mail_09"
+  },
+  {
+   "Required": 100,
+   "Mail": "Island_Visits_Reward_Track_Mail_10"
+  }
+ ]
+}

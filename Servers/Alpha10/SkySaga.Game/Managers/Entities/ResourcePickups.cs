@@ -92,10 +92,10 @@ public static class ResourcePickups
 
         foreach (var stored in device.Items)
             if (stored is not null)
-                Spawn(connection, stored.ItemCrc, stored.Count, start, voxel, owner, stored.Materials, stored.Durability, stored.TeachItem);
+                Spawn(connection, stored.ItemCrc, stored.Count, start, voxel, owner, stored.Materials, stored.Durability, stored.TeachItem, stored.IslandId);
     }
 
-    public static void SpawnDropped(PlayerConnection connection, uint itemCrc, int count, uint?[] materials, uint? durability = null, uint? teachItem = null)
+    public static void SpawnDropped(PlayerConnection connection, uint itemCrc, int count, uint?[] materials, uint? durability = null, uint? teachItem = null, Guid? islandId = null)
     {
         if (!connection.PlayerEntity.TryGetComponent<SmoothedTransformComponent>(out var transform))
             return;
@@ -103,7 +103,7 @@ public static class ResourcePickups
         var position = transform.Position;
         var voxel = new Vector3Int((int)MathF.Floor(position.X), (int)MathF.Floor(position.Y) + 1, (int)MathF.Floor(position.Z));
 
-        Spawn(connection, itemCrc, count, position + new Vector3(0, CreatureDropHeight, 0), voxel, owner: 0, materials, durability, teachItem);
+        Spawn(connection, itemCrc, count, position + new Vector3(0, CreatureDropHeight, 0), voxel, owner: 0, materials, durability, teachItem, islandId);
     }
 
     private static void SpawnOreVeinLoot(PlayerConnection connection, Entity vein, Vector3Int voxel)
@@ -201,14 +201,14 @@ public static class ResourcePickups
             .Select(token => $"Base_{token}_LootTable")
             .FirstOrDefault(LootTable.Exists);
 
-    private static void Spawn(PlayerConnection connection, uint itemCrc, int count, Vector3 start, Vector3Int groundFrom, int owner, uint?[]? materials = null, uint? durability = null, uint? teachItem = null)
+    private static void Spawn(PlayerConnection connection, uint itemCrc, int count, Vector3 start, Vector3Int groundFrom, int owner, uint?[]? materials = null, uint? durability = null, uint? teachItem = null, Guid? islandId = null)
     {
         if (ItemTable.IndexOf(itemCrc) == 0)
             return;
 
         var entityManager = connection.WorldManager.EntityManager;
 
-        if (connection.PlayerInitializer.CreateInventoryItem(itemCrc, count, materialOverrides: materials, durability: durability, teachItem: teachItem) is not { } item)
+        if (connection.PlayerInitializer.CreateInventoryItem(itemCrc, count, materialOverrides: materials, durability: durability, teachItem: teachItem, islandId: islandId) is not { } item)
             return;
 
         if (!entityManager.TryCreateEntity("Pickup", out var pickup)
@@ -280,7 +280,7 @@ public static class ResourcePickups
             collected = true;
             Console.WriteLine($"[Pickup] {pickupId} added to the wallet");
         }
-        else if (TryFindStack(entityManager, inventory, slotData.Name, MaterialsOf(item), itemComponent.TeachItemCrc, slotData.Count, out var stack))
+        else if (TryFindStack(entityManager, inventory, slotData.Name, MaterialsOf(item), itemComponent.TeachItemCrc, IslandPromoters.IslandOf(item), slotData.Count, out var stack))
         {
             stack.InventorySlotData = stack.InventorySlotData.WithCount(stack.InventorySlotData.Count + slotData.Count);
             Remove(connection, item.Id);
@@ -324,10 +324,10 @@ public static class ResourcePickups
 
         return inventory.InventoryEntityList.IndexOf(0, (int)ClientEquippedItemComponent.SlotCount) >= 0
             || InventoryItems.IsWalletCurrency(connection, itemCrc)
-            || TryFindStack(connection.WorldManager.EntityManager, inventory, itemCrc, MaterialsOf(item), TeacherItems.TeachItemOf(item), count, out _);
+            || TryFindStack(connection.WorldManager.EntityManager, inventory, itemCrc, MaterialsOf(item), TeacherItems.TeachItemOf(item), IslandPromoters.IslandOf(item), count, out _);
     }
 
-    internal static bool TryFindStack(IMapEntityManager entityManager, ClientInventoryComponent inventory, uint? name, uint?[] materials, uint? teachItem, int count, [NotNullWhen(true)] out InventoryItemComponent? stack)
+    internal static bool TryFindStack(IMapEntityManager entityManager, ClientInventoryComponent inventory, uint? name, uint?[] materials, uint? teachItem, Guid? islandId, int count, [NotNullWhen(true)] out InventoryItemComponent? stack)
     {
         foreach (var entityId in inventory.InventoryEntityList)
         {
@@ -336,6 +336,7 @@ public static class ResourcePickups
                 && entity.TryGetComponent<InventoryItemComponent>(out var candidate)
                 && candidate.InventorySlotData.Name == name
                 && candidate.TeachItemCrc == teachItem
+                && IslandPromoters.IslandOf(entity) == islandId
                 && MaterialsOf(entity).SequenceEqual(materials)
                 && candidate.InventorySlotData.Count + count <= StackLimitTable.Get(name))
             {

@@ -25,10 +25,14 @@ public static class WorldsApi
         ];
     }
 
+    private const int MaxCards = 100;
+    private static readonly string[] Activities = ["PVP", "Race", "PhotoLandmark", "PhotoPlayer"];
+
     public static void MapWorldsApi(this WebApplication app)
     {
         app.MapGet("/api/persistent-record/worlds/listforowner/{owner:guid}", ListForOwnerAsync);
         app.MapPost("/api/persistent-record/worlds/getSpecific", GetSpecificAsync);
+        app.MapPost("/api/persistent-record/worlds/multiGet", MultiGetAsync);
     }
 
     private static async Task<IResult> ListForOwnerAsync(Guid owner, IDbContextFactory<SkySagaDbContext> factory, GameData gameData)
@@ -39,7 +43,7 @@ public static class WorldsApi
         {
             var cards = new List<Dictionary<string, object?>>();
 
-            foreach (var world in await db.Worlds.AsNoTracking().Where(w => w.OwnerGuildId == owner).OrderBy(w => w.CreatedAt).ToListAsync())
+            foreach (var world in await db.Worlds.AsNoTracking().Where(w => w.OwnerGuildId == owner && w.PublishedOf == null).OrderBy(w => w.CreatedAt).ToListAsync())
                 cards.Add(await CardAsync(db, gameData, world));
 
             return Results.Json(cards);
@@ -64,7 +68,7 @@ public static class WorldsApi
         await using var db = await factory.CreateDbContextAsync();
 
         var worldId = Guid.TryParse(text, out var parsed) ? parsed : Guid.Empty;
-        var world = await db.Worlds.AsNoTracking().SingleOrDefaultAsync(w => w.Id == worldId)
+        var world = await FindAsync(db, worldId)
             ?? new World { Id = worldId, Kind = WorldKind.CharacterCreation, Template = "", Seed = WorldCatalog.DefaultSeed };
 
         var card = await CardAsync(db, gameData, world);
@@ -72,6 +76,25 @@ public static class WorldsApi
 
         return Results.Json(result);
     }
+
+    private static async Task<IResult> MultiGetAsync(HttpRequest request, IDbContextFactory<SkySagaDbContext> factory, GameData gameData)
+    {
+        var ids = SocialApi.Uuids(await SocialApi.BodyAsync(request), "ids");
+        var cards = new List<Dictionary<string, object?>>();
+
+        await using var db = await factory.CreateDbContextAsync();
+
+        foreach (var id in ids.Distinct().Take(MaxCards))
+            if (await FindAsync(db, id) is { } world)
+                cards.Add(await CardAsync(db, gameData, world));
+
+        return Results.Json(new { result = cards });
+    }
+
+    private static async Task<World?> FindAsync(SkySagaDbContext db, Guid worldId)
+        => await db.Worlds.AsNoTracking().SingleOrDefaultAsync(w => w.Id == worldId) is { } world
+            ? world.PublishedOf is { } original ? await db.Worlds.AsNoTracking().SingleOrDefaultAsync(w => w.Id == original) : world
+            : null;
 
     private static async Task<Dictionary<string, object?>> CardAsync(SkySagaDbContext db, GameData gameData, World world)
     {
@@ -87,6 +110,8 @@ public static class WorldsApi
             ? new object[] { definedSpec.Select((value, index) => index == 5 ? world.Seed : value).ToArray(), new object[] { "", 0 }, Array.Empty<object>(), "" }
             : JsonDocument.Parse(loadedSpec).RootElement;
 
+        var published = await db.PublishedIslands.AsNoTracking().SingleOrDefaultAsync(i => i.WorldId == world.Id);
+
         return new Dictionary<string, object?>
         {
             ["uuid"] = world.Id.ToString(),
@@ -94,15 +119,22 @@ public static class WorldsApi
             ["owner"] = (world.OwnerGuildId ?? world.OwnerCharacterId)?.ToString() ?? "",
             ["ownerName"] = ownerName ?? "",
             ["ownerType"] = world.OwnerGuildId is null ? "C" : "G",
-            ["name"] = world.Name ?? world.Kind switch
+            ["name"] = (published?.CopyId is null ? world.Name : published.Name) ?? world.Kind switch
             {
                 WorldKind.Hub => "The City of Last Light",
                 WorldKind.Island => WorldCatalog.HomeIslandName,
                 _ => ""
             },
-            ["created"] = world.CreatedAt.ToUnixTimeSeconds(),
+            ["created"] = world.CreatedAt.ToUnixTimeMilliseconds(),
+            ["updated"] = (published?.PublishedAt ?? world.LastVisitedAt ?? world.CreatedAt).ToUnixTimeMilliseconds(),
             ["homeWorld"] = world.Kind == WorldKind.Island,
-            ["published"] = false
+            ["published"] = published?.CopyId is not null,
+            ["publishId"] = published?.PublishId ?? 0,
+            ["likes"] = await db.IslandLikes.CountAsync(l => l.WorldId == world.Id && l.Liked),
+            ["visits"] = await db.IslandVisits.CountAsync(v => v.WorldId == world.Id),
+            ["photoIds"] = published?.Photos.Select(id => id.ToString()).ToArray() ?? [],
+            ["engagement"] = Activities.ElementAtOrDefault(published?.Activity ?? 3) ?? Activities[3],
+            ["tagCrcs"] = published?.Tags.Select(tag => (int)(uint)tag).ToArray() ?? []
         };
     }
 }

@@ -70,7 +70,7 @@ public static class WorldCatalog
     {
         lock (CreateLock)
         {
-            var island = db.Worlds.Where(w => w.Kind == WorldKind.Island && w.OwnerCharacterId == characterId)
+            var island = db.Worlds.Where(w => w.Kind == WorldKind.Island && w.OwnerCharacterId == characterId && w.PublishedOf == null)
                 .OrderBy(w => w.CreatedAt).FirstOrDefault();
 
             if (island is not null)

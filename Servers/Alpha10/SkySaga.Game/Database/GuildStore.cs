@@ -96,13 +96,13 @@ public static class GuildStore
     public static int IslandCount(Guid guildId)
     {
         using var context = GameDatabase.Context();
-        return context.Worlds.Count(w => w.OwnerGuildId == guildId && w.Kind == WorldKind.GuildIsland);
+        return context.Worlds.Count(w => w.OwnerGuildId == guildId && w.Kind == WorldKind.GuildIsland && w.PublishedOf == null);
     }
 
     public static int HomeIslandCount(Guid characterId)
     {
         using var context = GameDatabase.Context();
-        return context.Worlds.Count(w => w.OwnerCharacterId == characterId && w.Kind == WorldKind.Island);
+        return context.Worlds.Count(w => w.OwnerCharacterId == characterId && w.Kind == WorldKind.Island && w.PublishedOf == null);
     }
 
     public static void SetMemberLimit(Guid guildId, int limit)

@@ -85,7 +85,7 @@ public class MapChunkManager(WorldInfo worldInfo, PlayerConnectionManager player
 
     public void LoadSavedEdits()
     {
-        if (!worldInfo.IsPersistent)
+        if (!worldInfo.IsIsland)
             return;
 
         var edits = WorldStore.LoadVoxelEdits(worldInfo.Id);

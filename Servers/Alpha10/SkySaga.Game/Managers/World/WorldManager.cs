@@ -19,7 +19,7 @@ public sealed class WorldManager : IWorldManager, IDisposable
     public Entity? Airship { get; private set; }
     public LogicNetwork Logic { get; }
 
-    public record StoredItem(uint ItemCrc, int Count, uint?[] Materials, uint? Durability = null, uint? TeachItem = null);
+    public record StoredItem(uint ItemCrc, int Count, uint?[] Materials, uint? Durability = null, uint? TeachItem = null, Guid? IslandId = null);
 
     public record PlacedDevice(uint ItemCrc, int X, int Y, int Z, Guid? Owner, uint?[] Materials, byte Face = 0, float Yaw = 0)
     {
@@ -219,7 +219,7 @@ public sealed class WorldManager : IWorldManager, IDisposable
             SpawnAirship(null);
         }
 
-        if (Info.Kind == Data.Entities.WorldKind.Island)
+        if (Info.Kind == Data.Entities.WorldKind.Island && !Info.IsCopy)
         {
             WorldStore.EnsureCaveDisplay(Info.Id);
             WorldStore.EnsureMailbox(Info.Id);
@@ -243,6 +243,7 @@ public sealed class WorldManager : IWorldManager, IDisposable
         RefreshDoorCells();
         SpawnTimeOfDay();
         SpawnWorldComposition();
+        SpawnIslandCustomisation();
     }
 
     private void SpawnAirship(Vector3? mapPosition)
@@ -283,6 +284,30 @@ public sealed class WorldManager : IWorldManager, IDisposable
             composition.MinWalkableYPosition = 0;
         }
     }
+
+    private Entity? _islandCustomisation;
+
+    private void SpawnIslandCustomisation()
+    {
+        _islandCustomisation = null;
+
+        if (!Info.IsIsland || !EntityManager.TryCreateEntity("HomeIslandCustomisation", out var customisation))
+            return;
+
+        _islandCustomisation = customisation;
+        ShowPublishing(PublishStore.Load(Info.PublicId));
+    }
+
+    public void ShowPublishing(PublishedView? published)
+    {
+        if (_islandCustomisation is null || !_islandCustomisation.TryGetComponent<ClientHomeIslandCustomisationComponent>(out var customisation))
+            return;
+
+        customisation.Singleton = !Info.IsCopy;
+        customisation.Show(published?.Settings ?? PublishSettings.Empty, Info.IsCopy || published?.CopyId is not null);
+    }
+
+    public bool IsPublishedDevice(Entity entity) => Info.IsCopy && (_deviceEntities.ContainsKey(entity.Id) || _islandMapDevices.ContainsKey(entity.Id));
 
     private const int StartTimeOfDay = 10 * TimeOfDayComponent.DayLength / 24;
     private const int DayNightCycleDuration = 30 * 64;
@@ -604,7 +629,7 @@ public sealed class WorldManager : IWorldManager, IDisposable
                 id != 0 && EntityManager.TryGetEntity(id, out var item)
                     && item.TryGetComponent<InventoryItemComponent>(out var component)
                     && component.InventorySlotData.Name is uint crc
-                    ? new StoredItem(crc, component.InventorySlotData.Count, ResourcePickups.MaterialsOf(item), ItemWear.DurabilityOf(item), component.TeachItemCrc)
+                    ? new StoredItem(crc, component.InventorySlotData.Count, ResourcePickups.MaterialsOf(item), ItemWear.DurabilityOf(item), component.TeachItemCrc, IslandPromoters.IslandOf(item))
                     : null)];
 
             SaveDevices();
@@ -652,7 +677,7 @@ public sealed class WorldManager : IWorldManager, IDisposable
         {
             var items = placed.Items
                 .Select(stored => stored is null ? 0
-                    : PlayerInitializer.CreateInventoryItem(EntityManager, stored.ItemCrc, stored.Count, materialOverrides: stored.Materials, durability: stored.Durability, teachItem: stored.TeachItem)?.Id ?? 0)
+                    : PlayerInitializer.CreateInventoryItem(EntityManager, stored.ItemCrc, stored.Count, materialOverrides: stored.Materials, durability: stored.Durability, teachItem: stored.TeachItem, islandId: stored.IslandId)?.Id ?? 0)
                 .Take(inventory.MaxInventorySlots)
                 .ToList();
 
@@ -695,7 +720,7 @@ public sealed class WorldManager : IWorldManager, IDisposable
             _devices.Clear();
             _deviceEntities.Clear();
 
-            if (Info.IsPersistent)
+            if (Info.IsIsland)
                 _devices.AddRange(WorldStore.LoadDevices(Info.Id).Select(FromRecord));
 
             Logic.Reset(_devices.Select(placed => placed.Logic));
@@ -714,7 +739,7 @@ public sealed class WorldManager : IWorldManager, IDisposable
     {
         _oreVeins.Clear();
 
-        if (Info.Kind == Data.Entities.WorldKind.Island)
+        if (Info.Kind == Data.Entities.WorldKind.Island && !Info.IsCopy)
             WorldStore.EnsureOreVeins(Info.Id);
 
         RestoreOreVeins();
@@ -972,7 +997,7 @@ public sealed class WorldManager : IWorldManager, IDisposable
 
         int spawned = 0;
 
-        var removedMapDevices = Info.IsPersistent
+        var removedMapDevices = Info.IsIsland
             ? WorldStore.LoadRemovedMapDevices(Info.Id).Select(device => (ItemCrc: (uint)device.ItemCrc, device.X, device.Y, device.Z)).ToHashSet()
             : [];
 
@@ -1069,7 +1094,7 @@ public sealed class WorldManager : IWorldManager, IDisposable
                     && creature[^1].TryGetComponent<ClientOwnerComponent>(out var mapOwner) && Info.OwnerCharacterId is { } islandOwner)
                     mapOwner.Owner = islandOwner;
 
-                if (Info.IsPersistent)
+                if (Info.IsIsland)
                     _islandMapDevices[creature[^1].Id] = (nameHash, spec.X, spec.Y, spec.Z);
             }
             else if (creature.Count > 0 && MaterialTable.TryGet(Util.ComputeCrc32(spec.Name), out var generatedMaterials))
@@ -1349,6 +1374,7 @@ public sealed class WorldManager : IWorldManager, IDisposable
         WorldStore.SetOnline(characterId, Info.Id);
         Groups.Entered(connection);
         Guilds.Refresh(connection);
+        IslandPublishing.Entered(connection);
 
         foreach (var entity in InventoryFirst(EntityManager.Entities).Where(entity => entity != _sea))
         {

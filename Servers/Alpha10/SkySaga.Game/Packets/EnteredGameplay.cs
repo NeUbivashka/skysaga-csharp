@@ -28,6 +28,7 @@ public static class EnteredGameplay
         connection.WorldManager.SendSea(connection);
         Groups.GameplayStarted(connection);
         Guilds.GameplayStarted(connection);
+        IslandPublishing.GameplayStarted(connection);
 
         if (!connection.WorldManager.Definition.Spec.IsFtue)
         {

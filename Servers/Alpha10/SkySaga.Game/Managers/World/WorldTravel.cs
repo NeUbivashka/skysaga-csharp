@@ -56,7 +56,7 @@ public static class WorldTravel
 
         connection.Send(new TransferToServer
         {
-            WorldUuid = destination.Id,
+            WorldUuid = destination.PublicId,
             ServerUuid = destination.Id,
             Host = connection.GameHost,
             Port = connection.Server.Port

@@ -59,12 +59,35 @@ public static class InventoryItemTransfer
             return;
         }
 
+        if (IsAnotherCharacter(connection, source) || IsAnotherCharacter(connection, target))
+        {
+            Console.WriteLine($"[Transfer] {source.Name}#{source.Id} -> {target.Name}#{target.Id} rejected: another character's inventory");
+            return;
+        }
+
+        if (connection.WorldManager.IsPublishedDevice(source) || connection.WorldManager.IsPublishedDevice(target))
+        {
+            Console.WriteLine($"[Transfer] {source.Name}#{source.Id} -> {target.Name}#{target.Id} rejected: the island is published");
+            return;
+        }
+
         var count = itemComponent.InventorySlotData.Count;
 
         Console.WriteLine($"[Transfer] item {item.Id} = {(itemComponent.InventorySlotData.Name is uint itemCrc ? ItemTable.NameOf(ItemTable.IndexOf(itemCrc)) : "?")} x{count}, materials [{string.Join(",", ResourcePickups.MaterialsOf(item))}]");
         var moved = Math.Clamp(quantity, 1, Math.Max(count, 1));
         var materials = ResourcePickups.MaterialsOf(item);
         var name = itemComponent.InventorySlotData.Name;
+
+        if (fromMail && IslandPromoters.AppliesOnCollect(name))
+        {
+            if (IslandPromoters.Collect(connection, item))
+            {
+                TakeFromSource(connection, from, slot, item, itemComponent, count);
+                Mailbox.AttachmentTaken(connection, source, name!.Value);
+            }
+
+            return;
+        }
 
         if (source != target && target == connection.PlayerEntity && name is uint currency && InventoryItems.CollectCurrency(connection, currency, moved))
         {
@@ -76,7 +99,7 @@ public static class InventoryItemTransfer
             return;
         }
 
-        if (targetSlot < 0 && ResourcePickups.TryFindStack(entityManager, to, name, materials, itemComponent.TeachItemCrc, moved, out var stack))
+        if (targetSlot < 0 && ResourcePickups.TryFindStack(entityManager, to, name, materials, itemComponent.TeachItemCrc, IslandPromoters.IslandOf(item), moved, out var stack))
         {
             stack.InventorySlotData = stack.InventorySlotData.WithCount(stack.InventorySlotData.Count + moved);
             TakeFromSource(connection, from, slot, item, itemComponent, moved);
@@ -89,7 +112,7 @@ public static class InventoryItemTransfer
 
         var free = targetSlot >= 0
             ? targetSlot < to.InventoryEntityList.Count && to.InventoryEntityList[targetSlot] == 0 ? targetSlot : -1
-            : to.InventoryEntityList.IndexOf(0, (int)ClientEquippedItemComponent.SlotCount);
+            : to.InventoryEntityList.Count > (int)ClientEquippedItemComponent.SlotCount ? to.InventoryEntityList.IndexOf(0, (int)ClientEquippedItemComponent.SlotCount) : -1;
 
         if (free < 0)
         {
@@ -109,7 +132,7 @@ public static class InventoryItemTransfer
         else
         {
             if (name is not uint crc
-                || PlayerInitializer.CreateInventoryItem(entityManager, crc, moved, materialOverrides: materials, teachItem: itemComponent.TeachItemCrc) is not { } split)
+                || PlayerInitializer.CreateInventoryItem(entityManager, crc, moved, materialOverrides: materials, teachItem: itemComponent.TeachItemCrc, islandId: IslandPromoters.IslandOf(item)) is not { } split)
                 return;
 
             itemComponent.InventorySlotData = itemComponent.InventorySlotData.WithCount(count - moved);
@@ -131,6 +154,9 @@ public static class InventoryItemTransfer
         if (fromMail && name is uint taken)
             Mailbox.AttachmentTaken(connection, source, taken);
     }
+
+    private static bool IsAnotherCharacter(PlayerConnection connection, Entity entity)
+        => entity != connection.PlayerEntity && (entity.TryGetComponent<ClientEquippedItemComponent>(out _) || entity.TryGetComponent<ClientEnemyAiComponent>(out _));
 
     private static void TakeFromSource(PlayerConnection connection, InventoryComponent from, int slot, Entity item, InventoryItemComponent itemComponent, int moved)
     {

@@ -167,7 +167,11 @@ def catch_all_get(path):
 
 AUTH_URL = os.environ.get("SKYSAGA_AUTH_URL", "http://127.0.0.1:5100")
 AUTH_PREFIXES = ("/api/authentication/", "/api/account/", "/api/persistent-record/characters/",
-                 "/api/persistent-record/worlds/listforowner/", "/api/persistent-record/worlds/getSpecific",
+                 "/api/persistent-record/worlds/", "/api/persistent-record/world/like",
+                 "/api/persistent-record/world/unlike", "/api/persistent-record/world/buildpermission/batch",
+                 "/api/persistent-record/world/buildpermission/set",
+                 "/api/persistent-record/world/buildpermission/character/batch",
+                 "/api/persistent-record/character/favourite/", "/api/persistent-record/curatedcontent/",
                  "/api/game-conductor/retrieve", "/api/binary-storage/photos/",
                  "/api/persistent-record/groups/", "/api/social-graph/")
 AUTH_HEADERS = ("Content-Type", "X-RWPVT", "X-RWPVTP")
@@ -279,48 +283,6 @@ def alpha10_surveys_answer():
 @app.route("/api/matchmaking/userdatacentre/create", methods=["POST"])
 def alpha10_matchmaking_create():
     return "", 200
-
-
-def _empty_batch(field):
-    return jsonify({field: [], "result": {field: []}}), 200
-
-
-@app.route("/api/persistent-record/worlds/visits/multicount", methods=["POST"])
-@app.route("/api/persistent-record/worlds/engagements/worlds", methods=["POST"])
-@app.route("/api/persistent-record/world/like/find/batch", methods=["POST"])
-@app.route("/api/persistent-record/world/like/character/batch", methods=["POST"])
-def alpha10_world_metadata_batch():
-    return _empty_batch("worlds")
-
-
-@app.route("/api/persistent-record/character/favourite/find/batch", methods=["POST"])
-def alpha10_world_favourites_batch():
-    return _empty_batch("favourite")
-
-
-@app.route("/api/persistent-record/world/buildpermission/batch", methods=["POST"])
-def alpha10_world_permissions_batch():
-    return _empty_batch("worldPermission")
-
-
-@app.route("/api/persistent-record/world/buildpermission/character/batch", methods=["POST"])
-def alpha10_character_world_permissions_batch():
-    return _empty_batch("characterPermission")
-
-
-@app.route("/api/persistent-record/worlds/engagements/numberPromotions", methods=["POST"])
-def alpha10_world_promotions_batch():
-    return _empty_batch("promotions")
-
-
-@app.route("/api/persistent-record/worlds/engagements/engagement/multiavailable", methods=["POST"])
-def alpha10_world_rewards_batch():
-    return _empty_batch("ugcIds")
-
-
-@app.route("/api/persistent-record/curatedcontent/dsscontent/_search", methods=["POST"])
-def alpha10_featured_ugc_islands():
-    return _empty_batch("worlds")
 
 
 @app.route("/ping", methods=["GET"])

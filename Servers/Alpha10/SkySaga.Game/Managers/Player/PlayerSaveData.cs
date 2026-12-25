@@ -64,6 +64,7 @@ public class PlayerSaveData
         public uint BoostCost { get; set; }
         public bool ForceBoost { get; set; }
         public string? JobChallenge { get; set; }
+        public Guid? IslandId { get; set; }
         public int RewardCount { get; set; }
         public int Slots { get; set; }
         public List<InventoryEntry> Items { get; set; } = [];
@@ -131,5 +132,6 @@ public class PlayerSaveData
         public uint?[]? Materials { get; set; }
         public uint? Durability { get; set; }
         public uint? TeachItem { get; set; }
+        public Guid? IslandId { get; set; }
     }
 }

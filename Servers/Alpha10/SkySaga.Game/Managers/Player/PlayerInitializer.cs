@@ -190,7 +190,7 @@ public class PlayerInitializer(IWorldManager worldManager)
             if (save?.ChallengeRefreshIndex is { } savedIndex && savedIndex != refreshIndex)
                 completed = JobChallenges.ResetDailies(completed);
             List<ActiveJobChallenge> active = [.. (save?.ActiveChallenges ?? [])
-                .Where(entry => JobChallengeTable.TryGet(entry.Name, out _))
+                .Where(entry => JobChallengeTable.TryGet(entry.Name, out _) && !IslandEngagements.IsIslandQuest(entry.Name))
                 .Select(entry => new ActiveJobChallenge(entry.Name, entry.Progress))];
 
             clientJobRankComponent.CompletedJobChallengeList = completed;
@@ -264,7 +264,7 @@ public class PlayerInitializer(IWorldManager worldManager)
                     if (entry.Slot < 0 || entry.Slot >= clientInventoryComponent.MaxInventorySlots)
                         continue;
 
-                    CreateAndEquipInventoryItem(clientInventoryComponent, entry.Slot, entry.NameHash, entry.Count, entry.ItemUuid, entry.Materials, entry.Durability, entry.TeachItem);
+                    CreateAndEquipInventoryItem(clientInventoryComponent, entry.Slot, entry.NameHash, entry.Count, entry.ItemUuid, entry.Materials, entry.Durability, entry.TeachItem, entry.IslandId);
                 }
 
                 EnsureItem(clientInventoryComponent, save.Inventory, "Tool_Explorer_Generic_Pickaxe_1");
@@ -463,7 +463,8 @@ public class PlayerInitializer(IWorldManager worldManager)
                         ? composition.MaterialList
                         : null,
                     Durability = ItemWear.DurabilityOf(itemEntity),
-                    TeachItem = inventoryItemComponent.TeachItemCrc
+                    TeachItem = inventoryItemComponent.TeachItemCrc,
+                    IslandId = IslandPromoters.IslandOf(itemEntity)
                 });
             }
         }
@@ -661,9 +662,9 @@ public class PlayerInitializer(IWorldManager worldManager)
     private void CreateAndEquipInventoryItem(ClientInventoryComponent inventory, int slot, string itemName, int count = 1)
         => CreateAndEquipInventoryItem(inventory, slot, Util.ComputeCrc32(itemName), count);
 
-    private Entity? CreateAndEquipInventoryItem(ClientInventoryComponent inventory, int slot, uint nameHash, int count = 1, string? itemUuid = null, uint?[]? materials = null, uint? durability = null, uint? teachItem = null)
+    private Entity? CreateAndEquipInventoryItem(ClientInventoryComponent inventory, int slot, uint nameHash, int count = 1, string? itemUuid = null, uint?[]? materials = null, uint? durability = null, uint? teachItem = null, Guid? islandId = null)
     {
-        var item = CreateInventoryItem(nameHash, count, itemUuid, materials, durability, teachItem);
+        var item = CreateInventoryItem(nameHash, count, itemUuid, materials, durability, teachItem, islandId);
 
         if (item is not null)
             inventory.InventoryEntityList[slot] = item.Id;
@@ -671,10 +672,10 @@ public class PlayerInitializer(IWorldManager worldManager)
         return item;
     }
 
-    public Entity? CreateInventoryItem(uint nameHash, int count, string? itemUuid = null, uint?[]? materialOverrides = null, uint? durability = null, uint? teachItem = null)
-        => CreateInventoryItem(_entityManager, nameHash, count, itemUuid, materialOverrides, durability, teachItem);
+    public Entity? CreateInventoryItem(uint nameHash, int count, string? itemUuid = null, uint?[]? materialOverrides = null, uint? durability = null, uint? teachItem = null, Guid? islandId = null)
+        => CreateInventoryItem(_entityManager, nameHash, count, itemUuid, materialOverrides, durability, teachItem, islandId);
 
-    public static Entity? CreateInventoryItem(IMapEntityManager entityManager, uint nameHash, int count, string? itemUuid = null, uint?[]? materialOverrides = null, uint? durability = null, uint? teachItem = null)
+    public static Entity? CreateInventoryItem(IMapEntityManager entityManager, uint nameHash, int count, string? itemUuid = null, uint?[]? materialOverrides = null, uint? durability = null, uint? teachItem = null, Guid? islandId = null)
     {
         var durable = DurabilityTable.TryGetMax(nameHash, out var durabilityMax);
         var materialsAllowed = Environment.GetEnvironmentVariable("SKYSAGA_NO_MATERIALS") != "1";
@@ -703,6 +704,9 @@ public class PlayerInitializer(IWorldManager worldManager)
                 wear.DurabilityMax = durabilityMax;
                 wear.Durability = Math.Min(durability ?? durabilityMax, durabilityMax);
             }
+
+            if (item.TryGetComponent<ClientHomeIslandReferenceComponent>(out var reference))
+                reference.IslandUuid = islandId;
 
             if (item.TryGetComponent<InventoryItemComponent>(out var inventoryItemComponent))
             {

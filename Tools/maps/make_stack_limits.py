@@ -10,6 +10,8 @@ TYPE_LIMITS = [999, 999, 999, 1, 999, 9999, 1, 999, 999, 999, 1, 999, 999, 999, 
 
 
 def limit(resource):
+    if resource.get("EntityBlueprint") == "HomeIslandPromoter":
+        return resource["LootChestStackLimit"]
     if resource.get("RequiresDurability") or resource.get("EntityBlueprint"):
         return 1
     if resource.get("IsOverridingStackLimit"):

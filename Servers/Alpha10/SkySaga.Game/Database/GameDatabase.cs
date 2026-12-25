@@ -28,6 +28,25 @@ public static class GameDatabase
 
     public static void Enqueue(Func<SkySagaDbContext, Task> write) => Writes.Writer.TryWrite(write);
 
+    public static T Run<T>(Func<SkySagaDbContext, Task<T>> write)
+    {
+        var done = new TaskCompletionSource<T>(TaskCreationOptions.RunContinuationsAsynchronously);
+
+        Enqueue(async context =>
+        {
+            try
+            {
+                done.SetResult(await write(context));
+            }
+            catch (Exception exception)
+            {
+                done.SetException(exception);
+            }
+        });
+
+        return done.Task.GetAwaiter().GetResult();
+    }
+
     public static async Task FlushAsync()
     {
         Writes.Writer.TryComplete();

@@ -17,6 +17,7 @@ public class CharacterMail
     public long BoostCost { get; set; }
     public bool ForceBoost { get; set; }
     public string? JobChallenge { get; set; }
+    public Guid? IslandId { get; set; }
     public short RewardCount { get; set; }
     public short Slots { get; set; }
     public string Items { get; set; } = "[]";

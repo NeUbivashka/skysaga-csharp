@@ -44,7 +44,7 @@ public static class ClientConnected
         var serverInfo = new ServerInfo
         {
             ServerOwnerGuid = entry.OwnerId,
-            WorldUuid = entry.Id,
+            WorldUuid = entry.PublicId,
             ServerUuid = connection.Server.Id,
 
             ServerOwnerName = entry.OwnerName ?? string.Empty,

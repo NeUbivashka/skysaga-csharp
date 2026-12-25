@@ -27,6 +27,7 @@ public class World
     public int Seed { get; set; }
     public Guid? OwnerCharacterId { get; set; }
     public Guid? OwnerGuildId { get; set; }
+    public Guid? PublishedOf { get; set; }
     public string? Name { get; set; }
     public string? MapSpec { get; set; }
     public WorldAccess VisitAccess { get; set; } = WorldAccess.Everyone;

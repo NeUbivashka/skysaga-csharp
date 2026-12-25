@@ -13,7 +13,7 @@ public static class InventoryItemDrop
             return true;
         }
 
-        ResourcePickups.SpawnDropped(connection, taken.NameCrc, taken.Count, taken.Materials, taken.Durability, taken.TeachItem);
+        ResourcePickups.SpawnDropped(connection, taken.NameCrc, taken.Count, taken.Materials, taken.Durability, taken.TeachItem, taken.IslandId);
 
         Console.WriteLine($"[Inventory] dropped {taken.Count} x {ItemTable.NameOf(ItemTable.IndexOf(taken.NameCrc))} from slot {slot}");
         return true;

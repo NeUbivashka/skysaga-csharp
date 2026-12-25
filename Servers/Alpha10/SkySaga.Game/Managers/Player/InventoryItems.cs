@@ -2,7 +2,7 @@ namespace SkySaga.Game.Managers.Player;
 
 public static class InventoryItems
 {
-    public readonly record struct Taken(uint NameCrc, int Count, uint?[] Materials, uint? Durability = null, uint? TeachItem = null);
+    public readonly record struct Taken(uint NameCrc, int Count, uint?[] Materials, uint? Durability = null, uint? TeachItem = null, Guid? IslandId = null);
 
     public static Taken? Take(PlayerConnection connection, int ownerId, int slot, int quantity)
     {
@@ -22,11 +22,12 @@ public static class InventoryItems
         var materials = ResourcePickups.MaterialsOf(item);
         var durability = ItemWear.DurabilityOf(item);
         var teachItem = component.TeachItemCrc;
+        var islandId = IslandPromoters.IslandOf(item);
 
         if (component.InventorySlotData.Count > count)
         {
             component.InventorySlotData = component.InventorySlotData.WithCount(component.InventorySlotData.Count - count);
-            return new Taken(nameCrc, count, materials, TeachItem: teachItem);
+            return new Taken(nameCrc, count, materials, TeachItem: teachItem, IslandId: islandId);
         }
 
         List<int> list = [.. inventory.InventoryEntityList];
@@ -36,7 +37,7 @@ public static class InventoryItems
         entityManager.RemoveEntity(item.Id);
         connection.PlayerConnectionManager.BroadcastRemovedAfterSync(item.Id);
 
-        return new Taken(nameCrc, count, materials, durability, teachItem);
+        return new Taken(nameCrc, count, materials, durability, teachItem, islandId);
     }
 
     public static bool IsWalletCurrency(PlayerConnection connection, uint nameCrc)
@@ -52,7 +53,7 @@ public static class InventoryItems
         return true;
     }
 
-    public static int GiveStacks(PlayerConnection connection, uint nameCrc, int count, uint?[]? materials = null, uint? teachItem = null)
+    public static int GiveStacks(PlayerConnection connection, uint nameCrc, int count, uint?[]? materials = null, uint? teachItem = null, Guid? islandId = null)
     {
         if (CollectCurrency(connection, nameCrc, count))
             return 0;
@@ -60,13 +61,13 @@ public static class InventoryItems
         var limit = Math.Max(1, StackLimitTable.Get(nameCrc));
 
         for (var left = count; left > 0; left -= limit)
-            if (!Give(connection, nameCrc, Math.Min(left, limit), materials, teachItem))
+            if (!Give(connection, nameCrc, Math.Min(left, limit), materials, teachItem, islandId))
                 return left;
 
         return 0;
     }
 
-    public static bool Give(PlayerConnection connection, uint nameCrc, int count, uint?[]? materials = null, uint? teachItem = null)
+    public static bool Give(PlayerConnection connection, uint nameCrc, int count, uint?[]? materials = null, uint? teachItem = null, Guid? islandId = null)
     {
         if (CollectCurrency(connection, nameCrc, count))
             return true;
@@ -76,10 +77,10 @@ public static class InventoryItems
 
         var entityManager = connection.WorldManager.EntityManager;
 
-        if (PlayerInitializer.CreateInventoryItem(entityManager, nameCrc, count, materialOverrides: materials, teachItem: teachItem) is not { } item)
+        if (PlayerInitializer.CreateInventoryItem(entityManager, nameCrc, count, materialOverrides: materials, teachItem: teachItem, islandId: islandId) is not { } item)
             return false;
 
-        if (ResourcePickups.TryFindStack(entityManager, inventory, nameCrc, ResourcePickups.MaterialsOf(item), TeacherItems.TeachItemOf(item), count, out var stack))
+        if (ResourcePickups.TryFindStack(entityManager, inventory, nameCrc, ResourcePickups.MaterialsOf(item), TeacherItems.TeachItemOf(item), IslandPromoters.IslandOf(item), count, out var stack))
         {
             entityManager.RemoveEntity(item.Id);
             stack.InventorySlotData = stack.InventorySlotData.WithCount(stack.InventorySlotData.Count + count);

@@ -1,13 +1,14 @@
 namespace SkySaga.Game.Packets;
 
-public class InformWorldLiked : ISerializablePacket
+public static class InformWorldLiked
 {
-    public BitStream Serialize()
+    public static bool Handle(PlayerConnection connection, BitStream bitStream)
     {
-        var bitStream = new BitStream();
+        if (!bitStream.ReadClientUuid(out var island)) return false;
+        if (!bitStream.ReadInt32(1, out _)) return false;
+        if (!bitStream.ReadInt32(1, out _)) return false;
 
-        bitStream.WritePacketId(PacketId.InformWorldLiked);
-
-        return bitStream;
+        IslandPublishing.Liked(connection, island);
+        return true;
     }
 }

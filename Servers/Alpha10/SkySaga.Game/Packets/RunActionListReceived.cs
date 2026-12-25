@@ -69,6 +69,14 @@ public static class RunActionListReceived
 
         if (ActionListLearnTable.TryGet(actionListId, out var learn))
         {
+            if (learn == IslandPromoters.Action)
+            {
+                if (usedItem is { } promoter)
+                    IslandPromoters.Use(connection, promoter.Entity);
+
+                return true;
+            }
+
             if (usedItem is { } teacher && TeacherItems.Use(connection, learn, teacher.Entity))
             {
                 ConsumeOne(connection, teacher.Entity);
@@ -197,6 +205,9 @@ public static class RunActionListReceived
 
     internal static void BlastVoxel(IWorldManager world, PlayerConnectionManager connections, int sourceId, Vector3Int voxel, float strength, float powerTier)
     {
+        if (world.Info.IsCopy)
+            return;
+
         var voxelType = GetWorldVoxel(world, voxel);
 
         if (!VoxelTable.TryGet(voxelType, out var voxelStats) || !voxelStats.IsDiggable || powerTier < voxelStats.MiningToughnessTier)

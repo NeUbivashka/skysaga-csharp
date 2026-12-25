@@ -30,6 +30,10 @@ public class PlayerAspectsComponent : Component
     public List<string> Permissions { get; set => SetIfChanged(ref field, value); } = [];
     public ulong PremiumExpiryTime { get; set => SetIfChanged(ref field, value); }
 
+    public bool HomeIslandEngagementRewardPromised { get; set => SetIfChanged(ref field, value); }
+    public Guid? LastPublishedIslandUuid { get; set => SetIfChanged(ref field, value); }
+    public ulong LastPublishedIslandTime { get; set => SetIfChanged(ref field, value); }
+
     public bool IsLocal => SyncingForOwner;
 
     public override bool TrySync(string parameterName, BitStream bitStream)
@@ -40,6 +44,24 @@ public class PlayerAspectsComponent : Component
                 return false;
 
             bitStream.WriteRanged(Math.Min(method, TeleportingMethodMax), TeleportingMethodMax);
+            return true;
+        }
+
+        if (parameterName.Equals(nameof(HomeIslandEngagementRewardPromised), StringComparison.OrdinalIgnoreCase))
+        {
+            bitStream.Write(HomeIslandEngagementRewardPromised);
+            return true;
+        }
+
+        if (parameterName.Equals(nameof(LastPublishedIslandUuid), StringComparison.OrdinalIgnoreCase))
+        {
+            bitStream.WriteClientUuid(LastPublishedIslandUuid);
+            return true;
+        }
+
+        if (parameterName.Equals(nameof(LastPublishedIslandTime), StringComparison.OrdinalIgnoreCase))
+        {
+            bitStream.WriteUInt64(LastPublishedIslandTime);
             return true;
         }
 

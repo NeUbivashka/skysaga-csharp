@@ -26,6 +26,7 @@ public sealed record Mail(Guid Id, DateTimeOffset SentAt, string Subject, string
     public bool AutoOpen { get; init; }
     public bool AutoDelete { get; init; }
     public MailReward? Reward { get; init; }
+    public Guid? IslandId { get; init; }
     public int AttachmentEntityId { get; init; }
     public IReadOnlyList<Guid> AttachmentIds { get; init; } = [];
 }

@@ -33,6 +33,8 @@ public class PlayerConnection
 
     public int? LastUsedItemId { get; set; }
 
+    public DateTime? ReturnHomeDueUtc { get; set; }
+
     public MysteryBoxOpening? OpeningMysteryBox { get; set; }
 
     public string? CurrentVideoFileName { get; set; }
@@ -211,6 +213,13 @@ public class PlayerConnection
             PacketId.JoinSocialHub => JoinSocialHub.Handle(this, bitStream),
             PacketId.RequestWorldTeleport => RequestWorldTeleport.Handle(this, bitStream),
             PacketId.RequestCharacterServerTeleport => RequestCharacterServerTeleport.Handle(this, bitStream),
+            PacketId.SetIslandPublished => SetIslandPublished.Handle(this, bitStream),
+            PacketId.AllowHomeIslandToBeEdited => AllowHomeIslandToBeEdited.Handle(this, bitStream),
+            PacketId.InformWorldLiked => InformWorldLiked.Handle(this, bitStream),
+            PacketId.RewardTrackStageBuy => RewardTrackStageBuy.Handle(this, bitStream),
+            PacketId.RewardTrackStageClaimCompleted => RewardTrackStageClaimCompleted.Handle(this, bitStream),
+            PacketId.BuyIslandPromotions => BuyIslandPromotions.Handle(this, bitStream),
+            PacketId.PlayerKickConfirmed => IslandPublishing.KickConfirmed(this),
             PacketId.RequestAdventureStart => RequestAdventureStart.Handle(this, bitStream),
             PacketId.UISettingsSetUISettings => UISettingsSetUISettings.Handle(this, bitStream),
             PacketId.UISettingsSetControlSettings => UISettingsSetControlSettings.Handle(this, bitStream),
@@ -304,6 +313,10 @@ public class PlayerConnection
             if (IsPlayerInitialized && CharacterId == travel.CharacterId && WorldManager.Info.Id == travel.SourceWorldId)
                 WorldTravel.Send(this, travel.CharacterId, travel.Destination);
         }
+
+        if (HasEnteredGameplay && ReturnHomeDueUtc is { } home && DateTime.UtcNow >= home)
+            IslandPublishing.KickConfirmed(this);
+
         JobChallenges.RefreshIfDue(this);
         JobChallengeProgress.InventoryChanged(this);
         ResourceEncounters.InventoryChanged(this);

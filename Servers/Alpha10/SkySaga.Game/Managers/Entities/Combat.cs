@@ -115,6 +115,12 @@ public static class Combat
         if (connection.Ai.Devices.StrikeBarrel(target) || !health.IsDead)
             return;
 
+        if (connection.WorldManager.IsPublishedDevice(target))
+        {
+            health.Revive();
+            return;
+        }
+
         if (ResourcePickups.RemoveDevice(connection, target, placedOnly: false))
         {
             JobChallengeProgress.Killed(connection, target, usedItemCrc, false);

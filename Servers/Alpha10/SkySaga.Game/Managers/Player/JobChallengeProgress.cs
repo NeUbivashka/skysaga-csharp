@@ -9,8 +9,10 @@ public static class JobChallengeProgress
     public const string Equip = "Equip";
     public const string Harvest = "Harvest";
     public const string Possess = "Possess";
+    public const string IslandVisits = "IslandVisits";
+    public const string IslandLikes = "GetIslandLike";
 
-    public static readonly IReadOnlySet<string> SupportedActions = new HashSet<string>([Kill, Equip, Harvest, Possess], StringComparer.OrdinalIgnoreCase);
+    public static readonly IReadOnlySet<string> SupportedActions = new HashSet<string>([Kill, Equip, Harvest, Possess, IslandVisits, IslandLikes], StringComparer.OrdinalIgnoreCase);
 
     public static void Killed(PlayerConnection connection, Entity target, uint? weaponCrc, bool inOneHit)
         => Advance(connection, Kill, challenge => KillMatches(challenge.Params, target, weaponCrc, inOneHit), 1);
@@ -73,6 +75,79 @@ public static class JobChallengeProgress
 
     public static void Harvested(PlayerConnection connection, uint itemCrc, int count)
         => Advance(connection, Harvest, challenge => ItemMatches(Property(challenge.Params, "ItemSpec"), itemCrc), (uint)Math.Max(count, 0));
+
+    public static void Published(PlayerConnection connection, string activity)
+    {
+        Simple(connection, "PublishIsland");
+        Advance(connection, "ShareIsland", challenge => !Flag(challenge.Params, "RequireActivity") || Text(challenge.Params, "RequiredActivity") == activity, 1);
+    }
+
+    public static void LikedIsland(PlayerConnection connection, bool own, bool friend)
+        => Advance(connection, "LikeIsland", challenge => (!own || Flag(challenge.Params, "CanBeOwnIsland")) && (!friend || Flag(challenge.Params, "CanBeFriendIsland")), 1);
+
+    public static void EngagedWithIsland(PlayerConnection connection, bool first, bool rewarded)
+        => Advance(connection, "EngageWithHomeIsland", challenge => (first || !Flag(challenge.Params, "MustBeDifferentIslands"))
+            && (rewarded || !Flag(challenge.Params, "MustHaveEarnedReward")), 1);
+
+    public static void RewardTrackStage(PlayerConnection connection, string track)
+        => Advance(connection, "CompleteRewardTrackStage", challenge => Text(challenge.Params, "RewardTrack") == track, 1);
+
+    public static void IslandCount(PlayerConnection connection, string action, int change, int total)
+    {
+        if (!connection.PlayerEntity.TryGetComponent<ClientJobRankComponent>(out var jobRank))
+            return;
+
+        var progress = jobRank.ActiveJobChallengeList.ToDictionary(active => active.Name, active => active.Progress, StringComparer.OrdinalIgnoreCase);
+
+        Update(connection, jobRank, action, challenge =>
+        {
+            var current = progress[challenge.Name];
+
+            if (Flag(challenge.Params, "CountExisting"))
+                return Flag(challenge.Params, "CountNegativeDeltas") ? (uint)Math.Max(total, 0) : Math.Max(current, (uint)Math.Max(total, 0));
+
+            return change >= 0 || Flag(challenge.Params, "CountNegativeDeltas") ? (uint)Math.Max(current + change, 0) : current;
+        });
+    }
+
+    public static void PhotoTaken(PlayerConnection connection, IReadOnlyList<int> entityIds, Vector3 camera, Vector3 direction)
+        => Advance(connection, "TakePhoto", challenge => !Flag(challenge.Params, "MustBeSelfie") && Text(challenge.Params, "MustBePhotoOf") switch
+        {
+            "Player" when Property(challenge.Params, "PlayerPhotoParams") is var player && !Flag(player, "MustBeFriend") && !Flag(player, "MustBeDifferentPlayers")
+                => InPhoto(connection, entityIds, camera, Number(player, "MaxDistance"), entity => entity.TryGetComponent<ClientPlayerAspectsComponent>(out _)),
+            "Viewpoint" when Property(challenge.Params, "ViewpointPhotoParams") is var viewpoint
+                => ViewpointInPhoto(connection, camera, direction * Number(viewpoint, "MaxDistance"), Number(viewpoint, "MaxRadius")),
+            _ => false
+        }, 1);
+
+    private static bool ViewpointInPhoto(PlayerConnection connection, Vector3 camera, Vector3 reach, float maxRadius)
+        => connection.WorldManager.EntityManager.Entities.Any(entity =>
+            entity.Name.Equals(IslandPublishingTable.Data.ViewpointEntity, StringComparison.OrdinalIgnoreCase)
+            && CentreOf(entity) is Vector3 centre && DistanceToSegment(centre - camera, reach) < maxRadius);
+
+    private static Vector3? CentreOf(Entity entity)
+    {
+        if (!entity.TryGetComponent<TransformComponent>(out var transform))
+            return null;
+
+        Vector3Int[] cells = entity.TryGetComponent<ClientVoxelLinkComponent>(out var link)
+            ? [.. link.GetWorldVoxels(transform.Position, transform.YawDegrees).Select(voxel => voxel.Item1)] : [];
+
+        return cells.Length == 0 ? transform.Position + new Vector3(0, 0.5f, 0)
+            : new Vector3((float)cells.Average(cell => cell.X), (float)cells.Average(cell => cell.Y), (float)cells.Average(cell => cell.Z)) + new Vector3(0.5f);
+    }
+
+    private static float DistanceToSegment(Vector3 point, Vector3 end)
+    {
+        var length = end.LengthSquared();
+
+        return length == 0 ? point.Length() : Vector3.Distance(point, end * Math.Clamp(Vector3.Dot(point, end) / length, 0, 1));
+    }
+
+    private static bool InPhoto(PlayerConnection connection, IReadOnlyList<int> entityIds, Vector3 camera, float maxDistance, Func<Entity, bool> isSubject)
+        => entityIds.Any(id => id != connection.PlayerEntity.Id
+                && connection.WorldManager.EntityManager.TryGetEntity(id, out var entity) && isSubject(entity)
+                && Combat.PositionOf(entity) is Vector3 subject && Vector3.Distance(camera, subject) <= maxDistance);
 
     public static void InventoryChanged(PlayerConnection connection)
     {
@@ -254,7 +329,7 @@ public static class JobChallengeProgress
             TeacherItems.LearnRecipe(connection, challenge.LearnRecipeVariant);
 
         if (challenge.MailReward.Length > 0)
-            Mailbox.SendReward(connection, challenge.MailReward, challenge.Name);
+            Mailbox.SendReward(connection, challenge.MailReward, challenge.Name, IslandEngagements.IslandOf(connection, challenge.Name));
 
         if (JobChallenges.IsOldCityEnd(challenge))
             JobChallenges.FinishOldCity(connection);
@@ -266,6 +341,7 @@ public static class JobChallengeProgress
         JobChallenges.StartUnlockedOldCity(connection, challenge);
 
         connection.SaveState();
+        IslandEngagements.ChallengeFinished(connection, challenge);
     }
 
     private static bool RequiresHandIn(JobChallengeInfo challenge) => Flag(challenge.Params, "RequiresHandIn");
@@ -402,6 +478,9 @@ public static class JobChallengeProgress
 
     private static string? Text(JsonElement element, string name)
         => Property(element, name) is { ValueKind: JsonValueKind.String } value ? value.GetString() : null;
+
+    private static float Number(JsonElement element, string name)
+        => Property(element, name) is { ValueKind: JsonValueKind.Number } value ? value.GetSingle() : 0f;
 
     private static bool Flag(JsonElement element, string name)
         => Property(element, name).ValueKind == JsonValueKind.True;

@@ -309,5 +309,8 @@ public static class JobChallenges
 
         if (challenge.Action == JobChallengeProgress.Possess)
             JobChallengeProgress.InventoryChanged(connection);
+
+        if (challenge.Action is JobChallengeProgress.IslandVisits or JobChallengeProgress.IslandLikes)
+            IslandPublishing.CountExisting(connection);
     }
 }

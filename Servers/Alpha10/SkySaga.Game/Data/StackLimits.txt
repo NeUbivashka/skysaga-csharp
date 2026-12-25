@@ -567,7 +567,7 @@ Crop_Pumpkin_A 999
 Crop_Wheat_A 999
 CrumbleVoxel 999
 CrystalGem 999
-Current_Home_Island_Promoter 1
+Current_Home_Island_Promoter 99
 CustomSpawner_Cage_Wolf 999
 Cutscene_Pick 999
 Cutscene_Sword 999
@@ -685,7 +685,7 @@ Hay_Bale_B 999
 Hexapus 999
 HomeIslandCreator 1
 HomeTeleporter 999
-Home_Island_Promoter 1
+Home_Island_Promoter 99
 Honey 999
 Ice 999
 Instrument_Drum_A 999

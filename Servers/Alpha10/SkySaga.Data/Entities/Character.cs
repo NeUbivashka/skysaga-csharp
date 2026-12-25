@@ -85,6 +85,7 @@ public class InventoryItem
     public long?[]? Materials { get; set; }
     public long? Durability { get; set; }
     public long? TeachItem { get; set; }
+    public Guid? IslandId { get; set; }
 }
 
 public class CharacterJob

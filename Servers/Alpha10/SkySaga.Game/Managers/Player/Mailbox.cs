@@ -2,7 +2,7 @@ using System.Linq;
 
 namespace SkySaga.Game.Managers.Player;
 
-public readonly record struct MailAttachment(int Slot, uint ItemCrc, int Count, uint?[]? Materials, string? ItemUuid = null, uint? Durability = null, uint? TeachItem = null);
+public readonly record struct MailAttachment(int Slot, uint ItemCrc, int Count, uint?[]? Materials, string? ItemUuid = null, uint? Durability = null, uint? TeachItem = null, Guid? IslandId = null);
 
 public static class Mailbox
 {
@@ -26,13 +26,14 @@ public static class Mailbox
                 Read = entry.Read,
                 AutoOpen = entry.AutoOpen,
                 AutoDelete = entry.AutoDelete,
+                IslandId = entry.IslandId,
                 Reward = entry.RewardType is { } type
                     ? new MailReward((RewardMailType)type, (MailBoostStatus)entry.BoostStatus, entry.BoostCost, entry.ForceBoost, entry.JobChallenge, entry.RewardCount)
                     : null
             };
 
             return Attach(entityManager, mail,
-                [.. entry.Items.Select(item => new MailAttachment(item.Slot, item.NameHash, item.Count, item.Materials, item.ItemUuid, item.Durability, item.TeachItem))], entry.Slots, out _);
+                [.. entry.Items.Select(item => new MailAttachment(item.Slot, item.NameHash, item.Count, item.Materials, item.ItemUuid, item.Durability, item.TeachItem, item.IslandId))], entry.Slots, out _);
         })];
     }
 
@@ -50,6 +51,7 @@ public static class Mailbox
                 Read = mail.Read,
                 AutoOpen = mail.AutoOpen,
                 AutoDelete = mail.AutoDelete,
+                IslandId = mail.IslandId,
                 RewardType = (int?)mail.Reward?.Type,
                 BoostStatus = (int)(mail.Reward?.BoostStatus ?? MailBoostStatus.None),
                 BoostCost = mail.Reward?.BoostCost ?? 0,
@@ -65,7 +67,8 @@ public static class Mailbox
                     ItemUuid = entry.Component.InventorySlotData.ItemUUID,
                     Materials = ResourcePickups.MaterialsOf(entry.Item) is { Length: > 0 } materials ? materials : null,
                     Durability = ItemWear.DurabilityOf(entry.Item),
-                    TeachItem = entry.Component.TeachItemCrc
+                    TeachItem = entry.Component.TeachItemCrc,
+                    IslandId = IslandPromoters.IslandOf(entry.Item)
                 })]
             })];
 
@@ -115,7 +118,7 @@ public static class Mailbox
             && Send(connection, new Mail(Guid.NewGuid(), DateTimeOffset.UtcNow, subjectKey, messageKey, DefaultSender, Localised: true), stacks, Math.Max(DefaultSlots, stacks.Count));
     }
 
-    public static bool SendReward(PlayerConnection connection, string name, string? jobChallenge = null)
+    public static bool SendReward(PlayerConnection connection, string name, string? jobChallenge = null, Guid? islandId = null)
     {
         var jobRank = connection.PlayerEntity.TryGetComponent<ClientJobRankComponent>(out var component) ? component : null;
         var info = RewardMailTable.Resolve(name,
@@ -133,7 +136,7 @@ public static class Mailbox
         List<MailAttachment> rewards = [];
 
         foreach (var drop in drops)
-            rewards.AddRange(Stacks(rewards.Count, drop.ItemCrc, drop.Count, LootTable.MaterialCrcs(drop.Materials), drop.TeachItem));
+            rewards.AddRange(Stacks(rewards.Count, drop.ItemCrc, drop.Count, LootTable.MaterialCrcs(drop.Materials), drop.TeachItem, islandId));
 
         var slots = Math.Max(DefaultSlots, rewards.Count);
         var rewardCount = rewards.Count;
@@ -143,7 +146,7 @@ public static class Mailbox
             List<MailAttachment> boosted = [];
 
             foreach (var drop in drops)
-                boosted.AddRange(Stacks(boosted.Count, drop.Boost.ItemCrc, drop.Boost.Count, LootTable.MaterialCrcs(drop.Boost.Materials), drop.Boost.TeachItem));
+                boosted.AddRange(Stacks(boosted.Count, drop.Boost.ItemCrc, drop.Boost.Count, LootTable.MaterialCrcs(drop.Boost.Materials), drop.Boost.TeachItem, islandId));
 
             var half = Math.Max(DefaultSlots / 2, Math.Max(rewards.Count, boosted.Count));
 
@@ -165,6 +168,7 @@ public static class Mailbox
         {
             AutoOpen = info.AutoOpen,
             AutoDelete = info.AutoDelete,
+            IslandId = islandId,
             Reward = new MailReward(type, canBoost ? MailBoostStatus.Undecided : MailBoostStatus.None, canBoost ? info.BoostCost : 0,
                 canBoost && info.ForcePlayerToBoost, jobChallenge, rewardCount)
         }, rewards, slots);
@@ -295,13 +299,13 @@ public static class Mailbox
         };
     }
 
-    public static List<MailAttachment> Stacks(int firstSlot, uint itemCrc, int count, uint?[]? materials, uint? teachItem)
+    public static List<MailAttachment> Stacks(int firstSlot, uint itemCrc, int count, uint?[]? materials, uint? teachItem, Guid? islandId = null)
     {
         var limit = Math.Max(1, StackLimitTable.Get(itemCrc));
         List<MailAttachment> stacks = [];
 
         for (var left = count; left > 0; left -= limit)
-            stacks.Add(new MailAttachment(firstSlot + stacks.Count, itemCrc, Math.Min(left, limit), materials, TeachItem: teachItem));
+            stacks.Add(new MailAttachment(firstSlot + stacks.Count, itemCrc, Math.Min(left, limit), materials, TeachItem: teachItem, IslandId: islandId));
 
         return stacks;
     }
@@ -320,7 +324,7 @@ public static class Mailbox
         foreach (var attachment in attachments)
         {
             if (attachment.Slot < 0 || attachment.Slot >= slots
-                || PlayerInitializer.CreateInventoryItem(entityManager, attachment.ItemCrc, attachment.Count, attachment.ItemUuid, attachment.Materials, attachment.Durability, attachment.TeachItem) is not { } item)
+                || PlayerInitializer.CreateInventoryItem(entityManager, attachment.ItemCrc, attachment.Count, attachment.ItemUuid, attachment.Materials, attachment.Durability, attachment.TeachItem, attachment.IslandId) is not { } item)
                 continue;
 
             if (item.TryGetComponent<InventoryItemComponent>(out var component) && component.InventorySlotData.ItemUUID is null)
@@ -329,6 +333,9 @@ public static class Mailbox
             list[FirstSlot + attachment.Slot] = item.Id;
             created.Add(item);
         }
+
+        if (entity.TryGetComponent<ClientHomeIslandReferenceComponent>(out var reference))
+            reference.IslandUuid = mail.IslandId;
 
         inventory.MaxInventorySlots = (byte)slots;
         inventory.InventoryEntityList = list;
