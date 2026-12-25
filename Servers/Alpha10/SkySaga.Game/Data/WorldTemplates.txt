@@ -7,3 +7,4 @@ GuildIsland GuildIsland
 BlueprintStudio BlueprintStudio
 BuildOff BuildOffArena
 TeamDeathmatch TeamDeathmatchArena
+CaptureTheFlag TeamDeathmatchArena

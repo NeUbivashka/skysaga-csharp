@@ -15,6 +15,7 @@ public sealed class TeamMatch : WorldMatch
         public bool IsDead { get; set; }
         public uint Kills { get; set; }
         public uint Assists { get; set; }
+        public uint Captures { get; set; }
         public uint Deaths { get; set; }
         public Guid? LastKilledBy { get; set; }
         public List<Hit> Hits { get; } = [];
@@ -25,6 +26,9 @@ public sealed class TeamMatch : WorldMatch
     private readonly ClientPvPComponent _component;
     private readonly TeamGameInfo _rules;
     private readonly List<Fighter> _fighters;
+    private const uint CapturePoints = 2;
+
+    private readonly TeamFlags? _flags;
     private DateTime? _deadlineUtc;
     private int _rounds;
     private bool _isDecided;
@@ -52,6 +56,9 @@ public sealed class TeamMatch : WorldMatch
         _component.RoundDuration = (uint)rules.RoundSeconds;
         _component.RoundWinningScore = (uint)rules.RoundScore;
         _component.MatchWinRoundPoints = (uint)rules.RoundsToWin;
+
+        if (rules.Flags is { } flags && entity.TryGetComponent<ClientCtfComponent>(out var ctf))
+            _flags = new TeamFlags(world, flags, ctf, character => Find(character)?.Team ?? TeamComponent.NoTeam, FlagStolen);
     }
 
     public static new TeamMatch? Create(IWorldManager world)
@@ -91,6 +98,19 @@ public sealed class TeamMatch : WorldMatch
             victim.Hits.Add(new Hit(attacker, DateTime.UtcNow, weaponCrc));
     }
 
+    public override bool PickupAssigned(PlayerConnection connection, Entity pickup) => _flags?.Assigned(connection, pickup, State == PvPGameState.InGame) == true;
+
+    public override bool PickupCollected(PlayerConnection connection, Entity pickup) => _flags?.Collected(connection, pickup, State == PvPGameState.InGame) == true;
+
+    public override bool ItemThrown(PlayerConnection connection, uint actionListId, int itemId, Vector3 aim)
+        => actionListId == _rules.Flags?.ThrowActionList && _flags?.Threw(connection, itemId, aim) == true;
+
+    public override bool HandsAreBusy(PlayerConnection connection) => _flags?.IsCarriedBy(connection.PlayerEntity.Id) == true;
+
+    public override bool ItemDropped(PlayerConnection connection, int slot)
+        => _flags is not null && connection.PlayerEntity.TryGetComponent<ClientInventoryComponent>(out var inventory)
+            && slot >= 0 && slot < inventory.InventoryEntityList.Count && _flags.Dropped(connection, inventory.InventoryEntityList[slot]);
+
     public override void Entered(PlayerConnection connection)
     {
         if (Find(connection.CharacterId) is not { } fighter)
@@ -121,7 +141,7 @@ public sealed class TeamMatch : WorldMatch
         {
             score.Kills = fighter.Kills;
             score.Deaths = fighter.Deaths;
-            score.Score = fighter.Kills + fighter.Assists;
+            score.Score = fighter.Kills + fighter.Assists + fighter.Captures * CapturePoints;
         }
     }
 
@@ -162,6 +182,10 @@ public sealed class TeamMatch : WorldMatch
         if (State is >= PvPGameState.Preparing and < PvPGameState.InGame)
             KeepInBases(present);
 
+        if (State == PvPGameState.InGame && _flags is not null)
+            foreach (var capture in _flags.Tick([.. present.Select(player => player.Connection)], now))
+                Captured(capture);
+
         var expired = now >= deadline;
 
         switch (State)
@@ -198,6 +222,37 @@ public sealed class TeamMatch : WorldMatch
         }
     }
 
+    private void FlagStolen(uint team)
+    {
+        if (team == TeamComponent.Red)
+        {
+            _component.NumTeam1FlagStolenThisRound++;
+            _component.NumTeam1FlagStolenThisMatch++;
+        }
+        else
+        {
+            _component.NumTeam2FlagStolenThisRound++;
+            _component.NumTeam2FlagStolenThisMatch++;
+        }
+    }
+
+    private void Captured(FlagCapture capture)
+    {
+        if (capture.Team == TeamComponent.Red)
+            _component.Team1Score++;
+        else
+            _component.Team2Score++;
+
+        if (capture.By is { } hero && Find(hero.CharacterId) is { } fighter)
+        {
+            fighter.Captures++;
+            Show(fighter, hero);
+            JobChallengeProgress.FlagCaptured(hero, capture.TakenFromBase, Math.Max(_component.Team1Score, _component.Team2Score) >= _rules.RoundScore);
+        }
+
+        Console.WriteLine($"[TeamMatch] {capture.By?.CharacterName ?? "nobody"} captures a flag for team {capture.Team}, score {_component.Team1Score}:{_component.Team2Score}.");
+    }
+
     private void SetDeadline(PvPGameState state, DateTime now)
     {
         var seconds = state == PvPGameState.InGame ? _rules.RoundSeconds : _rules.Phases[state.ToString()];
@@ -221,7 +276,10 @@ public sealed class TeamMatch : WorldMatch
         _component.Team1Score = 0;
         _component.Team2Score = 0;
         _component.TotalKillsThisRound = 0;
+        _component.NumTeam1FlagStolenThisRound = 0;
+        _component.NumTeam2FlagStolenThisRound = 0;
         _component.MostRecentKill = null;
+        _flags?.Reset([.. present.Select(player => player.Connection)]);
 
         foreach (var (fighter, connection) in present)
         {
@@ -319,6 +377,9 @@ public sealed class TeamMatch : WorldMatch
         var helpers = victim.Hits.Where(entry => (now - entry.At).TotalSeconds <= _rules.KillAssistSeconds && entry.Attacker != killer && AreEnemies(entry.Attacker, victim))
             .Select(entry => entry.Attacker).Distinct().ToList();
 
+        var carriedFlag = _flags?.IsCarriedBy(connection.PlayerEntity.Id) == true;
+
+        _flags?.Dropped(connection);
         victim.Deaths++;
 
         if (killer is not null)
@@ -328,15 +389,15 @@ public sealed class TeamMatch : WorldMatch
             _component.TotalKillsThisMatch++;
             _component.MostRecentKill = killer.Character;
 
-            if (killer.Team == TeamComponent.Red)
+            if (_flags is null && killer.Team == TeamComponent.Red)
                 _component.Team1Score++;
-            else
+            else if (_flags is null)
                 _component.Team2Score++;
 
             foreach (var helper in helpers)
                 helper.Assists++;
 
-            var kill = new PlayerKill(connection.CharacterName ?? "", last!.Value.WeaponCrc, !struckDown, _component.TotalKillsThisRound == 1, killer.LastKilledBy == victim.Character);
+            var kill = new PlayerKill(connection.CharacterName ?? "", last!.Value.WeaponCrc, !struckDown, _component.TotalKillsThisRound == 1, killer.LastKilledBy == victim.Character, carriedFlag);
 
             foreach (var (fighter, other) in present.Where(player => player.Fighter == killer || helpers.Contains(player.Fighter)))
             {

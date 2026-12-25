@@ -10,7 +10,8 @@ public enum WorldKind
     GuildIsland,
     BlueprintStudio,
     BuildOff,
-    TeamDeathmatch
+    TeamDeathmatch,
+    CaptureTheFlag
 }
 
 public enum WorldAccess

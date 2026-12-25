@@ -16,6 +16,13 @@ public sealed record TeamBase(int[] Min, int[] Max, float Yaw, int[][] Spawns)
     }
 }
 
+public sealed record FlagSpot(int[] Voxel, float Yaw)
+{
+    public Vector3 Position => new(Voxel[0] + 0.5f, Voxel[1], Voxel[2] + 0.5f);
+}
+
+public sealed record FlagRules(int ZoneSize, double ReturnFromGroundSeconds, double ReturnAfterCaptureSeconds, uint ThrowActionList, FlagSpot[] Spots);
+
 public sealed record TeamGameInfo(
     string Entity,
     int MinimumPlayers,
@@ -27,7 +34,8 @@ public sealed record TeamGameInfo(
     double KnockOffSeconds,
     Dictionary<string, double> Phases,
     Dictionary<string, int> LimitItems,
-    TeamBase[] Teams)
+    TeamBase[] Teams,
+    FlagRules? Flags = null)
 {
     private readonly Dictionary<uint, int> _limits = LimitItems.ToDictionary(entry => Util.ComputeCrc32(entry.Key), entry => entry.Value);
 

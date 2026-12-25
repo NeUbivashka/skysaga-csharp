@@ -25,10 +25,13 @@ public static class GameQueueTable
 
     public const string TeamDeathmatch = "TDM";
 
+    public const string CaptureTheFlag = "CTF";
+
     public static WorldKind WorldKindOf(GameQueueInfo queue) => queue.Name switch
     {
         BuildOff => WorldKind.BuildOff,
         TeamDeathmatch => WorldKind.TeamDeathmatch,
+        CaptureTheFlag => WorldKind.CaptureTheFlag,
         _ => throw new NotSupportedException($"{queue.Name} has no matches yet.")
     };
 

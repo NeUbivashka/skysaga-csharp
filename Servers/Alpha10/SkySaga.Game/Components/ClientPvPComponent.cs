@@ -55,6 +55,14 @@ public class ClientPvPComponent : Component
 
     public uint TotalKillsThisMatch { get; set => SetIfChanged(ref field, value); }
 
+    public uint NumTeam1FlagStolenThisRound { get; set => SetIfChanged(ref field, value); }
+
+    public uint NumTeam1FlagStolenThisMatch { get; set => SetIfChanged(ref field, value); }
+
+    public uint NumTeam2FlagStolenThisRound { get; set => SetIfChanged(ref field, value); }
+
+    public uint NumTeam2FlagStolenThisMatch { get; set => SetIfChanged(ref field, value); }
+
     public Guid? MostRecentKill { get; set => SetIfChanged(ref field, value); }
 
     public bool GameModeClosing { get; set => SetIfChanged(ref field, value); }
@@ -115,6 +123,18 @@ public class ClientPvPComponent : Component
 
             case "totalkillsthismatch":
                 return Write(bitStream, TotalKillsThisMatch, ScoreMax);
+
+            case "numteam1flagstolenthisround":
+                return Write(bitStream, NumTeam1FlagStolenThisRound, ScoreMax);
+
+            case "numteam1flagstolenthismatch":
+                return Write(bitStream, NumTeam1FlagStolenThisMatch, ScoreMax);
+
+            case "numteam2flagstolenthisround":
+                return Write(bitStream, NumTeam2FlagStolenThisRound, ScoreMax);
+
+            case "numteam2flagstolenthismatch":
+                return Write(bitStream, NumTeam2FlagStolenThisMatch, ScoreMax);
 
             case "mostrecentkill":
                 bitStream.WriteClientUuid(MostRecentKill);

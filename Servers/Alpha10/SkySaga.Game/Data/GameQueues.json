@@ -23,7 +23,7 @@
   "GraceSeconds": 15,
   "GroupPlay": false,
   "MinimumGroup": 4,
-  "Playable": false
+  "Playable": true
  },
  {
   "Name": "EndGame_Arctic",

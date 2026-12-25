@@ -7,6 +7,9 @@ public static class InventoryItemDrop
         if (!InventoryItemDestroy.Read(bitStream, out var ownerId, out var slot, out var quantity))
             return false;
 
+        if (ownerId == connection.PlayerEntity.Id && connection.WorldManager.Match?.ItemDropped(connection, slot) == true)
+            return true;
+
         if (InventoryItems.Take(connection, ownerId, slot, quantity) is not { } taken)
         {
             Console.WriteLine($"[Inventory] drop {ownerId} slot {slot} x{quantity} rejected");

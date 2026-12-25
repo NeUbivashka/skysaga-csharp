@@ -242,7 +242,7 @@ public static class ResourcePickups
 
     public static void Assign(PlayerConnection connection, int pickupId)
     {
-        if (!TryGetPickup(connection, pickupId, out _, out var component))
+        if (!TryGetPickup(connection, pickupId, out var pickup, out var component) || connection.WorldManager.Match?.PickupAssigned(connection, pickup) == true)
             return;
 
         if (component.OwningEntity == 0)
@@ -253,7 +253,7 @@ public static class ResourcePickups
 
     public static void Finalize(PlayerConnection connection, int pickupId)
     {
-        if (!TryGetPickup(connection, pickupId, out var pickup, out var component))
+        if (!TryGetPickup(connection, pickupId, out var pickup, out var component) || connection.WorldManager.Match?.PickupCollected(connection, pickup) == true)
             return;
 
         if (component.OwningEntity != connection.PlayerEntity.Id)

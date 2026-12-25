@@ -3,6 +3,7 @@ import json
 import math
 import os
 
+from action_lists import equipped_action_lists, list_entries
 from make_build_off import voxel_index
 from targets import GAME, GEODATA
 
@@ -27,9 +28,10 @@ SPAWN_ROWS = (47, 44)
 GRASS, SOIL, ROCK = "Grass_Green", "Dirt", "Rock_Grey"
 PAVING, KEEP, COVER_BLOCK = "Stone_White", "Stone_Grey", "Stone_Brown"
 TEAM_BLOCKS = ("Stone_Red", "Stone_Blue")
-BANNERS = ("PVP_Banner_Red", "PVP_Banner_Blue")
 LIGHT = "Light_BrazierPost_A"
-FILTER_MODES = {"TDM": "GameMode_TDM"}
+MODES = {"TDM": "TeamDeathmatch", "CTF": "CaptureTheFlag"}
+FLAG_SPOT = (0, 42)
+FLAG_ZONE = 5
 PHASES = {"WaitingForPlayers": 60, "Preparing": 10, "CountdownThree": 1, "CountdownTwo": 1, "CountdownOne": 1, "RoundOver": 10, "MatchOver": 15}
 
 
@@ -114,7 +116,7 @@ def arena():
 
 def base_entities(team):
     floor = FLOOR_Y + BASE_HEIGHT + 1
-    places = [(BANNERS[team], x, BASE_NEAR + 1) for x in (-4, 3)] + [(LIGHT, x, z) for x in (-BASE_HALF + 1, BASE_HALF - 2) for z in (BASE_NEAR + 1, BASE_FAR - 2)]
+    places = [(LIGHT, x, z) for x in (-BASE_HALF + 1, BASE_HALF - 2) for z in (BASE_NEAR + 1, BASE_FAR - 2)]
     for name, x, z in places:
         if team:
             x, z = turned(x, z)
@@ -159,14 +161,27 @@ def item_limits(geo, name):
     return {item["ItemSpec"]["Resource"]: item["Quantity"] for entry in load_out["Entries"] for item in lists[entry["InventoryLoadOutList"]]}
 
 
-def write_rules(geo):
-    with open(os.path.join(GAME, "Data", "Entities.json"), encoding="utf-8-sig") as f:
-        entity = next(e for e in json.load(f)["Entities"] if e["Name"] == "TeamDeathmatch")["parameters"]
+def flag_rules(geo, entity):
+    throw = next(number for number, _, action, actions in equipped_action_lists(geo)
+                 if action["Name"] == "ThrowUsedItemAsPickup" and list_entries(actions, ("AlwaysActions", "ActionAlways")))
+    x, z = FLAG_SPOT
+    floor = FLOOR_Y + BASE_HEIGHT + 1
+    spots = [(x, z), turned(x, z)]
+    return {
+        "ZoneSize": FLAG_ZONE,
+        "ReturnFromGroundSeconds": entity["flagresetongroundtime"]["value"],
+        "ReturnAfterCaptureSeconds": entity["flagresetoncapturetime"]["value"],
+        "ThrowActionList": throw,
+        "Spots": [{"Voxel": [CENTRE + x, floor, CENTRE + z], "Yaw": 0 if team else 180} for team, (x, z) in enumerate(spots)],
+    }
+
+
+def mode_rules(geo, mode, entity_name, entity):
     xp = geo["GlobalConstants"][0]["XPValues"]
-    settings = next(m for m in geo["GameModeProperties"] if m["Name"] == FILTER_MODES["TDM"])["GameplaySettings"]
+    settings = next(m for m in geo["GameModeProperties"] if m["Name"] == f"GameMode_{mode}")["GameplaySettings"]
     rounds = entity["matchwinroundpoints"]["value"]
-    data = {"TDM": {
-        "Entity": "TeamDeathmatch",
+    rules = {
+        "Entity": entity_name,
         "MinimumPlayers": settings["MinUsersRequiredToPlay"],
         "RoundSeconds": entity["roundduration"]["value"],
         "RoundScore": entity["roundwinningscore"]["value"],
@@ -177,10 +192,19 @@ def write_rules(geo):
         "Phases": PHASES,
         "LimitItems": item_limits(geo, settings["ItemsToLimit"]),
         "Teams": [team_base(0), team_base(1)],
-    }}
+    }
+    if "flagresetongroundtime" in entity:
+        rules["Flags"] = flag_rules(geo, entity)
+    return rules
+
+
+def write_rules(geo):
+    with open(os.path.join(GAME, "Data", "Entities.json"), encoding="utf-8-sig") as f:
+        entities = {e["Name"]: e["parameters"] for e in json.load(f)["Entities"]}
+    data = {mode: mode_rules(geo, mode, name, entities[name]) for mode, name in MODES.items()}
     with open(RULES_OUT, "w", encoding="utf-8", newline="\n") as f:
         json.dump(data, f, indent=1)
-    print(f"{len(data['TDM']['LimitItems'])} limited items -> {RULES_OUT}")
+    print(f"{', '.join(data)} -> {RULES_OUT}")
 
 
 def main():

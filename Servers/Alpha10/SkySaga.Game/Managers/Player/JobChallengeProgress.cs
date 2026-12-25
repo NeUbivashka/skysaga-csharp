@@ -3,7 +3,7 @@ using System.Text.Json;
 
 namespace SkySaga.Game.Managers.Player;
 
-public sealed record PlayerKill(string Victim, uint? WeaponCrc, bool Falling, bool IsFirstOfRound, bool IsRevenge);
+public sealed record PlayerKill(string Victim, uint? WeaponCrc, bool Falling, bool IsFirstOfRound, bool IsRevenge, bool CarriedFlag);
 
 public static class JobChallengeProgress
 {
@@ -56,10 +56,19 @@ public static class JobChallengeProgress
             && (!Flag(challenge.Params, "Falling") || kill.Falling)
             && (!Flag(challenge.Params, "MustBeFirstKill") || kill.IsFirstOfRound)
             && (!Flag(challenge.Params, "MustBeLastEnemyToKillMe") || kill.IsRevenge)
-            && !Flag(challenge.Params, "RequireVictimCarryingFlag")
+            && (!Flag(challenge.Params, "RequireVictimCarryingFlag") || kill.CarriedFlag)
             && Number(challenge.Params, "MinimumArmourValue") <= 0
             && (!Flag(Property(challenge.Params, "ItemSpecFilter"), "TestForItem")
                 || kill.WeaponCrc is { } weapon && ItemMatches(Property(challenge.Params, "ItemSpecFilter"), weapon)), 1);
+    }
+
+    public static void FlagCaptured(PlayerConnection connection, bool takenFromBase, bool winsRound)
+    {
+        Advance(connection, "PVPFlagCaptured", challenge => (!Flag(challenge.Params, "TakenFromEnemyBase") || takenFromBase)
+            && (!Flag(challenge.Params, "WinningRoundCapture") || winsRound), 1);
+
+        if (JobChallengeTable.TryGet("Grinder_PVPCaptureFlag", out var grinder))
+            JobExperience.Award(connection, (uint)grinder.GrinderXp, grinder.Index);
     }
 
     public static void LastKill(PlayerConnection connection, string of)

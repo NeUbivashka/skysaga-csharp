@@ -24,7 +24,7 @@ public sealed record WorldInfo(
 
     public bool IsStudio => Kind == WorldKind.BlueprintStudio;
 
-    public bool IsMatch => Kind is WorldKind.BuildOff or WorldKind.TeamDeathmatch;
+    public bool IsMatch => Kind is WorldKind.BuildOff or WorldKind.TeamDeathmatch or WorldKind.CaptureTheFlag;
 
     public bool HasTemporaryInventory => IsStudio || IsMatch;
 
@@ -48,6 +48,7 @@ public sealed record WorldInfo(
         WorldKind.Hub => GameMode.Social,
         WorldKind.BuildOff => GameMode.BuildOff,
         WorldKind.TeamDeathmatch => GameMode.TDM,
+        WorldKind.CaptureTheFlag => GameMode.CTF,
         _ => GameMode.Adventure
     };
 
@@ -58,7 +59,7 @@ public sealed record WorldInfo(
         WorldKind.Adventure => OwnerCharacterId == characterId
             || OwnerCharacterId is { } owner && SkySaga.Game.Database.GroupStore.AreGrouped(owner, characterId),
         WorldKind.BlueprintStudio => OwnerCharacterId == characterId || SkySaga.Game.Database.WorldStore.FriendsCanBuild(this, characterId),
-        WorldKind.BuildOff or WorldKind.TeamDeathmatch => Participants is not null && Participants.Contains(characterId),
+        WorldKind.BuildOff or WorldKind.TeamDeathmatch or WorldKind.CaptureTheFlag => Participants is not null && Participants.Contains(characterId),
         _ => OwnerCharacterId == characterId
     });
 

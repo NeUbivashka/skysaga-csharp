@@ -17,7 +17,7 @@ public abstract class WorldMatch
     public static WorldMatch? Create(IWorldManager world) => world.Info.Kind switch
     {
         WorldKind.BuildOff => BuildOffMatch.Create(world),
-        WorldKind.TeamDeathmatch => TeamMatch.Create(world),
+        WorldKind.TeamDeathmatch or WorldKind.CaptureTheFlag => TeamMatch.Create(world),
         _ => null
     };
 
@@ -40,4 +40,14 @@ public abstract class WorldMatch
     public virtual void Hurt(int attackerId, int victimId, uint? weaponCrc)
     {
     }
+
+    public virtual bool PickupAssigned(PlayerConnection connection, Entity pickup) => false;
+
+    public virtual bool PickupCollected(PlayerConnection connection, Entity pickup) => false;
+
+    public virtual bool ItemThrown(PlayerConnection connection, uint actionListId, int itemId, Vector3 aim) => false;
+
+    public virtual bool HandsAreBusy(PlayerConnection connection) => false;
+
+    public virtual bool ItemDropped(PlayerConnection connection, int slot) => false;
 }

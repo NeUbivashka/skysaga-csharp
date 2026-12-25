@@ -21,6 +21,9 @@ public static class RequestEquipInventoryItem
             || !itemEntity.TryGetComponent<InventoryItemComponent>(out var inventoryItemComponent))
             return true;
 
+        if (connection.WorldManager.Match?.HandsAreBusy(connection) == true)
+            return true;
+
         var nameCrc = inventoryItemComponent.InventorySlotData.Name ?? 0;
 
         if (location > (int)ClientEquippedItemComponent.Slot.RightHand

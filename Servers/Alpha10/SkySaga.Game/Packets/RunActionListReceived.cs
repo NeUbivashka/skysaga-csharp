@@ -86,6 +86,9 @@ public static class RunActionListReceived
             return true;
         }
 
+        if (usedItem is { } inUse && connection.WorldManager.Match?.ItemThrown(connection, actionListId, inUse.Entity.Id, aim) == true)
+            return true;
+
         if (ActionListLaunchTable.TryGet(actionListId, out var launch))
         {
             Launch(connection, launch, usedItem, origin, aim);
@@ -424,7 +427,7 @@ public static class RunActionListReceived
 
     internal static byte GetWorldVoxel(PlayerConnection connection, Vector3Int voxel) => GetWorldVoxel(connection.WorldManager, voxel);
 
-    private static byte GetWorldVoxel(IWorldManager world, Vector3Int voxel)
+    internal static byte GetWorldVoxel(IWorldManager world, Vector3Int voxel)
     {
         if (voxel.X < 0 || voxel.Y < 0 || voxel.Z < 0)
             return Air;
