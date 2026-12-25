@@ -1,4 +1,5 @@
 using SkySaga.Game.Database;
+using System.Collections.Concurrent;
 using System.Linq;
 
 namespace SkySaga.Game.Managers.Entities;
@@ -20,6 +21,20 @@ public static class Combat
     ];
 
     public static readonly TimeSpan CorpseLifetime = TimeSpan.FromSeconds(5);
+
+    private static readonly TimeSpan AssistWindow = TimeSpan.FromSeconds(15);
+
+    private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<Entity, ConcurrentDictionary<Guid, DateTime>> Hits = [];
+
+    private static List<PlayerConnection> Killers(PlayerConnection killer, Entity creature)
+    {
+        var now = DateTime.UtcNow;
+
+        return Hits.TryGetValue(creature, out var hits)
+            ? [.. killer.PlayerConnectionManager.GetAllConnections().Where(connection => connection == killer
+                || connection.CharacterId is { } character && hits.TryGetValue(character, out var at) && now - at <= AssistWindow)]
+            : [killer];
+    }
 
     public static void ApplyMaxHealth(Entity entity)
     {
@@ -121,6 +136,9 @@ public static class Combat
 
         Perks.Hit(target);
 
+        if (!isPlayer && connection.CharacterId is { } character)
+            Hits.GetOrCreateValue(target)[character] = DateTime.UtcNow;
+
         if (!health.IsDead && target.TryGetComponent<ClientEnemyAiComponent>(out _))
         {
             KnockBack(connection, player, target, attacks, knockbackItemCrc, blast);
@@ -165,7 +183,7 @@ public static class Combat
         GameEvents.Record("combat.kill", connection.WorldManager.Info.Id, connection.CharacterId, new { creature = target.Name });
 
         JobChallengeProgress.Killed(connection, target, usedItemCrc, wasUnhurt);
-        JobExperience.Grinder(connection, "Grinder_Kill", targetCrc: Util.ComputeCrc32(target.Name));
+        JobExperience.Killed(target, Killers(connection, target));
 
         ResourcePickups.SpawnCreatureLoot(connection, target);
     }

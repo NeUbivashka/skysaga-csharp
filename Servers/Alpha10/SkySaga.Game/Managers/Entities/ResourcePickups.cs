@@ -12,6 +12,7 @@ public static class ResourcePickups
     private const float FallSpeed = 3f;
     private const float CreatureDropHeight = 0.75f;
     private const float ChestDropHeight = 1.25f;
+    private const int MaxChestPickupsPerItem = 10;
 
     public static void SpawnFromVoxel(PlayerConnection connection, Vector3Int voxel, byte voxelType, bool collect = true)
     {
@@ -195,7 +196,8 @@ public static class ResourcePickups
         var stacks = LootTable.Roll(tableName, MapSettings.BiomeOf(connection.WorldManager.Definition.Spec))
             .Select(drop => (drop.ItemCrc, drop.Count, Materials: ResolveMaterials(drop, ""), drop.TeachItem))
             .GroupBy(drop => (drop.ItemCrc, drop.TeachItem, Materials: string.Join(',', drop.Materials)))
-            .Select(group => (group.Key.ItemCrc, Count: group.Sum(drop => drop.Count), group.First().Materials, group.Key.TeachItem))
+            .SelectMany(group => group.Chunk((group.Count() + MaxChestPickupsPerItem - 1) / MaxChestPickupsPerItem)
+                .Select(rolls => (group.Key.ItemCrc, Count: rolls.Sum(drop => drop.Count), group.First().Materials, group.Key.TeachItem)))
             .Concat(questItems.Select(item => (item.ItemCrc, item.Count, Materials: Array.Empty<uint?>(), TeachItem: (uint?)null)))
             .ToList();
 
@@ -380,7 +382,7 @@ public static class ResourcePickups
         if (collected && !connection.WorldManager.Info.HasTemporaryInventory && slotData.Name is uint itemCrc)
         {
             JobChallengeProgress.Harvested(connection, itemCrc, slotData.Count);
-            JobExperience.Grinder(connection, "Grinder_Harvest", itemSpec: new InventoryItemRef { Kind = ItemTable.IndexOf(itemCrc), Amounts = [.. MaterialsOf(item)] });
+            JobExperience.Harvested(connection, itemCrc, slotData.Count, new InventoryItemRef { Kind = ItemTable.IndexOf(itemCrc), Amounts = [.. MaterialsOf(item)] });
         }
     }
 

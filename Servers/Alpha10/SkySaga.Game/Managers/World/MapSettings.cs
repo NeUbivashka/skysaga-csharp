@@ -7,6 +7,7 @@ public static class MapSettings
 {
     private const int BiomeSlot = 0;
     private const int RegionSlot = 1;
+    private const int AdventureSlot = 2;
     private const int DifficultySlot = 3;
     private const int PaletteSlot = 4;
     private const int TimeOfDayPresetSlot = 8;
@@ -95,6 +96,8 @@ public static class MapSettings
     }
 
     public static string DifficultyOf(MapSpec spec) => Difficulties[Math.Min(spec.Searchable[DifficultySlot], 2)];
+
+    public static string? AdventureOf(MapSpec spec) => NamesByIndex.Value.GetValueOrDefault(("Adventures", spec.Searchable[AdventureSlot]));
 
     public static string TerrainGeneratorOf(MapSpec spec)
         => NamesByIndex.Value.GetValueOrDefault(("TerrainGenerators", spec.Searchable[12])) ?? "";
