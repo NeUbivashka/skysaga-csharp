@@ -43,6 +43,9 @@ public class AiManager
     private const float MaxRecoverySeconds = 10f;
     private const float EyeHeight = 1.2f;
     private const float AttackedSpeedFactor = 0.5f;
+    private const int TeleportAttempts = 24;
+    private const int TeleportHeadroom = 2;
+    private const float TeleportGap = 3f;
     private const float PathRadius = 24f;
     private const float PathNodeReached = 0.3f;
     private const float PathGoalDrift = 1.5f;
@@ -143,6 +146,7 @@ public class AiManager
         public float CircleSide = 1f;
         public DateTime LastSummon = DateTime.MinValue;
         public int SummonerId;
+        public DateTime LastTeleport = DateTime.MinValue;
         public uint? Audio;
         public DateTime SlowUntil;
         public List<Vector3>? Path;
@@ -182,7 +186,7 @@ public class AiManager
 
         var reaction = attacker.TryGetComponent<ClientEnemyAiComponent>(out _) && CreatureAiTable.TryGet(attacker.Name, out var attackerAi)
             ? ai.RelationTo(attackerAi)?.OnHit ?? AiReaction.Ignore
-            : ai.OnHit;
+            : ai.ReactionsTo(attacker).OnHit;
 
         if (reaction is not (AiReaction.Aggressive or AiReaction.Scared))
             return;
@@ -542,6 +546,12 @@ public class AiManager
                 Summon(entity, transform, ai, brain, summon, now);
             }
 
+            if (CanTeleport(attack.Ability) && !attack.Resolved && now >= attack.HitAt)
+            {
+                attack.Resolved = true;
+                TeleportToTarget(entity, transform, ai, brain, now);
+            }
+
             if (IsMelee(attack.Ability) && !attack.Resolved && now >= attack.HitAt)
             {
                 var victim = _targets.GetValueOrDefault(brain.TargetId);
@@ -729,6 +739,9 @@ public class AiManager
         var behaviour = brain.JustHeard ? AiBehaviour.SensoryEventResponse
             : !immobilised && ai.Abilities.Any(ability => CreatureAiTable.ImmobiliseTags.Any(ability.HasTag) && reach <= ability.AttackRange)
                 ? AiBehaviour.Immobilise
+            : (now - brain.LastTeleport).TotalSeconds > ai.TeleportCooldown && ai.Abilities.Any(CanTeleport)
+                && !ai.Abilities.Any(ability => IsMelee(ability) && reach <= ability.HitReach)
+                ? AiBehaviour.Teleport
             : brain.Blocked || outsideTerritory ? AiBehaviour.Taunt
             : ai.IsRangedFighter || brain.Zone != SquadZone.Near ? AiBehaviour.Ranged
             : AiBehaviour.Melee;
@@ -1097,6 +1110,42 @@ public class AiManager
         return creature;
     }
 
+    private static bool CanTeleport(CreatureAbility ability) => CreatureAiTable.TeleportTags.Any(ability.HasTag);
+
+    private void TeleportToTarget(Entity entity, TransformComponent transform, CreatureAi ai, Brain brain, DateTime now)
+    {
+        brain.LastTeleport = now;
+
+        if (TargetPosition(brain) is not Vector3 target)
+            return;
+
+        var farthest = ai.Abilities.Where(IsMelee).Select(ability => ability.HitReach).DefaultIfEmpty(ai.NearRangeMax).Min();
+
+        for (var attempt = 0; attempt < TeleportAttempts; attempt++)
+        {
+            var place = target + Forward(Between(0f, 360f)) * Between(MathF.Min(TeleportGap, farthest), farthest);
+
+            if (GroundPath.Footing(_worldManager.ChunkManager, place, new Gait(1f, false)) is not float ground
+                || MathF.Abs(ground - transform.Position.Y) > ai.TeleportHeight)
+                continue;
+
+            place = place with { Y = ground };
+
+            if (brain.Spawn.HomeRange > 0 && Horizontal(place - brain.Home).Length() > brain.Spawn.HomeRange
+                || Enumerable.Range(0, TeleportHeadroom).Any(level => SpawnFinder.IsSolidAt(_worldManager.ChunkManager, place + Vector3.UnitY * level))
+                || _bodies.Any(body => body.Key != entity.Id && Vector3.Distance(body.Value, place) < TeleportGap)
+                || !Sees(place, target))
+                continue;
+
+            Console.WriteLine($"[AiManager] {entity.Name}#{entity.Id} teleports from {transform.Position} to {place}, {Vector3.Distance(place, target):0.#} m from {brain.TargetId}");
+            transform.Position = place;
+            Face(transform, Vector3.Normalize(Horizontal(target - place)));
+            return;
+        }
+
+        Console.WriteLine($"[AiManager] {entity.Name}#{entity.Id} finds no place to teleport to");
+    }
+
     private void Summon(Entity entity, TransformComponent transform, CreatureAi ai, Brain brain, Summon summon, DateTime now)
     {
         if (!CreatureAiTable.TryGetMinionSpawn(summon.SpawnParams, out var spawn)
@@ -1342,13 +1391,9 @@ public class AiManager
 
     private Entity? Heard(TransformComponent transform, CreatureAi ai, Brain brain, List<Sound> sounds, float[] ranges, DateTime now)
     {
-        if (ai.OnHearing is not (AiReaction.Aggressive or AiReaction.Scared))
-            return null;
-
         foreach (var sound in sounds)
         {
-            if (!ai.HearingEvents.Contains(sound.Event)
-                || !CreatureAiTable.TryGetLoudness(sound.Event, out var loudness)
+            if (!CreatureAiTable.TryGetLoudness(sound.Event, out var loudness)
                 || Vector3.Distance(sound.Position, transform.Position) > ranges[(int)loudness]
                 || !_worldManager.EntityManager.TryGetEntity(sound.SourceId, out var source)
                 || !source.TryGetComponent<ClientPlayerAspectsComponent>(out _)
@@ -1356,13 +1401,18 @@ public class AiManager
                 || source.Id == brain.IgnoredTargetId && now < brain.IgnoreUntil)
                 continue;
 
+            var reactions = ai.ReactionsTo(source);
+
+            if (reactions.OnHearing is not (AiReaction.Aggressive or AiReaction.Scared) || !reactions.HearingEvents.Contains(sound.Event))
+                continue;
+
             brain.TargetId = source.Id;
-            brain.Mode = ai.OnHearing;
+            brain.Mode = reactions.OnHearing;
             brain.HuntUntil = now;
             brain.KeepRange = ranges[(int)loudness];
             brain.JustHeard = true;
 
-            Console.WriteLine($"[AiManager] {ai.Name} hears {sound.Event} ({loudness}) of {source.Id} at {Vector3.Distance(sound.Position, transform.Position):0.#} m: {ai.OnHearing}");
+            Console.WriteLine($"[AiManager] {ai.Name} hears {sound.Event} ({loudness}) of {source.Id} at {Vector3.Distance(sound.Position, transform.Position):0.#} m: {reactions.OnHearing}");
 
             return source;
         }
@@ -1478,7 +1528,9 @@ public class AiManager
             if (player.Id == brain.IgnoredTargetId && now < brain.IgnoreUntil)
                 continue;
 
-            if (Notice(transform, ai, brain, player, Combat.PositionOf(player)!.Value, ai.OnCloseRange, ai.OnSight, now))
+            var reactions = ai.ReactionsTo(player);
+
+            if (Notice(transform, ai, brain, player, Combat.PositionOf(player)!.Value, reactions.OnCloseRange, reactions.OnSight, now))
                 return player;
         }
 

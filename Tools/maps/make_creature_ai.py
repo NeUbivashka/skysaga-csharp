@@ -54,6 +54,36 @@ def relation_rows(geo):
     return rows
 
 
+def worn_items(conditions, name):
+    condition = conditions[name.lower()]
+    if condition["Test"] == "HasResourceEquipped":
+        return [condition["HasResourceEquipped"]["Resource"]]
+    if condition["Test"] == "ConditionAndList":
+        parts = [r["ConditionReference"]["Condition"] for r in condition["ConditionAndList"]["ConditionList"]["ConditionReferences"]]
+        items = [worn_items(conditions, part) for part in parts]
+        return None if None in items else sum(items, [])
+    return None
+
+
+def wearing_rows(geo):
+    conditions = by_name(geo["Conditions"])
+    descriptions = by_name(geo["AIRelationshipDescriptions"])
+    rows = []
+    for table in geo["AIEntityRelationshipTables"]:
+        for row in table["Relationships"]:
+            condition = row.get("Condition") or {}
+            if row.get("BlueprintName") != PLAYER_BLUEPRINT or not condition.get("Condition") or condition.get("Invert"):
+                continue
+            items = worn_items(conditions, condition["Condition"])
+            if not items:
+                continue
+            properties = descriptions[row["RelationshipDescription"].lower()]["RelationshipProperty"]
+            heard = properties["OnHearing"]
+            rows.append(" ".join(["wearing", table["Name"], ",".join(items)] + [properties[r]["Relationship"] for r in REACTIONS]
+                                 + [heard["Relationship"], ",".join(v["Value"] for v in heard["HearingEventTypes"]["Values"]) or "-"]))
+    return rows
+
+
 AI_TESTS = ("Ai_IsInBehaviour", "Ai_HasActionInRange", "Ai_CanPathToTarget", "Ai_IsEntityUsingAbilityTag",
             "Ai_HasImmobilisedPlayer", "Ai_HasEnoughSpawnBudget", "Ai_TimeSinceLastSummonIs", "CompareValue", "Constant")
 
@@ -179,6 +209,7 @@ def main():
                                              for p in geo["GlobalConstantsCombat"][0]["CreatureVersusCreatureDamage"]["ValueLookup"]))
     constants = geo["GlobalConstants"][0]
     rows.append("immobilisetags " + ",".join(v["Value"] for v in constants["AIAbilityConstants"]["ImmobiliseAbilityTags"]["Values"]))
+    rows.append("teleporttags " + ",".join(v["Value"] for v in constants["AIAbilityConstants"]["TeleportAbilityTags"]["Values"]))
     rows.append(f"invisibility spawn={constants['AIInvisibilityOnSpawnTime']:g} respawn={constants['AIInvisibilityOnRespawnTime']:g}")
     rows += [f"spawnparams {spawn['Name']} home={spawn['HomeRange']:g} roam={spawn['MaxDistanceFromSpawnPosition']:g} respawn={respawn_delay(spawn)}"
              for spawn in geo["SpawnParams"]]
@@ -252,6 +283,7 @@ def main():
             "runfromhealth": capability.get("RunFromTargetHealthThreshold", 0),
             "avoidance": capability.get("AvoidanceRange", 0),
             "summoncooldown": capability.get("SpawnMinionCooldownInSeconds", 0),
+            "teleportcooldown": fight.get("TeleportCooldown", 0), "teleportheight": fight.get("MaxYTeleportDistance", 0),
             "territorial": capability.get("TerritorialType") or "-",
             "relations": profile["RelationshipTable"] or "-",
             "toattack": movement.get("ToAttack", {}).get("MovementType", "Run"),
@@ -287,6 +319,7 @@ def main():
 
     rows += selection_rows(geo)
     rows += relation_rows(geo)
+    rows += wearing_rows(geo)
 
     def filters(entry):
         fields = entry.get("Filter", {})

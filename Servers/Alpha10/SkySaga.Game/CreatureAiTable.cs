@@ -114,6 +114,13 @@ public sealed record RelationRule(string Matcher, AiReaction OnSight, AiReaction
     };
 }
 
+public sealed record PlayerReactions(AiReaction OnSight, AiReaction OnCloseRange, AiReaction OnHit, AiReaction OnHearing, IReadOnlyCollection<string> HearingEvents);
+
+public sealed record WornReactions(int[] Items, PlayerReactions Reactions)
+{
+    public bool Matches(ushort[] worn) => Items.All(item => worn.Contains((ushort)item));
+}
+
 public sealed record AiCondition(bool Invert, string Kind, string Argument);
 
 public sealed record ProjectileLaunch(string Entity, uint DataIndex, uint DataCount, float Speed, float GravityFactor,
@@ -195,6 +202,8 @@ public sealed class CreatureAi
         AvoidanceRange = Number("avoidance");
         IsTerritorial = _fields["territorial"] == "Territorial";
         SummonCooldown = Number("summoncooldown");
+        TeleportCooldown = Number("teleportcooldown");
+        TeleportHeight = Number("teleportheight");
         RelationsTable = _fields["relations"] == "-" ? null : _fields["relations"];
         ToAttack = _fields["toattack"];
         ToTarget = _fields["totarget"];
@@ -271,10 +280,23 @@ public sealed class CreatureAi
     public float AvoidanceRange { get; }
     public bool IsTerritorial { get; }
     public float SummonCooldown { get; }
+
+    public float TeleportCooldown { get; }
+
+    public float TeleportHeight { get; }
+
     public string? RelationsTable { get; }
 
     public RelationRule? RelationTo(CreatureAi other)
         => RelationsTable is { } table && CreatureAiTable.TryGetRelations(table, out var rules) ? rules.FirstOrDefault(rule => rule.Matches(other)) : null;
+
+    public PlayerReactions ReactionsTo(Entity player)
+        => RelationsTable is { } table && CreatureAiTable.WornRules(table) is { Count: > 0 } rules
+            && player.TryGetComponent<ClientEquippedItemComponent>(out var equipped)
+            && rules.FirstOrDefault(rule => rule.Matches(equipped.EquippedItems)) is { } worn
+                ? worn.Reactions
+                : new PlayerReactions(OnSight, OnCloseRange, OnHit, OnHearing, HearingEvents);
+
     public string ToAttack { get; }
     public string ToTarget { get; }
     public string? BackOff { get; }
@@ -313,7 +335,10 @@ public static class CreatureAiTable
         (float Input, float Output)[] CreatureDamageLut, Dictionary<string, List<RelationRule>> Relations, (float Spawn, float Respawn) Invisibility,
         Dictionary<string, SelectionTableRule[]> SelectionTables, Dictionary<string, SelectionListRule[]> SelectionLists,
         Dictionary<string, AiCondition> Conditions, Dictionary<string, float> BlockAngles, Dictionary<string, AttackMotion> Motions,
-        Dictionary<string, CreatureList> CreatureLists, Dictionary<string, MinionSpawn> MinionSpawns, Dictionary<string, Summon> Summons, string[]? ImmobiliseTags = null);
+        Dictionary<string, CreatureList> CreatureLists, Dictionary<string, MinionSpawn> MinionSpawns, Dictionary<string, Summon> Summons, string[]? ImmobiliseTags = null, string[]? TeleportTags = null)
+    {
+        public Dictionary<string, List<WornReactions>> Worn { get; } = [];
+    }
 
     private static readonly Lazy<Data> Table = new(Load);
 
@@ -369,6 +394,9 @@ public static class CreatureAiTable
                 case ["immobilisetags", var immobiliseTags]:
                     data = data with { ImmobiliseTags = immobiliseTags.Split(',') };
                     break;
+                case ["teleporttags", var teleportTags]:
+                    data = data with { TeleportTags = teleportTags.Split(',') };
+                    break;
                 case ["invisibility", var onSpawn, var onRespawn]:
                     data = data with { Invisibility = (Number(onSpawn.Split('=')[1]), Number(onRespawn.Split('=')[1])) };
                     break;
@@ -379,6 +407,13 @@ public static class CreatureAiTable
                     if (!data.Relations.TryGetValue(relationTable, out var relationRules))
                         data.Relations[relationTable] = relationRules = [];
                     relationRules.Add(new RelationRule(matcher, Enum.Parse<AiReaction>(sight), Enum.Parse<AiReaction>(close), Enum.Parse<AiReaction>(hit)));
+                    break;
+                case ["wearing", var wornTable, var wornItems, var sight, var close, var hit, var hearing, var events]:
+                    if (!data.Worn.TryGetValue(wornTable, out var wornRules))
+                        data.Worn[wornTable] = wornRules = [];
+                    wornRules.Add(new WornReactions([.. wornItems.Split(',').Select(item => (int)ItemTable.IndexOf(Util.ComputeCrc32(item)))],
+                        new PlayerReactions(Enum.Parse<AiReaction>(sight), Enum.Parse<AiReaction>(close), Enum.Parse<AiReaction>(hit),
+                            Enum.Parse<AiReaction>(hearing), events == "-" ? [] : events.Split(','))));
                     break;
                 case ["spawnparams", var spawnName, var home, var roam, var respawn]:
                     data.Spawns[spawnName] = new SpawnParams(Number(home.Split('=')[1]), Number(roam.Split('=')[1]), RespawnDelayOf(respawn.Split('=')[1]));
@@ -467,6 +502,10 @@ public static class CreatureAiTable
     public static (float Spawn, float Respawn) Invisibility => Table.Value.Invisibility;
 
     public static string[] ImmobiliseTags => Table.Value.ImmobiliseTags ?? [];
+
+    public static List<WornReactions> WornRules(string table) => Table.Value.Worn.GetValueOrDefault(table) ?? [];
+
+    public static string[] TeleportTags => Table.Value.TeleportTags ?? [];
 
     public static bool TryGetRelations(string table, out List<RelationRule> rules) => Table.Value.Relations.TryGetValue(table, out rules!);
 
