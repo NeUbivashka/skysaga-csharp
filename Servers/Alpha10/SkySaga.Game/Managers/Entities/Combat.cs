@@ -20,6 +20,10 @@ public static class Combat
         (int)ClientEquippedItemComponent.Slot.Arms,
     ];
 
+    private const byte CharacterStateDodge = 7;
+    private const float ImpulseDirectionScale = 64f;
+    private const float ImpulseStrengthScale = 4f;
+
     public static readonly TimeSpan CorpseLifetime = TimeSpan.FromSeconds(5);
 
     private static readonly TimeSpan AssistWindow = TimeSpan.FromSeconds(15);
@@ -89,8 +93,18 @@ public static class Combat
         var player = connection.PlayerEntity;
         var isPlayer = target.TryGetComponent<ClientPlayerAspectsComponent>(out _);
 
-        if (avoidable && (connection.Ai.TryDodge(target, player) || connection.Ai.TryBlock(target, player)))
+        var effect = Effect(attacks.Select(attack => attack.EntityAction));
+
+        if (avoidable && !effect.HitsDodging && (connection.Ai.TryDodge(target, player) || isPlayer && IsDodging(target)))
             return;
+
+        connection.Ai.Interrupt(target, effect);
+
+        if (avoidable && connection.Ai.TryBlock(target, player))
+        {
+            Block(connection.Ai, connection.PlayerConnectionManager, player, target, usedItemCrc);
+            return;
+        }
 
         var hit = HitContext.Of(connection.WorldManager, player, target);
         var weaponLevel = AttackLevel(entityManager, player, usedItemCrc, levelModifier, hit);
@@ -135,6 +149,7 @@ public static class Combat
         Console.WriteLine($"[Combat] player {player.Id} hit {target.Name}#{target.Id} with {attacks[0].EquippedAction}/{string.Join("+", attacks.Select(a => a.EntityAction))}: weapon {weaponLevel:0.##} armour {armourLevel:0.##} damage {damage}, hp {health.SyncedFullHPValues}/{health.MaxHP}");
 
         Perks.Hit(target);
+        Recover(connection.Ai, target, damage);
 
         if (!isPlayer)
             JobChallengeProgress.Attacked(connection, target, attacks[0].EquippedAction, blast is null && IsInAir(connection.WorldManager, player), IsInAir(connection.WorldManager, target));
@@ -147,6 +162,8 @@ public static class Combat
             KnockBack(connection, player, target, attacks, knockbackItemCrc, blast);
             connection.Ai.Hit(target, player);
         }
+        else if (isPlayer && !health.IsDead)
+            KnockBack(connection, player, target, attacks, knockbackItemCrc, blast);
 
         if (connection.Ai.Devices.StrikeBarrel(target) || !health.IsDead)
             return;
@@ -203,18 +220,29 @@ public static class Combat
 
     public static void CreatureProjectileHit(AiManager ai, PlayerConnectionManager connections, IWorldManager worldManager, Entity creature, Entity player, CreatureAbility ability, ProjectileLaunch launch)
         => CreatureAttack(ai, connections, worldManager, creature, player, ability, launch.ImpactWeaponLevel, launch.ImpactCreatureLevel,
-            damageLut: creature.TryGetComponent<ClientLogicComponent>(out _) ? LogicDevices.DartDamage : null);
+            damageLut: creature.TryGetComponent<ClientLogicComponent>(out _) ? LogicDevices.DartDamage : null, launch: launch);
 
     public static void CreatureAttack(AiManager ai, PlayerConnectionManager connections, IWorldManager worldManager, Entity creature, Entity player, CreatureAbility ability,
-        float? weaponLevelModifier = null, float? creatureLevelModifier = null, (float Input, float Output)[]? damageLut = null, bool avoidable = true)
+        float? weaponLevelModifier = null, float? creatureLevelModifier = null, (float Input, float Output)[]? damageLut = null, bool avoidable = true, ProjectileLaunch? launch = null)
     {
         if (!player.TryGetComponent<ClientHealthComponent>(out var health) || health.IsDead)
             return;
 
         var creatureVictim = player.TryGetComponent<ClientEnemyAiComponent>(out _);
 
-        if (avoidable && creatureVictim && (ai.TryDodge(player, creature) || ai.TryBlock(player, creature)))
+        var equipped = AttackEffectTable.GetEquipped(ability.Action);
+        var effect = AttackEffectTable.Get(equipped.EntityAction);
+
+        if (avoidable && !effect.HitsDodging && (creatureVictim ? ai.TryDodge(player, creature) : IsDodging(player)))
             return;
+
+        ai.Interrupt(player, effect);
+
+        if (avoidable && ai.TryBlock(player, creature))
+        {
+            Block(ai, connections, creature, player, null);
+            return;
+        }
 
         var action = ActionStatTable.Get(ability.Action);
         var weaponLevel = CharacterStats(creature).WeaponLevel + (weaponLevelModifier ?? action.WeaponLevelModifier)
@@ -247,6 +275,20 @@ public static class Combat
         Console.WriteLine($"[Combat] {creature.Name}#{creature.Id} hit {(creatureVictim ? $"{player.Name}#{player.Id}" : $"player {player.Id}")} with {ability.Action}: weapon {weaponLevel:0.##} armour {armourLevel:0.##} damage {damage}, hp {health.SyncedFullHPValues}/{health.MaxHP}");
 
         Perks.Hit(player);
+        Recover(ai, player, damage);
+
+        if (!health.IsDead)
+        {
+            var hit = HitContext.Of(worldManager, creature, player);
+            var stats = CharacterStats(creature);
+            var (factor, power) = launch is null
+                ? (equipped.KnockbackDistance, equipped.KnockbackStrength)
+                : (launch.ImpactKnockbackDistance, launch.ImpactKnockbackStrength);
+            var travel = Knockback.Distance(stats.KnockbackDistance * factor, stats.KnockbackStrength * power,
+                CharacterStats(player).KnockbackResistance + EquipmentStats(worldManager.EntityManager, player, hit).KnockbackResistance);
+
+            Push(connections, player, PositionOf(creature) ?? Vector3.Zero, 0f, travel, equipped.KnockbackPitch, equipped.KnockbackYaw, effect.KnockbackRecovery);
+        }
 
         if (!creatureVictim)
             return;
@@ -267,6 +309,62 @@ public static class Combat
         Console.WriteLine($"[Combat] {player.Name}#{player.Id} killed by {creature.Name}#{creature.Id}");
     }
 
+    private static AttackEffect Effect(IEnumerable<string> entityActions)
+    {
+        var effects = entityActions.Select(AttackEffectTable.Get).ToList();
+        return new AttackEffect(effects.Any(effect => effect.HitsDodging), effects.Any(effect => effect.KnockbackRecovery), [.. effects.SelectMany(effect => effect.Cancels)]);
+    }
+
+    private static bool IsDodging(Entity player)
+        => player.TryGetComponent<ClientCharacterStateComponent>(out var state) && state.CharacterStateId == CharacterStateDodge;
+
+    private static void Recover(AiManager ai, Entity victim, int damage)
+    {
+        if (damage <= 0)
+            return;
+
+        var (perk, seconds) = AttackEffectTable.AttackedRecovery;
+        Perks.ApplyPerk(victim, perk, seconds);
+        ai.Slow(victim, seconds);
+    }
+
+    private static void Block(AiManager ai, PlayerConnectionManager connections, Entity attacker, Entity victim, uint? weaponCrc)
+    {
+        connections.BroadcastToAll(new CombatResult
+        {
+            AttackerEntityId = attacker.Id,
+            VictimEntityId = victim.Id,
+            Position = PositionOf(victim) ?? Vector3.Zero,
+            Blocked = true
+        });
+
+        var (distance, strength) = AttackEffectTable.MinBlockKnockback;
+        Push(connections, victim, PositionOf(attacker) ?? Vector3.Zero, 0f, Knockback.Distance(distance, strength, CharacterStats(victim).KnockbackResistance), 0f, 0f, true);
+        Recover(ai, victim, 1);
+    }
+
+    private static bool Push(PlayerConnectionManager connections, Entity target, Vector3 from, float attackerYaw, float travel, float pitch, float yaw, bool recovery)
+    {
+        if (!target.TryGetComponent<ClientPlayerAspectsComponent>(out _))
+            return Knockback.Apply(target, from, attackerYaw, travel, pitch, yaw);
+
+        if (travel <= 0 || PositionOf(target) is not Vector3 position)
+            return false;
+
+        var direction = Knockback.Direction(position, from, attackerYaw, pitch, yaw) * ImpulseDirectionScale;
+
+        connections.BroadcastToAll(new ApplyImpulse
+        {
+            EntityId = target.Id,
+            Direction = new Vector3Int((int)MathF.Round(direction.X), (int)MathF.Round(direction.Y), (int)MathF.Round(direction.Z)),
+            Strength = (uint)MathF.Round(Knockback.Speed(travel) * ImpulseStrengthScale),
+            Flag = recovery
+        });
+
+        Console.WriteLine($"[Combat] player {target.Id} pushed {travel:0.##} m at {Knockback.Speed(travel):0.##} m/s, pitch {pitch:0}");
+        return true;
+    }
+
     private static void KnockBack(PlayerConnection connection, Entity player, Entity target, IReadOnlyList<ListAttack> attacks, uint? usedItemCrc, Vector3? blast)
     {
         var entityManager = connection.WorldManager.EntityManager;
@@ -284,7 +382,8 @@ public static class Combat
         var resistance = CharacterStats(target).KnockbackResistance + EquipmentStats(entityManager, target, hit).KnockbackResistance;
         var travel = Knockback.Distance(distance, strength, resistance);
 
-        if (!Knockback.Apply(target, attackerPosition, connection.LookYaw, travel, attack.KnockbackPitch, attack.KnockbackYaw))
+        if (!Push(connection.PlayerConnectionManager, target, attackerPosition, connection.LookYaw, travel, attack.KnockbackPitch, attack.KnockbackYaw,
+            AttackEffectTable.Get(attack.EntityAction).KnockbackRecovery))
             return;
 
         Console.WriteLine($"[Combat] {target.Name}#{target.Id} knocked back {travel:0.##} m (distance {distance:0.##}, strength {strength:0.##}, resistance {resistance:0.##}, pitch {attack.KnockbackPitch:0.##})");

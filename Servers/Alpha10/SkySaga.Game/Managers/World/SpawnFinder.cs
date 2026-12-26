@@ -13,7 +13,20 @@ public static class SpawnFinder
         var chunkPosition = new Vector3Int(FloorDiv(x, ChunkSize), FloorDiv(y, ChunkSize), FloorDiv(z, ChunkSize));
         var voxelPosition = new Vector3Int(Mod(x, ChunkSize), Mod(y, ChunkSize), Mod(z, ChunkSize));
 
-        return chunkManager.GetVoxel(chunkPosition, voxelPosition) != WorldChunk.Air;
+        return chunkManager.GetVoxel(chunkPosition, voxelPosition) is not (WorldChunk.Air or WorldManager.WaterVoxel);
+    }
+
+    public static bool IsWaterAt(IMapChunkManager chunkManager, Vector3 position)
+        => VoxelAt(chunkManager, position) == WorldManager.WaterVoxel;
+
+    private static bool IsFilledAt(IMapChunkManager chunkManager, Vector3 position) => VoxelAt(chunkManager, position) != WorldChunk.Air;
+
+    private static byte VoxelAt(IMapChunkManager chunkManager, Vector3 position)
+    {
+        int x = (int)MathF.Floor(position.X), y = (int)MathF.Floor(position.Y), z = (int)MathF.Floor(position.Z);
+
+        return chunkManager.GetVoxel(new Vector3Int(FloorDiv(x, ChunkSize), FloorDiv(y, ChunkSize), FloorDiv(z, ChunkSize)),
+            new Vector3Int(Mod(x, ChunkSize), Mod(y, ChunkSize), Mod(z, ChunkSize)));
     }
 
     public static float? GroundBelow(IMapChunkManager chunkManager, Vector3 position, float rise)
@@ -27,7 +40,7 @@ public static class SpawnFinder
             var chunkPosition = new Vector3Int(FloorDiv(x, ChunkSize), FloorDiv(y, ChunkSize), FloorDiv(z, ChunkSize));
             var voxelPosition = new Vector3Int(Mod(x, ChunkSize), Mod(y, ChunkSize), Mod(z, ChunkSize));
 
-            if (chunkManager.GetVoxel(chunkPosition, voxelPosition) != WorldChunk.Air)
+            if (chunkManager.GetVoxel(chunkPosition, voxelPosition) is not (WorldChunk.Air or WorldManager.WaterVoxel))
                 return y + 1;
         }
 
@@ -265,9 +278,9 @@ public static class SpawnFinder
     {
         for (int y = startY; y >= 0; y--)
         {
-            if (IsSolidAt(chunkManager, new Vector3(x, y, z))
-                && !IsSolidAt(chunkManager, new Vector3(x, y + 1, z))
-                && !IsSolidAt(chunkManager, new Vector3(x, y + 2, z)))
+            if (IsFilledAt(chunkManager, new Vector3(x, y, z))
+                && !IsFilledAt(chunkManager, new Vector3(x, y + 1, z))
+                && !IsFilledAt(chunkManager, new Vector3(x, y + 2, z)))
                 return y;
         }
 

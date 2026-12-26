@@ -149,6 +149,7 @@ public sealed class CreatureAi
         RunSpeed = Number("run");
         SprintSpeed = Number("sprint");
         JumpHeight = Number("jump");
+        SwimSpeed = Number("swim");
         SeenDistance = Number("seen");
         SeenAngle = Number("seenangle");
         CloseDistance = Number("close");
@@ -222,6 +223,8 @@ public sealed class CreatureAi
     public float RunSpeed { get; }
     public float SprintSpeed { get; }
     public float JumpHeight { get; }
+
+    public float SwimSpeed { get; }
     public float SeenDistance { get; }
     public float SeenAngle { get; }
     public float CloseDistance { get; }

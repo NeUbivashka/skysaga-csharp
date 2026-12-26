@@ -38,6 +38,34 @@ public class AiManager
     private const string CombatIdleTag = "EmoteCombatIdle";
     private const string BroadcastTag = "EmoteBroadcast";
     private const string BlockTag = "ActionBlock";
+    private const uint InterruptedRecovery = 1;
+    private const float RecoveryTimeScale = 256f;
+    private const float MaxRecoverySeconds = 10f;
+    private const float EyeHeight = 1.2f;
+    private const float AttackedSpeedFactor = 0.5f;
+    private const float PathRadius = 24f;
+    private const float PathNodeReached = 0.3f;
+    private const float PathGoalDrift = 1.5f;
+    private const float FlightAngleStep = 45f;
+    private const int PathSearchesPerTick = 3;
+    private const uint MoodCalm = 0;
+    private const uint MoodAngry = 1;
+    private const uint MoodScared = 4;
+    private const uint AudioSleeping = 0;
+    private const uint AudioAttack = 1;
+    private const uint AudioIdle = 2;
+    private const uint AudioBroadcast = 3;
+    private const uint AudioFleeing = 4;
+    private const uint AudioRunning = 5;
+    private const uint AudioTaunt = 6;
+    private const uint AudioAlert = 7;
+    private const uint AudioCircle = 8;
+    private const uint AudioLost = 9;
+    private const uint AudioWaking = 10;
+    private const uint AudioSpawnAttack = 11;
+    private static readonly uint UnstoppableTag = Util.ComputeCrc32("Unstoppable");
+    private static readonly TimeSpan PathLifetime = TimeSpan.FromSeconds(2);
+    private static readonly TimeSpan PathRetry = TimeSpan.FromSeconds(1);
     private static readonly string[] AttackTags = ["ActionMelee", "ActionProjectile", "ActionShieldBreaker"];
 
     private static readonly Dictionary<byte, string> Footsteps = new()
@@ -51,6 +79,7 @@ public class AiManager
     private readonly Dictionary<int, Brain> Brains = [];
     private readonly List<Sound> Sounds = [];
     private readonly Dictionary<int, (ActionStats Action, DateTime Until)> PlayerActions = [];
+    private int _pathSearches;
     private readonly Dictionary<int, DateTime> InvisibleUntil = [];
 
     private readonly IWorldManager _worldManager;
@@ -114,6 +143,11 @@ public class AiManager
         public float CircleSide = 1f;
         public DateTime LastSummon = DateTime.MinValue;
         public int SummonerId;
+        public uint? Audio;
+        public DateTime SlowUntil;
+        public List<Vector3>? Path;
+        public Vector3 PathGoal;
+        public DateTime PathUntil;
     }
 
     private sealed class Attack
@@ -125,6 +159,7 @@ public class AiManager
         public bool Resolved;
         public float Travelled;
         public bool ReachedRange;
+        public bool Interrupted;
     }
 
     public AiManager(IWorldManager worldManager, PlayerConnectionManager playerConnectionManager)
@@ -208,7 +243,103 @@ public class AiManager
     private bool IsInvisible(int id, DateTime now) => InvisibleUntil.TryGetValue(id, out var until) && now < until;
 
     public void PlayerActionStarted(Entity player, ActionStats action)
-        => PlayerActions[player.Id] = (action, DateTime.UtcNow.AddSeconds(action.Duration));
+        => PlayerActions[player.Id] = (action, action.HasTag(BlockTag) ? DateTime.MaxValue : DateTime.UtcNow.AddSeconds(action.Duration));
+
+    public void PlayerActionCancelled(Entity player) => PlayerActions.Remove(player.Id);
+
+    public void Slow(Entity creature, float seconds)
+    {
+        if (Brains.TryGetValue(creature.Id, out var brain))
+            brain.SlowUntil = DateTime.UtcNow.AddSeconds(seconds);
+    }
+
+    public void Interrupt(Entity victim, AttackEffect effect)
+    {
+        var now = DateTime.UtcNow;
+        string action;
+
+        if (Brains.TryGetValue(victim.Id, out var brain))
+        {
+            if (brain.Current is not { } current || now >= current.EndsAt
+                || !Cancels(effect, victim, current.Ability.Tags, now < current.StartedAt.AddSeconds(current.Ability.ChargeTime), false))
+                return;
+
+            action = current.Ability.Action;
+        }
+        else
+        {
+            if (!PlayerActions.TryGetValue(victim.Id, out var current) || now >= current.Until || !Cancels(effect, victim, current.Action.Tags, true, true))
+                return;
+
+            action = current.Action.Name;
+            PlayerActions.Remove(victim.Id);
+        }
+
+        var equipped = AttackEffectTable.GetEquipped(action);
+        var seconds = Math.Clamp(equipped.MissTime, 0f, MaxRecoverySeconds);
+
+        if (brain?.Current is { } attack)
+        {
+            attack.Resolved = true;
+            attack.EndsAt = now.AddSeconds(seconds);
+            attack.Interrupted = true;
+        }
+
+        _playerConnectionManager.BroadcastToAll(new EntityActionRecovery
+        {
+            EntityId = victim.Id,
+            ActionId = DefaultPerformerKey,
+            State = InterruptedRecovery,
+            RecoveryTime = (uint)MathF.Round(seconds * RecoveryTimeScale)
+        });
+
+        if (equipped.VulnerablePerk is string perk)
+            Perks.ApplyPerk(victim, perk, seconds);
+
+        Console.WriteLine($"[AiManager] {action} of {victim.Name}#{victim.Id} is interrupted, recovers {seconds:0.##} s");
+    }
+
+    private static bool Cancels(AttackEffect effect, Entity victim, string[] tags, bool charging, bool isPlayer)
+        => effect.Cancels.Any(rule => (charging || !rule.OnlyWhileCharging)
+            && rule.Tags.Any(tag => tags.Contains(tag, StringComparer.OrdinalIgnoreCase))
+            && Holds(rule.Condition, victim, isPlayer));
+
+    private static bool Holds(string? condition, Entity victim, bool isPlayer)
+    {
+        var unstoppable = victim.TryGetComponent<TagsComponent>(out var tags) && tags.TagList.Contains(UnstoppableTag);
+
+        return condition switch
+        {
+            null => true,
+            "Condition_TargetUnstoppable" => unstoppable,
+            "!Condition_TargetUnstoppable" => !unstoppable,
+            "Condition_TargetStandardAi" => !isPlayer && !unstoppable,
+            _ => false
+        };
+    }
+
+    private void Audio(Entity entity, Brain brain, uint state, bool repeat = false)
+    {
+        if (brain.Audio == state && !repeat)
+            return;
+
+        brain.Audio = state;
+        _playerConnectionManager.BroadcastToAll(new AiStateAudioEvent { EntityId = entity.Id, AudioState = state });
+    }
+
+    private static void Show(Entity entity, ClientEnemyAiComponent component, uint mood, int targetId)
+    {
+        component.MoodIndex = mood;
+        component.TargetEntityId = targetId;
+
+        if (!entity.TryGetComponent<ClientLookAtComponent>(out var look))
+            return;
+
+        look.LookAtEntityId = targetId;
+        look.LookAtMode = targetId != 0 ? ClientLookAtComponent.ModeEntity : ClientLookAtComponent.ModeBody;
+    }
+
+    private static Gait GaitOf(CreatureAi ai) => new(MathF.Max(1f, ai.JumpHeight), ai.SwimSpeed > 0);
 
     public void PlayerActionEnded(Entity player)
     {
@@ -221,18 +352,39 @@ public class AiManager
             : Brains.TryGetValue(targetId, out var other) && other.Current is { } attack && now < attack.EndsAt ? attack.Ability.Tags
             : [];
 
-    public bool TryBlock(Entity creature, Entity attacker)
+    public bool TryBlock(Entity victim, Entity attacker)
+        => Brains.ContainsKey(victim.Id) ? CreatureBlocks(victim, attacker) : PlayerBlocks(victim, attacker);
+
+    private bool PlayerBlocks(Entity player, Entity attacker)
+    {
+        if (!PlayerActions.TryGetValue(player.Id, out var current) || !current.Action.HasTag(BlockTag) || DateTime.UtcNow >= current.Until
+            || !CreatureAiTable.TryGetBlockAngle(current.Action.Name, out var angle)
+            || !player.TryGetComponent<SmoothedTransformComponent>(out var transform) || Combat.PositionOf(attacker) is not Vector3 from
+            || OffFacing(transform, from) is var off && off > angle / 2)
+            return false;
+
+        Console.WriteLine($"[AiManager] player {player.Id} blocks {attacker.Name}#{attacker.Id} with {current.Action.Name} ({off:0} deg off their facing)");
+        return true;
+    }
+
+    private static float OffFacing(TransformComponent transform, Vector3 from)
+    {
+        var offset = Horizontal(from - transform.Position);
+
+        return offset.LengthSquared() > 0.0001f
+            ? MathF.Acos(Math.Clamp(Vector3.Dot(Vector3.Normalize(offset), Forward(transform.YawDegrees)), -1f, 1f)) * 180f / MathF.PI
+            : 0f;
+    }
+
+    private bool CreatureBlocks(Entity creature, Entity attacker)
     {
         if (!Brains.TryGetValue(creature.Id, out var brain) || brain.Current is not { } current || !current.Ability.HasTag(BlockTag)
-            || DateTime.UtcNow >= current.EndsAt
+            || current.Interrupted || DateTime.UtcNow >= current.EndsAt
             || !CreatureAiTable.TryGetBlockAngle(current.Ability.Action, out var angle)
             || !creature.TryGetComponent<SmoothedTransformComponent>(out var transform) || Combat.PositionOf(attacker) is not Vector3 from)
             return false;
 
-        var toAttacker = Horizontal(from - transform.Position);
-        var off = toAttacker.LengthSquared() > 0.0001f
-            ? MathF.Acos(Math.Clamp(Vector3.Dot(Vector3.Normalize(toAttacker), Forward(transform.YawDegrees)), -1f, 1f)) * 180f / MathF.PI
-            : 0f;
+        var off = OffFacing(transform, from);
 
         if (off > angle / 2)
             return false;
@@ -281,6 +433,7 @@ public class AiManager
         var timeOfDay = TimeOfDay();
 
         AssignSquads(now);
+        _pathSearches = PathSearchesPerTick;
 
         _bodies.Clear();
         _targets.Clear();
@@ -318,14 +471,21 @@ public class AiManager
                     IdleSince = now
                 };
 
-            if (entity.TryGetComponent<ClientHealthComponent>(out var health) && health.IsDead || Knockback.IsActive(entity.Id))
+            var dead = entity.TryGetComponent<ClientHealthComponent>(out var health) && health.IsDead;
+
+            if (dead || Knockback.IsActive(entity.Id))
             {
-                brain.Current = null;
+                if (dead)
+                    Show(entity, component, MoodCalm, 0);
+
+                if (dead || brain.Current is { Interrupted: false })
+                    brain.Current = null;
+
                 Stop(entity);
                 continue;
             }
 
-            if (Fall(transform, brain, delta))
+            if (Fall(transform, ai, brain, delta))
             {
                 Stop(entity);
                 continue;
@@ -342,12 +502,28 @@ public class AiManager
                 brain.Mode = AiReaction.Scared;
 
             Think(entity, component, transform, ai, brain, players, sounds, timeOfDay, now, delta);
+            Show(entity, component, brain.TargetId == 0 ? MoodCalm : brain.Mode switch
+            {
+                AiReaction.Aggressive => MoodAngry,
+                AiReaction.Scared => MoodScared,
+                _ => MoodCalm
+            }, brain.TargetId);
         }
     }
 
     private void Think(Entity entity, ClientEnemyAiComponent component, TransformComponent transform, CreatureAi ai, Brain brain,
         List<Entity> players, List<Sound> sounds, float timeOfDay, DateTime now, float delta)
     {
+        if (brain.Current is { Interrupted: true } broken)
+        {
+            Stop(entity);
+
+            if (now < broken.EndsAt)
+                return;
+
+            brain.Current = null;
+        }
+
         if (brain.Current is Attack attack)
         {
             Lunge(entity, transform, ai, brain, attack, now, delta);
@@ -439,7 +615,8 @@ public class AiManager
 
             if (toHome.Length() > Math.Max(brain.Spawn.Roam, ai.RunSpeed * delta) && !brain.Blocked)
             {
-                Move(entity, transform, ai, brain, Vector3.Normalize(toHome), ai.Speed(ai.ToTarget), State(ai.ToTarget), delta);
+                Audio(entity, brain, AudioIdle);
+                Travel(entity, transform, ai, brain, brain.Home, 1f, ai.Speed(ai.ToTarget), State(ai.ToTarget), now, delta);
                 return;
             }
 
@@ -450,9 +627,8 @@ public class AiManager
         }
 
         var hadTarget = brain.TargetId != 0;
+        var hunted = brain.Mode == AiReaction.Aggressive;
         var target = Target(entity, transform, ai, brain, players, now) ?? Heard(transform, ai, brain, sounds, ai.HearingRanges, now);
-
-        component.TargetEntityId = target?.Id ?? 0;
 
         if (target is null || Combat.PositionOf(target) is not Vector3 targetPosition)
         {
@@ -462,11 +638,16 @@ public class AiManager
             {
                 brain.IdleSince = now;
                 brain.SleepAt = null;
-                Emote(entity, transform, ai, brain, LostTag, ai.LostTime, now);
+
+                if (hunted)
+                    Emote(entity, transform, ai, brain, LostTag, ai.LostTime, now);
+
                 return;
             }
 
             Rest(entity, ai, brain, timeOfDay, now);
+
+            Audio(entity, brain, brain.AsleepUntil is null ? AudioIdle : AudioSleeping);
 
             if (brain.AsleepUntil is null)
                 Wander(entity, transform, ai, brain, now, delta);
@@ -505,7 +686,8 @@ public class AiManager
 
         if (brain.Mode == AiReaction.Scared)
         {
-            Move(entity, transform, ai, brain, -toTarget, ai.RunSpeed, StateRun, delta);
+            Audio(entity, brain, AudioFleeing);
+            Flee(entity, transform, ai, brain, -toTarget, delta);
             return;
         }
 
@@ -528,15 +710,18 @@ public class AiManager
 
         var body = Combat.NearestBodyPoint(targetPosition, transform.Position);
         var reach = Vector3.Distance(body, transform.Position);
-        var flatReach = Horizontal(body - transform.Position).Length();
+        var within = ai.Abilities.Where(IsMelee).Select(ability => ability.HitReach).DefaultIfEmpty(ai.IsRangedFighter ? ai.NearRangeMax : 1f).Min();
 
         if (ai.Abilities.Where(IsMelee).Any(ability => reach <= ability.HitReach))
         {
             brain.Blocked = false;
             brain.TauntEndsAt = null;
         }
-        else if (ai.Abilities.Where(IsMelee).Any(ability => flatReach <= ability.HitReach))
-            brain.Blocked = true;
+        else if (brain.Blocked && Route(transform.Position, ai, brain, targetPosition, within, now) is Vector3 open && open != Vector3.Zero)
+        {
+            brain.Blocked = false;
+            brain.TauntEndsAt = null;
+        }
 
         var outsideTerritory = ai.IsTerritorial && brain.Spawn.HomeRange > 0
             && Horizontal(targetPosition - brain.Home).Length() > brain.Spawn.HomeRange;
@@ -567,6 +752,11 @@ public class AiManager
             : 1f;
         var selected = AbilitySelection.Select(ai, new SelectionContext(behaviour, reach, !brain.Blocked, targetTags,
             healthFraction, HasSpawnBudget(entity, ai, brain, now), (float)(now - brain.LastSummon).TotalSeconds, immobilised));
+
+        var inSight = Sees(transform.Position, targetPosition);
+
+        if (!inSight)
+            selected = [.. selected.Where(ability => !CreatureAiTable.TryGetProjectile(ability.Action, out _))];
 
         if (brain.Zone != SquadZone.Near)
             selected = [.. selected.Where(ability => !IsMelee(ability))];
@@ -609,6 +799,7 @@ public class AiManager
             {
                 if (ai.CircleTarget && brain.Zone == SquadZone.Near)
                 {
+                    Audio(entity, brain, AudioCircle);
                     Move(entity, transform, ai, brain, new Vector3(toTarget.Z, 0f, -toTarget.X) * brain.CircleSide, ai.WalkSpeed, StateWalk, delta);
                 }
                 else
@@ -628,12 +819,94 @@ public class AiManager
 
         if (brain.Zone != SquadZone.Near && !(ready && brain.Planned is CreatureAbility approach && IsAttack(approach)))
         {
-            Hold(entity, transform, ai, brain, targetPosition, toTarget, distance, delta);
+            Audio(entity, brain, AudioCircle);
+            Hold(entity, transform, ai, brain, targetPosition, toTarget, distance, now, delta);
             return;
         }
 
         var movement = ready ? ai.ToAttack : ai.ToTarget;
-        Move(entity, transform, ai, brain, toTarget, ai.Speed(movement), State(movement), delta);
+        Audio(entity, brain, AudioRunning);
+        Travel(entity, transform, ai, brain, targetPosition, inSight ? within : 1f, ai.Speed(movement), State(movement), now, delta);
+    }
+
+    private bool Sees(Vector3 from, Vector3 to)
+        => GroundPath.CanSee(_worldManager.ChunkManager, from + Vector3.UnitY * EyeHeight, to + Vector3.UnitY * EyeHeight);
+
+    private void Travel(Entity entity, TransformComponent transform, CreatureAi ai, Brain brain, Vector3 destination, float within, float speed, byte state, DateTime now, float delta)
+    {
+        if (Route(transform.Position, ai, brain, destination, within, now) is not Vector3 direction)
+        {
+            brain.Blocked = true;
+            Stop(entity);
+            return;
+        }
+
+        if (direction == Vector3.Zero)
+        {
+            Stop(entity);
+            return;
+        }
+
+        Move(entity, transform, ai, brain, direction, speed, state, delta);
+    }
+
+    private Vector3? Route(Vector3 position, CreatureAi ai, Brain brain, Vector3 destination, float within, DateTime now)
+    {
+        var chunks = _worldManager.ChunkManager;
+        var goal = SpawnFinder.GroundBelow(chunks, destination, 0f) is float ground ? destination with { Y = ground } : destination;
+        var direct = Horizontal(goal - position);
+        var straight = direct.LengthSquared() > 0.0001f ? Vector3.Normalize(direct) : Vector3.Zero;
+
+        if (direct.Length() > PathRadius)
+            return straight;
+
+        if (GroundPath.IsWalkable(chunks, position, goal, GaitOf(ai), within))
+        {
+            brain.Path = null;
+            return straight;
+        }
+
+        if (brain.Path is null && now < brain.PathUntil && Vector3.Distance(brain.PathGoal, goal) <= PathGoalDrift)
+            return null;
+
+        if (brain.Path is null || now >= brain.PathUntil || brain.Path.Count == 0 || Vector3.Distance(brain.PathGoal, goal) > PathGoalDrift)
+        {
+            if (_pathSearches <= 0)
+                return brain.Path is { Count: > 0 } ? Along(position, brain.Path) : Vector3.Zero;
+
+            _pathSearches--;
+            brain.Path = GroundPath.Find(chunks, position, goal, GaitOf(ai), within, PathRadius);
+            brain.PathGoal = goal;
+            brain.PathUntil = now + (brain.Path is null ? PathRetry : PathLifetime);
+        }
+
+        return brain.Path is null ? null : Along(position, brain.Path);
+    }
+
+    private static Vector3 Along(Vector3 position, List<Vector3> path)
+    {
+        while (path.Count > 0 && Horizontal(path[0] - position).Length() <= PathNodeReached)
+            path.RemoveAt(0);
+
+        return path.Count == 0 ? Vector3.Zero : Vector3.Normalize(Horizontal(path[0] - position));
+    }
+
+    private void Flee(Entity entity, TransformComponent transform, CreatureAi ai, Brain brain, Vector3 away, float delta)
+    {
+        for (var turn = 0; turn < 4; turn++)
+            foreach (var side in turn == 0 ? [0f] : new[] { brain.CircleSide, -brain.CircleSide })
+            {
+                var (sin, cos) = MathF.SinCos(turn * side * FlightAngleStep * MathF.PI / 180f);
+                var direction = new Vector3(away.X * cos + away.Z * sin, 0f, away.Z * cos - away.X * sin);
+
+                if (GroundPath.Step(_worldManager.ChunkManager, transform.Position, transform.Position + direction, GaitOf(ai)) is null)
+                    continue;
+
+                Move(entity, transform, ai, brain, direction, ai.RunSpeed, StateRun, delta);
+                return;
+            }
+
+        Stop(entity);
     }
 
     private void AssignSquads(DateTime now)
@@ -727,7 +1000,7 @@ public class AiManager
         }
     }
 
-    private void Hold(Entity entity, TransformComponent transform, CreatureAi ai, Brain brain, Vector3 targetPosition, Vector3 toTarget, float distance, float delta)
+    private void Hold(Entity entity, TransformComponent transform, CreatureAi ai, Brain brain, Vector3 targetPosition, Vector3 toTarget, float distance, DateTime now, float delta)
     {
         var inner = MathF.Min(ai.FarRangeMin, ai.FarRangeMax);
         var outer = MathF.Max(ai.FarRangeMin, ai.FarRangeMax);
@@ -745,7 +1018,14 @@ public class AiManager
             return;
         }
 
-        Move(entity, transform, ai, brain, Vector3.Normalize(toPoint), speed, State(ai.ToTarget), delta);
+        if (Route(transform.Position, ai, brain, point, 1f, now) is not Vector3 direction || direction == Vector3.Zero)
+        {
+            Stop(entity);
+            Face(transform, toTarget);
+            return;
+        }
+
+        Move(entity, transform, ai, brain, direction, speed, State(ai.ToTarget), delta);
     }
 
     private void Taunt(Entity entity, TransformComponent transform, CreatureAi ai, Brain brain, bool ready, DateTime now)
@@ -960,9 +1240,7 @@ public class AiManager
         var direction = Forward(transform.YawDegrees) * MathF.Sign(step);
         var speed = MathF.Abs(step) / MathF.Max(delta, 0.001f);
         var next = transform.Position + direction * MathF.Abs(step);
-        var ground = SpawnFinder.GroundBelow(_worldManager.ChunkManager, next, ai.JumpHeight);
-
-        if (ground is not float groundY || groundY - transform.Position.Y > ai.JumpHeight)
+        if (GroundPath.Step(_worldManager.ChunkManager, transform.Position, next, GaitOf(ai)) is not float groundY)
         {
             Stop(entity);
             return;
@@ -1043,10 +1321,10 @@ public class AiManager
             return;
         }
 
-        Move(entity, transform, ai, brain, Vector3.Normalize(offset), ai.WalkSpeed, StateWalk, delta);
+        Travel(entity, transform, ai, brain, brain.WanderTarget.Value, 1f, ai.WalkSpeed, StateWalk, now, delta);
     }
 
-    private static void Wake(Entity entity, Brain brain, DateTime now)
+    private void Wake(Entity entity, Brain brain, DateTime now)
     {
         if (brain.AsleepUntil is null)
             return;
@@ -1056,6 +1334,8 @@ public class AiManager
 
         if (entity.TryGetComponent<CharacterStateComponent>(out var state))
             state.CharacterMentalStateId = MentalNormal;
+
+        Audio(entity, brain, AudioWaking);
 
         Console.WriteLine($"[AiManager] {entity.Name}#{entity.Id} wakes up");
     }
@@ -1218,7 +1498,7 @@ public class AiManager
         return null;
     }
 
-    private static bool Notice(TransformComponent transform, CreatureAi ai, Brain brain, Entity other, Vector3 position,
+    private bool Notice(TransformComponent transform, CreatureAi ai, Brain brain, Entity other, Vector3 position,
         AiReaction onCloseRange, AiReaction onSight, DateTime now)
     {
         var offset = position - transform.Position;
@@ -1234,7 +1514,7 @@ public class AiManager
             : distance <= ai.SeenDistance && angle <= ai.SeenAngle / 2 ? onSight
             : AiReaction.Ignore;
 
-        if (reaction is not (AiReaction.Aggressive or AiReaction.Scared))
+        if (reaction is not (AiReaction.Aggressive or AiReaction.Scared) || !close && !Sees(transform.Position, position))
             return false;
 
         brain.TargetId = other.Id;
@@ -1257,6 +1537,9 @@ public class AiManager
             EndsAt = now.AddSeconds(time > 0 ? time : ability.Duration)
         };
 
+        if (AudioOf(ability) is uint audio)
+            Audio(entity, brain, audio, repeat: true);
+
         _playerConnectionManager.BroadcastToAll(new EntityPerformedAbility
         {
             EntityId = entity.Id,
@@ -1273,6 +1556,15 @@ public class AiManager
         Console.WriteLine($"[AiManager] {entity.Name}#{entity.Id} performs {ability.Action} ({string.Join(",", ability.Tags)}) target {brain.TargetId}");
     }
 
+    private static uint? AudioOf(CreatureAbility ability)
+        => CreatureAiTable.TryGetSummon(ability.Action, out _) ? AudioSpawnAttack
+            : IsAttack(ability) ? AudioAttack
+            : ability.HasTag(AlertTag) ? AudioAlert
+            : ability.HasTag(LostTag) ? AudioLost
+            : ability.HasTag(TauntTag) ? AudioTaunt
+            : ability.HasTag(BroadcastTag) ? AudioBroadcast
+            : null;
+
     private void Move(Entity entity, TransformComponent transform, CreatureAi ai, Brain brain, Vector3 direction, float speed, byte state, float delta)
     {
         if (Avoid(entity.Id, brain, transform.Position, ai, direction) is not Vector3 free)
@@ -1281,14 +1573,18 @@ public class AiManager
             return;
         }
 
-        speed *= free.Length();
+        if (GroundPath.IsSwimming(_worldManager.ChunkManager, transform.Position))
+        {
+            speed = MathF.Min(speed, ai.SwimSpeed);
+            state = StateSwim;
+        }
+
+        speed *= free.Length() * (DateTime.UtcNow < brain.SlowUntil ? AttackedSpeedFactor : 1f);
         direction = Vector3.Normalize(free);
         Face(transform, direction);
 
         var next = transform.Position + direction * speed * delta;
-        var ground = SpawnFinder.GroundBelow(_worldManager.ChunkManager, next, ai.JumpHeight);
-
-        if (ground is not float groundY || groundY - transform.Position.Y > ai.JumpHeight)
+        if (GroundPath.Step(_worldManager.ChunkManager, transform.Position, next, GaitOf(ai)) is not float groundY)
         {
             brain.Blocked = true;
             Stop(entity);
@@ -1341,9 +1637,7 @@ public class AiManager
     private void Dodge(Entity entity, TransformComponent transform, CreatureAi ai, Brain brain, float delta)
     {
         var next = transform.Position + brain.DodgeDirection * ai.DodgeSpeed * delta;
-        var ground = SpawnFinder.GroundBelow(_worldManager.ChunkManager, next, ai.JumpHeight);
-
-        if (ground is not float groundY || groundY - transform.Position.Y > ai.JumpHeight)
+        if (GroundPath.Step(_worldManager.ChunkManager, transform.Position, next, GaitOf(ai)) is not float groundY)
         {
             brain.DodgeEndsAt = DateTime.MinValue;
             Stop(entity);
@@ -1389,11 +1683,11 @@ public class AiManager
         return timeOfDay is null ? 0f : timeOfDay.CurrentTime(RakNet.RakNet.GetTime()) / (float)TimeOfDayComponent.DayLength;
     }
 
-    private bool Fall(TransformComponent transform, Brain brain, float delta)
+    private bool Fall(TransformComponent transform, CreatureAi ai, Brain brain, float delta)
     {
         var position = transform.Position;
 
-        if (SpawnFinder.GroundBelow(_worldManager.ChunkManager, position, 0f) is not float ground)
+        if (GroundPath.Footing(_worldManager.ChunkManager, position, GaitOf(ai) with { Climb = 0f }) is not float ground)
             return false;
 
         if (position.Y <= ground)

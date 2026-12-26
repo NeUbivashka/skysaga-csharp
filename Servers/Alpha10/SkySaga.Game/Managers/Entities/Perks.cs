@@ -86,6 +86,36 @@ public static class Perks
         }
     }
 
+    public static void ApplyPerk(Entity target, string name, float seconds, int sourceId = 0)
+    {
+        if (!PerkTable.TryGetPerk(name, out var perk)
+            || !target.TryGetComponent<ClientPerkComponent>(out var component)
+            || target.TryGetComponent<ClientHealthComponent>(out var health) && health.IsDead)
+            return;
+
+        lock (Gate)
+        {
+            if (!Active.TryGetValue(target.Id, out var state))
+                Active[target.Id] = state = (target, []);
+
+            if (!perk.Stackable)
+                state.Perks.RemoveAll(active => active.Perk.Name.Equals(perk.Name, StringComparison.OrdinalIgnoreCase));
+
+            state.Perks.Add(new ActivePerk
+            {
+                Perk = perk,
+                Data = new PerkData(Util.ComputeCrc32(perk.Name), 0, RakNet.RakNet.GetTime() + (ulong)(seconds * 1000), 0, false),
+                Expires = DateTime.UtcNow.AddSeconds(seconds),
+                Condition = null,
+                InvertCondition = false,
+                SourceId = sourceId,
+                Periodic = []
+            });
+
+            Publish(component, state.Perks);
+        }
+    }
+
     public static bool HasAppliedAny(int sourceId)
     {
         lock (Gate)

@@ -8,6 +8,10 @@ public static class PlayerActionRelay
             return false;
 
         Relay(connection, bitStream, entityId);
+
+        if (connection.IsPlayerInitialized && entityId == (uint)connection.PlayerEntity.Id)
+            connection.Ai.PlayerActionCancelled(connection.PlayerEntity);
+
         return true;
     }
 

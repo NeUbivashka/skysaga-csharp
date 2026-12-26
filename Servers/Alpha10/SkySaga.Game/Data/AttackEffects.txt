@@ -1,0 +1,220 @@
+attackedrecovery Perk_AttackedRecoverySlowdown 0.5
+minblockknockback 2 100
+attack Ai_SpearSuper_Pikeman 0 1 ActionKick,Attack_Basic,Attack_Quick:AlwaysCancel:- ActionShieldBreaker,ActionImmobilise,ActionSpawn,ActionTeleport,ActionProjectile:CancelIfInChargePhase:-
+attack Attack_NoCancel 0 1 -
+attack BasicAttack 0 1 Attack_Power:CancelIfInChargePhase:!Condition_TargetUnstoppable ActionKick,Attack_Quick:AlwaysCancel:- ActionProjectile:CancelIfInChargePhase:-
+attack BasicAttack_NoCancel 0 1 ActionKick:AlwaysCancel:-
+attack BasicAttack_SmallLungeReduction 0 1 ActionKick,Attack_Quick:AlwaysCancel:- ActionProjectile:CancelIfInChargePhase:-
+attack Dig_NoCancel 0 0 -
+attack HeavyAttack 0 1 ActionKick,Attack_Basic,Attack_Quick:AlwaysCancel:- ActionProjectile,ActionShieldBreaker,Attack_Power:CancelIfInChargePhase:-
+attack HeavyAttack_BombExplode 1 1 ActionBlock,ActionKick,Attack_Quick,Attack_Basic:AlwaysCancel:- ActionImmobilise,ActionProjectile,ActionSpawn,ActionTeleport,Attack_Heavy,Attack_Power,ActionShieldBreaker:CancelIfInChargePhase:-
+attack HeavyAttack_SmallLungeReduction 0 1 ActionKick,Attack_Basic,Attack_Quick:AlwaysCancel:- ActionProjectile,ActionShieldBreaker,Attack_Power:CancelIfInChargePhase:-
+attack Kick 1 1 ActionBlock:AlwaysCancel:-
+attack ProjectileAttack 0 1 Attack_Power:CancelIfInChargePhase:Condition_TargetStandardAi ActionKick:AlwaysCancel:-
+attack ProjectileAttack_DartTurret 0 1 Attack_Power:CancelIfInChargePhase:Condition_TargetStandardAi
+attack PropAttack_SpikeTrap 1 0 ActionBlock,ActionKick,ActionMelee,ActionProjectile,ActionShieldBreaker,ActionSpawn,ActionSpawn_Attack,ActionSpawn_Defence,Attack_Basic,Attack_Heavy,Attack_Power,Attack_Quick:AlwaysCancel:- ActionTeleport:CancelIfInChargePhase:-
+attack PropAttack_SpringTrap_NoDamage 1 0 ActionBlock,ActionKick,ActionMelee,ActionProjectile,ActionShieldBreaker,ActionSpawn,ActionSpawn_Attack,ActionSpawn_Defence,ActionImmobilise,Attack_Basic,Attack_Heavy,Attack_Power,Attack_Quick:AlwaysCancel:- ActionTeleport:CancelIfInChargePhase:-
+attack QuickAttack 1 1 Attack_Power:CancelIfInChargePhase:!Condition_TargetUnstoppable ActionProjectile,ActionSpawn,ActionTeleport:CancelIfInChargePhase:- ActionKick:AlwaysCancel:-
+attack SuperAttack_Dagger_AND_Sword3 1 1 ActionBlock,ActionKick,Attack_Quick,Attack_Basic:AlwaysCancel:- ActionImmobilise,ActionProjectile,ActionSpawn,ActionTeleport,Attack_Heavy,Attack_Power,ActionShieldBreaker:CancelIfInChargePhase:-
+attack SuperAttack_Generic 1 1 ActionBlock,ActionKick,Attack_Quick,Attack_Basic:AlwaysCancel:- ActionImmobilise,ActionProjectile,ActionSpawn,ActionTeleport,Attack_Heavy,Attack_Power:CancelIfInChargePhase:-
+attack SuperAttack_GroundSlam 0 1 ActionBlock,ActionKick,Attack_Quick,Attack_Basic:AlwaysCancel:- ActionImmobilise,ActionProjectile,ActionSpawn,ActionTeleport,Attack_Power,ActionShieldBreaker:CancelIfInChargePhase:-
+attack SuperAttack_MaceUppercut 1 1 ActionBlock,ActionKick,Attack_Quick,Attack_Basic:AlwaysCancel:- ActionImmobilise,ActionProjectile,ActionSpawn,ActionTeleport,Attack_Heavy,Attack_Power,ActionShieldBreaker:CancelIfInChargePhase:-
+attack SuperAttack_Spear 1 1 ActionBlock,ActionKick,Attack_Quick,Attack_Basic:AlwaysCancel:- ActionImmobilise,ActionProjectile,ActionSpawn,ActionTeleport,Attack_Heavy,Attack_Power,ActionShieldBreaker:CancelIfInChargePhase:-
+equipped Ai_Bear_Claw HeavyAttack 1 1 0 0 0.57 -
+equipped Ai_Bear_Swipe BasicAttack 0.125 0.8 0 0 0.63 -
+equipped Ai_BeastExplode HeavyAttack_BombExplode 1 2.5 15 0 0.03 -
+equipped Ai_BigCat_Swipe BasicAttack 0 0 0 0 0.63 -
+equipped Ai_Boar_Victory - 0 0 0 0 1 -
+equipped Ai_Colossaur_Headbutt HeavyAttack 1 1 0 0 1 -
+equipped Ai_Colossaur_Stampede HeavyAttack_SmallLungeReduction 1 1 7 0 4.5 -
+equipped Ai_ExplodingFrog_Pop HeavyAttack_BombExplode 1 2.5 15 0 0.03 -
+equipped Ai_Fennec_Bite Attack_NoCancel 0 0 0 0 0.7 -
+equipped Ai_FiringCactus_Blast HeavyAttack 1 1 0 0 1.37 -
+equipped Ai_Goat_Ram QuickAttack 1 1 0 0 0.33 -
+equipped Ai_Human_Alert - 0 0 0 0 1 -
+equipped Ai_Human_Alert_Bow - 0 0 0 0 1 -
+equipped Ai_Human_Alert_Hammer - 0 0 0 0 1 -
+equipped Ai_Human_Broadcast - 0 0 0 0 1 -
+equipped Ai_Human_Broadcast_Bow - 0 0 0 0 1 -
+equipped Ai_Human_Broadcast_Hammer - 0 0 0 0 1 -
+equipped Ai_Human_CombatIdle_1 - 0 0 0 0 1 -
+equipped Ai_Human_CombatIdle_2 - 0 0 0 0 1 -
+equipped Ai_Human_CombatIdle_3 - 0 0 0 0 1 -
+equipped Ai_Human_Lost - 0 0 0 0 1 -
+equipped Ai_Human_Lost_Bow - 0 0 0 0 1 -
+equipped Ai_Human_Lost_Hammer - 0 0 0 0 1 -
+equipped Ai_MineCritter_Bite QuickAttack 1 1 0 0 0.63 -
+equipped Ai_MineCritter_Spit - 0 0 0 0 1.8 -
+equipped Ai_Pig_PigFart - 0 0 0 0 1 -
+equipped Ai_Rabbit_Kick - 0 0 0 0 1 -
+equipped Ai_Raptor_Bite BasicAttack 1 1 0 0 0.5 -
+equipped Ai_Raptor_Kick Attack_NoCancel 0 0 0 0 0.6 -
+equipped Ai_Raptor_Spit - 0 0 0 0 1.8 -
+equipped Ai_RawboneExplode HeavyAttack_BombExplode 1.2 3 15 0 0.03 -
+equipped Ai_Scarab_Swipe BasicAttack 1 1 0 0 0.77 -
+equipped Ai_Skitter_Spit - 0 0 0 0 1 -
+equipped Ai_SoldierBug_Flyer_Ram QuickAttack 1 1 0 0 0.53 -
+equipped Ai_SoldierBug_Flyer_Spit - 0 0 0 0 1 -
+equipped Ai_SoldierBug_Queen_Rodeo HeavyAttack 1 1 0 0 0.33 -
+equipped Ai_SoldierBug_Queen_Spit - 0 0 0 0 0.8 -
+equipped Ai_SoldierBug_Queen_Stomp HeavyAttack 1 1 0 0 1.17 -
+equipped Ai_SoldierBug_Queen_Swipe HeavyAttack 1 1 0 0 1.17 -
+equipped Ai_SoldierBug_Queen_SwipeRight HeavyAttack 1 1 0 0 1.17 -
+equipped Ai_SoldierBug_Spitter_Spit - 0 0 0 0 1.34 -
+equipped Ai_SoldierBug_Stampede BasicAttack_SmallLungeReduction 1 1 7 0 7.5 -
+equipped Ai_Spawn_BigCat_Leader_Atk - 0 0 0 0 1 -
+equipped Ai_Spawn_BigCat_Leader_Def - 0 0 0 0 1 -
+equipped Ai_Spawn_Biped_Beastmaster_0 - 0 0 0 0 1 -
+equipped Ai_Spawn_Biped_Beastmaster_1 - 0 0 0 0 1 -
+equipped Ai_Spawn_Biped_Beastmaster_2 - 0 0 0 0 1 -
+equipped Ai_Spawn_Biped_Beastmaster_3 - 0 0 0 0 1 -
+equipped Ai_Spawn_Biped_Beastmaster_4 - 0 0 0 0 1 -
+equipped Ai_Spawn_Raptor_Leader_Atk - 0 0 0 0 2 -
+equipped Ai_Spawn_Raptor_Leader_Def - 0 0 0 0 2 -
+equipped Ai_Spawn_Rawbone_Summoner_Atk - 0 0 0 0 1 -
+equipped Ai_Spawn_Rawbone_Summoner_Def - 0 0 0 0 1 -
+equipped Ai_Spawn_Scarab_Queen_Eggs - 0 0 0 0 0.83 -
+equipped Ai_Spawn_Skitterling_Leader_Gen - 0 0 0 0 1 -
+equipped Ai_Spawn_Wolf_Leader_Atk - 0 0 0 0 1 -
+equipped Ai_Spawn_Wolf_Leader_Def - 0 0 0 0 1 -
+equipped Ai_Spawn_Yeti_Brute_Atk - 0 0 0 0 1 -
+equipped Ai_Spawn_Yeti_Brute_Def - 0 0 0 0 1 -
+equipped Ai_Spider_Bite Attack_NoCancel 1 1 0 0 0.23 -
+equipped Ai_Spitterling_Spit - 0 0 0 0 1 -
+equipped Ai_SpittingPlant_Spit - 0 0 0 0 0.33 -
+equipped Ai_SpittingPlant_Swipe SuperAttack_Dagger_AND_Sword3 1 2 10 0 1.5 -
+equipped Ai_SpittingPlant_Teleport - 0 0 0 0 1 -
+equipped Ai_Wolf_Bite BasicAttack 0.5 2 0 0 0.5 -
+equipped Ai_Wolf_Howl - 0 0 0 0 1 -
+equipped Ai_Wolf_Spit - 0 0 0 0 0.32 -
+equipped Ai_Yeti_Launch_YetiRock - 0 0 0 0 0.4 -
+equipped Ai_Yeti_Slam SuperAttack_Generic 1 1 0 0 0.43 -
+equipped Ai_Yeti_Swing HeavyAttack 1 1 0 0 1.3 -
+equipped Axe_Basic_1 BasicAttack 0 0 0 0 1 -
+equipped BombExplode HeavyAttack_BombExplode 1 1 15 0 0 -
+equipped BombExplode_4 HeavyAttack_BombExplode 2 60 15 0 0 -
+equipped CastingWand_Use - 0 0 0 0 1 -
+equipped CastingWand_UseDelete - 0 0 0 0 1 -
+equipped CreateBlueFlag - 0 0 0 0 1 -
+equipped CreateBlueprintStudio - 0 0 0 0 1 -
+equipped CreateGuildIsland - 0 0 0 0 1 -
+equipped CreateHomeIsland - 0 0 0 0 1 -
+equipped CreatePickupEntity - 0 0 0 0 1 -
+equipped CreateRedFlag - 0 0 0 0 1 -
+equipped Create_Device - 0 0 0 0 1 -
+equipped Create_DeviceOnFloor - 0 0 0 0 1 -
+equipped Create_Entity - 0 0 0 0 1 -
+equipped Create_EntityOnFloor - 0 0 0 0 1 -
+equipped Create_Entity_BoundReward - 0 0 0 0 1 -
+equipped Create_VoxelProp - 0 0 0 0 1 -
+equipped Dagger_Basic_1 BasicAttack_NoCancel 0 0 0 0 1 -
+equipped Dagger_Basic_1_Hunter BasicAttack_NoCancel 0 0 0 0 0.4 -
+equipped Dagger_Basic_1_Rogue BasicAttack_NoCancel 0 0 0 0 0.4 -
+equipped Dagger_Basic_2 BasicAttack_NoCancel 0 0 0 0 1 -
+equipped Dagger_Basic_2_Hunter BasicAttack_NoCancel 1 1 0 0 0.5 -
+equipped Dagger_Basic_2_Rogue BasicAttack_NoCancel 1 1 0 0 0.5 -
+equipped Dagger_Quick_Lunge QuickAttack 0 0 0 0 1.58 -
+equipped Dagger_Quick_Lunge_Rogue QuickAttack 0 0 0 0 0.3 -
+equipped Dagger_Super SuperAttack_Dagger_AND_Sword3 4 3.5 10 0 1.89 -
+equipped Dagger_Super_Beastmaster SuperAttack_Dagger_AND_Sword3 2 2 10 0 0.66 -
+equipped Dart_Trap - 0 0 0 0 0.4 -
+equipped Eat_Cactus - 0 0 0 0 1 -
+equipped Eat_Default - 0 0 0 0 1 -
+equipped Eat_Fruit - 0 0 0 0 1 -
+equipped Eat_Juice - 0 0 0 0 1 -
+equipped Eat_RawMeat - 0 0 0 0 1 -
+equipped Eat_Warming - 0 0 0 0 1 -
+equipped FTUE_SkeletonsMoveToMermesh_equippedAction - 0 0 0 0 1 -
+equipped GainJobXP - 0 0 0 0 1 -
+equipped Kick Kick 1.5 2 20 0 0.33 -
+equipped Launch_Arrow - 0 0 0 0 1 -
+equipped Launch_Arrow_Archer - 0 0 0 0 1 -
+equipped Launch_Arrow_Beastmaster - 0 0 0 0 1 -
+equipped Launch_Arrow_Hunter - 0 0 0 0 1 -
+equipped Launch_Arrow_Peregrine - 0 0 0 0 1 -
+equipped Launch_Bomb_0 - 0 0 0 0 0.27 -
+equipped Launch_Bomb_0_Brute - 0 0 0 0 0.5 -
+equipped Launch_Bomb_0_NPC - 0 0 0 0 0.33 -
+equipped Launch_Bomb_1 - 0 0 0 0 0.27 -
+equipped Launch_Bomb_1_Brute - 0 0 0 0 0.5 -
+equipped Launch_Bomb_1_NPC - 0 0 0 0 0.33 -
+equipped Launch_Bomb_2 - 0 0 0 0 0.27 -
+equipped Launch_Bomb_2_Brute - 0 0 0 0 0.5 -
+equipped Launch_Bomb_2_NPC - 0 0 0 0 0.33 -
+equipped Launch_Bomb_3 - 0 0 0 0 0.27 -
+equipped Launch_Bomb_3_Brute - 0 0 0 0 0.5 -
+equipped Launch_Bomb_3_NPC - 0 0 0 0 0.33 -
+equipped Launch_Bomb_4 - 0 0 0 0 0.27 -
+equipped Launch_Bomb_4_Brute - 0 0 0 0 0.5 -
+equipped Launch_Bomb_4_NPC - 0 0 0 0 0.33 -
+equipped Launch_Dart_Trap_Arrow - 0 0 0 0 1 -
+equipped Launch_Firecracker - 0 0 0 0 0.27 -
+equipped Launch_Firework - 0 0 0 0 0 -
+equipped Launch_ImmobiliseAttack - 0 0 0 0 3 -
+equipped Launch_Rock - 0 0 0 0 0.4 -
+equipped Launch_Rock_2Handed - 0 0 0 0 0.4 -
+equipped Learn_Emote - 0 0 0 0 1 -
+equipped Learn_HomeIslandTitle - 0 0 0 0 1 -
+equipped Learn_PlayerSigil - 0 0 0 0 1 -
+equipped Learn_Recipe - 0 0 0 0 1 -
+equipped Mace_Basic_1 BasicAttack 0 0 0 0 1 -
+equipped Mace_Basic_1_Defender BasicAttack 0 0 0 0 0.5 -
+equipped Mace_Basic_1_Guardian BasicAttack 0 0 0 0 0.5 -
+equipped Mace_Basic_2 BasicAttack 0 0 0 0 1.1 -
+equipped Mace_Basic_2_Defender BasicAttack 0 0 0 0 0.75 -
+equipped Mace_Basic_2_Guardian BasicAttack 0 0 0 0 0.75 -
+equipped Mace_Heavy_Defender HeavyAttack 1 1.5 0 0 1.66 -
+equipped Mace_Heavy_Guardian HeavyAttack 1 1.5 0 0 1.66 -
+equipped Mace_Quick_Lunge QuickAttack 0 0 0 0 1.56 -
+equipped Mace_Super SuperAttack_MaceUppercut 2 2.5 85 0 0.5 -
+equipped Mace_Super_Guardian SuperAttack_MaceUppercut 2 2.5 85 0 1.5 -
+equipped PerkEffect_Immobilise_Bleed - 0 0 0 0 0 -
+equipped Pick_Basic_1 Dig_NoCancel 0 0 0 0 1 -
+equipped Pick_Settler_BigArc - 0 0 0 0 1 -
+equipped Pick_Settler_FlatteningArc - 0 0 0 0 1 -
+equipped PlaceVoxel - 0 0 0 0 1 -
+equipped PlaceVoxelProp - 0 0 0 0 1 -
+equipped ProjectileAttack_Medium ProjectileAttack 0 0 0 0 0 -
+equipped PromoteCurrentIsland - 0 0 0 0 1 -
+equipped SharpRock_Basic Dig_NoCancel 0 0 0 0 1 -
+equipped Shield_Block - 0 0 0 0 2.5 Perk_Vulnerable_Shield
+equipped Shield_Block_NPC - 0 0 0 0 12 Perk_Vulnerable_Shield
+equipped Shield_Heavy_Guardian HeavyAttack 0 0 0 0 1.1 -
+equipped SpawnFromVisibleSpawner - 0 0 0 0 0 -
+equipped Spear_Basic_1 BasicAttack 0 0 0 0 1 -
+equipped Spear_Basic_2 BasicAttack 0.5 1 0 0 1 -
+equipped Spear_Quick_Lunge QuickAttack 1 1 0 0 0.92 -
+equipped Spear_Stampede_Pikeman Ai_SpearSuper_Pikeman 1 1 30 5 0.4 -
+equipped Spear_Super SuperAttack_Spear 1.8 2.2 30 5 1 -
+equipped Spring_Trap PropAttack_SpringTrap_NoDamage 20 100 0 0 3 -
+equipped Sword_Basic_1 BasicAttack 0 0 0 0 1 -
+equipped Sword_Basic_1_Blademaster BasicAttack 0 0 0 0 0.33 -
+equipped Sword_Basic_1_Fighter Attack_NoCancel 0 0 0 0 0.33 -
+equipped Sword_Basic_2 BasicAttack 0 0 0 0 1 -
+equipped Sword_Basic_2_Blademaster BasicAttack 0 0 0 0 0.33 -
+equipped Sword_Basic_2_Fighter Attack_NoCancel 0 0 0 0 1 -
+equipped Sword_Heavy_Dual_Blademaster HeavyAttack 1 1 0 0 0.5 -
+equipped Sword_Quick_Lunge QuickAttack 0 0 0 0 1.56 -
+equipped Sword_Quick_Lunge_Blademaster QuickAttack 0 0 0 0 0.5 -
+equipped Sword_Super_1 SuperAttack_Generic 0 0 0 0 0.8 -
+equipped Sword_Super_1_Blademaster SuperAttack_Generic 0 0 0 0 0.33 -
+equipped Sword_Super_2 SuperAttack_Generic 0 0 0 0 0.8 -
+equipped Sword_Super_2_Blademaster SuperAttack_Generic 0 0 0 0 0.33 -
+equipped Sword_Super_3 SuperAttack_Dagger_AND_Sword3 3 2.5 10 0 1.12 -
+equipped Sword_Super_3_Blademaster SuperAttack_Dagger_AND_Sword3 2 2 10 0 0.75 -
+equipped ThrowUsedItemAsPickup - 0 0 0 0 1 -
+equipped Torch_Basic_1 Attack_NoCancel 0 0 0 0 1.4 -
+equipped TwoHanded_Basic_1 BasicAttack 0.25 0.5 0 0 1 -
+equipped TwoHanded_Basic_1_Brute BasicAttack 0.1 1 0 0 0.96 -
+equipped TwoHanded_Basic_1_Champion BasicAttack 0 0 0 0 0.53 -
+equipped TwoHanded_Basic_1_Mage BasicAttack 0 0 0 0 0.96 -
+equipped TwoHanded_Basic_2 BasicAttack 1.2 1.2 0 0 1 -
+equipped TwoHanded_Basic_2_Brute BasicAttack 0.2 1 0 0 0.96 -
+equipped TwoHanded_Basic_2_Champion BasicAttack 0 0 0 0 0.6 -
+equipped TwoHanded_Heavy_Champion HeavyAttack 1 1.5 0 0 1.6 -
+equipped TwoHanded_Heavy_Mage HeavyAttack 1 1 0 0 2 -
+equipped TwoHanded_Quick_Lunge QuickAttack 0.5 1 0 0 0.84 -
+equipped TwoHanded_Super SuperAttack_Generic 0 0 0 0 1 -
+equipped TwoHanded_Super_Brute SuperAttack_Generic 0 0 0 0 2 -
+equipped Unlock_JobChallenge - 0 0 0 0 1 -
+equipped VolumeBuild - 0 0 0 0 1 -

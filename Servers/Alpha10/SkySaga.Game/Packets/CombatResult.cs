@@ -16,7 +16,8 @@ public class CombatResult : ISerializablePacket
     public int VictimEntityId;
     public Vector3 Position;
     public uint Damage;
-    public uint DamageType;
+    public uint BlockedDamage;
+    public bool Blocked;
 
     public BitStream Serialize()
     {
@@ -43,7 +44,7 @@ public class CombatResult : ISerializablePacket
         bitStream.WriteRanged(0, VoxelXZMax);
         bitStream.WriteRanged(0, VoxelFaceMax);
 
-        bitStream.WriteRanged(0, BlockResultMax);
+        bitStream.WriteRanged(Blocked ? 1u : 0u, BlockResultMax);
         bitStream.WriteRanged(0, StunStrengthMax);
 
         bitStream.Write0();
@@ -52,7 +53,7 @@ public class CombatResult : ISerializablePacket
 
         bitStream.WriteEscapedCount(1, ListEscape);
         bitStream.WriteRanged(Math.Min(Damage, DamageMax), DamageMax);
-        bitStream.WriteRanged(Math.Min(DamageType, DamageMax), DamageMax);
+        bitStream.WriteRanged(Math.Min(BlockedDamage, DamageMax), DamageMax);
 
         bitStream.WriteEscapedCount(0, ListEscape);
         bitStream.WriteEscapedCount(0, ListEscape);

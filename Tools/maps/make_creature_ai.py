@@ -221,7 +221,7 @@ def main():
 
         fields = {
             "walk": stat(creature, "WalkSpeed"), "run": stat(creature, "RunSpeed"), "sprint": stat(creature, "SprintSpeed"),
-            "jump": stat(creature, "JumpHeight"),
+            "jump": stat(creature, "JumpHeight"), "swim": stat(creature, "SwimSpeed"),
             "seen": aware.get("AggroSeenDistance", 0), "seenangle": aware.get("AggroSeenMinAngle", 0),
             "close": aware.get("AggroCloseRangeDistance", 0), "closeangle": aware.get("AggroCloseRangeAngle", 0),
             "wake": aware.get("WakeFromSleepDistance", 0),

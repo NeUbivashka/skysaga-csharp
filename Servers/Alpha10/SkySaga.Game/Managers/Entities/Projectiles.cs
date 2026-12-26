@@ -257,6 +257,9 @@ public class Projectiles(IWorldManager worldManager, PlayerConnectionManager pla
                 || Combat.PositionOf(entity) is not Vector3 position)
                 continue;
 
+            if (!Harms(flight.Owner, entity))
+                continue;
+
             var nearest = Combat.NearestBodyPoint(position, flight.Position);
 
             if (Vector3.Distance(nearest, flight.Position) > flight.Launch.SplashRadius)
@@ -265,6 +268,16 @@ public class Projectiles(IWorldManager worldManager, PlayerConnectionManager pla
             Console.WriteLine($"[Projectiles] {flight.Projectile.Name}#{flight.Projectile.Id} splashes {entity.Id} at {Vector3.Distance(nearest, flight.Position):0.##} m");
             Combat.CreatureProjectileHit(ai, playerConnectionManager, worldManager, flight.Owner, entity, ability, flight.Launch);
         }
+    }
+
+    private static bool Harms(Entity owner, Entity entity)
+    {
+        if (!owner.TryGetComponent<ClientEnemyAiComponent>(out var ai) || !entity.TryGetComponent<ClientEnemyAiComponent>(out _)
+            || ai.TargetEntityId == entity.Id
+            || !CreatureAiTable.TryGet(owner.Name, out var attacker) || !CreatureAiTable.TryGet(entity.Name, out var victim))
+            return true;
+
+        return attacker.RelationTo(victim) is { } relation && (relation.OnSight == AiReaction.Aggressive || relation.OnCloseRange == AiReaction.Aggressive);
     }
 
     private static bool Crosses(Vector3 from, Vector3 to, Vector3 player)
