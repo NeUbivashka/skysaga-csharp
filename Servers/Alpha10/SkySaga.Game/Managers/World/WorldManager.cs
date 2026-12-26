@@ -23,7 +23,7 @@ public sealed class WorldManager : IWorldManager, IDisposable
 
     public IslandPvP IslandPvP { get; }
 
-    public record StoredItem(uint ItemCrc, int Count, uint?[] Materials, uint? Durability = null, uint? TeachItem = null, Guid? IslandId = null);
+    public record StoredItem(uint ItemCrc, int Count, uint?[] Materials, uint? Durability = null, uint? TeachItem = null, Guid? IslandId = null, uint[]? Perks = null);
 
     public record PlacedDevice(uint ItemCrc, int X, int Y, int Z, Guid? Owner, uint?[] Materials, byte Face = 0, float Yaw = 0)
     {
@@ -767,7 +767,7 @@ public sealed class WorldManager : IWorldManager, IDisposable
                 id != 0 && EntityManager.TryGetEntity(id, out var item)
                     && item.TryGetComponent<InventoryItemComponent>(out var component)
                     && component.InventorySlotData.Name is uint crc
-                    ? new StoredItem(crc, component.InventorySlotData.Count, ResourcePickups.MaterialsOf(item), ItemWear.DurabilityOf(item), component.TeachItemCrc, IslandPromoters.IslandOf(item))
+                    ? new StoredItem(crc, component.InventorySlotData.Count, ResourcePickups.MaterialsOf(item), ItemWear.DurabilityOf(item), component.TeachItemCrc, IslandPromoters.IslandOf(item), ItemPerks.Of(item))
                     : null)];
 
             SaveDevices();
@@ -820,7 +820,7 @@ public sealed class WorldManager : IWorldManager, IDisposable
             var slots = inventory.SlotTotal;
             var items = placed.Items
                 .Select(stored => stored is null ? 0
-                    : PlayerInitializer.CreateInventoryItem(EntityManager, stored.ItemCrc, stored.Count, materialOverrides: stored.Materials, durability: stored.Durability, teachItem: stored.TeachItem, islandId: stored.IslandId)?.Id ?? 0)
+                    : PlayerInitializer.CreateInventoryItem(EntityManager, stored.ItemCrc, stored.Count, materialOverrides: stored.Materials, durability: stored.Durability, teachItem: stored.TeachItem, islandId: stored.IslandId, perks: stored.Perks)?.Id ?? 0)
                 .Take(slots)
                 .ToList();
 

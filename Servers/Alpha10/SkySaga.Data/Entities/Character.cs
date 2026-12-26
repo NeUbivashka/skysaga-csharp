@@ -94,6 +94,7 @@ public class InventoryItem
     public string? ItemUuid { get; set; }
     public long?[]? Materials { get; set; }
     public long? Durability { get; set; }
+    public long[]? Perks { get; set; }
     public long? TeachItem { get; set; }
     public Guid? IslandId { get; set; }
 }

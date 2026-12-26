@@ -43,6 +43,8 @@ public class PlayerConnection
 
     public MysteryBoxOpening? OpeningMysteryBox { get; set; }
 
+    public DateTime NearbyPlayersCountedAt { get; set; }
+
     public string? CurrentVideoFileName { get; set; }
 
     public Guid? ClientCharacterUuid { get; set; }
@@ -406,7 +408,8 @@ public class PlayerConnection
 
             Groups.Tick(this);
 
-            health.Regenerate(DateTime.UtcNow);
+            health.Regenerate(DateTime.UtcNow, () => Combat.HealthRegenRate(WorldManager, PlayerEntity));
+            Perks.CountNearbyPlayers(this);
 
             if (PlayerEntity.TryGetComponent<BreatheComponent>(out var breathe)
                 && PlayerEntity.TryGetComponent<SmoothedTransformComponent>(out var bodyTransform))

@@ -87,10 +87,10 @@ public static class MysteryBoxes
 
         foreach (var prize in opening.Prizes)
         {
-            var left = InventoryItems.GiveStacks(connection, prize.NameHash, prize.Count, prize.Materials, prize.TeachItem);
+            var left = InventoryItems.GiveStacks(connection, prize.NameHash, prize.Count, prize.Materials, prize.TeachItem, perks: prize.Perks);
 
             if (left > 0)
-                rest.AddRange(Mailbox.Stacks(rest.Count, prize.NameHash, left, prize.Materials, prize.TeachItem));
+                rest.AddRange(Mailbox.Stacks(rest.Count, prize.NameHash, left, prize.Materials, prize.TeachItem, perks: prize.Perks));
 
             connection.PlayerConnectionManager.BroadcastToAllExcept(connection.Guid.g, new MysteryBoxOpenedNotification
             {
@@ -138,7 +138,7 @@ public static class MysteryBoxes
                 continue;
             }
 
-            foreach (var stack in Mailbox.Stacks(0, prize.NameHash, prize.Count, prize.Materials, prize.TeachItem))
+            foreach (var stack in Mailbox.Stacks(0, prize.NameHash, prize.Count, prize.Materials, prize.TeachItem, perks: prize.Perks))
             {
                 var slot = Enumerable.Range(firstSlot, slotCount - firstSlot).FirstOrDefault(index => !used.Contains(index), -1);
                 var entry = new PlayerSaveData.InventoryEntry
@@ -147,7 +147,8 @@ public static class MysteryBoxes
                     NameHash = stack.ItemCrc,
                     Count = stack.Count,
                     Materials = stack.Materials,
-                    TeachItem = stack.TeachItem
+                    TeachItem = stack.TeachItem,
+                    Perks = stack.Perks
                 };
 
                 if (slot < 0)
@@ -187,7 +188,8 @@ public static class MysteryBoxes
             NameHash = drop.ItemCrc,
             Count = drop.Count,
             Materials = PlayerInitializer.MaterialsFor(drop.ItemCrc, LootTable.MaterialCrcs(drop.Materials)),
-            TeachItem = RecipeVariantTable.Resolve(drop.TeachItem) ?? (ItemEntityTable.TryGet(drop.ItemCrc, out var own) ? own.TeachItemCrc : null)
+            TeachItem = RecipeVariantTable.Resolve(drop.TeachItem) ?? (ItemEntityTable.TryGet(drop.ItemCrc, out var own) ? own.TeachItemCrc : null),
+            Perks = drop.Perks
         })];
 
     private static MysteryBoxPrize ToPrize(PlayerSaveData.InventoryEntry prize) => new()

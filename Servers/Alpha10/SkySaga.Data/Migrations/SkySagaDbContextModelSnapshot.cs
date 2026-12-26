@@ -1034,6 +1034,10 @@ namespace SkySaga.Data.Migrations
                         .HasColumnType("bigint")
                         .HasColumnName("name_hash");
 
+                    b.PrimitiveCollection<long[]>("Perks")
+                        .HasColumnType("bigint[]")
+                        .HasColumnName("perks");
+
                     b.Property<long?>("TeachItem")
                         .HasColumnType("bigint")
                         .HasColumnName("teach_item");

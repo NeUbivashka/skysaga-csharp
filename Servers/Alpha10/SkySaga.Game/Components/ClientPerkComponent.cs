@@ -11,8 +11,24 @@ public class ClientPerkComponent : Component
 
     public IReadOnlyList<PerkData> AdditionalPerkList { get; set => SetIfChanged(ref field, value); } = [];
 
+    public bool InitialisedVariablePerks { get; set => SetIfChanged(ref field, value); }
+
+    public int NumberOfNearbyPlayers { get; set => SetIfChanged(ref field, value); }
+
     public override bool TrySync(string parameterName, BitStream bitStream)
     {
+        if (parameterName.Equals(nameof(InitialisedVariablePerks), StringComparison.OrdinalIgnoreCase))
+        {
+            bitStream.Write(InitialisedVariablePerks);
+            return true;
+        }
+
+        if (parameterName.Equals(nameof(NumberOfNearbyPlayers), StringComparison.OrdinalIgnoreCase))
+        {
+            bitStream.Write(NumberOfNearbyPlayers);
+            return true;
+        }
+
         if (!parameterName.Equals(nameof(AdditionalPerkList), StringComparison.OrdinalIgnoreCase)
             || (AdditionalPerkList.Count == 0 && !_listSent))
             return false;

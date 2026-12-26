@@ -224,6 +224,24 @@ public static class Perks
         return result != condition.Invert;
     }
 
+    private const float NearbyRange = 10f;
+    private const double NearbyUpdateSeconds = 2;
+
+    public static void CountNearbyPlayers(PlayerConnection connection)
+    {
+        var now = DateTime.UtcNow;
+
+        if ((now - connection.NearbyPlayersCountedAt).TotalSeconds < NearbyUpdateSeconds
+            || !connection.PlayerEntity.TryGetComponent<ClientPerkComponent>(out var component)
+            || Combat.PositionOf(connection.PlayerEntity) is not Vector3 position)
+            return;
+
+        connection.NearbyPlayersCountedAt = now;
+        component.NumberOfNearbyPlayers = connection.PlayerConnectionManager.GetAllConnections()
+            .Count(other => other != connection && other.WorldManager == connection.WorldManager && !other.IsDown
+                && Combat.PositionOf(other.PlayerEntity) is Vector3 there && Vector3.Distance(there, position) <= NearbyRange);
+    }
+
     private static void Publish(ClientPerkComponent component, List<ActivePerk> perks)
         => component.AdditionalPerkList = [.. perks.Select(active => active.Data)];
 }

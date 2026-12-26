@@ -46,6 +46,11 @@ def teach(spec):
     return f" teach {name}" if name else ""
 
 
+def perks(entry):
+    names = [e["Value"] for e in entry["Perks"]["PerkEntries"]]
+    return f" perks {','.join(names)}" if names else ""
+
+
 def boosted(entry):
     if entry["UseDefaultBoost"]:
         return ""
@@ -72,7 +77,7 @@ def main():
             resource = entry["ItemSpec"].get("Resource")
             if not resource:
                 continue
-            lines.append(f"  item {resource} {entry['Quantity']} {entry.get('Frequency', 1):g} {places(entry)} {materials(entry['ItemSpec'])}{teach(entry['ItemSpec'])}{boosted(entry)}")
+            lines.append(f"  item {resource} {entry['Quantity']} {entry.get('Frequency', 1):g} {places(entry)} {materials(entry['ItemSpec'])}{perks(entry)}{teach(entry['ItemSpec'])}{boosted(entry)}")
     for material in geo["Materials"]:
         if material.get("Category") == "Meat":
             lines.append(f"meat {material['Name']}")

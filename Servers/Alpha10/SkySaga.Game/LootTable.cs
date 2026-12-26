@@ -5,7 +5,7 @@ namespace SkySaga.Game;
 
 public readonly record struct LootBoost(uint ItemCrc, int Count, string?[] Materials, uint? TeachItem);
 
-public readonly record struct LootDrop(uint ItemCrc, int Count, string?[] Materials, uint? TeachItem, LootBoost Boost);
+public readonly record struct LootDrop(uint ItemCrc, int Count, string?[] Materials, uint? TeachItem, LootBoost Boost, uint[]? Perks = null);
 
 public readonly record struct LootPlace(string Biome, string? Adventure = null, string? Difficulty = null, string? WorldType = null)
 {
@@ -51,9 +51,10 @@ public static class LootTable
 
     private readonly record struct TableEntry(bool IsList, string Name, int Quantity, float Percentage, Places Places);
 
-    private readonly record struct ListEntry(string Resource, int Quantity, float Frequency, Places Places, string?[] Materials, uint? TeachItem, LootBoost Boost)
+    private readonly record struct ListEntry(string Resource, int Quantity, float Frequency, Places Places, string?[] Materials, uint? TeachItem, LootBoost Boost, uint[] Perks)
     {
-        public LootDrop Drop => new(Util.ComputeCrc32(Resource), Quantity, Materials, TeachItem, Boost);
+        public LootDrop Drop => new(Util.ComputeCrc32(Resource), Quantity, Materials, TeachItem, Boost,
+            Perks.Length > 0 ? [.. ItemPerks.Roll(Util.ComputeCrc32(Resource)), .. Perks] : null);
     }
 
     public const string EntityMaterial = "@entity";
@@ -100,12 +101,20 @@ public static class LootTable
                     var count = int.Parse(quantity);
                     var materials = ParseMaterials(rest.Take(MaterialSlots));
                     var options = rest.Skip(MaterialSlots).ToArray();
+                    uint[] perks = [];
+
+                    if (options is ["perks", var names, ..])
+                    {
+                        perks = [.. names.Split(',').Select(perk => Util.ComputeCrc32(perk))];
+                        options = options[2..];
+                    }
+
                     var teachItem = ParseTeachItem(options);
                     var boost = options.SkipWhile(option => option != "boosted").ToArray() is ["boosted", var boostedResource, var boostedQuantity, .. var boostedMaterials]
                         ? new LootBoost(Util.ComputeCrc32(boostedResource), int.Parse(boostedQuantity), ParseMaterials(boostedMaterials.Take(MaterialSlots)), ParseTeachItem(boostedMaterials.Skip(MaterialSlots)))
                         : new LootBoost(Util.ComputeCrc32(resource), (int)(count * multipliers.GetValueOrDefault(resource, DefaultBoostMultiplier)), materials, teachItem);
 
-                    list.Entries.Add(new ListEntry(resource, count, Parse(frequency), Places.Parse(places), materials, teachItem, boost));
+                    list.Entries.Add(new ListEntry(resource, count, Parse(frequency), Places.Parse(places), materials, teachItem, boost, perks));
                     break;
                 case ["meat", var material]:
                     meats.Add(material);

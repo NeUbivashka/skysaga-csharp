@@ -2063,10 +2063,10 @@ list AnimalHornLoot pick
 list ArcherLootList pick
   item Animal_Meat 1 75 - - - - -
   item Arrow 5 75 - - - - -
-  item Armour_Gladiator_Generic_Heavy_2_Arms 1 5 - Metal_Grey Metal_Grey - -
-  item Armour_Gladiator_Generic_Heavy_2_Head 1 5 - Metal_Grey Metal_Grey - -
-  item Armour_Gladiator_Generic_Heavy_2_Legs 1 5 - Metal_Grey Metal_Grey - -
-  item Armour_Gladiator_Generic_Heavy_2_Torso 1 5 - Metal_Grey Fabric_Grey Metal_Grey -
+  item Armour_Gladiator_Generic_Heavy_2_Arms 1 5 - Metal_Grey Metal_Grey - - perks Perk_Equipment_Brittle
+  item Armour_Gladiator_Generic_Heavy_2_Head 1 5 - Metal_Grey Metal_Grey - - perks Perk_Equipment_Brittle
+  item Armour_Gladiator_Generic_Heavy_2_Legs 1 5 - Metal_Grey Metal_Grey - - perks Perk_Equipment_Brittle
+  item Armour_Gladiator_Generic_Heavy_2_Torso 1 5 - Metal_Grey Fabric_Grey Metal_Grey - perks Perk_Equipment_Brittle
 list ArchitectCurrencyLoot pick
   item CrafterCurrency 1 100 - - - - -
 list ArcticMastery_Step00a_Return_Rewards_List pick
@@ -2141,232 +2141,232 @@ list Arctic_Armour_Parts_Recipe_LootList pick
   item Recipe_Teacher 1 1 - - - - - teach Build_Armour_Arctic_Exile_Light_3_Legs_Basic
   item Recipe_Teacher 1 1 - - - - - teach Build_Armour_Arctic_Exile_Light_3_Torso_Basic
 list Arctic_Armour_Part_LootList pick
-  item Armour_Arctic_Exile_Medium_1_Arms 1 6 difficulty=Easy - - - -
-  item Armour_Arctic_Exile_Medium_1_Head 1 4 difficulty=Easy - - - -
-  item Armour_Arctic_Exile_Medium_1_Legs 1 6 difficulty=Easy - - - -
-  item Armour_Arctic_Exile_Medium_1_Torso 1 2 difficulty=Easy - - - -
-  item Armour_Arctic_Exile_Heavy_2_Arms 1 3 difficulty=Medium - - - -
-  item Armour_Arctic_Exile_Heavy_2_Head 1 2 difficulty=Medium - - - -
-  item Armour_Arctic_Exile_Heavy_2_Legs 1 3 difficulty=Medium - - - -
-  item Armour_Arctic_Exile_Heavy_2_Torso 1 1 difficulty=Medium - - - -
-  item Armour_Arctic_Exile_Medium_2_Arms 1 6 difficulty=Medium - - - -
-  item Armour_Arctic_Exile_Medium_2_Head 1 4 difficulty=Medium - - - -
-  item Armour_Arctic_Exile_Medium_2_Legs 1 6 difficulty=Medium - - - -
-  item Armour_Arctic_Exile_Medium_2_Torso 1 2 difficulty=Medium - - - -
-  item Armour_Arctic_Exile_Light_2_Arms 1 3 difficulty=Medium - - - -
-  item Armour_Arctic_Exile_Light_2_Head 1 2 difficulty=Medium - - - -
-  item Armour_Arctic_Exile_Light_2_Legs 1 3 difficulty=Medium - - - -
-  item Armour_Arctic_Exile_Light_2_Torso 1 1 difficulty=Medium - - - -
-  item Armour_Arctic_Exile_Heavy_3_Arms 1 3 difficulty=Hard - - - -
-  item Armour_Arctic_Exile_Heavy_3_Head 1 2 difficulty=Hard - - - -
-  item Armour_Arctic_Exile_Heavy_3_Legs 1 3 difficulty=Hard - - - -
-  item Armour_Arctic_Exile_Heavy_3_Torso 1 1 difficulty=Hard - - - -
-  item Armour_Arctic_Exile_Medium_3_Arms 1 6 difficulty=Hard - - - -
-  item Armour_Arctic_Exile_Medium_3_Head 1 4 difficulty=Hard - - - -
-  item Armour_Arctic_Exile_Medium_3_Legs 1 6 difficulty=Hard - - - -
-  item Armour_Arctic_Exile_Medium_3_Torso 1 2 difficulty=Hard - - - -
-  item Armour_Arctic_Exile_Light_3_Arms 1 3 difficulty=Hard - - - -
-  item Armour_Arctic_Exile_Light_3_Head 1 2 difficulty=Hard - - - -
-  item Armour_Arctic_Exile_Light_3_Legs 1 3 difficulty=Hard - - - -
-  item Armour_Arctic_Exile_Light_3_Torso 1 1 difficulty=Hard - - - -
-  item Armour_Arctic_Exile_Heavy_1_Arms 1 3 difficulty=Easy - - - -
-  item Armour_Arctic_Exile_Heavy_1_Head 1 2 difficulty=Easy - - - -
-  item Armour_Arctic_Exile_Heavy_1_Legs 1 3 difficulty=Easy - - - -
-  item Armour_Arctic_Exile_Heavy_1_Torso 1 1 difficulty=Easy - - - -
-  item Armour_Arctic_Exile_Light_1_Arms 1 3 difficulty=Easy - - - -
-  item Armour_Arctic_Exile_Light_1_Head 1 2 difficulty=Easy - - - -
-  item Armour_Arctic_Exile_Light_1_Legs 1 3 difficulty=Easy - - - -
-  item Armour_Arctic_Exile_Light_1_Torso 1 1 difficulty=Easy - - - -
+  item Armour_Arctic_Exile_Medium_1_Arms 1 6 difficulty=Easy - - - - perks Perk_Equipment_Brittle
+  item Armour_Arctic_Exile_Medium_1_Head 1 4 difficulty=Easy - - - - perks Perk_Equipment_Brittle
+  item Armour_Arctic_Exile_Medium_1_Legs 1 6 difficulty=Easy - - - - perks Perk_Equipment_Brittle
+  item Armour_Arctic_Exile_Medium_1_Torso 1 2 difficulty=Easy - - - - perks Perk_Equipment_Brittle
+  item Armour_Arctic_Exile_Heavy_2_Arms 1 3 difficulty=Medium - - - - perks Perk_Equipment_Brittle
+  item Armour_Arctic_Exile_Heavy_2_Head 1 2 difficulty=Medium - - - - perks Perk_Equipment_Brittle
+  item Armour_Arctic_Exile_Heavy_2_Legs 1 3 difficulty=Medium - - - - perks Perk_Equipment_Brittle
+  item Armour_Arctic_Exile_Heavy_2_Torso 1 1 difficulty=Medium - - - - perks Perk_Equipment_Brittle
+  item Armour_Arctic_Exile_Medium_2_Arms 1 6 difficulty=Medium - - - - perks Perk_Equipment_Brittle
+  item Armour_Arctic_Exile_Medium_2_Head 1 4 difficulty=Medium - - - - perks Perk_Equipment_Brittle
+  item Armour_Arctic_Exile_Medium_2_Legs 1 6 difficulty=Medium - - - - perks Perk_Equipment_Brittle
+  item Armour_Arctic_Exile_Medium_2_Torso 1 2 difficulty=Medium - - - - perks Perk_Equipment_Brittle
+  item Armour_Arctic_Exile_Light_2_Arms 1 3 difficulty=Medium - - - - perks Perk_Equipment_Brittle
+  item Armour_Arctic_Exile_Light_2_Head 1 2 difficulty=Medium - - - - perks Perk_Equipment_Brittle
+  item Armour_Arctic_Exile_Light_2_Legs 1 3 difficulty=Medium - - - - perks Perk_Equipment_Brittle
+  item Armour_Arctic_Exile_Light_2_Torso 1 1 difficulty=Medium - - - - perks Perk_Equipment_Brittle
+  item Armour_Arctic_Exile_Heavy_3_Arms 1 3 difficulty=Hard - - - - perks Perk_Equipment_Brittle
+  item Armour_Arctic_Exile_Heavy_3_Head 1 2 difficulty=Hard - - - - perks Perk_Equipment_Brittle
+  item Armour_Arctic_Exile_Heavy_3_Legs 1 3 difficulty=Hard - - - - perks Perk_Equipment_Brittle
+  item Armour_Arctic_Exile_Heavy_3_Torso 1 1 difficulty=Hard - - - - perks Perk_Equipment_Brittle
+  item Armour_Arctic_Exile_Medium_3_Arms 1 6 difficulty=Hard - - - - perks Perk_Equipment_Brittle
+  item Armour_Arctic_Exile_Medium_3_Head 1 4 difficulty=Hard - - - - perks Perk_Equipment_Brittle
+  item Armour_Arctic_Exile_Medium_3_Legs 1 6 difficulty=Hard - - - - perks Perk_Equipment_Brittle
+  item Armour_Arctic_Exile_Medium_3_Torso 1 2 difficulty=Hard - - - - perks Perk_Equipment_Brittle
+  item Armour_Arctic_Exile_Light_3_Arms 1 3 difficulty=Hard - - - - perks Perk_Equipment_Brittle
+  item Armour_Arctic_Exile_Light_3_Head 1 2 difficulty=Hard - - - - perks Perk_Equipment_Brittle
+  item Armour_Arctic_Exile_Light_3_Legs 1 3 difficulty=Hard - - - - perks Perk_Equipment_Brittle
+  item Armour_Arctic_Exile_Light_3_Torso 1 1 difficulty=Hard - - - - perks Perk_Equipment_Brittle
+  item Armour_Arctic_Exile_Heavy_1_Arms 1 3 difficulty=Easy - - - - perks Perk_Equipment_Brittle
+  item Armour_Arctic_Exile_Heavy_1_Head 1 2 difficulty=Easy - - - - perks Perk_Equipment_Brittle
+  item Armour_Arctic_Exile_Heavy_1_Legs 1 3 difficulty=Easy - - - - perks Perk_Equipment_Brittle
+  item Armour_Arctic_Exile_Heavy_1_Torso 1 1 difficulty=Easy - - - - perks Perk_Equipment_Brittle
+  item Armour_Arctic_Exile_Light_1_Arms 1 3 difficulty=Easy - - - - perks Perk_Equipment_Brittle
+  item Armour_Arctic_Exile_Light_1_Head 1 2 difficulty=Easy - - - - perks Perk_Equipment_Brittle
+  item Armour_Arctic_Exile_Light_1_Legs 1 3 difficulty=Easy - - - - perks Perk_Equipment_Brittle
+  item Armour_Arctic_Exile_Light_1_Torso 1 1 difficulty=Easy - - - - perks Perk_Equipment_Brittle
 list Arctic_Weapon_LootList pick
-  item Weapon_Arctic_Exile_2HandedAxe_1 1 1 difficulty=Easy - - - -
-  item Weapon_Arctic_Exile_2HandedAxe_2 1 1 difficulty=Medium - - - -
-  item Weapon_Arctic_Exile_2HandedAxe_3 1 1 difficulty=Hard - - - -
-  item Weapon_Arctic_Exile_Axe_1 1 1 difficulty=Easy - - - -
-  item Weapon_Arctic_Exile_Axe_2 1 1 difficulty=Medium - - - -
-  item Weapon_Arctic_Exile_Axe_3 1 1 difficulty=Hard - - - -
-  item Weapon_Arctic_Exile_Bow_1 1 1 difficulty=Easy - - - -
-  item Weapon_Arctic_Exile_Bow_2 1 1 difficulty=Medium - - - -
-  item Weapon_Arctic_Exile_Bow_3 1 1 difficulty=Hard - - - -
-  item Weapon_Arctic_Exile_Dagger_1 1 1 difficulty=Easy - - - -
-  item Weapon_Arctic_Exile_Dagger_2 1 1 difficulty=Medium - - - -
-  item Weapon_Arctic_Exile_Dagger_3 1 1 difficulty=Hard - - - -
-  item Weapon_Arctic_Exile_Shield_1 1 1 difficulty=Easy - - - -
-  item Weapon_Arctic_Exile_Shield_2 1 1 difficulty=Medium - - - -
-  item Weapon_Arctic_Exile_Shield_3 1 1 difficulty=Hard - - - -
-  item Weapon_Arctic_Exile_Spear_1 1 1 difficulty=Easy - - - -
-  item Weapon_Arctic_Exile_Spear_2 1 1 difficulty=Medium - - - -
-  item Weapon_Arctic_Exile_Spear_3 1 1 difficulty=Hard - - - -
-  item Weapon_Arctic_Exile_Sword_1 1 1 difficulty=Easy - - - -
-  item Weapon_Arctic_Exile_Sword_2 1 1 difficulty=Medium - - - -
-  item Weapon_Arctic_Exile_Sword_3 1 1 difficulty=Hard - - - -
-  item Weapon_Arctic_Exile_2HandedAxe_0 1 9 difficulty=Easy - - - -
-  item Weapon_Arctic_Exile_2HandedAxe_1 1 9 difficulty=Medium - - - -
-  item Weapon_Arctic_Exile_2HandedAxe_2 1 9 difficulty=Hard - - - -
-  item Weapon_Arctic_Exile_Axe_0 1 9 difficulty=Easy - - - -
-  item Weapon_Arctic_Exile_Axe_1 1 9 difficulty=Medium - - - -
-  item Weapon_Arctic_Exile_Axe_2 1 9 difficulty=Hard - - - -
-  item Weapon_Arctic_Exile_Bow_0 1 9 difficulty=Easy - - - -
-  item Weapon_Arctic_Exile_Bow_1 1 9 difficulty=Medium - - - -
-  item Weapon_Arctic_Exile_Bow_2 1 9 difficulty=Hard - - - -
-  item Weapon_Arctic_Exile_Dagger_0 1 9 difficulty=Easy - - - -
-  item Weapon_Arctic_Exile_Dagger_1 1 9 difficulty=Medium - - - -
-  item Weapon_Arctic_Exile_Dagger_2 1 9 difficulty=Hard - - - -
-  item Weapon_Arctic_Exile_Shield_0 1 9 difficulty=Easy - - - -
-  item Weapon_Arctic_Exile_Shield_1 1 9 difficulty=Medium - - - -
-  item Weapon_Arctic_Exile_Shield_2 1 9 difficulty=Hard - - - -
-  item Weapon_Arctic_Exile_Spear_0 1 9 difficulty=Easy - - - -
-  item Weapon_Arctic_Exile_Spear_1 1 9 difficulty=Medium - - - -
-  item Weapon_Arctic_Exile_Spear_2 1 9 difficulty=Hard - - - -
-  item Weapon_Arctic_Exile_Sword_0 1 9 difficulty=Easy - - - -
-  item Weapon_Arctic_Exile_Sword_1 1 9 difficulty=Medium - - - -
-  item Weapon_Arctic_Exile_Sword_2 1 9 difficulty=Hard - - - -
+  item Weapon_Arctic_Exile_2HandedAxe_1 1 1 difficulty=Easy - - - - perks Perk_Equipment_Brittle
+  item Weapon_Arctic_Exile_2HandedAxe_2 1 1 difficulty=Medium - - - - perks Perk_Equipment_Brittle
+  item Weapon_Arctic_Exile_2HandedAxe_3 1 1 difficulty=Hard - - - - perks Perk_Equipment_Brittle
+  item Weapon_Arctic_Exile_Axe_1 1 1 difficulty=Easy - - - - perks Perk_Equipment_Brittle
+  item Weapon_Arctic_Exile_Axe_2 1 1 difficulty=Medium - - - - perks Perk_Equipment_Brittle
+  item Weapon_Arctic_Exile_Axe_3 1 1 difficulty=Hard - - - - perks Perk_Equipment_Brittle
+  item Weapon_Arctic_Exile_Bow_1 1 1 difficulty=Easy - - - - perks Perk_Equipment_Brittle
+  item Weapon_Arctic_Exile_Bow_2 1 1 difficulty=Medium - - - - perks Perk_Equipment_Brittle
+  item Weapon_Arctic_Exile_Bow_3 1 1 difficulty=Hard - - - - perks Perk_Equipment_Brittle
+  item Weapon_Arctic_Exile_Dagger_1 1 1 difficulty=Easy - - - - perks Perk_Equipment_Brittle
+  item Weapon_Arctic_Exile_Dagger_2 1 1 difficulty=Medium - - - - perks Perk_Equipment_Brittle
+  item Weapon_Arctic_Exile_Dagger_3 1 1 difficulty=Hard - - - - perks Perk_Equipment_Brittle
+  item Weapon_Arctic_Exile_Shield_1 1 1 difficulty=Easy - - - - perks Perk_Equipment_Brittle
+  item Weapon_Arctic_Exile_Shield_2 1 1 difficulty=Medium - - - - perks Perk_Equipment_Brittle
+  item Weapon_Arctic_Exile_Shield_3 1 1 difficulty=Hard - - - - perks Perk_Equipment_Brittle
+  item Weapon_Arctic_Exile_Spear_1 1 1 difficulty=Easy - - - - perks Perk_Equipment_Brittle
+  item Weapon_Arctic_Exile_Spear_2 1 1 difficulty=Medium - - - - perks Perk_Equipment_Brittle
+  item Weapon_Arctic_Exile_Spear_3 1 1 difficulty=Hard - - - - perks Perk_Equipment_Brittle
+  item Weapon_Arctic_Exile_Sword_1 1 1 difficulty=Easy - - - - perks Perk_Equipment_Brittle
+  item Weapon_Arctic_Exile_Sword_2 1 1 difficulty=Medium - - - - perks Perk_Equipment_Brittle
+  item Weapon_Arctic_Exile_Sword_3 1 1 difficulty=Hard - - - - perks Perk_Equipment_Brittle
+  item Weapon_Arctic_Exile_2HandedAxe_0 1 9 difficulty=Easy - - - - perks Perk_Equipment_Brittle
+  item Weapon_Arctic_Exile_2HandedAxe_1 1 9 difficulty=Medium - - - - perks Perk_Equipment_Brittle
+  item Weapon_Arctic_Exile_2HandedAxe_2 1 9 difficulty=Hard - - - - perks Perk_Equipment_Brittle
+  item Weapon_Arctic_Exile_Axe_0 1 9 difficulty=Easy - - - - perks Perk_Equipment_Brittle
+  item Weapon_Arctic_Exile_Axe_1 1 9 difficulty=Medium - - - - perks Perk_Equipment_Brittle
+  item Weapon_Arctic_Exile_Axe_2 1 9 difficulty=Hard - - - - perks Perk_Equipment_Brittle
+  item Weapon_Arctic_Exile_Bow_0 1 9 difficulty=Easy - - - - perks Perk_Equipment_Brittle
+  item Weapon_Arctic_Exile_Bow_1 1 9 difficulty=Medium - - - - perks Perk_Equipment_Brittle
+  item Weapon_Arctic_Exile_Bow_2 1 9 difficulty=Hard - - - - perks Perk_Equipment_Brittle
+  item Weapon_Arctic_Exile_Dagger_0 1 9 difficulty=Easy - - - - perks Perk_Equipment_Brittle
+  item Weapon_Arctic_Exile_Dagger_1 1 9 difficulty=Medium - - - - perks Perk_Equipment_Brittle
+  item Weapon_Arctic_Exile_Dagger_2 1 9 difficulty=Hard - - - - perks Perk_Equipment_Brittle
+  item Weapon_Arctic_Exile_Shield_0 1 9 difficulty=Easy - - - - perks Perk_Equipment_Brittle
+  item Weapon_Arctic_Exile_Shield_1 1 9 difficulty=Medium - - - - perks Perk_Equipment_Brittle
+  item Weapon_Arctic_Exile_Shield_2 1 9 difficulty=Hard - - - - perks Perk_Equipment_Brittle
+  item Weapon_Arctic_Exile_Spear_0 1 9 difficulty=Easy - - - - perks Perk_Equipment_Brittle
+  item Weapon_Arctic_Exile_Spear_1 1 9 difficulty=Medium - - - - perks Perk_Equipment_Brittle
+  item Weapon_Arctic_Exile_Spear_2 1 9 difficulty=Hard - - - - perks Perk_Equipment_Brittle
+  item Weapon_Arctic_Exile_Sword_0 1 9 difficulty=Easy - - - - perks Perk_Equipment_Brittle
+  item Weapon_Arctic_Exile_Sword_1 1 9 difficulty=Medium - - - - perks Perk_Equipment_Brittle
+  item Weapon_Arctic_Exile_Sword_2 1 9 difficulty=Hard - - - - perks Perk_Equipment_Brittle
 list ArmourParts_AllRealms_Heavy_LootList pick
-  item Armour_Arctic_Exile_Heavy_2_Arms 1 3 biome=Mountain;difficulty=Medium - - - -
-  item Armour_Arctic_Exile_Heavy_2_Head 1 2 biome=Mountain;difficulty=Medium - - - -
-  item Armour_Arctic_Exile_Heavy_2_Legs 1 3 biome=Mountain;difficulty=Medium - - - -
-  item Armour_Arctic_Exile_Heavy_2_Torso 1 1 biome=Mountain;difficulty=Medium - - - -
-  item Armour_Arctic_Exile_Heavy_3_Arms 1 3 biome=Mountain;difficulty=Hard - - - -
-  item Armour_Arctic_Exile_Heavy_3_Head 1 2 biome=Mountain;difficulty=Hard - - - -
-  item Armour_Arctic_Exile_Heavy_3_Legs 1 3 biome=Mountain;difficulty=Hard - - - -
-  item Armour_Arctic_Exile_Heavy_3_Torso 1 1 biome=Mountain;difficulty=Hard - - - -
-  item Armour_Arctic_Exile_Heavy_1_Arms 1 3 biome=Mountain;difficulty=Easy - - - -
-  item Armour_Arctic_Exile_Heavy_1_Head 1 2 biome=Mountain;difficulty=Easy - - - -
-  item Armour_Arctic_Exile_Heavy_1_Legs 1 3 biome=Mountain;difficulty=Easy - - - -
-  item Armour_Arctic_Exile_Heavy_1_Torso 1 1 biome=Mountain;difficulty=Easy - - - -
-  item Armour_Desert_Outcast_Heavy_2_Arms 1 3 biome=Desert;difficulty=Medium - - - -
-  item Armour_Desert_Outcast_Heavy_2_Head 1 2 biome=Desert;difficulty=Medium - - - -
-  item Armour_Desert_Outcast_Heavy_2_Legs 1 3 biome=Desert;difficulty=Medium - - - -
-  item Armour_Desert_Outcast_Heavy_2_Torso 1 1 biome=Desert;difficulty=Medium - - - -
-  item Armour_Desert_Outcast_Heavy_3_Arms 1 3 biome=Desert;difficulty=Hard - - - -
-  item Armour_Desert_Outcast_Heavy_3_Head 1 2 biome=Desert;difficulty=Hard - - - -
-  item Armour_Desert_Outcast_Heavy_3_Legs 1 3 biome=Desert;difficulty=Hard - - - -
-  item Armour_Desert_Outcast_Heavy_3_Torso 1 1 biome=Desert;difficulty=Hard - - - -
-  item Armour_Desert_Outcast_Heavy_1_Arms 1 3 biome=Desert;difficulty=Easy - - - -
-  item Armour_Desert_Outcast_Heavy_1_Head 1 2 biome=Desert;difficulty=Easy - - - -
-  item Armour_Desert_Outcast_Heavy_1_Legs 1 3 biome=Desert;difficulty=Easy - - - -
-  item Armour_Desert_Outcast_Heavy_1_Torso 1 1 biome=Desert;difficulty=Easy - - - -
-  item Armour_Forest_Royalist_Heavy_2_Arms 1 3 biome=Forest;difficulty=Medium - - - -
-  item Armour_Forest_Royalist_Heavy_2_Head 1 2 biome=Forest;difficulty=Medium - - - -
-  item Armour_Forest_Royalist_Heavy_2_Legs 1 3 biome=Forest;difficulty=Medium - - - -
-  item Armour_Forest_Royalist_Heavy_2_Torso 1 1 biome=Forest;difficulty=Medium - - - -
-  item Armour_Forest_Royalist_Heavy_3_Arms 1 3 biome=Forest;difficulty=Hard - - - -
-  item Armour_Forest_Royalist_Heavy_3_Head 1 2 biome=Forest;difficulty=Hard - - - -
-  item Armour_Forest_Royalist_Heavy_3_Legs 1 3 biome=Forest;difficulty=Hard - - - -
-  item Armour_Forest_Royalist_Heavy_3_Torso 1 1 biome=Forest;difficulty=Hard - - - -
-  item Armour_Forest_Royalist_Heavy_1_Arms 1 3 biome=Forest;difficulty=Easy - - - -
-  item Armour_Forest_Royalist_Heavy_1_Head 1 2 biome=Forest;difficulty=Easy - - - -
-  item Armour_Forest_Royalist_Heavy_1_Legs 1 3 biome=Forest;difficulty=Easy - - - -
-  item Armour_Forest_Royalist_Heavy_1_Torso 1 1 biome=Forest;difficulty=Easy - - - -
-  item Armour_Jungle_Warlord_Heavy_2_Arms 1 3 biome=Jungle;difficulty=Medium - - - -
-  item Armour_Jungle_Warlord_Heavy_2_Head 1 2 biome=Jungle;difficulty=Medium - - - -
-  item Armour_Jungle_Warlord_Heavy_2_Legs 1 3 biome=Jungle;difficulty=Medium - - - -
-  item Armour_Jungle_Warlord_Heavy_2_Torso 1 1 biome=Jungle;difficulty=Medium - - - -
-  item Armour_Jungle_Warlord_Heavy_3_Arms 1 3 biome=Jungle;difficulty=Hard - - - -
-  item Armour_Jungle_Warlord_Heavy_3_Head 1 2 biome=Jungle;difficulty=Hard - - - -
-  item Armour_Jungle_Warlord_Heavy_3_Legs 1 3 biome=Jungle;difficulty=Hard - - - -
-  item Armour_Jungle_Warlord_Heavy_3_Torso 1 1 biome=Jungle;difficulty=Hard - - - -
-  item Armour_Jungle_Warlord_Heavy_1_Arms 1 3 biome=Jungle;difficulty=Easy - - - -
-  item Armour_Jungle_Warlord_Heavy_1_Head 1 2 biome=Jungle;difficulty=Easy - - - -
-  item Armour_Jungle_Warlord_Heavy_1_Legs 1 3 biome=Jungle;difficulty=Easy - - - -
-  item Armour_Jungle_Warlord_Heavy_1_Torso 1 1 biome=Jungle;difficulty=Easy - - - -
+  item Armour_Arctic_Exile_Heavy_2_Arms 1 3 biome=Mountain;difficulty=Medium - - - - perks Perk_Equipment_Brittle
+  item Armour_Arctic_Exile_Heavy_2_Head 1 2 biome=Mountain;difficulty=Medium - - - - perks Perk_Equipment_Brittle
+  item Armour_Arctic_Exile_Heavy_2_Legs 1 3 biome=Mountain;difficulty=Medium - - - - perks Perk_Equipment_Brittle
+  item Armour_Arctic_Exile_Heavy_2_Torso 1 1 biome=Mountain;difficulty=Medium - - - - perks Perk_Equipment_Brittle
+  item Armour_Arctic_Exile_Heavy_3_Arms 1 3 biome=Mountain;difficulty=Hard - - - - perks Perk_Equipment_Brittle
+  item Armour_Arctic_Exile_Heavy_3_Head 1 2 biome=Mountain;difficulty=Hard - - - - perks Perk_Equipment_Brittle
+  item Armour_Arctic_Exile_Heavy_3_Legs 1 3 biome=Mountain;difficulty=Hard - - - - perks Perk_Equipment_Brittle
+  item Armour_Arctic_Exile_Heavy_3_Torso 1 1 biome=Mountain;difficulty=Hard - - - - perks Perk_Equipment_Brittle
+  item Armour_Arctic_Exile_Heavy_1_Arms 1 3 biome=Mountain;difficulty=Easy - - - - perks Perk_Equipment_Brittle
+  item Armour_Arctic_Exile_Heavy_1_Head 1 2 biome=Mountain;difficulty=Easy - - - - perks Perk_Equipment_Brittle
+  item Armour_Arctic_Exile_Heavy_1_Legs 1 3 biome=Mountain;difficulty=Easy - - - - perks Perk_Equipment_Brittle
+  item Armour_Arctic_Exile_Heavy_1_Torso 1 1 biome=Mountain;difficulty=Easy - - - - perks Perk_Equipment_Brittle
+  item Armour_Desert_Outcast_Heavy_2_Arms 1 3 biome=Desert;difficulty=Medium - - - - perks Perk_Equipment_Brittle
+  item Armour_Desert_Outcast_Heavy_2_Head 1 2 biome=Desert;difficulty=Medium - - - - perks Perk_Equipment_Brittle
+  item Armour_Desert_Outcast_Heavy_2_Legs 1 3 biome=Desert;difficulty=Medium - - - - perks Perk_Equipment_Brittle
+  item Armour_Desert_Outcast_Heavy_2_Torso 1 1 biome=Desert;difficulty=Medium - - - - perks Perk_Equipment_Brittle
+  item Armour_Desert_Outcast_Heavy_3_Arms 1 3 biome=Desert;difficulty=Hard - - - - perks Perk_Equipment_Brittle
+  item Armour_Desert_Outcast_Heavy_3_Head 1 2 biome=Desert;difficulty=Hard - - - - perks Perk_Equipment_Brittle
+  item Armour_Desert_Outcast_Heavy_3_Legs 1 3 biome=Desert;difficulty=Hard - - - - perks Perk_Equipment_Brittle
+  item Armour_Desert_Outcast_Heavy_3_Torso 1 1 biome=Desert;difficulty=Hard - - - - perks Perk_Equipment_Brittle
+  item Armour_Desert_Outcast_Heavy_1_Arms 1 3 biome=Desert;difficulty=Easy - - - - perks Perk_Equipment_Brittle
+  item Armour_Desert_Outcast_Heavy_1_Head 1 2 biome=Desert;difficulty=Easy - - - - perks Perk_Equipment_Brittle
+  item Armour_Desert_Outcast_Heavy_1_Legs 1 3 biome=Desert;difficulty=Easy - - - - perks Perk_Equipment_Brittle
+  item Armour_Desert_Outcast_Heavy_1_Torso 1 1 biome=Desert;difficulty=Easy - - - - perks Perk_Equipment_Brittle
+  item Armour_Forest_Royalist_Heavy_2_Arms 1 3 biome=Forest;difficulty=Medium - - - - perks Perk_Equipment_Brittle
+  item Armour_Forest_Royalist_Heavy_2_Head 1 2 biome=Forest;difficulty=Medium - - - - perks Perk_Equipment_Brittle
+  item Armour_Forest_Royalist_Heavy_2_Legs 1 3 biome=Forest;difficulty=Medium - - - - perks Perk_Equipment_Brittle
+  item Armour_Forest_Royalist_Heavy_2_Torso 1 1 biome=Forest;difficulty=Medium - - - - perks Perk_Equipment_Brittle
+  item Armour_Forest_Royalist_Heavy_3_Arms 1 3 biome=Forest;difficulty=Hard - - - - perks Perk_Equipment_Brittle
+  item Armour_Forest_Royalist_Heavy_3_Head 1 2 biome=Forest;difficulty=Hard - - - - perks Perk_Equipment_Brittle
+  item Armour_Forest_Royalist_Heavy_3_Legs 1 3 biome=Forest;difficulty=Hard - - - - perks Perk_Equipment_Brittle
+  item Armour_Forest_Royalist_Heavy_3_Torso 1 1 biome=Forest;difficulty=Hard - - - - perks Perk_Equipment_Brittle
+  item Armour_Forest_Royalist_Heavy_1_Arms 1 3 biome=Forest;difficulty=Easy - - - - perks Perk_Equipment_Brittle
+  item Armour_Forest_Royalist_Heavy_1_Head 1 2 biome=Forest;difficulty=Easy - - - - perks Perk_Equipment_Brittle
+  item Armour_Forest_Royalist_Heavy_1_Legs 1 3 biome=Forest;difficulty=Easy - - - - perks Perk_Equipment_Brittle
+  item Armour_Forest_Royalist_Heavy_1_Torso 1 1 biome=Forest;difficulty=Easy - - - - perks Perk_Equipment_Brittle
+  item Armour_Jungle_Warlord_Heavy_2_Arms 1 3 biome=Jungle;difficulty=Medium - - - - perks Perk_Equipment_Brittle
+  item Armour_Jungle_Warlord_Heavy_2_Head 1 2 biome=Jungle;difficulty=Medium - - - - perks Perk_Equipment_Brittle
+  item Armour_Jungle_Warlord_Heavy_2_Legs 1 3 biome=Jungle;difficulty=Medium - - - - perks Perk_Equipment_Brittle
+  item Armour_Jungle_Warlord_Heavy_2_Torso 1 1 biome=Jungle;difficulty=Medium - - - - perks Perk_Equipment_Brittle
+  item Armour_Jungle_Warlord_Heavy_3_Arms 1 3 biome=Jungle;difficulty=Hard - - - - perks Perk_Equipment_Brittle
+  item Armour_Jungle_Warlord_Heavy_3_Head 1 2 biome=Jungle;difficulty=Hard - - - - perks Perk_Equipment_Brittle
+  item Armour_Jungle_Warlord_Heavy_3_Legs 1 3 biome=Jungle;difficulty=Hard - - - - perks Perk_Equipment_Brittle
+  item Armour_Jungle_Warlord_Heavy_3_Torso 1 1 biome=Jungle;difficulty=Hard - - - - perks Perk_Equipment_Brittle
+  item Armour_Jungle_Warlord_Heavy_1_Arms 1 3 biome=Jungle;difficulty=Easy - - - - perks Perk_Equipment_Brittle
+  item Armour_Jungle_Warlord_Heavy_1_Head 1 2 biome=Jungle;difficulty=Easy - - - - perks Perk_Equipment_Brittle
+  item Armour_Jungle_Warlord_Heavy_1_Legs 1 3 biome=Jungle;difficulty=Easy - - - - perks Perk_Equipment_Brittle
+  item Armour_Jungle_Warlord_Heavy_1_Torso 1 1 biome=Jungle;difficulty=Easy - - - - perks Perk_Equipment_Brittle
 list ArmourParts_AllRealms_Light_LootList pick
-  item Armour_Arctic_Exile_Light_2_Arms 1 3 biome=Mountain;difficulty=Medium - - - -
-  item Armour_Arctic_Exile_Light_2_Head 1 2 biome=Mountain;difficulty=Medium - - - -
-  item Armour_Arctic_Exile_Light_2_Legs 1 3 biome=Mountain;difficulty=Medium - - - -
-  item Armour_Arctic_Exile_Light_2_Torso 1 1 biome=Mountain;difficulty=Medium - - - -
-  item Armour_Arctic_Exile_Light_3_Arms 1 3 biome=Mountain;difficulty=Hard - - - -
-  item Armour_Arctic_Exile_Light_3_Head 1 2 biome=Mountain;difficulty=Hard - - - -
-  item Armour_Arctic_Exile_Light_3_Legs 1 3 biome=Mountain;difficulty=Hard - - - -
-  item Armour_Arctic_Exile_Light_3_Torso 1 1 biome=Mountain;difficulty=Hard - - - -
-  item Armour_Arctic_Exile_Light_1_Arms 1 3 biome=Mountain;difficulty=Easy - - - -
-  item Armour_Arctic_Exile_Light_1_Head 1 2 biome=Mountain;difficulty=Easy - - - -
-  item Armour_Arctic_Exile_Light_1_Legs 1 3 biome=Mountain;difficulty=Easy - - - -
-  item Armour_Arctic_Exile_Light_1_Torso 1 1 biome=Mountain;difficulty=Easy - - - -
-  item Armour_Desert_Outcast_Light_2_Arms 1 3 biome=Desert;difficulty=Medium - - - -
-  item Armour_Desert_Outcast_Light_2_Head 1 2 biome=Desert;difficulty=Medium - - - -
-  item Armour_Desert_Outcast_Light_2_Legs 1 3 biome=Desert;difficulty=Medium - - - -
-  item Armour_Desert_Outcast_Light_2_Torso 1 1 biome=Desert;difficulty=Medium - - - -
-  item Armour_Desert_Outcast_Light_3_Arms 1 3 biome=Desert;difficulty=Hard - - - -
-  item Armour_Desert_Outcast_Light_3_Head 1 2 biome=Desert;difficulty=Hard - - - -
-  item Armour_Desert_Outcast_Light_3_Legs 1 3 biome=Desert;difficulty=Hard - - - -
-  item Armour_Desert_Outcast_Light_3_Torso 1 1 biome=Desert;difficulty=Hard - - - -
-  item Armour_Desert_Outcast_Light_1_Arms 1 3 biome=Desert;difficulty=Easy - - - -
-  item Armour_Desert_Outcast_Light_1_Head 1 2 biome=Desert;difficulty=Easy - - - -
-  item Armour_Desert_Outcast_Light_1_Legs 1 3 biome=Desert;difficulty=Easy - - - -
-  item Armour_Desert_Outcast_Light_1_Torso 1 1 biome=Desert;difficulty=Easy - - - -
-  item Armour_Forest_Royalist_Light_2_Arms 1 3 biome=Forest;difficulty=Medium - - - -
-  item Armour_Forest_Royalist_Light_2_Head 1 2 biome=Forest;difficulty=Medium - - - -
-  item Armour_Forest_Royalist_Light_2_Legs 1 3 biome=Forest;difficulty=Medium - - - -
-  item Armour_Forest_Royalist_Light_2_Torso 1 1 biome=Forest;difficulty=Medium - - - -
-  item Armour_Forest_Royalist_Light_3_Arms 1 3 biome=Forest;difficulty=Hard - - - -
-  item Armour_Forest_Royalist_Light_3_Head 1 2 biome=Forest;difficulty=Hard - - - -
-  item Armour_Forest_Royalist_Light_3_Legs 1 3 biome=Forest;difficulty=Hard - - - -
-  item Armour_Forest_Royalist_Light_3_Torso 1 1 biome=Forest;difficulty=Hard - - - -
-  item Armour_Forest_Royalist_Light_1_Arms 1 3 biome=Forest;difficulty=Easy - - - -
-  item Armour_Forest_Royalist_Light_1_Head 1 2 biome=Forest;difficulty=Easy - - - -
-  item Armour_Forest_Royalist_Light_1_Legs 1 3 biome=Forest;difficulty=Easy - - - -
-  item Armour_Forest_Royalist_Light_1_Torso 1 1 biome=Forest;difficulty=Easy - - - -
-  item Armour_Jungle_Warlord_Light_2_Arms 1 3 biome=Jungle;difficulty=Medium - - - -
-  item Armour_Jungle_Warlord_Light_2_Head 1 2 biome=Jungle;difficulty=Medium - - - -
-  item Armour_Jungle_Warlord_Light_2_Legs 1 3 biome=Jungle;difficulty=Medium - - - -
-  item Armour_Jungle_Warlord_Light_2_Torso 1 1 biome=Jungle;difficulty=Medium - - - -
-  item Armour_Jungle_Warlord_Light_3_Arms 1 3 biome=Jungle;difficulty=Hard - - - -
-  item Armour_Jungle_Warlord_Light_3_Head 1 2 biome=Jungle;difficulty=Hard - - - -
-  item Armour_Jungle_Warlord_Light_3_Legs 1 3 biome=Jungle;difficulty=Hard - - - -
-  item Armour_Jungle_Warlord_Light_3_Torso 1 1 biome=Jungle;difficulty=Hard - - - -
-  item Armour_Jungle_Warlord_Light_1_Arms 1 3 biome=Jungle;difficulty=Easy - - - -
-  item Armour_Jungle_Warlord_Light_1_Head 1 2 biome=Jungle;difficulty=Easy - - - -
-  item Armour_Jungle_Warlord_Light_1_Legs 1 3 biome=Jungle;difficulty=Easy - - - -
-  item Armour_Jungle_Warlord_Light_1_Torso 1 1 biome=Jungle;difficulty=Easy - - - -
+  item Armour_Arctic_Exile_Light_2_Arms 1 3 biome=Mountain;difficulty=Medium - - - - perks Perk_Equipment_Brittle
+  item Armour_Arctic_Exile_Light_2_Head 1 2 biome=Mountain;difficulty=Medium - - - - perks Perk_Equipment_Brittle
+  item Armour_Arctic_Exile_Light_2_Legs 1 3 biome=Mountain;difficulty=Medium - - - - perks Perk_Equipment_Brittle
+  item Armour_Arctic_Exile_Light_2_Torso 1 1 biome=Mountain;difficulty=Medium - - - - perks Perk_Equipment_Brittle
+  item Armour_Arctic_Exile_Light_3_Arms 1 3 biome=Mountain;difficulty=Hard - - - - perks Perk_Equipment_Brittle
+  item Armour_Arctic_Exile_Light_3_Head 1 2 biome=Mountain;difficulty=Hard - - - - perks Perk_Equipment_Brittle
+  item Armour_Arctic_Exile_Light_3_Legs 1 3 biome=Mountain;difficulty=Hard - - - - perks Perk_Equipment_Brittle
+  item Armour_Arctic_Exile_Light_3_Torso 1 1 biome=Mountain;difficulty=Hard - - - - perks Perk_Equipment_Brittle
+  item Armour_Arctic_Exile_Light_1_Arms 1 3 biome=Mountain;difficulty=Easy - - - - perks Perk_Equipment_Brittle
+  item Armour_Arctic_Exile_Light_1_Head 1 2 biome=Mountain;difficulty=Easy - - - - perks Perk_Equipment_Brittle
+  item Armour_Arctic_Exile_Light_1_Legs 1 3 biome=Mountain;difficulty=Easy - - - - perks Perk_Equipment_Brittle
+  item Armour_Arctic_Exile_Light_1_Torso 1 1 biome=Mountain;difficulty=Easy - - - - perks Perk_Equipment_Brittle
+  item Armour_Desert_Outcast_Light_2_Arms 1 3 biome=Desert;difficulty=Medium - - - - perks Perk_Equipment_Brittle
+  item Armour_Desert_Outcast_Light_2_Head 1 2 biome=Desert;difficulty=Medium - - - - perks Perk_Equipment_Brittle
+  item Armour_Desert_Outcast_Light_2_Legs 1 3 biome=Desert;difficulty=Medium - - - - perks Perk_Equipment_Brittle
+  item Armour_Desert_Outcast_Light_2_Torso 1 1 biome=Desert;difficulty=Medium - - - - perks Perk_Equipment_Brittle
+  item Armour_Desert_Outcast_Light_3_Arms 1 3 biome=Desert;difficulty=Hard - - - - perks Perk_Equipment_Brittle
+  item Armour_Desert_Outcast_Light_3_Head 1 2 biome=Desert;difficulty=Hard - - - - perks Perk_Equipment_Brittle
+  item Armour_Desert_Outcast_Light_3_Legs 1 3 biome=Desert;difficulty=Hard - - - - perks Perk_Equipment_Brittle
+  item Armour_Desert_Outcast_Light_3_Torso 1 1 biome=Desert;difficulty=Hard - - - - perks Perk_Equipment_Brittle
+  item Armour_Desert_Outcast_Light_1_Arms 1 3 biome=Desert;difficulty=Easy - - - - perks Perk_Equipment_Brittle
+  item Armour_Desert_Outcast_Light_1_Head 1 2 biome=Desert;difficulty=Easy - - - - perks Perk_Equipment_Brittle
+  item Armour_Desert_Outcast_Light_1_Legs 1 3 biome=Desert;difficulty=Easy - - - - perks Perk_Equipment_Brittle
+  item Armour_Desert_Outcast_Light_1_Torso 1 1 biome=Desert;difficulty=Easy - - - - perks Perk_Equipment_Brittle
+  item Armour_Forest_Royalist_Light_2_Arms 1 3 biome=Forest;difficulty=Medium - - - - perks Perk_Equipment_Brittle
+  item Armour_Forest_Royalist_Light_2_Head 1 2 biome=Forest;difficulty=Medium - - - - perks Perk_Equipment_Brittle
+  item Armour_Forest_Royalist_Light_2_Legs 1 3 biome=Forest;difficulty=Medium - - - - perks Perk_Equipment_Brittle
+  item Armour_Forest_Royalist_Light_2_Torso 1 1 biome=Forest;difficulty=Medium - - - - perks Perk_Equipment_Brittle
+  item Armour_Forest_Royalist_Light_3_Arms 1 3 biome=Forest;difficulty=Hard - - - - perks Perk_Equipment_Brittle
+  item Armour_Forest_Royalist_Light_3_Head 1 2 biome=Forest;difficulty=Hard - - - - perks Perk_Equipment_Brittle
+  item Armour_Forest_Royalist_Light_3_Legs 1 3 biome=Forest;difficulty=Hard - - - - perks Perk_Equipment_Brittle
+  item Armour_Forest_Royalist_Light_3_Torso 1 1 biome=Forest;difficulty=Hard - - - - perks Perk_Equipment_Brittle
+  item Armour_Forest_Royalist_Light_1_Arms 1 3 biome=Forest;difficulty=Easy - - - - perks Perk_Equipment_Brittle
+  item Armour_Forest_Royalist_Light_1_Head 1 2 biome=Forest;difficulty=Easy - - - - perks Perk_Equipment_Brittle
+  item Armour_Forest_Royalist_Light_1_Legs 1 3 biome=Forest;difficulty=Easy - - - - perks Perk_Equipment_Brittle
+  item Armour_Forest_Royalist_Light_1_Torso 1 1 biome=Forest;difficulty=Easy - - - - perks Perk_Equipment_Brittle
+  item Armour_Jungle_Warlord_Light_2_Arms 1 3 biome=Jungle;difficulty=Medium - - - - perks Perk_Equipment_Brittle
+  item Armour_Jungle_Warlord_Light_2_Head 1 2 biome=Jungle;difficulty=Medium - - - - perks Perk_Equipment_Brittle
+  item Armour_Jungle_Warlord_Light_2_Legs 1 3 biome=Jungle;difficulty=Medium - - - - perks Perk_Equipment_Brittle
+  item Armour_Jungle_Warlord_Light_2_Torso 1 1 biome=Jungle;difficulty=Medium - - - - perks Perk_Equipment_Brittle
+  item Armour_Jungle_Warlord_Light_3_Arms 1 3 biome=Jungle;difficulty=Hard - - - - perks Perk_Equipment_Brittle
+  item Armour_Jungle_Warlord_Light_3_Head 1 2 biome=Jungle;difficulty=Hard - - - - perks Perk_Equipment_Brittle
+  item Armour_Jungle_Warlord_Light_3_Legs 1 3 biome=Jungle;difficulty=Hard - - - - perks Perk_Equipment_Brittle
+  item Armour_Jungle_Warlord_Light_3_Torso 1 1 biome=Jungle;difficulty=Hard - - - - perks Perk_Equipment_Brittle
+  item Armour_Jungle_Warlord_Light_1_Arms 1 3 biome=Jungle;difficulty=Easy - - - - perks Perk_Equipment_Brittle
+  item Armour_Jungle_Warlord_Light_1_Head 1 2 biome=Jungle;difficulty=Easy - - - - perks Perk_Equipment_Brittle
+  item Armour_Jungle_Warlord_Light_1_Legs 1 3 biome=Jungle;difficulty=Easy - - - - perks Perk_Equipment_Brittle
+  item Armour_Jungle_Warlord_Light_1_Torso 1 1 biome=Jungle;difficulty=Easy - - - - perks Perk_Equipment_Brittle
 list ArmourParts_AllRealms_Medium_LootList pick
-  item Armour_Arctic_Exile_Medium_2_Arms 1 3 biome=Mountain;difficulty=Medium - - - -
-  item Armour_Arctic_Exile_Medium_2_Head 1 2 biome=Mountain;difficulty=Medium - - - -
-  item Armour_Arctic_Exile_Medium_2_Legs 1 3 biome=Mountain;difficulty=Medium - - - -
-  item Armour_Arctic_Exile_Medium_2_Torso 1 1 biome=Mountain;difficulty=Medium - - - -
-  item Armour_Arctic_Exile_Medium_3_Arms 1 3 biome=Mountain;difficulty=Hard - - - -
-  item Armour_Arctic_Exile_Medium_3_Head 1 2 biome=Mountain;difficulty=Hard - - - -
-  item Armour_Arctic_Exile_Medium_3_Legs 1 3 biome=Mountain;difficulty=Hard - - - -
-  item Armour_Arctic_Exile_Medium_3_Torso 1 1 biome=Mountain;difficulty=Hard - - - -
-  item Armour_Arctic_Exile_Medium_1_Arms 1 3 biome=Mountain;difficulty=Easy - - - -
-  item Armour_Arctic_Exile_Medium_1_Head 1 2 biome=Mountain;difficulty=Easy - - - -
-  item Armour_Arctic_Exile_Medium_1_Legs 1 3 biome=Mountain;difficulty=Easy - - - -
-  item Armour_Arctic_Exile_Medium_1_Torso 1 1 biome=Mountain;difficulty=Easy - - - -
-  item Armour_Desert_Outcast_Medium_2_Arms 1 3 biome=Desert;difficulty=Medium - - - -
-  item Armour_Desert_Outcast_Medium_2_Head 1 2 biome=Desert;difficulty=Medium - - - -
-  item Armour_Desert_Outcast_Medium_2_Legs 1 3 biome=Desert;difficulty=Medium - - - -
-  item Armour_Desert_Outcast_Medium_2_Torso 1 1 biome=Desert;difficulty=Medium - - - -
-  item Armour_Desert_Outcast_Medium_3_Arms 1 3 biome=Desert;difficulty=Hard - - - -
-  item Armour_Desert_Outcast_Medium_3_Head 1 2 biome=Desert;difficulty=Hard - - - -
-  item Armour_Desert_Outcast_Medium_3_Legs 1 3 biome=Desert;difficulty=Hard - - - -
-  item Armour_Desert_Outcast_Medium_3_Torso 1 1 biome=Desert;difficulty=Hard - - - -
-  item Armour_Desert_Outcast_Medium_1_Arms 1 3 biome=Desert;difficulty=Easy - - - -
-  item Armour_Desert_Outcast_Medium_1_Head 1 2 biome=Desert;difficulty=Easy - - - -
-  item Armour_Desert_Outcast_Medium_1_Legs 1 3 biome=Desert;difficulty=Easy - - - -
-  item Armour_Desert_Outcast_Medium_1_Torso 1 1 biome=Desert;difficulty=Easy - - - -
-  item Armour_Forest_Royalist_Medium_2_Arms 1 3 biome=Forest;difficulty=Medium - - - -
-  item Armour_Forest_Royalist_Medium_2_Head 1 2 biome=Forest;difficulty=Medium - - - -
-  item Armour_Forest_Royalist_Medium_2_Legs 1 3 biome=Forest;difficulty=Medium - - - -
-  item Armour_Forest_Royalist_Medium_2_Torso 1 1 biome=Forest;difficulty=Medium - - - -
-  item Armour_Forest_Royalist_Medium_3_Arms 1 3 biome=Forest;difficulty=Hard - - - -
-  item Armour_Forest_Royalist_Medium_3_Head 1 2 biome=Forest;difficulty=Hard - - - -
-  item Armour_Forest_Royalist_Medium_3_Legs 1 3 biome=Forest;difficulty=Hard - - - -
-  item Armour_Forest_Royalist_Medium_3_Torso 1 1 biome=Forest;difficulty=Hard - - - -
-  item Armour_Forest_Royalist_Medium_1_Arms 1 3 biome=Forest;difficulty=Easy - - - -
-  item Armour_Forest_Royalist_Medium_1_Head 1 2 biome=Forest;difficulty=Easy - - - -
-  item Armour_Forest_Royalist_Medium_1_Legs 1 3 biome=Forest;difficulty=Easy - - - -
-  item Armour_Forest_Royalist_Medium_1_Torso 1 1 biome=Forest;difficulty=Easy - - - -
-  item Armour_Jungle_Warlord_Medium_2_Arms 1 3 biome=Jungle;difficulty=Medium - - - -
-  item Armour_Jungle_Warlord_Medium_2_Head 1 2 biome=Jungle;difficulty=Medium - - - -
-  item Armour_Jungle_Warlord_Medium_2_Legs 1 3 biome=Jungle;difficulty=Medium - - - -
-  item Armour_Jungle_Warlord_Medium_2_Torso 1 1 biome=Jungle;difficulty=Medium - - - -
-  item Armour_Jungle_Warlord_Medium_3_Arms 1 3 biome=Jungle;difficulty=Hard - - - -
-  item Armour_Jungle_Warlord_Medium_3_Head 1 2 biome=Jungle;difficulty=Hard - - - -
-  item Armour_Jungle_Warlord_Medium_3_Legs 1 3 biome=Jungle;difficulty=Hard - - - -
-  item Armour_Jungle_Warlord_Medium_3_Torso 1 1 biome=Jungle;difficulty=Hard - - - -
-  item Armour_Jungle_Warlord_Medium_1_Arms 1 3 biome=Jungle;difficulty=Easy - - - -
-  item Armour_Jungle_Warlord_Medium_1_Head 1 2 biome=Jungle;difficulty=Easy - - - -
-  item Armour_Jungle_Warlord_Medium_1_Legs 1 3 biome=Jungle;difficulty=Easy - - - -
-  item Armour_Jungle_Warlord_Medium_1_Torso 1 1 biome=Jungle;difficulty=Easy - - - -
+  item Armour_Arctic_Exile_Medium_2_Arms 1 3 biome=Mountain;difficulty=Medium - - - - perks Perk_Equipment_Brittle
+  item Armour_Arctic_Exile_Medium_2_Head 1 2 biome=Mountain;difficulty=Medium - - - - perks Perk_Equipment_Brittle
+  item Armour_Arctic_Exile_Medium_2_Legs 1 3 biome=Mountain;difficulty=Medium - - - - perks Perk_Equipment_Brittle
+  item Armour_Arctic_Exile_Medium_2_Torso 1 1 biome=Mountain;difficulty=Medium - - - - perks Perk_Equipment_Brittle
+  item Armour_Arctic_Exile_Medium_3_Arms 1 3 biome=Mountain;difficulty=Hard - - - - perks Perk_Equipment_Brittle
+  item Armour_Arctic_Exile_Medium_3_Head 1 2 biome=Mountain;difficulty=Hard - - - - perks Perk_Equipment_Brittle
+  item Armour_Arctic_Exile_Medium_3_Legs 1 3 biome=Mountain;difficulty=Hard - - - - perks Perk_Equipment_Brittle
+  item Armour_Arctic_Exile_Medium_3_Torso 1 1 biome=Mountain;difficulty=Hard - - - - perks Perk_Equipment_Brittle
+  item Armour_Arctic_Exile_Medium_1_Arms 1 3 biome=Mountain;difficulty=Easy - - - - perks Perk_Equipment_Brittle
+  item Armour_Arctic_Exile_Medium_1_Head 1 2 biome=Mountain;difficulty=Easy - - - - perks Perk_Equipment_Brittle
+  item Armour_Arctic_Exile_Medium_1_Legs 1 3 biome=Mountain;difficulty=Easy - - - - perks Perk_Equipment_Brittle
+  item Armour_Arctic_Exile_Medium_1_Torso 1 1 biome=Mountain;difficulty=Easy - - - - perks Perk_Equipment_Brittle
+  item Armour_Desert_Outcast_Medium_2_Arms 1 3 biome=Desert;difficulty=Medium - - - - perks Perk_Equipment_Brittle
+  item Armour_Desert_Outcast_Medium_2_Head 1 2 biome=Desert;difficulty=Medium - - - - perks Perk_Equipment_Brittle
+  item Armour_Desert_Outcast_Medium_2_Legs 1 3 biome=Desert;difficulty=Medium - - - - perks Perk_Equipment_Brittle
+  item Armour_Desert_Outcast_Medium_2_Torso 1 1 biome=Desert;difficulty=Medium - - - - perks Perk_Equipment_Brittle
+  item Armour_Desert_Outcast_Medium_3_Arms 1 3 biome=Desert;difficulty=Hard - - - - perks Perk_Equipment_Brittle
+  item Armour_Desert_Outcast_Medium_3_Head 1 2 biome=Desert;difficulty=Hard - - - - perks Perk_Equipment_Brittle
+  item Armour_Desert_Outcast_Medium_3_Legs 1 3 biome=Desert;difficulty=Hard - - - - perks Perk_Equipment_Brittle
+  item Armour_Desert_Outcast_Medium_3_Torso 1 1 biome=Desert;difficulty=Hard - - - - perks Perk_Equipment_Brittle
+  item Armour_Desert_Outcast_Medium_1_Arms 1 3 biome=Desert;difficulty=Easy - - - - perks Perk_Equipment_Brittle
+  item Armour_Desert_Outcast_Medium_1_Head 1 2 biome=Desert;difficulty=Easy - - - - perks Perk_Equipment_Brittle
+  item Armour_Desert_Outcast_Medium_1_Legs 1 3 biome=Desert;difficulty=Easy - - - - perks Perk_Equipment_Brittle
+  item Armour_Desert_Outcast_Medium_1_Torso 1 1 biome=Desert;difficulty=Easy - - - - perks Perk_Equipment_Brittle
+  item Armour_Forest_Royalist_Medium_2_Arms 1 3 biome=Forest;difficulty=Medium - - - - perks Perk_Equipment_Brittle
+  item Armour_Forest_Royalist_Medium_2_Head 1 2 biome=Forest;difficulty=Medium - - - - perks Perk_Equipment_Brittle
+  item Armour_Forest_Royalist_Medium_2_Legs 1 3 biome=Forest;difficulty=Medium - - - - perks Perk_Equipment_Brittle
+  item Armour_Forest_Royalist_Medium_2_Torso 1 1 biome=Forest;difficulty=Medium - - - - perks Perk_Equipment_Brittle
+  item Armour_Forest_Royalist_Medium_3_Arms 1 3 biome=Forest;difficulty=Hard - - - - perks Perk_Equipment_Brittle
+  item Armour_Forest_Royalist_Medium_3_Head 1 2 biome=Forest;difficulty=Hard - - - - perks Perk_Equipment_Brittle
+  item Armour_Forest_Royalist_Medium_3_Legs 1 3 biome=Forest;difficulty=Hard - - - - perks Perk_Equipment_Brittle
+  item Armour_Forest_Royalist_Medium_3_Torso 1 1 biome=Forest;difficulty=Hard - - - - perks Perk_Equipment_Brittle
+  item Armour_Forest_Royalist_Medium_1_Arms 1 3 biome=Forest;difficulty=Easy - - - - perks Perk_Equipment_Brittle
+  item Armour_Forest_Royalist_Medium_1_Head 1 2 biome=Forest;difficulty=Easy - - - - perks Perk_Equipment_Brittle
+  item Armour_Forest_Royalist_Medium_1_Legs 1 3 biome=Forest;difficulty=Easy - - - - perks Perk_Equipment_Brittle
+  item Armour_Forest_Royalist_Medium_1_Torso 1 1 biome=Forest;difficulty=Easy - - - - perks Perk_Equipment_Brittle
+  item Armour_Jungle_Warlord_Medium_2_Arms 1 3 biome=Jungle;difficulty=Medium - - - - perks Perk_Equipment_Brittle
+  item Armour_Jungle_Warlord_Medium_2_Head 1 2 biome=Jungle;difficulty=Medium - - - - perks Perk_Equipment_Brittle
+  item Armour_Jungle_Warlord_Medium_2_Legs 1 3 biome=Jungle;difficulty=Medium - - - - perks Perk_Equipment_Brittle
+  item Armour_Jungle_Warlord_Medium_2_Torso 1 1 biome=Jungle;difficulty=Medium - - - - perks Perk_Equipment_Brittle
+  item Armour_Jungle_Warlord_Medium_3_Arms 1 3 biome=Jungle;difficulty=Hard - - - - perks Perk_Equipment_Brittle
+  item Armour_Jungle_Warlord_Medium_3_Head 1 2 biome=Jungle;difficulty=Hard - - - - perks Perk_Equipment_Brittle
+  item Armour_Jungle_Warlord_Medium_3_Legs 1 3 biome=Jungle;difficulty=Hard - - - - perks Perk_Equipment_Brittle
+  item Armour_Jungle_Warlord_Medium_3_Torso 1 1 biome=Jungle;difficulty=Hard - - - - perks Perk_Equipment_Brittle
+  item Armour_Jungle_Warlord_Medium_1_Arms 1 3 biome=Jungle;difficulty=Easy - - - - perks Perk_Equipment_Brittle
+  item Armour_Jungle_Warlord_Medium_1_Head 1 2 biome=Jungle;difficulty=Easy - - - - perks Perk_Equipment_Brittle
+  item Armour_Jungle_Warlord_Medium_1_Legs 1 3 biome=Jungle;difficulty=Easy - - - - perks Perk_Equipment_Brittle
+  item Armour_Jungle_Warlord_Medium_1_Torso 1 1 biome=Jungle;difficulty=Easy - - - - perks Perk_Equipment_Brittle
 list ArrowLoot pick
   item Arrow 1 1 - - - - -
 list Bamboo_Loot pick
@@ -2862,85 +2862,85 @@ list Desert_Armour_Parts_Recipe_LootList pick
   item Recipe_Teacher 1 1 - - - - - teach Build_Armour_Desert_Outcast_Light_3_Legs_Basic
   item Recipe_Teacher 1 1 - - - - - teach Build_Armour_Desert_Outcast_Light_3_Torso_Basic
 list Desert_Armour_Part_LootList pick
-  item Armour_Desert_Outcast_Medium_1_Arms 1 6 difficulty=Easy - - - -
-  item Armour_Desert_Outcast_Medium_1_Head 1 4 difficulty=Easy - - - -
-  item Armour_Desert_Outcast_Medium_1_Legs 1 6 difficulty=Easy - - - -
-  item Armour_Desert_Outcast_Medium_1_Torso 1 2 difficulty=Easy - - - -
-  item Armour_Desert_Outcast_Heavy_2_Arms 1 3 difficulty=Medium - - - -
-  item Armour_Desert_Outcast_Heavy_2_Head 1 2 difficulty=Medium - - - -
-  item Armour_Desert_Outcast_Heavy_2_Legs 1 3 difficulty=Medium - - - -
-  item Armour_Desert_Outcast_Heavy_2_Torso 1 1 difficulty=Medium - - - -
-  item Armour_Desert_Outcast_Medium_2_Arms 1 6 difficulty=Medium - - - -
-  item Armour_Desert_Outcast_Medium_2_Head 1 4 difficulty=Medium - - - -
-  item Armour_Desert_Outcast_Medium_2_Legs 1 6 difficulty=Medium - - - -
-  item Armour_Desert_Outcast_Medium_2_Torso 1 2 difficulty=Medium - - - -
-  item Armour_Desert_Outcast_Light_2_Arms 1 3 difficulty=Medium - - - -
-  item Armour_Desert_Outcast_Light_2_Head 1 2 difficulty=Medium - - - -
-  item Armour_Desert_Outcast_Light_2_Legs 1 3 difficulty=Medium - - - -
-  item Armour_Desert_Outcast_Light_2_Torso 1 1 difficulty=Medium - - - -
-  item Armour_Desert_Outcast_Heavy_3_Arms 1 3 difficulty=Hard - - - -
-  item Armour_Desert_Outcast_Heavy_3_Head 1 2 difficulty=Hard - - - -
-  item Armour_Desert_Outcast_Heavy_3_Legs 1 3 difficulty=Hard - - - -
-  item Armour_Desert_Outcast_Heavy_3_Torso 1 1 difficulty=Hard - - - -
-  item Armour_Desert_Outcast_Medium_3_Arms 1 6 difficulty=Hard - - - -
-  item Armour_Desert_Outcast_Medium_3_Head 1 4 difficulty=Hard - - - -
-  item Armour_Desert_Outcast_Medium_3_Legs 1 6 difficulty=Hard - - - -
-  item Armour_Desert_Outcast_Medium_3_Torso 1 2 difficulty=Hard - - - -
-  item Armour_Desert_Outcast_Light_3_Arms 1 3 difficulty=Hard - - - -
-  item Armour_Desert_Outcast_Light_3_Head 1 2 difficulty=Hard - - - -
-  item Armour_Desert_Outcast_Light_3_Legs 1 3 difficulty=Hard - - - -
-  item Armour_Desert_Outcast_Light_3_Torso 1 1 difficulty=Hard - - - -
-  item Armour_Desert_Outcast_Heavy_1_Arms 1 3 difficulty=Easy - - - -
-  item Armour_Desert_Outcast_Heavy_1_Head 1 2 difficulty=Easy - - - -
-  item Armour_Desert_Outcast_Heavy_1_Legs 1 3 difficulty=Easy - - - -
-  item Armour_Desert_Outcast_Heavy_1_Torso 1 1 difficulty=Easy - - - -
-  item Armour_Desert_Outcast_Light_1_Arms 1 3 difficulty=Easy - - - -
-  item Armour_Desert_Outcast_Light_1_Head 1 2 difficulty=Easy - - - -
-  item Armour_Desert_Outcast_Light_1_Legs 1 3 difficulty=Easy - - - -
-  item Armour_Desert_Outcast_Light_1_Torso 1 1 difficulty=Easy - - - -
+  item Armour_Desert_Outcast_Medium_1_Arms 1 6 difficulty=Easy - - - - perks Perk_Equipment_Brittle
+  item Armour_Desert_Outcast_Medium_1_Head 1 4 difficulty=Easy - - - - perks Perk_Equipment_Brittle
+  item Armour_Desert_Outcast_Medium_1_Legs 1 6 difficulty=Easy - - - - perks Perk_Equipment_Brittle
+  item Armour_Desert_Outcast_Medium_1_Torso 1 2 difficulty=Easy - - - - perks Perk_Equipment_Brittle
+  item Armour_Desert_Outcast_Heavy_2_Arms 1 3 difficulty=Medium - - - - perks Perk_Equipment_Brittle
+  item Armour_Desert_Outcast_Heavy_2_Head 1 2 difficulty=Medium - - - - perks Perk_Equipment_Brittle
+  item Armour_Desert_Outcast_Heavy_2_Legs 1 3 difficulty=Medium - - - - perks Perk_Equipment_Brittle
+  item Armour_Desert_Outcast_Heavy_2_Torso 1 1 difficulty=Medium - - - - perks Perk_Equipment_Brittle
+  item Armour_Desert_Outcast_Medium_2_Arms 1 6 difficulty=Medium - - - - perks Perk_Equipment_Brittle
+  item Armour_Desert_Outcast_Medium_2_Head 1 4 difficulty=Medium - - - - perks Perk_Equipment_Brittle
+  item Armour_Desert_Outcast_Medium_2_Legs 1 6 difficulty=Medium - - - - perks Perk_Equipment_Brittle
+  item Armour_Desert_Outcast_Medium_2_Torso 1 2 difficulty=Medium - - - - perks Perk_Equipment_Brittle
+  item Armour_Desert_Outcast_Light_2_Arms 1 3 difficulty=Medium - - - - perks Perk_Equipment_Brittle
+  item Armour_Desert_Outcast_Light_2_Head 1 2 difficulty=Medium - - - - perks Perk_Equipment_Brittle
+  item Armour_Desert_Outcast_Light_2_Legs 1 3 difficulty=Medium - - - - perks Perk_Equipment_Brittle
+  item Armour_Desert_Outcast_Light_2_Torso 1 1 difficulty=Medium - - - - perks Perk_Equipment_Brittle
+  item Armour_Desert_Outcast_Heavy_3_Arms 1 3 difficulty=Hard - - - - perks Perk_Equipment_Brittle
+  item Armour_Desert_Outcast_Heavy_3_Head 1 2 difficulty=Hard - - - - perks Perk_Equipment_Brittle
+  item Armour_Desert_Outcast_Heavy_3_Legs 1 3 difficulty=Hard - - - - perks Perk_Equipment_Brittle
+  item Armour_Desert_Outcast_Heavy_3_Torso 1 1 difficulty=Hard - - - - perks Perk_Equipment_Brittle
+  item Armour_Desert_Outcast_Medium_3_Arms 1 6 difficulty=Hard - - - - perks Perk_Equipment_Brittle
+  item Armour_Desert_Outcast_Medium_3_Head 1 4 difficulty=Hard - - - - perks Perk_Equipment_Brittle
+  item Armour_Desert_Outcast_Medium_3_Legs 1 6 difficulty=Hard - - - - perks Perk_Equipment_Brittle
+  item Armour_Desert_Outcast_Medium_3_Torso 1 2 difficulty=Hard - - - - perks Perk_Equipment_Brittle
+  item Armour_Desert_Outcast_Light_3_Arms 1 3 difficulty=Hard - - - - perks Perk_Equipment_Brittle
+  item Armour_Desert_Outcast_Light_3_Head 1 2 difficulty=Hard - - - - perks Perk_Equipment_Brittle
+  item Armour_Desert_Outcast_Light_3_Legs 1 3 difficulty=Hard - - - - perks Perk_Equipment_Brittle
+  item Armour_Desert_Outcast_Light_3_Torso 1 1 difficulty=Hard - - - - perks Perk_Equipment_Brittle
+  item Armour_Desert_Outcast_Heavy_1_Arms 1 3 difficulty=Easy - - - - perks Perk_Equipment_Brittle
+  item Armour_Desert_Outcast_Heavy_1_Head 1 2 difficulty=Easy - - - - perks Perk_Equipment_Brittle
+  item Armour_Desert_Outcast_Heavy_1_Legs 1 3 difficulty=Easy - - - - perks Perk_Equipment_Brittle
+  item Armour_Desert_Outcast_Heavy_1_Torso 1 1 difficulty=Easy - - - - perks Perk_Equipment_Brittle
+  item Armour_Desert_Outcast_Light_1_Arms 1 3 difficulty=Easy - - - - perks Perk_Equipment_Brittle
+  item Armour_Desert_Outcast_Light_1_Head 1 2 difficulty=Easy - - - - perks Perk_Equipment_Brittle
+  item Armour_Desert_Outcast_Light_1_Legs 1 3 difficulty=Easy - - - - perks Perk_Equipment_Brittle
+  item Armour_Desert_Outcast_Light_1_Torso 1 1 difficulty=Easy - - - - perks Perk_Equipment_Brittle
 list Desert_Weapon_LootList pick
-  item Weapon_Desert_Outcast_2HandedMace_1 1 1 difficulty=Easy - - - -
-  item Weapon_Desert_Outcast_2HandedMace_2 1 1 difficulty=Medium - - - -
-  item Weapon_Desert_Outcast_2HandedMace_3 1 1 difficulty=Hard - - - -
-  item Weapon_Desert_Outcast_Mace_1 1 1 difficulty=Easy - - - -
-  item Weapon_Desert_Outcast_Mace_2 1 1 difficulty=Medium - - - -
-  item Weapon_Desert_Outcast_Mace_3 1 1 difficulty=Hard - - - -
-  item Weapon_Desert_Outcast_Bow_1 1 1 difficulty=Easy - - - -
-  item Weapon_Desert_Outcast_Bow_2 1 1 difficulty=Medium - - - -
-  item Weapon_Desert_Outcast_Bow_3 1 1 difficulty=Hard - - - -
-  item Weapon_Desert_Outcast_Dagger_1 1 1 difficulty=Easy - - - -
-  item Weapon_Desert_Outcast_Dagger_2 1 1 difficulty=Medium - - - -
-  item Weapon_Desert_Outcast_Dagger_3 1 1 difficulty=Hard - - - -
-  item Weapon_Desert_Outcast_Shield_1 1 1 difficulty=Easy - - - -
-  item Weapon_Desert_Outcast_Shield_2 1 1 difficulty=Medium - - - -
-  item Weapon_Desert_Outcast_Shield_3 1 1 difficulty=Hard - - - -
-  item Weapon_Desert_Outcast_Spear_1 1 1 difficulty=Easy - - - -
-  item Weapon_Desert_Outcast_Spear_2 1 1 difficulty=Medium - - - -
-  item Weapon_Desert_Outcast_Spear_3 1 1 difficulty=Hard - - - -
-  item Weapon_Desert_Outcast_Sword_1 1 1 difficulty=Easy - - - -
-  item Weapon_Desert_Outcast_Sword_2 1 1 difficulty=Medium - - - -
-  item Weapon_Desert_Outcast_Sword_3 1 1 difficulty=Hard - - - -
-  item Weapon_Desert_Outcast_2HandedMace_0 1 9 difficulty=Easy - - - -
-  item Weapon_Desert_Outcast_2HandedMace_1 1 9 difficulty=Medium - - - -
-  item Weapon_Desert_Outcast_2HandedMace_2 1 9 difficulty=Hard - - - -
-  item Weapon_Desert_Outcast_Mace_0 1 9 difficulty=Easy - - - -
-  item Weapon_Desert_Outcast_Mace_1 1 9 difficulty=Medium - - - -
-  item Weapon_Desert_Outcast_Mace_2 1 9 difficulty=Hard - - - -
-  item Weapon_Desert_Outcast_Bow_0 1 9 difficulty=Easy - - - -
-  item Weapon_Desert_Outcast_Bow_1 1 9 difficulty=Medium - - - -
-  item Weapon_Desert_Outcast_Bow_2 1 9 difficulty=Hard - - - -
-  item Weapon_Desert_Outcast_Dagger_0 1 9 difficulty=Easy - - - -
-  item Weapon_Desert_Outcast_Dagger_1 1 9 difficulty=Medium - - - -
-  item Weapon_Desert_Outcast_Dagger_2 1 9 difficulty=Hard - - - -
-  item Weapon_Desert_Outcast_Shield_0 1 9 difficulty=Easy - - - -
-  item Weapon_Desert_Outcast_Shield_1 1 9 difficulty=Medium - - - -
-  item Weapon_Desert_Outcast_Shield_2 1 9 difficulty=Hard - - - -
-  item Weapon_Desert_Outcast_Spear_0 1 9 difficulty=Easy - - - -
-  item Weapon_Desert_Outcast_Spear_1 1 9 difficulty=Medium - - - -
-  item Weapon_Desert_Outcast_Spear_2 1 9 difficulty=Hard - - - -
-  item Weapon_Desert_Outcast_Sword_0 1 9 difficulty=Easy - - - -
-  item Weapon_Desert_Outcast_Sword_1 1 9 difficulty=Medium - - - -
-  item Weapon_Desert_Outcast_Sword_2 1 9 difficulty=Hard - - - -
+  item Weapon_Desert_Outcast_2HandedMace_1 1 1 difficulty=Easy - - - - perks Perk_Equipment_Brittle
+  item Weapon_Desert_Outcast_2HandedMace_2 1 1 difficulty=Medium - - - - perks Perk_Equipment_Brittle
+  item Weapon_Desert_Outcast_2HandedMace_3 1 1 difficulty=Hard - - - - perks Perk_Equipment_Brittle
+  item Weapon_Desert_Outcast_Mace_1 1 1 difficulty=Easy - - - - perks Perk_Equipment_Brittle
+  item Weapon_Desert_Outcast_Mace_2 1 1 difficulty=Medium - - - - perks Perk_Equipment_Brittle
+  item Weapon_Desert_Outcast_Mace_3 1 1 difficulty=Hard - - - - perks Perk_Equipment_Brittle
+  item Weapon_Desert_Outcast_Bow_1 1 1 difficulty=Easy - - - - perks Perk_Equipment_Brittle
+  item Weapon_Desert_Outcast_Bow_2 1 1 difficulty=Medium - - - - perks Perk_Equipment_Brittle
+  item Weapon_Desert_Outcast_Bow_3 1 1 difficulty=Hard - - - - perks Perk_Equipment_Brittle
+  item Weapon_Desert_Outcast_Dagger_1 1 1 difficulty=Easy - - - - perks Perk_Equipment_Brittle
+  item Weapon_Desert_Outcast_Dagger_2 1 1 difficulty=Medium - - - - perks Perk_Equipment_Brittle
+  item Weapon_Desert_Outcast_Dagger_3 1 1 difficulty=Hard - - - - perks Perk_Equipment_Brittle
+  item Weapon_Desert_Outcast_Shield_1 1 1 difficulty=Easy - - - - perks Perk_Equipment_Brittle
+  item Weapon_Desert_Outcast_Shield_2 1 1 difficulty=Medium - - - - perks Perk_Equipment_Brittle
+  item Weapon_Desert_Outcast_Shield_3 1 1 difficulty=Hard - - - - perks Perk_Equipment_Brittle
+  item Weapon_Desert_Outcast_Spear_1 1 1 difficulty=Easy - - - - perks Perk_Equipment_Brittle
+  item Weapon_Desert_Outcast_Spear_2 1 1 difficulty=Medium - - - - perks Perk_Equipment_Brittle
+  item Weapon_Desert_Outcast_Spear_3 1 1 difficulty=Hard - - - - perks Perk_Equipment_Brittle
+  item Weapon_Desert_Outcast_Sword_1 1 1 difficulty=Easy - - - - perks Perk_Equipment_Brittle
+  item Weapon_Desert_Outcast_Sword_2 1 1 difficulty=Medium - - - - perks Perk_Equipment_Brittle
+  item Weapon_Desert_Outcast_Sword_3 1 1 difficulty=Hard - - - - perks Perk_Equipment_Brittle
+  item Weapon_Desert_Outcast_2HandedMace_0 1 9 difficulty=Easy - - - - perks Perk_Equipment_Brittle
+  item Weapon_Desert_Outcast_2HandedMace_1 1 9 difficulty=Medium - - - - perks Perk_Equipment_Brittle
+  item Weapon_Desert_Outcast_2HandedMace_2 1 9 difficulty=Hard - - - - perks Perk_Equipment_Brittle
+  item Weapon_Desert_Outcast_Mace_0 1 9 difficulty=Easy - - - - perks Perk_Equipment_Brittle
+  item Weapon_Desert_Outcast_Mace_1 1 9 difficulty=Medium - - - - perks Perk_Equipment_Brittle
+  item Weapon_Desert_Outcast_Mace_2 1 9 difficulty=Hard - - - - perks Perk_Equipment_Brittle
+  item Weapon_Desert_Outcast_Bow_0 1 9 difficulty=Easy - - - - perks Perk_Equipment_Brittle
+  item Weapon_Desert_Outcast_Bow_1 1 9 difficulty=Medium - - - - perks Perk_Equipment_Brittle
+  item Weapon_Desert_Outcast_Bow_2 1 9 difficulty=Hard - - - - perks Perk_Equipment_Brittle
+  item Weapon_Desert_Outcast_Dagger_0 1 9 difficulty=Easy - - - - perks Perk_Equipment_Brittle
+  item Weapon_Desert_Outcast_Dagger_1 1 9 difficulty=Medium - - - - perks Perk_Equipment_Brittle
+  item Weapon_Desert_Outcast_Dagger_2 1 9 difficulty=Hard - - - - perks Perk_Equipment_Brittle
+  item Weapon_Desert_Outcast_Shield_0 1 9 difficulty=Easy - - - - perks Perk_Equipment_Brittle
+  item Weapon_Desert_Outcast_Shield_1 1 9 difficulty=Medium - - - - perks Perk_Equipment_Brittle
+  item Weapon_Desert_Outcast_Shield_2 1 9 difficulty=Hard - - - - perks Perk_Equipment_Brittle
+  item Weapon_Desert_Outcast_Spear_0 1 9 difficulty=Easy - - - - perks Perk_Equipment_Brittle
+  item Weapon_Desert_Outcast_Spear_1 1 9 difficulty=Medium - - - - perks Perk_Equipment_Brittle
+  item Weapon_Desert_Outcast_Spear_2 1 9 difficulty=Hard - - - - perks Perk_Equipment_Brittle
+  item Weapon_Desert_Outcast_Sword_0 1 9 difficulty=Easy - - - - perks Perk_Equipment_Brittle
+  item Weapon_Desert_Outcast_Sword_1 1 9 difficulty=Medium - - - - perks Perk_Equipment_Brittle
+  item Weapon_Desert_Outcast_Sword_2 1 9 difficulty=Hard - - - - perks Perk_Equipment_Brittle
 list Early_Engagement_Reward_LootList pick
   item MysteryBox_Early_Engagement_Reward 1 1 - - - - - teach MysteryBox_Early_Engagement_Reward_Spec
 list Emotes_LootList pick
@@ -3068,87 +3068,87 @@ list Forest_Armour_Parts_Recipe_LootList pick
   item Recipe_Teacher 1 1 - - - - - teach Build_Armour_Forest_Royalist_Light_3_Legs_Basic
   item Recipe_Teacher 1 1 - - - - - teach Build_Armour_Forest_Royalist_Light_3_Torso_Basic
 list Forest_Armour_Part_LootList pick
-  item Armour_Forest_Royalist_Medium_1_Arms 1 6 difficulty=Easy - - - -
-  item Armour_Forest_Royalist_Medium_1_Head 1 4 difficulty=Easy - - - -
-  item Armour_Forest_Royalist_Medium_1_Legs 1 6 difficulty=Easy - - - -
-  item Armour_Forest_Royalist_Medium_1_Torso 1 2 difficulty=Easy - - - -
-  item Armour_Forest_Royalist_Heavy_2_Arms 1 3 difficulty=Medium - - - -
-  item Armour_Forest_Royalist_Heavy_2_Head 1 2 difficulty=Medium - - - -
-  item Armour_Forest_Royalist_Heavy_2_Legs 1 3 difficulty=Medium - - - -
-  item Armour_Forest_Royalist_Heavy_2_Torso 1 1 difficulty=Medium - - - -
-  item Armour_Forest_Royalist_Medium_2_Arms 1 6 difficulty=Medium - - - -
-  item Armour_Forest_Royalist_Medium_2_Head 1 4 difficulty=Medium - - - -
-  item Armour_Forest_Royalist_Medium_2_Legs 1 6 difficulty=Medium - - - -
-  item Armour_Forest_Royalist_Medium_2_Torso 1 2 difficulty=Medium - - - -
-  item Armour_Forest_Royalist_Light_2_Arms 1 3 difficulty=Medium - - - -
-  item Armour_Forest_Royalist_Light_2_Head 1 2 difficulty=Medium - - - -
-  item Armour_Forest_Royalist_Light_2_Legs 1 3 difficulty=Medium - - - -
-  item Armour_Forest_Royalist_Light_2_Torso 1 1 difficulty=Medium - - - -
-  item Armour_Forest_Royalist_Heavy_3_Arms 1 3 difficulty=Hard - - - -
-  item Armour_Forest_Royalist_Heavy_3_Head 1 2 difficulty=Hard - - - -
-  item Armour_Forest_Royalist_Heavy_3_Legs 1 3 difficulty=Hard - - - -
-  item Armour_Forest_Royalist_Heavy_3_Torso 1 1 difficulty=Hard - - - -
-  item Armour_Forest_Royalist_Medium_3_Arms 1 6 difficulty=Hard - - - -
-  item Armour_Forest_Royalist_Medium_3_Head 1 4 difficulty=Hard - - - -
-  item Armour_Forest_Royalist_Medium_3_Legs 1 6 difficulty=Hard - - - -
-  item Armour_Forest_Royalist_Medium_3_Torso 1 2 difficulty=Hard - - - -
-  item Armour_Forest_Royalist_Light_3_Arms 1 3 difficulty=Hard - - - -
-  item Armour_Forest_Royalist_Light_3_Head 1 2 difficulty=Hard - - - -
-  item Armour_Forest_Royalist_Light_3_Legs 1 3 difficulty=Hard - - - -
-  item Armour_Forest_Royalist_Light_3_Torso 1 1 difficulty=Hard - - - -
-  item Armour_Forest_Royalist_Heavy_1_Arms 1 3 difficulty=Easy - - - @entity
-  item Armour_Forest_Royalist_Heavy_1_Head 1 2 difficulty=Easy - - - -
-  item Armour_Forest_Royalist_Heavy_1_Legs 1 3 difficulty=Easy - - - -
-  item Armour_Forest_Royalist_Heavy_1_Torso 1 1 difficulty=Easy - - - -
-  item Armour_Forest_Royalist_Light_1_Arms 1 3 difficulty=Easy - - - -
-  item Armour_Forest_Royalist_Light_1_Head 1 2 difficulty=Easy - - - -
-  item Armour_Forest_Royalist_Light_1_Legs 1 3 difficulty=Easy - - - -
-  item Armour_Forest_Royalist_Light_1_Torso 1 1 difficulty=Easy - - - -
+  item Armour_Forest_Royalist_Medium_1_Arms 1 6 difficulty=Easy - - - - perks Perk_Equipment_Brittle
+  item Armour_Forest_Royalist_Medium_1_Head 1 4 difficulty=Easy - - - - perks Perk_Equipment_Brittle
+  item Armour_Forest_Royalist_Medium_1_Legs 1 6 difficulty=Easy - - - - perks Perk_Equipment_Brittle
+  item Armour_Forest_Royalist_Medium_1_Torso 1 2 difficulty=Easy - - - - perks Perk_Equipment_Brittle
+  item Armour_Forest_Royalist_Heavy_2_Arms 1 3 difficulty=Medium - - - - perks Perk_Equipment_Brittle
+  item Armour_Forest_Royalist_Heavy_2_Head 1 2 difficulty=Medium - - - - perks Perk_Equipment_Brittle
+  item Armour_Forest_Royalist_Heavy_2_Legs 1 3 difficulty=Medium - - - - perks Perk_Equipment_Brittle
+  item Armour_Forest_Royalist_Heavy_2_Torso 1 1 difficulty=Medium - - - - perks Perk_Equipment_Brittle
+  item Armour_Forest_Royalist_Medium_2_Arms 1 6 difficulty=Medium - - - - perks Perk_Equipment_Brittle
+  item Armour_Forest_Royalist_Medium_2_Head 1 4 difficulty=Medium - - - - perks Perk_Equipment_Brittle
+  item Armour_Forest_Royalist_Medium_2_Legs 1 6 difficulty=Medium - - - - perks Perk_Equipment_Brittle
+  item Armour_Forest_Royalist_Medium_2_Torso 1 2 difficulty=Medium - - - - perks Perk_Equipment_Brittle
+  item Armour_Forest_Royalist_Light_2_Arms 1 3 difficulty=Medium - - - - perks Perk_Equipment_Brittle
+  item Armour_Forest_Royalist_Light_2_Head 1 2 difficulty=Medium - - - - perks Perk_Equipment_Brittle
+  item Armour_Forest_Royalist_Light_2_Legs 1 3 difficulty=Medium - - - - perks Perk_Equipment_Brittle
+  item Armour_Forest_Royalist_Light_2_Torso 1 1 difficulty=Medium - - - - perks Perk_Equipment_Brittle
+  item Armour_Forest_Royalist_Heavy_3_Arms 1 3 difficulty=Hard - - - - perks Perk_Equipment_Brittle
+  item Armour_Forest_Royalist_Heavy_3_Head 1 2 difficulty=Hard - - - - perks Perk_Equipment_Brittle
+  item Armour_Forest_Royalist_Heavy_3_Legs 1 3 difficulty=Hard - - - - perks Perk_Equipment_Brittle
+  item Armour_Forest_Royalist_Heavy_3_Torso 1 1 difficulty=Hard - - - - perks Perk_Equipment_Brittle
+  item Armour_Forest_Royalist_Medium_3_Arms 1 6 difficulty=Hard - - - - perks Perk_Equipment_Brittle
+  item Armour_Forest_Royalist_Medium_3_Head 1 4 difficulty=Hard - - - - perks Perk_Equipment_Brittle
+  item Armour_Forest_Royalist_Medium_3_Legs 1 6 difficulty=Hard - - - - perks Perk_Equipment_Brittle
+  item Armour_Forest_Royalist_Medium_3_Torso 1 2 difficulty=Hard - - - - perks Perk_Equipment_Brittle
+  item Armour_Forest_Royalist_Light_3_Arms 1 3 difficulty=Hard - - - - perks Perk_Equipment_Brittle
+  item Armour_Forest_Royalist_Light_3_Head 1 2 difficulty=Hard - - - - perks Perk_Equipment_Brittle
+  item Armour_Forest_Royalist_Light_3_Legs 1 3 difficulty=Hard - - - - perks Perk_Equipment_Brittle
+  item Armour_Forest_Royalist_Light_3_Torso 1 1 difficulty=Hard - - - - perks Perk_Equipment_Brittle
+  item Armour_Forest_Royalist_Heavy_1_Arms 1 3 difficulty=Easy - - - @entity perks Perk_Equipment_Brittle
+  item Armour_Forest_Royalist_Heavy_1_Head 1 2 difficulty=Easy - - - - perks Perk_Equipment_Brittle
+  item Armour_Forest_Royalist_Heavy_1_Legs 1 3 difficulty=Easy - - - - perks Perk_Equipment_Brittle
+  item Armour_Forest_Royalist_Heavy_1_Torso 1 1 difficulty=Easy - - - - perks Perk_Equipment_Brittle
+  item Armour_Forest_Royalist_Light_1_Arms 1 3 difficulty=Easy - - - - perks Perk_Equipment_Brittle
+  item Armour_Forest_Royalist_Light_1_Head 1 2 difficulty=Easy - - - - perks Perk_Equipment_Brittle
+  item Armour_Forest_Royalist_Light_1_Legs 1 3 difficulty=Easy - - - - perks Perk_Equipment_Brittle
+  item Armour_Forest_Royalist_Light_1_Torso 1 1 difficulty=Easy - - - - perks Perk_Equipment_Brittle
 list Forest_KeystoneFragments_lootlist pick
   item Keystone_Fragment 5 1 - Forest - - -
 list Forest_Weapon_LootList pick
-  item Weapon_Forest_Royalist_2HandedHammer_1 1 1 difficulty=Easy - - - -
-  item Weapon_Forest_Royalist_2HandedHammer_2 1 1 difficulty=Medium - - - -
-  item Weapon_Forest_Royalist_2HandedHammer_3 1 1 difficulty=Hard - - - -
-  item Weapon_Forest_Royalist_Mace_1 1 1 difficulty=Easy - - - -
-  item Weapon_Forest_Royalist_Mace_2 1 1 difficulty=Medium - - - -
-  item Weapon_Forest_Royalist_Mace_3 1 1 difficulty=Hard - - - -
-  item Weapon_Forest_Royalist_Bow_1 1 1 difficulty=Easy - - - -
-  item Weapon_Forest_Royalist_Bow_2 1 1 difficulty=Medium - - - -
-  item Weapon_Forest_Royalist_Bow_3 1 1 difficulty=Hard - - - -
-  item Weapon_Forest_Royalist_Dagger_1 1 1 difficulty=Easy - - - -
-  item Weapon_Forest_Royalist_Dagger_2 1 1 difficulty=Medium - - - -
-  item Weapon_Forest_Royalist_Dagger_3 1 1 difficulty=Hard - - - -
-  item Weapon_Forest_Royalist_Shield_1 1 1 difficulty=Easy - - - -
-  item Weapon_Forest_Royalist_Shield_2 1 1 difficulty=Medium - - - -
-  item Weapon_Forest_Royalist_Shield_3 1 1 difficulty=Hard - - - -
-  item Weapon_Forest_Royalist_Spear_1 1 1 difficulty=Easy - - - -
-  item Weapon_Forest_Royalist_Spear_2 1 1 difficulty=Medium - - - -
-  item Weapon_Forest_Royalist_Spear_3 1 1 difficulty=Hard - - - -
-  item Weapon_Forest_Royalist_Sword_1 1 1 difficulty=Easy - - - -
-  item Weapon_Forest_Royalist_Sword_2 1 1 difficulty=Medium - - - -
-  item Weapon_Forest_Royalist_Sword_3 1 1 difficulty=Hard - - - -
-  item Weapon_Forest_Royalist_2HandedHammer_0 1 9 difficulty=Easy - - - -
-  item Weapon_Forest_Royalist_2HandedHammer_1 1 9 difficulty=Medium - - - -
-  item Weapon_Forest_Royalist_2HandedHammer_2 1 9 difficulty=Hard - - - -
-  item Weapon_Forest_Royalist_Mace_0 1 9 difficulty=Easy - - - -
-  item Weapon_Forest_Royalist_Mace_1 1 9 difficulty=Medium - - - -
-  item Weapon_Forest_Royalist_Mace_2 1 9 difficulty=Hard - - - -
-  item Weapon_Forest_Royalist_Bow_0 1 9 difficulty=Easy - - - -
-  item Weapon_Forest_Royalist_Bow_1 1 9 difficulty=Medium - - - -
-  item Weapon_Forest_Royalist_Bow_2 1 9 difficulty=Hard - - - -
-  item Weapon_Forest_Royalist_Dagger_0 1 9 difficulty=Easy - - - -
-  item Weapon_Forest_Royalist_Dagger_1 1 9 difficulty=Medium - - - -
-  item Weapon_Forest_Royalist_Dagger_2 1 9 difficulty=Hard - - - -
-  item Weapon_Forest_Royalist_Shield_0 1 9 difficulty=Easy - - - -
-  item Weapon_Forest_Royalist_Shield_1 1 9 difficulty=Medium - - - -
-  item Weapon_Forest_Royalist_Shield_2 1 9 difficulty=Hard - - - -
-  item Weapon_Forest_Royalist_Spear_0 1 9 difficulty=Easy - - - -
-  item Weapon_Forest_Royalist_Spear_1 1 9 difficulty=Medium - - - -
-  item Weapon_Forest_Royalist_Spear_2 1 9 difficulty=Hard - - - -
-  item Weapon_Forest_Royalist_Sword_0 1 9 difficulty=Easy - - - -
-  item Weapon_Forest_Royalist_Sword_1 1 9 difficulty=Medium - - - -
-  item Weapon_Forest_Royalist_Sword_2 1 9 difficulty=Hard - - - -
+  item Weapon_Forest_Royalist_2HandedHammer_1 1 1 difficulty=Easy - - - - perks Perk_Equipment_Brittle
+  item Weapon_Forest_Royalist_2HandedHammer_2 1 1 difficulty=Medium - - - - perks Perk_Equipment_Brittle
+  item Weapon_Forest_Royalist_2HandedHammer_3 1 1 difficulty=Hard - - - - perks Perk_Equipment_Brittle
+  item Weapon_Forest_Royalist_Mace_1 1 1 difficulty=Easy - - - - perks Perk_Equipment_Brittle
+  item Weapon_Forest_Royalist_Mace_2 1 1 difficulty=Medium - - - - perks Perk_Equipment_Brittle
+  item Weapon_Forest_Royalist_Mace_3 1 1 difficulty=Hard - - - - perks Perk_Equipment_Brittle
+  item Weapon_Forest_Royalist_Bow_1 1 1 difficulty=Easy - - - - perks Perk_Equipment_Brittle
+  item Weapon_Forest_Royalist_Bow_2 1 1 difficulty=Medium - - - - perks Perk_Equipment_Brittle
+  item Weapon_Forest_Royalist_Bow_3 1 1 difficulty=Hard - - - - perks Perk_Equipment_Brittle
+  item Weapon_Forest_Royalist_Dagger_1 1 1 difficulty=Easy - - - - perks Perk_Equipment_Brittle
+  item Weapon_Forest_Royalist_Dagger_2 1 1 difficulty=Medium - - - - perks Perk_Equipment_Brittle
+  item Weapon_Forest_Royalist_Dagger_3 1 1 difficulty=Hard - - - - perks Perk_Equipment_Brittle
+  item Weapon_Forest_Royalist_Shield_1 1 1 difficulty=Easy - - - - perks Perk_Equipment_Brittle
+  item Weapon_Forest_Royalist_Shield_2 1 1 difficulty=Medium - - - - perks Perk_Equipment_Brittle
+  item Weapon_Forest_Royalist_Shield_3 1 1 difficulty=Hard - - - - perks Perk_Equipment_Brittle
+  item Weapon_Forest_Royalist_Spear_1 1 1 difficulty=Easy - - - - perks Perk_Equipment_Brittle
+  item Weapon_Forest_Royalist_Spear_2 1 1 difficulty=Medium - - - - perks Perk_Equipment_Brittle
+  item Weapon_Forest_Royalist_Spear_3 1 1 difficulty=Hard - - - - perks Perk_Equipment_Brittle
+  item Weapon_Forest_Royalist_Sword_1 1 1 difficulty=Easy - - - - perks Perk_Equipment_Brittle
+  item Weapon_Forest_Royalist_Sword_2 1 1 difficulty=Medium - - - - perks Perk_Equipment_Brittle
+  item Weapon_Forest_Royalist_Sword_3 1 1 difficulty=Hard - - - - perks Perk_Equipment_Brittle
+  item Weapon_Forest_Royalist_2HandedHammer_0 1 9 difficulty=Easy - - - - perks Perk_Equipment_Brittle
+  item Weapon_Forest_Royalist_2HandedHammer_1 1 9 difficulty=Medium - - - - perks Perk_Equipment_Brittle
+  item Weapon_Forest_Royalist_2HandedHammer_2 1 9 difficulty=Hard - - - - perks Perk_Equipment_Brittle
+  item Weapon_Forest_Royalist_Mace_0 1 9 difficulty=Easy - - - - perks Perk_Equipment_Brittle
+  item Weapon_Forest_Royalist_Mace_1 1 9 difficulty=Medium - - - - perks Perk_Equipment_Brittle
+  item Weapon_Forest_Royalist_Mace_2 1 9 difficulty=Hard - - - - perks Perk_Equipment_Brittle
+  item Weapon_Forest_Royalist_Bow_0 1 9 difficulty=Easy - - - - perks Perk_Equipment_Brittle
+  item Weapon_Forest_Royalist_Bow_1 1 9 difficulty=Medium - - - - perks Perk_Equipment_Brittle
+  item Weapon_Forest_Royalist_Bow_2 1 9 difficulty=Hard - - - - perks Perk_Equipment_Brittle
+  item Weapon_Forest_Royalist_Dagger_0 1 9 difficulty=Easy - - - - perks Perk_Equipment_Brittle
+  item Weapon_Forest_Royalist_Dagger_1 1 9 difficulty=Medium - - - - perks Perk_Equipment_Brittle
+  item Weapon_Forest_Royalist_Dagger_2 1 9 difficulty=Hard - - - - perks Perk_Equipment_Brittle
+  item Weapon_Forest_Royalist_Shield_0 1 9 difficulty=Easy - - - - perks Perk_Equipment_Brittle
+  item Weapon_Forest_Royalist_Shield_1 1 9 difficulty=Medium - - - - perks Perk_Equipment_Brittle
+  item Weapon_Forest_Royalist_Shield_2 1 9 difficulty=Hard - - - - perks Perk_Equipment_Brittle
+  item Weapon_Forest_Royalist_Spear_0 1 9 difficulty=Easy - - - - perks Perk_Equipment_Brittle
+  item Weapon_Forest_Royalist_Spear_1 1 9 difficulty=Medium - - - - perks Perk_Equipment_Brittle
+  item Weapon_Forest_Royalist_Spear_2 1 9 difficulty=Hard - - - - perks Perk_Equipment_Brittle
+  item Weapon_Forest_Royalist_Sword_0 1 9 difficulty=Easy - - - - perks Perk_Equipment_Brittle
+  item Weapon_Forest_Royalist_Sword_1 1 9 difficulty=Medium - - - - perks Perk_Equipment_Brittle
+  item Weapon_Forest_Royalist_Sword_2 1 9 difficulty=Hard - - - - perks Perk_Equipment_Brittle
 list FTUEAdventure_FurnitureRecipe_List all
   item Recipe_Teacher 1 1 - - - - - teach Build_Bed_Rustic_A_Basic
 list FTUEAdventure_Keystones_List pick
@@ -4308,85 +4308,85 @@ list Jungle_Armour_Parts_Recipe_LootList pick
   item Recipe_Teacher 1 1 - - - - - teach Build_Armour_Jungle_Warlord_Light_3_Legs_Basic
   item Recipe_Teacher 1 1 - - - - - teach Build_Armour_Jungle_Warlord_Light_3_Torso_Basic
 list Jungle_Armour_Part_LootList pick
-  item Armour_Jungle_Warlord_Medium_1_Arms 1 6 difficulty=Easy - - - -
-  item Armour_Jungle_Warlord_Medium_1_Head 1 4 difficulty=Easy - - - -
-  item Armour_Jungle_Warlord_Medium_1_Legs 1 6 difficulty=Easy - - - -
-  item Armour_Jungle_Warlord_Medium_1_Torso 1 2 difficulty=Easy - - - -
-  item Armour_Jungle_Warlord_Heavy_2_Arms 1 3 difficulty=Medium - - - -
-  item Armour_Jungle_Warlord_Heavy_2_Head 1 2 difficulty=Medium - - - -
-  item Armour_Jungle_Warlord_Heavy_2_Legs 1 3 difficulty=Medium - - - -
-  item Armour_Jungle_Warlord_Heavy_2_Torso 1 1 difficulty=Medium - - - -
-  item Armour_Jungle_Warlord_Medium_2_Arms 1 6 difficulty=Medium - - - -
-  item Armour_Jungle_Warlord_Medium_2_Head 1 4 difficulty=Medium - - - -
-  item Armour_Jungle_Warlord_Medium_2_Legs 1 6 difficulty=Medium - - - -
-  item Armour_Jungle_Warlord_Medium_2_Torso 1 2 difficulty=Medium - - - -
-  item Armour_Jungle_Warlord_Light_2_Arms 1 3 difficulty=Medium - - - -
-  item Armour_Jungle_Warlord_Light_2_Head 1 2 difficulty=Medium - - - -
-  item Armour_Jungle_Warlord_Light_2_Legs 1 3 difficulty=Medium - - - -
-  item Armour_Jungle_Warlord_Light_2_Torso 1 1 difficulty=Medium - - - -
-  item Armour_Jungle_Warlord_Heavy_3_Arms 1 3 difficulty=Hard - - - -
-  item Armour_Jungle_Warlord_Heavy_3_Head 1 2 difficulty=Hard - - - -
-  item Armour_Jungle_Warlord_Heavy_3_Legs 1 3 difficulty=Hard - - - -
-  item Armour_Jungle_Warlord_Heavy_3_Torso 1 1 difficulty=Hard - - - -
-  item Armour_Jungle_Warlord_Medium_3_Arms 1 6 difficulty=Hard - - - -
-  item Armour_Jungle_Warlord_Medium_3_Head 1 4 difficulty=Hard - - - -
-  item Armour_Jungle_Warlord_Medium_3_Legs 1 6 difficulty=Hard - - - -
-  item Armour_Jungle_Warlord_Medium_3_Torso 1 2 difficulty=Hard - - - -
-  item Armour_Jungle_Warlord_Light_3_Arms 1 3 difficulty=Hard - - - -
-  item Armour_Jungle_Warlord_Light_3_Head 1 2 difficulty=Hard - - - -
-  item Armour_Jungle_Warlord_Light_3_Legs 1 3 difficulty=Hard - - - -
-  item Armour_Jungle_Warlord_Light_3_Torso 1 1 difficulty=Hard - - - -
-  item Armour_Jungle_Warlord_Heavy_1_Arms 1 3 difficulty=Easy - - - -
-  item Armour_Jungle_Warlord_Heavy_1_Head 1 2 difficulty=Easy - - - -
-  item Armour_Jungle_Warlord_Heavy_1_Legs 1 3 difficulty=Easy - - - -
-  item Armour_Jungle_Warlord_Heavy_1_Torso 1 1 difficulty=Easy - - - -
-  item Armour_Jungle_Warlord_Light_1_Arms 1 3 difficulty=Easy - - - -
-  item Armour_Jungle_Warlord_Light_1_Head 1 2 difficulty=Easy - - - -
-  item Armour_Jungle_Warlord_Light_1_Legs 1 3 difficulty=Easy - - - -
-  item Armour_Jungle_Warlord_Light_1_Torso 1 1 difficulty=Easy - - - -
+  item Armour_Jungle_Warlord_Medium_1_Arms 1 6 difficulty=Easy - - - - perks Perk_Equipment_Brittle
+  item Armour_Jungle_Warlord_Medium_1_Head 1 4 difficulty=Easy - - - - perks Perk_Equipment_Brittle
+  item Armour_Jungle_Warlord_Medium_1_Legs 1 6 difficulty=Easy - - - - perks Perk_Equipment_Brittle
+  item Armour_Jungle_Warlord_Medium_1_Torso 1 2 difficulty=Easy - - - - perks Perk_Equipment_Brittle
+  item Armour_Jungle_Warlord_Heavy_2_Arms 1 3 difficulty=Medium - - - - perks Perk_Equipment_Brittle
+  item Armour_Jungle_Warlord_Heavy_2_Head 1 2 difficulty=Medium - - - - perks Perk_Equipment_Brittle
+  item Armour_Jungle_Warlord_Heavy_2_Legs 1 3 difficulty=Medium - - - - perks Perk_Equipment_Brittle
+  item Armour_Jungle_Warlord_Heavy_2_Torso 1 1 difficulty=Medium - - - - perks Perk_Equipment_Brittle
+  item Armour_Jungle_Warlord_Medium_2_Arms 1 6 difficulty=Medium - - - - perks Perk_Equipment_Brittle
+  item Armour_Jungle_Warlord_Medium_2_Head 1 4 difficulty=Medium - - - - perks Perk_Equipment_Brittle
+  item Armour_Jungle_Warlord_Medium_2_Legs 1 6 difficulty=Medium - - - - perks Perk_Equipment_Brittle
+  item Armour_Jungle_Warlord_Medium_2_Torso 1 2 difficulty=Medium - - - - perks Perk_Equipment_Brittle
+  item Armour_Jungle_Warlord_Light_2_Arms 1 3 difficulty=Medium - - - - perks Perk_Equipment_Brittle
+  item Armour_Jungle_Warlord_Light_2_Head 1 2 difficulty=Medium - - - - perks Perk_Equipment_Brittle
+  item Armour_Jungle_Warlord_Light_2_Legs 1 3 difficulty=Medium - - - - perks Perk_Equipment_Brittle
+  item Armour_Jungle_Warlord_Light_2_Torso 1 1 difficulty=Medium - - - - perks Perk_Equipment_Brittle
+  item Armour_Jungle_Warlord_Heavy_3_Arms 1 3 difficulty=Hard - - - - perks Perk_Equipment_Brittle
+  item Armour_Jungle_Warlord_Heavy_3_Head 1 2 difficulty=Hard - - - - perks Perk_Equipment_Brittle
+  item Armour_Jungle_Warlord_Heavy_3_Legs 1 3 difficulty=Hard - - - - perks Perk_Equipment_Brittle
+  item Armour_Jungle_Warlord_Heavy_3_Torso 1 1 difficulty=Hard - - - - perks Perk_Equipment_Brittle
+  item Armour_Jungle_Warlord_Medium_3_Arms 1 6 difficulty=Hard - - - - perks Perk_Equipment_Brittle
+  item Armour_Jungle_Warlord_Medium_3_Head 1 4 difficulty=Hard - - - - perks Perk_Equipment_Brittle
+  item Armour_Jungle_Warlord_Medium_3_Legs 1 6 difficulty=Hard - - - - perks Perk_Equipment_Brittle
+  item Armour_Jungle_Warlord_Medium_3_Torso 1 2 difficulty=Hard - - - - perks Perk_Equipment_Brittle
+  item Armour_Jungle_Warlord_Light_3_Arms 1 3 difficulty=Hard - - - - perks Perk_Equipment_Brittle
+  item Armour_Jungle_Warlord_Light_3_Head 1 2 difficulty=Hard - - - - perks Perk_Equipment_Brittle
+  item Armour_Jungle_Warlord_Light_3_Legs 1 3 difficulty=Hard - - - - perks Perk_Equipment_Brittle
+  item Armour_Jungle_Warlord_Light_3_Torso 1 1 difficulty=Hard - - - - perks Perk_Equipment_Brittle
+  item Armour_Jungle_Warlord_Heavy_1_Arms 1 3 difficulty=Easy - - - - perks Perk_Equipment_Brittle
+  item Armour_Jungle_Warlord_Heavy_1_Head 1 2 difficulty=Easy - - - - perks Perk_Equipment_Brittle
+  item Armour_Jungle_Warlord_Heavy_1_Legs 1 3 difficulty=Easy - - - - perks Perk_Equipment_Brittle
+  item Armour_Jungle_Warlord_Heavy_1_Torso 1 1 difficulty=Easy - - - - perks Perk_Equipment_Brittle
+  item Armour_Jungle_Warlord_Light_1_Arms 1 3 difficulty=Easy - - - - perks Perk_Equipment_Brittle
+  item Armour_Jungle_Warlord_Light_1_Head 1 2 difficulty=Easy - - - - perks Perk_Equipment_Brittle
+  item Armour_Jungle_Warlord_Light_1_Legs 1 3 difficulty=Easy - - - - perks Perk_Equipment_Brittle
+  item Armour_Jungle_Warlord_Light_1_Torso 1 1 difficulty=Easy - - - - perks Perk_Equipment_Brittle
 list Jungle_Weapon_LootList pick
-  item Weapon_Jungle_Warlord_2HandedClub_1 1 1 difficulty=Easy - - - -
-  item Weapon_Jungle_Warlord_2HandedClub_2 1 1 difficulty=Medium - - - -
-  item Weapon_Jungle_Warlord_2HandedClub_3 1 1 difficulty=Hard - - - -
-  item Weapon_Jungle_Warlord_Mace_1 1 1 difficulty=Easy - - - -
-  item Weapon_Jungle_Warlord_Mace_2 1 1 difficulty=Medium - - - -
-  item Weapon_Jungle_Warlord_Mace_3 1 1 difficulty=Hard - - - -
-  item Weapon_Jungle_Warlord_Bow_1 1 1 difficulty=Easy - - - -
-  item Weapon_Jungle_Warlord_Bow_2 1 1 difficulty=Medium - - - -
-  item Weapon_Jungle_Warlord_Bow_3 1 1 difficulty=Hard - - - -
-  item Weapon_Jungle_Warlord_Dagger_1 1 1 difficulty=Easy - - - -
-  item Weapon_Jungle_Warlord_Dagger_2 1 1 difficulty=Medium - - - -
-  item Weapon_Jungle_Warlord_Dagger_3 1 1 difficulty=Hard - - - -
-  item Weapon_Jungle_Warlord_Shield_1 1 1 difficulty=Easy - - - -
-  item Weapon_Jungle_Warlord_Shield_2 1 1 difficulty=Medium - - - -
-  item Weapon_Jungle_Warlord_Shield_3 1 1 difficulty=Hard - - - -
-  item Weapon_Jungle_Warlord_Spear_1 1 1 difficulty=Easy - - - -
-  item Weapon_Jungle_Warlord_Spear_2 1 1 difficulty=Medium - - - -
-  item Weapon_Jungle_Warlord_Spear_3 1 1 difficulty=Hard - - - -
-  item Weapon_Jungle_Warlord_Sword_1 1 1 difficulty=Easy - - - -
-  item Weapon_Jungle_Warlord_Sword_2 1 1 difficulty=Medium - - - -
-  item Weapon_Jungle_Warlord_Sword_3 1 1 difficulty=Hard - - - -
-  item Weapon_Jungle_Warlord_2HandedClub_0 1 9 difficulty=Easy - - - -
-  item Weapon_Jungle_Warlord_2HandedClub_1 1 9 difficulty=Medium - - - -
-  item Weapon_Jungle_Warlord_2HandedClub_2 1 9 difficulty=Hard - - - -
-  item Weapon_Jungle_Warlord_Mace_0 1 9 difficulty=Easy - - - -
-  item Weapon_Jungle_Warlord_Mace_1 1 9 difficulty=Medium - - - -
-  item Weapon_Jungle_Warlord_Mace_2 1 9 difficulty=Hard - - - -
-  item Weapon_Jungle_Warlord_Bow_0 1 9 difficulty=Easy - - - -
-  item Weapon_Jungle_Warlord_Bow_1 1 9 difficulty=Medium - - - -
-  item Weapon_Jungle_Warlord_Bow_2 1 9 difficulty=Hard - - - -
-  item Weapon_Jungle_Warlord_Dagger_0 1 9 difficulty=Easy - - - -
-  item Weapon_Jungle_Warlord_Dagger_1 1 9 difficulty=Medium - - - -
-  item Weapon_Jungle_Warlord_Dagger_2 1 9 difficulty=Hard - - - -
-  item Weapon_Jungle_Warlord_Shield_0 1 9 difficulty=Easy - - - -
-  item Weapon_Jungle_Warlord_Shield_1 1 9 difficulty=Medium - - - -
-  item Weapon_Jungle_Warlord_Shield_2 1 9 difficulty=Hard - - - -
-  item Weapon_Jungle_Warlord_Spear_0 1 9 difficulty=Easy - - - -
-  item Weapon_Jungle_Warlord_Spear_1 1 9 difficulty=Medium - - - -
-  item Weapon_Jungle_Warlord_Spear_2 1 9 difficulty=Hard - - - -
-  item Weapon_Jungle_Warlord_Sword_0 1 9 difficulty=Easy - - - -
-  item Weapon_Jungle_Warlord_Sword_1 1 9 difficulty=Medium - - - -
-  item Weapon_Jungle_Warlord_Sword_2 1 9 difficulty=Hard - - - -
+  item Weapon_Jungle_Warlord_2HandedClub_1 1 1 difficulty=Easy - - - - perks Perk_Equipment_Brittle
+  item Weapon_Jungle_Warlord_2HandedClub_2 1 1 difficulty=Medium - - - - perks Perk_Equipment_Brittle
+  item Weapon_Jungle_Warlord_2HandedClub_3 1 1 difficulty=Hard - - - - perks Perk_Equipment_Brittle
+  item Weapon_Jungle_Warlord_Mace_1 1 1 difficulty=Easy - - - - perks Perk_Equipment_Brittle
+  item Weapon_Jungle_Warlord_Mace_2 1 1 difficulty=Medium - - - - perks Perk_Equipment_Brittle
+  item Weapon_Jungle_Warlord_Mace_3 1 1 difficulty=Hard - - - - perks Perk_Equipment_Brittle
+  item Weapon_Jungle_Warlord_Bow_1 1 1 difficulty=Easy - - - - perks Perk_Equipment_Brittle
+  item Weapon_Jungle_Warlord_Bow_2 1 1 difficulty=Medium - - - - perks Perk_Equipment_Brittle
+  item Weapon_Jungle_Warlord_Bow_3 1 1 difficulty=Hard - - - - perks Perk_Equipment_Brittle
+  item Weapon_Jungle_Warlord_Dagger_1 1 1 difficulty=Easy - - - - perks Perk_Equipment_Brittle
+  item Weapon_Jungle_Warlord_Dagger_2 1 1 difficulty=Medium - - - - perks Perk_Equipment_Brittle
+  item Weapon_Jungle_Warlord_Dagger_3 1 1 difficulty=Hard - - - - perks Perk_Equipment_Brittle
+  item Weapon_Jungle_Warlord_Shield_1 1 1 difficulty=Easy - - - - perks Perk_Equipment_Brittle
+  item Weapon_Jungle_Warlord_Shield_2 1 1 difficulty=Medium - - - - perks Perk_Equipment_Brittle
+  item Weapon_Jungle_Warlord_Shield_3 1 1 difficulty=Hard - - - - perks Perk_Equipment_Brittle
+  item Weapon_Jungle_Warlord_Spear_1 1 1 difficulty=Easy - - - - perks Perk_Equipment_Brittle
+  item Weapon_Jungle_Warlord_Spear_2 1 1 difficulty=Medium - - - - perks Perk_Equipment_Brittle
+  item Weapon_Jungle_Warlord_Spear_3 1 1 difficulty=Hard - - - - perks Perk_Equipment_Brittle
+  item Weapon_Jungle_Warlord_Sword_1 1 1 difficulty=Easy - - - - perks Perk_Equipment_Brittle
+  item Weapon_Jungle_Warlord_Sword_2 1 1 difficulty=Medium - - - - perks Perk_Equipment_Brittle
+  item Weapon_Jungle_Warlord_Sword_3 1 1 difficulty=Hard - - - - perks Perk_Equipment_Brittle
+  item Weapon_Jungle_Warlord_2HandedClub_0 1 9 difficulty=Easy - - - - perks Perk_Equipment_Brittle
+  item Weapon_Jungle_Warlord_2HandedClub_1 1 9 difficulty=Medium - - - - perks Perk_Equipment_Brittle
+  item Weapon_Jungle_Warlord_2HandedClub_2 1 9 difficulty=Hard - - - - perks Perk_Equipment_Brittle
+  item Weapon_Jungle_Warlord_Mace_0 1 9 difficulty=Easy - - - - perks Perk_Equipment_Brittle
+  item Weapon_Jungle_Warlord_Mace_1 1 9 difficulty=Medium - - - - perks Perk_Equipment_Brittle
+  item Weapon_Jungle_Warlord_Mace_2 1 9 difficulty=Hard - - - - perks Perk_Equipment_Brittle
+  item Weapon_Jungle_Warlord_Bow_0 1 9 difficulty=Easy - - - - perks Perk_Equipment_Brittle
+  item Weapon_Jungle_Warlord_Bow_1 1 9 difficulty=Medium - - - - perks Perk_Equipment_Brittle
+  item Weapon_Jungle_Warlord_Bow_2 1 9 difficulty=Hard - - - - perks Perk_Equipment_Brittle
+  item Weapon_Jungle_Warlord_Dagger_0 1 9 difficulty=Easy - - - - perks Perk_Equipment_Brittle
+  item Weapon_Jungle_Warlord_Dagger_1 1 9 difficulty=Medium - - - - perks Perk_Equipment_Brittle
+  item Weapon_Jungle_Warlord_Dagger_2 1 9 difficulty=Hard - - - - perks Perk_Equipment_Brittle
+  item Weapon_Jungle_Warlord_Shield_0 1 9 difficulty=Easy - - - - perks Perk_Equipment_Brittle
+  item Weapon_Jungle_Warlord_Shield_1 1 9 difficulty=Medium - - - - perks Perk_Equipment_Brittle
+  item Weapon_Jungle_Warlord_Shield_2 1 9 difficulty=Hard - - - - perks Perk_Equipment_Brittle
+  item Weapon_Jungle_Warlord_Spear_0 1 9 difficulty=Easy - - - - perks Perk_Equipment_Brittle
+  item Weapon_Jungle_Warlord_Spear_1 1 9 difficulty=Medium - - - - perks Perk_Equipment_Brittle
+  item Weapon_Jungle_Warlord_Spear_2 1 9 difficulty=Hard - - - - perks Perk_Equipment_Brittle
+  item Weapon_Jungle_Warlord_Sword_0 1 9 difficulty=Easy - - - - perks Perk_Equipment_Brittle
+  item Weapon_Jungle_Warlord_Sword_1 1 9 difficulty=Medium - - - - perks Perk_Equipment_Brittle
+  item Weapon_Jungle_Warlord_Sword_2 1 9 difficulty=Hard - - - - perks Perk_Equipment_Brittle
 list KeystoneComponentLoot pick
   item Keystone_Component_1 1 1 difficulty=Medium,Hard - - - -
 list KeystoneFragmentCrateLoot pick
@@ -5728,85 +5728,85 @@ list Marks_or_Recipe_LootList pick
   item MysteryBox_FurnitureTier2Jungle_Recipes 1 8 biome=Jungle;difficulty=Hard - - - - teach MysteryBox_FurnitureTier2Jungle_Recipes_Spec
   item MysteryBox_FurnitureTier3Jungle_Recipes 1 4 biome=Jungle;difficulty=Hard - - - - teach MysteryBox_FurnitureTier3Jungle_Recipes_Spec
 list Master_Gear_Piece_Arctic_Loot_List pick
-  item Armour_Arctic_Exile_Heavy_4_Arms 1 1 - - - - -
-  item Armour_Arctic_Exile_Heavy_4_Head 1 1 - - - - -
-  item Armour_Arctic_Exile_Heavy_4_Legs 1 1 - - - - -
-  item Armour_Arctic_Exile_Heavy_4_Torso 1 1 - - - - -
-  item Armour_Arctic_Exile_Light_4_Arms 1 1 - - - - -
-  item Armour_Arctic_Exile_Light_4_Head 1 1 - - - - -
-  item Armour_Arctic_Exile_Light_4_Legs 1 1 - - - - -
-  item Armour_Arctic_Exile_Light_4_Torso 1 1 - - - - -
-  item Armour_Arctic_Exile_Medium_4_Arms 1 1 - - - - -
-  item Armour_Arctic_Exile_Medium_4_Head 1 1 - - - - -
-  item Armour_Arctic_Exile_Medium_4_Legs 1 1 - - - - -
-  item Armour_Arctic_Exile_Medium_4_Torso 1 1 - - - - -
-  item Weapon_Arctic_Exile_2HandedAxe_4 1 1 - - - - -
-  item Weapon_Arctic_Exile_Axe_4 1 1 - - - - -
-  item Weapon_Arctic_Exile_Bow_4 1 1 - - - - -
-  item Weapon_Arctic_Exile_Dagger_4 1 1 - - - - -
-  item Weapon_Arctic_Exile_Shield_4 1 1 - - - - -
-  item Weapon_Arctic_Exile_Spear_4 1 1 - - - - -
-  item Weapon_Arctic_Exile_Sword_4 1 1 - - - - -
+  item Armour_Arctic_Exile_Heavy_4_Arms 1 1 - - - - - perks Perk_Equipment_Brittle
+  item Armour_Arctic_Exile_Heavy_4_Head 1 1 - - - - - perks Perk_Equipment_Brittle
+  item Armour_Arctic_Exile_Heavy_4_Legs 1 1 - - - - - perks Perk_Equipment_Brittle
+  item Armour_Arctic_Exile_Heavy_4_Torso 1 1 - - - - - perks Perk_Equipment_Brittle
+  item Armour_Arctic_Exile_Light_4_Arms 1 1 - - - - - perks Perk_Equipment_Brittle
+  item Armour_Arctic_Exile_Light_4_Head 1 1 - - - - - perks Perk_Equipment_Brittle
+  item Armour_Arctic_Exile_Light_4_Legs 1 1 - - - - - perks Perk_Equipment_Brittle
+  item Armour_Arctic_Exile_Light_4_Torso 1 1 - - - - - perks Perk_Equipment_Brittle
+  item Armour_Arctic_Exile_Medium_4_Arms 1 1 - - - - - perks Perk_Equipment_Brittle
+  item Armour_Arctic_Exile_Medium_4_Head 1 1 - - - - - perks Perk_Equipment_Brittle
+  item Armour_Arctic_Exile_Medium_4_Legs 1 1 - - - - - perks Perk_Equipment_Brittle
+  item Armour_Arctic_Exile_Medium_4_Torso 1 1 - - - - - perks Perk_Equipment_Brittle
+  item Weapon_Arctic_Exile_2HandedAxe_4 1 1 - - - - - perks Perk_Equipment_Brittle
+  item Weapon_Arctic_Exile_Axe_4 1 1 - - - - - perks Perk_Equipment_Brittle
+  item Weapon_Arctic_Exile_Bow_4 1 1 - - - - - perks Perk_Equipment_Brittle
+  item Weapon_Arctic_Exile_Dagger_4 1 1 - - - - - perks Perk_Equipment_Brittle
+  item Weapon_Arctic_Exile_Shield_4 1 1 - - - - - perks Perk_Equipment_Brittle
+  item Weapon_Arctic_Exile_Spear_4 1 1 - - - - - perks Perk_Equipment_Brittle
+  item Weapon_Arctic_Exile_Sword_4 1 1 - - - - - perks Perk_Equipment_Brittle
 list Master_Gear_Piece_Desert_Loot_List pick
-  item Armour_Desert_Outcast_Heavy_4_Arms 1 1 - - - - -
-  item Armour_Desert_Outcast_Heavy_4_Head 1 1 - - - - -
-  item Armour_Desert_Outcast_Heavy_4_Legs 1 1 - - - - -
-  item Armour_Desert_Outcast_Heavy_4_Torso 1 1 - - - - -
-  item Armour_Desert_Outcast_Light_4_Arms 1 1 - - - - -
-  item Armour_Desert_Outcast_Light_4_Head 1 1 - - - - -
-  item Armour_Desert_Outcast_Light_4_Legs 1 1 - - - - -
-  item Armour_Desert_Outcast_Light_4_Torso 1 1 - - - - -
-  item Armour_Desert_Outcast_Medium_4_Arms 1 1 - - - - -
-  item Armour_Desert_Outcast_Medium_4_Head 1 1 - - - - -
-  item Armour_Desert_Outcast_Medium_4_Legs 1 1 - - - - -
-  item Armour_Desert_Outcast_Medium_4_Torso 1 1 - - - - -
-  item Weapon_Desert_Outcast_2HandedMace_4 1 1 - - - - -
-  item Weapon_Desert_Outcast_Bow_4 1 1 - - - - -
-  item Weapon_Desert_Outcast_Dagger_4 1 1 - - - - -
-  item Weapon_Desert_Outcast_Mace_4 1 1 - - - - -
-  item Weapon_Desert_Outcast_Shield_4 1 1 - - - - -
-  item Weapon_Desert_Outcast_Spear_4 1 1 - - - - -
-  item Weapon_Desert_Outcast_Sword_4 1 1 - - - - -
+  item Armour_Desert_Outcast_Heavy_4_Arms 1 1 - - - - - perks Perk_Equipment_Brittle
+  item Armour_Desert_Outcast_Heavy_4_Head 1 1 - - - - - perks Perk_Equipment_Brittle
+  item Armour_Desert_Outcast_Heavy_4_Legs 1 1 - - - - - perks Perk_Equipment_Brittle
+  item Armour_Desert_Outcast_Heavy_4_Torso 1 1 - - - - - perks Perk_Equipment_Brittle
+  item Armour_Desert_Outcast_Light_4_Arms 1 1 - - - - - perks Perk_Equipment_Brittle
+  item Armour_Desert_Outcast_Light_4_Head 1 1 - - - - - perks Perk_Equipment_Brittle
+  item Armour_Desert_Outcast_Light_4_Legs 1 1 - - - - - perks Perk_Equipment_Brittle
+  item Armour_Desert_Outcast_Light_4_Torso 1 1 - - - - - perks Perk_Equipment_Brittle
+  item Armour_Desert_Outcast_Medium_4_Arms 1 1 - - - - - perks Perk_Equipment_Brittle
+  item Armour_Desert_Outcast_Medium_4_Head 1 1 - - - - - perks Perk_Equipment_Brittle
+  item Armour_Desert_Outcast_Medium_4_Legs 1 1 - - - - - perks Perk_Equipment_Brittle
+  item Armour_Desert_Outcast_Medium_4_Torso 1 1 - - - - - perks Perk_Equipment_Brittle
+  item Weapon_Desert_Outcast_2HandedMace_4 1 1 - - - - - perks Perk_Equipment_Brittle
+  item Weapon_Desert_Outcast_Bow_4 1 1 - - - - - perks Perk_Equipment_Brittle
+  item Weapon_Desert_Outcast_Dagger_4 1 1 - - - - - perks Perk_Equipment_Brittle
+  item Weapon_Desert_Outcast_Mace_4 1 1 - - - - - perks Perk_Equipment_Brittle
+  item Weapon_Desert_Outcast_Shield_4 1 1 - - - - - perks Perk_Equipment_Brittle
+  item Weapon_Desert_Outcast_Spear_4 1 1 - - - - - perks Perk_Equipment_Brittle
+  item Weapon_Desert_Outcast_Sword_4 1 1 - - - - - perks Perk_Equipment_Brittle
 list Master_Gear_Piece_Forest_Loot_List pick
-  item Armour_Forest_Royalist_Heavy_4_Arms 1 1 - - - - -
-  item Armour_Forest_Royalist_Heavy_4_Head 1 1 - - - - -
-  item Armour_Forest_Royalist_Heavy_4_Legs 1 1 - - - - -
-  item Armour_Forest_Royalist_Heavy_4_Torso 1 1 - - - - -
-  item Armour_Forest_Royalist_Light_4_Arms 1 1 - - - - -
-  item Armour_Forest_Royalist_Light_4_Head 1 1 - - - - -
-  item Armour_Forest_Royalist_Light_4_Legs 1 1 - - - - -
-  item Armour_Forest_Royalist_Light_4_Torso 1 1 - - - - -
-  item Armour_Forest_Royalist_Medium_4_Arms 1 1 - - - - -
-  item Armour_Forest_Royalist_Medium_4_Head 1 1 - - - - -
-  item Armour_Forest_Royalist_Medium_4_Legs 1 1 - - - - -
-  item Armour_Forest_Royalist_Medium_4_Torso 1 1 - - - - -
-  item Weapon_Forest_Royalist_2HandedHammer_4 1 1 - - - - -
-  item Weapon_Forest_Royalist_Bow_4 1 1 - - - - -
-  item Weapon_Forest_Royalist_Dagger_4 1 1 - - - - -
-  item Weapon_Forest_Royalist_Mace_4 1 1 - - - - -
-  item Weapon_Forest_Royalist_Shield_4 1 1 - - - - -
-  item Weapon_Forest_Royalist_Spear_4 1 1 - - - - -
-  item Weapon_Forest_Royalist_Sword_4 1 1 - - - - -
+  item Armour_Forest_Royalist_Heavy_4_Arms 1 1 - - - - - perks Perk_Equipment_Brittle
+  item Armour_Forest_Royalist_Heavy_4_Head 1 1 - - - - - perks Perk_Equipment_Brittle
+  item Armour_Forest_Royalist_Heavy_4_Legs 1 1 - - - - - perks Perk_Equipment_Brittle
+  item Armour_Forest_Royalist_Heavy_4_Torso 1 1 - - - - - perks Perk_Equipment_Brittle
+  item Armour_Forest_Royalist_Light_4_Arms 1 1 - - - - - perks Perk_Equipment_Brittle
+  item Armour_Forest_Royalist_Light_4_Head 1 1 - - - - - perks Perk_Equipment_Brittle
+  item Armour_Forest_Royalist_Light_4_Legs 1 1 - - - - - perks Perk_Equipment_Brittle
+  item Armour_Forest_Royalist_Light_4_Torso 1 1 - - - - - perks Perk_Equipment_Brittle
+  item Armour_Forest_Royalist_Medium_4_Arms 1 1 - - - - - perks Perk_Equipment_Brittle
+  item Armour_Forest_Royalist_Medium_4_Head 1 1 - - - - - perks Perk_Equipment_Brittle
+  item Armour_Forest_Royalist_Medium_4_Legs 1 1 - - - - - perks Perk_Equipment_Brittle
+  item Armour_Forest_Royalist_Medium_4_Torso 1 1 - - - - - perks Perk_Equipment_Brittle
+  item Weapon_Forest_Royalist_2HandedHammer_4 1 1 - - - - - perks Perk_Equipment_Brittle
+  item Weapon_Forest_Royalist_Bow_4 1 1 - - - - - perks Perk_Equipment_Brittle
+  item Weapon_Forest_Royalist_Dagger_4 1 1 - - - - - perks Perk_Equipment_Brittle
+  item Weapon_Forest_Royalist_Mace_4 1 1 - - - - - perks Perk_Equipment_Brittle
+  item Weapon_Forest_Royalist_Shield_4 1 1 - - - - - perks Perk_Equipment_Brittle
+  item Weapon_Forest_Royalist_Spear_4 1 1 - - - - - perks Perk_Equipment_Brittle
+  item Weapon_Forest_Royalist_Sword_4 1 1 - - - - - perks Perk_Equipment_Brittle
 list Master_Gear_Piece_Jungle_Loot_List pick
-  item Armour_Jungle_Warlord_Heavy_4_Arms 1 1 - - - - -
-  item Armour_Jungle_Warlord_Heavy_4_Head 1 1 - - - - -
-  item Armour_Jungle_Warlord_Heavy_4_Legs 1 1 - - - - -
-  item Armour_Jungle_Warlord_Heavy_4_Torso 1 1 - - - - -
-  item Armour_Jungle_Warlord_Light_4_Arms 1 1 - - - - -
-  item Armour_Jungle_Warlord_Light_4_Head 1 1 - - - - -
-  item Armour_Jungle_Warlord_Light_4_Legs 1 1 - - - - -
-  item Armour_Jungle_Warlord_Light_4_Torso 1 1 - - - - -
-  item Armour_Jungle_Warlord_Medium_4_Arms 1 1 - - - - -
-  item Armour_Jungle_Warlord_Medium_4_Head 1 1 - - - - -
-  item Armour_Jungle_Warlord_Medium_4_Legs 1 1 - - - - -
-  item Armour_Jungle_Warlord_Medium_4_Torso 1 1 - - - - -
-  item Weapon_Jungle_Warlord_2HandedClub_4 1 1 - - - - -
-  item Weapon_Jungle_Warlord_Bow_4 1 1 - - - - -
-  item Weapon_Jungle_Warlord_Dagger_4 1 1 - - - - -
-  item Weapon_Jungle_Warlord_Mace_4 1 1 - - - - -
-  item Weapon_Jungle_Warlord_Shield_4 1 1 - - - - -
-  item Weapon_Jungle_Warlord_Spear_4 1 1 - - - - -
-  item Weapon_Jungle_Warlord_Sword_4 1 1 - - - - -
+  item Armour_Jungle_Warlord_Heavy_4_Arms 1 1 - - - - - perks Perk_Equipment_Brittle
+  item Armour_Jungle_Warlord_Heavy_4_Head 1 1 - - - - - perks Perk_Equipment_Brittle
+  item Armour_Jungle_Warlord_Heavy_4_Legs 1 1 - - - - - perks Perk_Equipment_Brittle
+  item Armour_Jungle_Warlord_Heavy_4_Torso 1 1 - - - - - perks Perk_Equipment_Brittle
+  item Armour_Jungle_Warlord_Light_4_Arms 1 1 - - - - - perks Perk_Equipment_Brittle
+  item Armour_Jungle_Warlord_Light_4_Head 1 1 - - - - - perks Perk_Equipment_Brittle
+  item Armour_Jungle_Warlord_Light_4_Legs 1 1 - - - - - perks Perk_Equipment_Brittle
+  item Armour_Jungle_Warlord_Light_4_Torso 1 1 - - - - - perks Perk_Equipment_Brittle
+  item Armour_Jungle_Warlord_Medium_4_Arms 1 1 - - - - - perks Perk_Equipment_Brittle
+  item Armour_Jungle_Warlord_Medium_4_Head 1 1 - - - - - perks Perk_Equipment_Brittle
+  item Armour_Jungle_Warlord_Medium_4_Legs 1 1 - - - - - perks Perk_Equipment_Brittle
+  item Armour_Jungle_Warlord_Medium_4_Torso 1 1 - - - - - perks Perk_Equipment_Brittle
+  item Weapon_Jungle_Warlord_2HandedClub_4 1 1 - - - - - perks Perk_Equipment_Brittle
+  item Weapon_Jungle_Warlord_Bow_4 1 1 - - - - - perks Perk_Equipment_Brittle
+  item Weapon_Jungle_Warlord_Dagger_4 1 1 - - - - - perks Perk_Equipment_Brittle
+  item Weapon_Jungle_Warlord_Mace_4 1 1 - - - - - perks Perk_Equipment_Brittle
+  item Weapon_Jungle_Warlord_Shield_4 1 1 - - - - - perks Perk_Equipment_Brittle
+  item Weapon_Jungle_Warlord_Spear_4 1 1 - - - - - perks Perk_Equipment_Brittle
+  item Weapon_Jungle_Warlord_Sword_4 1 1 - - - - - perks Perk_Equipment_Brittle
 list Master_Key_LootList pick
   item Key_EndGame 1 1 - - - - -
 list Master_Timed_MysteryBox_Arctic_Gear pick
@@ -9995,18 +9995,18 @@ list PvPLoot1 pick
   item Arrow 20 1 - - - - -
   item Animal_Meat 1 1 - Lamb_Meat - - -
 list PvPLoot2 pick
-  item Weapon_Arctic_Exile_Bow_2 1 1 - Metal_Grey - - -
-  item Tool_Explorer_Generic_Pickaxe_1 1 1 - Stone_Brown Wood_Brown - -
+  item Weapon_Arctic_Exile_Bow_2 1 1 - Metal_Grey - - - perks Perk_Equipment_Brittle
+  item Tool_Explorer_Generic_Pickaxe_1 1 1 - Stone_Brown Wood_Brown - - perks Perk_Equipment_Brittle
   item Tool_Explorer_Generic_Pickaxe_0 1 1 - Stone_Brown - - -
   item Animal_Meat 1 0 - Lamb_Meat - - -
-  item Weapon_Arctic_Exile_Axe_1 1 1 - Metal_Grey Fabric_Brown Metal_Black -
-  item Weapon_Desert_Outcast_Shield_3 1 1 - Metal_Grey Metal_Grey - -
-  item Weapon_Jungle_Warlord_Mace_0 1 1 - Metal_Grey Metal_Black - -
-  item Weapon_Forest_Royalist_Dagger_2 1 1 - Metal_Grey - Fabric_Yellow -
-  item Weapon_Jungle_Warlord_Mace_3 1 1 - Metal_Grey Metal_Grey Fabric_Brown Metal_Black
-  item Weapon_Jungle_Warlord_Mace_3 1 1 - Metal_Grey Metal_Grey Fabric_Brown Metal_White
-  item Tool_Explorer_Generic_Pickaxe_2 1 0 - Metal_Grey Wood_Brown - -
-  item Tool_Explorer_Generic_Pickaxe_2 1 0 - Metal_Grey Wood_Brown - -
+  item Weapon_Arctic_Exile_Axe_1 1 1 - Metal_Grey Fabric_Brown Metal_Black - perks Perk_Equipment_Brittle
+  item Weapon_Desert_Outcast_Shield_3 1 1 - Metal_Grey Metal_Grey - - perks Perk_Equipment_Brittle
+  item Weapon_Jungle_Warlord_Mace_0 1 1 - Metal_Grey Metal_Black - - perks Perk_Equipment_Brittle
+  item Weapon_Forest_Royalist_Dagger_2 1 1 - Metal_Grey - Fabric_Yellow - perks Perk_Equipment_Brittle
+  item Weapon_Jungle_Warlord_Mace_3 1 1 - Metal_Grey Metal_Grey Fabric_Brown Metal_Black perks Perk_Equipment_Brittle
+  item Weapon_Jungle_Warlord_Mace_3 1 1 - Metal_Grey Metal_Grey Fabric_Brown Metal_White perks Perk_Equipment_Brittle
+  item Tool_Explorer_Generic_Pickaxe_2 1 0 - Metal_Grey Wood_Brown - - perks Perk_Equipment_Brittle
+  item Tool_Explorer_Generic_Pickaxe_2 1 0 - Metal_Grey Wood_Brown - - perks Perk_Equipment_Brittle
 list PvP_Bomb_Loot pick
   item Weapon_Explorer_Generic_Bomb_2 1 1 - - - - -
 list PvP_Meat_Loot pick
@@ -10945,180 +10945,180 @@ list weaponised_metal_component_MasterTier_LootList pick
   item Metal_Ore 4 1 - Metal_White - - -
   item Metal_Ore 4 1 - Metal_Yellow - - -
 list Weapon_AllRealms_2HandedHeavy_LootList pick
-  item Weapon_Arctic_Exile_2HandedAxe_1 1 1 biome=Mountain;difficulty=Easy - - - -
-  item Weapon_Arctic_Exile_2HandedAxe_2 1 1 biome=Mountain;difficulty=Medium - - - -
-  item Weapon_Arctic_Exile_2HandedAxe_3 1 1 biome=Mountain;difficulty=Hard - - - -
-  item Weapon_Arctic_Exile_2HandedAxe_0 1 9 biome=Mountain;difficulty=Easy - - - -
-  item Weapon_Arctic_Exile_2HandedAxe_1 1 9 biome=Mountain;difficulty=Medium - - - -
-  item Weapon_Arctic_Exile_2HandedAxe_2 1 9 biome=Mountain;difficulty=Hard - - - -
-  item Weapon_Desert_Outcast_2HandedMace_1 1 1 biome=Desert;difficulty=Easy - - - -
-  item Weapon_Desert_Outcast_2HandedMace_2 1 1 biome=Desert;difficulty=Medium - - - -
-  item Weapon_Desert_Outcast_2HandedMace_3 1 1 biome=Desert;difficulty=Hard - - - -
-  item Weapon_Desert_Outcast_2HandedMace_0 1 9 biome=Desert;difficulty=Easy - - - -
-  item Weapon_Desert_Outcast_2HandedMace_1 1 9 biome=Desert;difficulty=Medium - - - -
-  item Weapon_Desert_Outcast_2HandedMace_2 1 9 biome=Desert;difficulty=Hard - - - -
-  item Weapon_Forest_Royalist_2HandedHammer_1 1 1 biome=Forest;difficulty=Easy - - - -
-  item Weapon_Forest_Royalist_2HandedHammer_2 1 1 biome=Forest;difficulty=Medium - - - -
-  item Weapon_Forest_Royalist_2HandedHammer_3 1 1 biome=Forest;difficulty=Hard - - - -
-  item Weapon_Forest_Royalist_2HandedHammer_0 1 9 biome=Forest;difficulty=Easy - - - -
-  item Weapon_Forest_Royalist_2HandedHammer_1 1 9 biome=Forest;difficulty=Medium - - - -
-  item Weapon_Forest_Royalist_2HandedHammer_2 1 9 biome=Forest;difficulty=Hard - - - -
-  item Weapon_Jungle_Warlord_2HandedClub_1 1 1 biome=Jungle;difficulty=Easy - - - -
-  item Weapon_Jungle_Warlord_2HandedClub_2 1 1 biome=Jungle;difficulty=Medium - - - -
-  item Weapon_Jungle_Warlord_2HandedClub_3 1 1 biome=Jungle;difficulty=Hard - - - -
-  item Weapon_Jungle_Warlord_2HandedClub_0 1 9 biome=Jungle;difficulty=Easy - - - -
-  item Weapon_Jungle_Warlord_2HandedClub_1 1 9 biome=Jungle;difficulty=Medium - - - -
-  item Weapon_Jungle_Warlord_2HandedClub_2 1 9 biome=Jungle;difficulty=Hard - - - -
+  item Weapon_Arctic_Exile_2HandedAxe_1 1 1 biome=Mountain;difficulty=Easy - - - - perks Perk_Equipment_Brittle
+  item Weapon_Arctic_Exile_2HandedAxe_2 1 1 biome=Mountain;difficulty=Medium - - - - perks Perk_Equipment_Brittle
+  item Weapon_Arctic_Exile_2HandedAxe_3 1 1 biome=Mountain;difficulty=Hard - - - - perks Perk_Equipment_Brittle
+  item Weapon_Arctic_Exile_2HandedAxe_0 1 9 biome=Mountain;difficulty=Easy - - - - perks Perk_Equipment_Brittle
+  item Weapon_Arctic_Exile_2HandedAxe_1 1 9 biome=Mountain;difficulty=Medium - - - - perks Perk_Equipment_Brittle
+  item Weapon_Arctic_Exile_2HandedAxe_2 1 9 biome=Mountain;difficulty=Hard - - - - perks Perk_Equipment_Brittle
+  item Weapon_Desert_Outcast_2HandedMace_1 1 1 biome=Desert;difficulty=Easy - - - - perks Perk_Equipment_Brittle
+  item Weapon_Desert_Outcast_2HandedMace_2 1 1 biome=Desert;difficulty=Medium - - - - perks Perk_Equipment_Brittle
+  item Weapon_Desert_Outcast_2HandedMace_3 1 1 biome=Desert;difficulty=Hard - - - - perks Perk_Equipment_Brittle
+  item Weapon_Desert_Outcast_2HandedMace_0 1 9 biome=Desert;difficulty=Easy - - - - perks Perk_Equipment_Brittle
+  item Weapon_Desert_Outcast_2HandedMace_1 1 9 biome=Desert;difficulty=Medium - - - - perks Perk_Equipment_Brittle
+  item Weapon_Desert_Outcast_2HandedMace_2 1 9 biome=Desert;difficulty=Hard - - - - perks Perk_Equipment_Brittle
+  item Weapon_Forest_Royalist_2HandedHammer_1 1 1 biome=Forest;difficulty=Easy - - - - perks Perk_Equipment_Brittle
+  item Weapon_Forest_Royalist_2HandedHammer_2 1 1 biome=Forest;difficulty=Medium - - - - perks Perk_Equipment_Brittle
+  item Weapon_Forest_Royalist_2HandedHammer_3 1 1 biome=Forest;difficulty=Hard - - - - perks Perk_Equipment_Brittle
+  item Weapon_Forest_Royalist_2HandedHammer_0 1 9 biome=Forest;difficulty=Easy - - - - perks Perk_Equipment_Brittle
+  item Weapon_Forest_Royalist_2HandedHammer_1 1 9 biome=Forest;difficulty=Medium - - - - perks Perk_Equipment_Brittle
+  item Weapon_Forest_Royalist_2HandedHammer_2 1 9 biome=Forest;difficulty=Hard - - - - perks Perk_Equipment_Brittle
+  item Weapon_Jungle_Warlord_2HandedClub_1 1 1 biome=Jungle;difficulty=Easy - - - - perks Perk_Equipment_Brittle
+  item Weapon_Jungle_Warlord_2HandedClub_2 1 1 biome=Jungle;difficulty=Medium - - - - perks Perk_Equipment_Brittle
+  item Weapon_Jungle_Warlord_2HandedClub_3 1 1 biome=Jungle;difficulty=Hard - - - - perks Perk_Equipment_Brittle
+  item Weapon_Jungle_Warlord_2HandedClub_0 1 9 biome=Jungle;difficulty=Easy - - - - perks Perk_Equipment_Brittle
+  item Weapon_Jungle_Warlord_2HandedClub_1 1 9 biome=Jungle;difficulty=Medium - - - - perks Perk_Equipment_Brittle
+  item Weapon_Jungle_Warlord_2HandedClub_2 1 9 biome=Jungle;difficulty=Hard - - - - perks Perk_Equipment_Brittle
 list Weapon_AllRealms_Bow_LootList pick
-  item Weapon_Arctic_Exile_Bow_1 1 1 biome=Mountain;difficulty=Easy - - - -
-  item Weapon_Arctic_Exile_Bow_2 1 1 biome=Mountain;difficulty=Medium - - - -
-  item Weapon_Arctic_Exile_Bow_3 1 1 biome=Mountain;difficulty=Hard - - - -
-  item Weapon_Arctic_Exile_Bow_0 1 9 biome=Mountain;difficulty=Easy - - - -
-  item Weapon_Arctic_Exile_Bow_1 1 9 biome=Mountain;difficulty=Medium - - - -
-  item Weapon_Arctic_Exile_Bow_2 1 9 biome=Mountain;difficulty=Hard - - - -
-  item Weapon_Desert_Outcast_Bow_1 1 1 biome=Desert;difficulty=Easy - - - -
-  item Weapon_Desert_Outcast_Bow_2 1 1 biome=Desert;difficulty=Medium - - - -
-  item Weapon_Desert_Outcast_Bow_3 1 1 biome=Desert;difficulty=Hard - - - -
-  item Weapon_Desert_Outcast_Bow_0 1 9 biome=Desert;difficulty=Easy - - - -
-  item Weapon_Desert_Outcast_Bow_1 1 9 biome=Desert;difficulty=Medium - - - -
-  item Weapon_Desert_Outcast_Bow_2 1 9 biome=Desert;difficulty=Hard - - - -
-  item Weapon_Forest_Royalist_Bow_1 1 1 biome=Forest;difficulty=Easy - - - -
-  item Weapon_Forest_Royalist_Bow_2 1 1 biome=Forest;difficulty=Medium - - - -
-  item Weapon_Forest_Royalist_Bow_3 1 1 biome=Forest;difficulty=Hard - - - -
-  item Weapon_Forest_Royalist_Bow_0 1 9 biome=Forest;difficulty=Easy - - - -
-  item Weapon_Forest_Royalist_Bow_1 1 9 biome=Forest;difficulty=Medium - - - -
-  item Weapon_Forest_Royalist_Bow_2 1 9 biome=Forest;difficulty=Hard - - - -
-  item Weapon_Jungle_Warlord_Bow_1 1 1 biome=Jungle;difficulty=Easy - - - -
-  item Weapon_Jungle_Warlord_Bow_2 1 1 biome=Jungle;difficulty=Medium - - - -
-  item Weapon_Jungle_Warlord_Bow_3 1 1 biome=Jungle;difficulty=Hard - - - -
-  item Weapon_Jungle_Warlord_Bow_0 1 9 biome=Jungle;difficulty=Easy - - - -
-  item Weapon_Jungle_Warlord_Bow_1 1 9 biome=Jungle;difficulty=Medium - - - -
-  item Weapon_Jungle_Warlord_Bow_2 1 9 biome=Jungle;difficulty=Hard - - - -
+  item Weapon_Arctic_Exile_Bow_1 1 1 biome=Mountain;difficulty=Easy - - - - perks Perk_Equipment_Brittle
+  item Weapon_Arctic_Exile_Bow_2 1 1 biome=Mountain;difficulty=Medium - - - - perks Perk_Equipment_Brittle
+  item Weapon_Arctic_Exile_Bow_3 1 1 biome=Mountain;difficulty=Hard - - - - perks Perk_Equipment_Brittle
+  item Weapon_Arctic_Exile_Bow_0 1 9 biome=Mountain;difficulty=Easy - - - - perks Perk_Equipment_Brittle
+  item Weapon_Arctic_Exile_Bow_1 1 9 biome=Mountain;difficulty=Medium - - - - perks Perk_Equipment_Brittle
+  item Weapon_Arctic_Exile_Bow_2 1 9 biome=Mountain;difficulty=Hard - - - - perks Perk_Equipment_Brittle
+  item Weapon_Desert_Outcast_Bow_1 1 1 biome=Desert;difficulty=Easy - - - - perks Perk_Equipment_Brittle
+  item Weapon_Desert_Outcast_Bow_2 1 1 biome=Desert;difficulty=Medium - - - - perks Perk_Equipment_Brittle
+  item Weapon_Desert_Outcast_Bow_3 1 1 biome=Desert;difficulty=Hard - - - - perks Perk_Equipment_Brittle
+  item Weapon_Desert_Outcast_Bow_0 1 9 biome=Desert;difficulty=Easy - - - - perks Perk_Equipment_Brittle
+  item Weapon_Desert_Outcast_Bow_1 1 9 biome=Desert;difficulty=Medium - - - - perks Perk_Equipment_Brittle
+  item Weapon_Desert_Outcast_Bow_2 1 9 biome=Desert;difficulty=Hard - - - - perks Perk_Equipment_Brittle
+  item Weapon_Forest_Royalist_Bow_1 1 1 biome=Forest;difficulty=Easy - - - - perks Perk_Equipment_Brittle
+  item Weapon_Forest_Royalist_Bow_2 1 1 biome=Forest;difficulty=Medium - - - - perks Perk_Equipment_Brittle
+  item Weapon_Forest_Royalist_Bow_3 1 1 biome=Forest;difficulty=Hard - - - - perks Perk_Equipment_Brittle
+  item Weapon_Forest_Royalist_Bow_0 1 9 biome=Forest;difficulty=Easy - - - - perks Perk_Equipment_Brittle
+  item Weapon_Forest_Royalist_Bow_1 1 9 biome=Forest;difficulty=Medium - - - - perks Perk_Equipment_Brittle
+  item Weapon_Forest_Royalist_Bow_2 1 9 biome=Forest;difficulty=Hard - - - - perks Perk_Equipment_Brittle
+  item Weapon_Jungle_Warlord_Bow_1 1 1 biome=Jungle;difficulty=Easy - - - - perks Perk_Equipment_Brittle
+  item Weapon_Jungle_Warlord_Bow_2 1 1 biome=Jungle;difficulty=Medium - - - - perks Perk_Equipment_Brittle
+  item Weapon_Jungle_Warlord_Bow_3 1 1 biome=Jungle;difficulty=Hard - - - - perks Perk_Equipment_Brittle
+  item Weapon_Jungle_Warlord_Bow_0 1 9 biome=Jungle;difficulty=Easy - - - - perks Perk_Equipment_Brittle
+  item Weapon_Jungle_Warlord_Bow_1 1 9 biome=Jungle;difficulty=Medium - - - - perks Perk_Equipment_Brittle
+  item Weapon_Jungle_Warlord_Bow_2 1 9 biome=Jungle;difficulty=Hard - - - - perks Perk_Equipment_Brittle
 list Weapon_AllRealms_Dagger_LootList pick
-  item Weapon_Arctic_Exile_Dagger_1 1 1 biome=Mountain;difficulty=Easy - - - -
-  item Weapon_Arctic_Exile_Dagger_2 1 1 biome=Mountain;difficulty=Medium - - - -
-  item Weapon_Arctic_Exile_Dagger_3 1 1 biome=Mountain;difficulty=Hard - - - -
-  item Weapon_Arctic_Exile_Dagger_0 1 9 biome=Mountain;difficulty=Easy - - - -
-  item Weapon_Arctic_Exile_Dagger_1 1 9 biome=Mountain;difficulty=Medium - - - -
-  item Weapon_Arctic_Exile_Dagger_2 1 9 biome=Mountain;difficulty=Hard - - - -
-  item Weapon_Desert_Outcast_Dagger_1 1 1 biome=Desert;difficulty=Easy - - - -
-  item Weapon_Desert_Outcast_Dagger_2 1 1 biome=Desert;difficulty=Medium - - - -
-  item Weapon_Desert_Outcast_Dagger_3 1 1 biome=Desert;difficulty=Hard - - - -
-  item Weapon_Desert_Outcast_Dagger_0 1 9 biome=Desert;difficulty=Easy - - - -
-  item Weapon_Desert_Outcast_Dagger_1 1 9 biome=Desert;difficulty=Medium - - - -
-  item Weapon_Desert_Outcast_Dagger_2 1 9 biome=Desert;difficulty=Hard - - - -
-  item Weapon_Forest_Royalist_Dagger_1 1 1 biome=Forest;difficulty=Easy - - - -
-  item Weapon_Forest_Royalist_Dagger_2 1 1 biome=Forest;difficulty=Medium - - - -
-  item Weapon_Forest_Royalist_Dagger_3 1 1 biome=Forest;difficulty=Hard - - - -
-  item Weapon_Forest_Royalist_Dagger_0 1 9 biome=Forest;difficulty=Easy - - - -
-  item Weapon_Forest_Royalist_Dagger_1 1 9 biome=Forest;difficulty=Medium - - - -
-  item Weapon_Forest_Royalist_Dagger_2 1 9 biome=Forest;difficulty=Hard - - - -
-  item Weapon_Jungle_Warlord_Dagger_1 1 1 biome=Jungle;difficulty=Easy - - - -
-  item Weapon_Jungle_Warlord_Dagger_2 1 1 biome=Jungle;difficulty=Medium - - - -
-  item Weapon_Jungle_Warlord_Dagger_3 1 1 biome=Jungle;difficulty=Hard - - - -
-  item Weapon_Jungle_Warlord_Dagger_0 1 9 biome=Jungle;difficulty=Easy - - - -
-  item Weapon_Jungle_Warlord_Dagger_1 1 9 biome=Jungle;difficulty=Medium - - - -
-  item Weapon_Jungle_Warlord_Dagger_2 1 9 biome=Jungle;difficulty=Hard - - - -
+  item Weapon_Arctic_Exile_Dagger_1 1 1 biome=Mountain;difficulty=Easy - - - - perks Perk_Equipment_Brittle
+  item Weapon_Arctic_Exile_Dagger_2 1 1 biome=Mountain;difficulty=Medium - - - - perks Perk_Equipment_Brittle
+  item Weapon_Arctic_Exile_Dagger_3 1 1 biome=Mountain;difficulty=Hard - - - - perks Perk_Equipment_Brittle
+  item Weapon_Arctic_Exile_Dagger_0 1 9 biome=Mountain;difficulty=Easy - - - - perks Perk_Equipment_Brittle
+  item Weapon_Arctic_Exile_Dagger_1 1 9 biome=Mountain;difficulty=Medium - - - - perks Perk_Equipment_Brittle
+  item Weapon_Arctic_Exile_Dagger_2 1 9 biome=Mountain;difficulty=Hard - - - - perks Perk_Equipment_Brittle
+  item Weapon_Desert_Outcast_Dagger_1 1 1 biome=Desert;difficulty=Easy - - - - perks Perk_Equipment_Brittle
+  item Weapon_Desert_Outcast_Dagger_2 1 1 biome=Desert;difficulty=Medium - - - - perks Perk_Equipment_Brittle
+  item Weapon_Desert_Outcast_Dagger_3 1 1 biome=Desert;difficulty=Hard - - - - perks Perk_Equipment_Brittle
+  item Weapon_Desert_Outcast_Dagger_0 1 9 biome=Desert;difficulty=Easy - - - - perks Perk_Equipment_Brittle
+  item Weapon_Desert_Outcast_Dagger_1 1 9 biome=Desert;difficulty=Medium - - - - perks Perk_Equipment_Brittle
+  item Weapon_Desert_Outcast_Dagger_2 1 9 biome=Desert;difficulty=Hard - - - - perks Perk_Equipment_Brittle
+  item Weapon_Forest_Royalist_Dagger_1 1 1 biome=Forest;difficulty=Easy - - - - perks Perk_Equipment_Brittle
+  item Weapon_Forest_Royalist_Dagger_2 1 1 biome=Forest;difficulty=Medium - - - - perks Perk_Equipment_Brittle
+  item Weapon_Forest_Royalist_Dagger_3 1 1 biome=Forest;difficulty=Hard - - - - perks Perk_Equipment_Brittle
+  item Weapon_Forest_Royalist_Dagger_0 1 9 biome=Forest;difficulty=Easy - - - - perks Perk_Equipment_Brittle
+  item Weapon_Forest_Royalist_Dagger_1 1 9 biome=Forest;difficulty=Medium - - - - perks Perk_Equipment_Brittle
+  item Weapon_Forest_Royalist_Dagger_2 1 9 biome=Forest;difficulty=Hard - - - - perks Perk_Equipment_Brittle
+  item Weapon_Jungle_Warlord_Dagger_1 1 1 biome=Jungle;difficulty=Easy - - - - perks Perk_Equipment_Brittle
+  item Weapon_Jungle_Warlord_Dagger_2 1 1 biome=Jungle;difficulty=Medium - - - - perks Perk_Equipment_Brittle
+  item Weapon_Jungle_Warlord_Dagger_3 1 1 biome=Jungle;difficulty=Hard - - - - perks Perk_Equipment_Brittle
+  item Weapon_Jungle_Warlord_Dagger_0 1 9 biome=Jungle;difficulty=Easy - - - - perks Perk_Equipment_Brittle
+  item Weapon_Jungle_Warlord_Dagger_1 1 9 biome=Jungle;difficulty=Medium - - - - perks Perk_Equipment_Brittle
+  item Weapon_Jungle_Warlord_Dagger_2 1 9 biome=Jungle;difficulty=Hard - - - - perks Perk_Equipment_Brittle
 list Weapon_AllRealms_Mace_LootList pick
-  item Weapon_Arctic_Exile_Axe_1 1 1 biome=Mountain;difficulty=Easy - - - -
-  item Weapon_Arctic_Exile_Axe_2 1 1 biome=Mountain;difficulty=Medium - - - -
-  item Weapon_Arctic_Exile_Axe_3 1 1 biome=Mountain;difficulty=Hard - - - -
-  item Weapon_Arctic_Exile_Axe_0 1 9 biome=Mountain;difficulty=Easy - - - -
-  item Weapon_Arctic_Exile_Axe_1 1 9 biome=Mountain;difficulty=Medium - - - -
-  item Weapon_Arctic_Exile_Axe_2 1 9 biome=Mountain;difficulty=Hard - - - -
-  item Weapon_Desert_Outcast_Mace_1 1 1 biome=Desert;difficulty=Easy - - - -
-  item Weapon_Desert_Outcast_Mace_2 1 1 biome=Desert;difficulty=Medium - - - -
-  item Weapon_Desert_Outcast_Mace_3 1 1 biome=Desert;difficulty=Hard - - - -
-  item Weapon_Desert_Outcast_Mace_0 1 9 biome=Desert;difficulty=Easy - - - -
-  item Weapon_Desert_Outcast_Mace_1 1 9 biome=Desert;difficulty=Medium - - - -
-  item Weapon_Desert_Outcast_Mace_2 1 9 biome=Desert;difficulty=Hard - - - -
-  item Weapon_Forest_Royalist_Mace_1 1 1 biome=Forest;difficulty=Easy - - - -
-  item Weapon_Forest_Royalist_Mace_2 1 1 biome=Forest;difficulty=Medium - - - -
-  item Weapon_Forest_Royalist_Mace_3 1 1 biome=Forest;difficulty=Hard - - - -
-  item Weapon_Forest_Royalist_Mace_0 1 9 biome=Forest;difficulty=Easy - - - -
-  item Weapon_Forest_Royalist_Mace_1 1 9 biome=Forest;difficulty=Medium - - - -
-  item Weapon_Forest_Royalist_Mace_2 1 9 biome=Forest;difficulty=Hard - - - -
-  item Weapon_Jungle_Warlord_Mace_1 1 1 biome=Jungle;difficulty=Easy - - - -
-  item Weapon_Jungle_Warlord_Mace_2 1 1 biome=Jungle;difficulty=Medium - - - -
-  item Weapon_Jungle_Warlord_Mace_3 1 1 biome=Jungle;difficulty=Hard - - - -
-  item Weapon_Jungle_Warlord_Mace_0 1 9 biome=Jungle;difficulty=Easy - - - -
-  item Weapon_Jungle_Warlord_Mace_1 1 9 biome=Jungle;difficulty=Medium - - - -
-  item Weapon_Jungle_Warlord_Mace_2 1 9 biome=Jungle;difficulty=Hard - - - -
+  item Weapon_Arctic_Exile_Axe_1 1 1 biome=Mountain;difficulty=Easy - - - - perks Perk_Equipment_Brittle
+  item Weapon_Arctic_Exile_Axe_2 1 1 biome=Mountain;difficulty=Medium - - - - perks Perk_Equipment_Brittle
+  item Weapon_Arctic_Exile_Axe_3 1 1 biome=Mountain;difficulty=Hard - - - - perks Perk_Equipment_Brittle
+  item Weapon_Arctic_Exile_Axe_0 1 9 biome=Mountain;difficulty=Easy - - - - perks Perk_Equipment_Brittle
+  item Weapon_Arctic_Exile_Axe_1 1 9 biome=Mountain;difficulty=Medium - - - - perks Perk_Equipment_Brittle
+  item Weapon_Arctic_Exile_Axe_2 1 9 biome=Mountain;difficulty=Hard - - - - perks Perk_Equipment_Brittle
+  item Weapon_Desert_Outcast_Mace_1 1 1 biome=Desert;difficulty=Easy - - - - perks Perk_Equipment_Brittle
+  item Weapon_Desert_Outcast_Mace_2 1 1 biome=Desert;difficulty=Medium - - - - perks Perk_Equipment_Brittle
+  item Weapon_Desert_Outcast_Mace_3 1 1 biome=Desert;difficulty=Hard - - - - perks Perk_Equipment_Brittle
+  item Weapon_Desert_Outcast_Mace_0 1 9 biome=Desert;difficulty=Easy - - - - perks Perk_Equipment_Brittle
+  item Weapon_Desert_Outcast_Mace_1 1 9 biome=Desert;difficulty=Medium - - - - perks Perk_Equipment_Brittle
+  item Weapon_Desert_Outcast_Mace_2 1 9 biome=Desert;difficulty=Hard - - - - perks Perk_Equipment_Brittle
+  item Weapon_Forest_Royalist_Mace_1 1 1 biome=Forest;difficulty=Easy - - - - perks Perk_Equipment_Brittle
+  item Weapon_Forest_Royalist_Mace_2 1 1 biome=Forest;difficulty=Medium - - - - perks Perk_Equipment_Brittle
+  item Weapon_Forest_Royalist_Mace_3 1 1 biome=Forest;difficulty=Hard - - - - perks Perk_Equipment_Brittle
+  item Weapon_Forest_Royalist_Mace_0 1 9 biome=Forest;difficulty=Easy - - - - perks Perk_Equipment_Brittle
+  item Weapon_Forest_Royalist_Mace_1 1 9 biome=Forest;difficulty=Medium - - - - perks Perk_Equipment_Brittle
+  item Weapon_Forest_Royalist_Mace_2 1 9 biome=Forest;difficulty=Hard - - - - perks Perk_Equipment_Brittle
+  item Weapon_Jungle_Warlord_Mace_1 1 1 biome=Jungle;difficulty=Easy - - - - perks Perk_Equipment_Brittle
+  item Weapon_Jungle_Warlord_Mace_2 1 1 biome=Jungle;difficulty=Medium - - - - perks Perk_Equipment_Brittle
+  item Weapon_Jungle_Warlord_Mace_3 1 1 biome=Jungle;difficulty=Hard - - - - perks Perk_Equipment_Brittle
+  item Weapon_Jungle_Warlord_Mace_0 1 9 biome=Jungle;difficulty=Easy - - - - perks Perk_Equipment_Brittle
+  item Weapon_Jungle_Warlord_Mace_1 1 9 biome=Jungle;difficulty=Medium - - - - perks Perk_Equipment_Brittle
+  item Weapon_Jungle_Warlord_Mace_2 1 9 biome=Jungle;difficulty=Hard - - - - perks Perk_Equipment_Brittle
 list Weapon_AllRealms_Shield_LootList pick
-  item Weapon_Arctic_Exile_Shield_1 1 1 biome=Mountain;difficulty=Easy - - - -
-  item Weapon_Arctic_Exile_Shield_2 1 1 biome=Mountain;difficulty=Medium - - - -
-  item Weapon_Arctic_Exile_Shield_3 1 1 biome=Mountain;difficulty=Hard - - - -
-  item Weapon_Arctic_Exile_Shield_0 1 9 biome=Mountain;difficulty=Easy - - - -
-  item Weapon_Arctic_Exile_Shield_1 1 9 biome=Mountain;difficulty=Medium - - - -
-  item Weapon_Arctic_Exile_Shield_2 1 9 biome=Mountain;difficulty=Hard - - - -
-  item Weapon_Desert_Outcast_Shield_1 1 1 biome=Desert;difficulty=Easy - - - -
-  item Weapon_Desert_Outcast_Shield_2 1 1 biome=Desert;difficulty=Medium - - - -
-  item Weapon_Desert_Outcast_Shield_3 1 1 biome=Desert;difficulty=Hard - - - -
-  item Weapon_Desert_Outcast_Shield_0 1 9 biome=Desert;difficulty=Easy - - - -
-  item Weapon_Desert_Outcast_Shield_1 1 9 biome=Desert;difficulty=Medium - - - -
-  item Weapon_Desert_Outcast_Shield_2 1 9 biome=Desert;difficulty=Hard - - - -
-  item Weapon_Forest_Royalist_Shield_1 1 1 biome=Forest;difficulty=Easy - - - -
-  item Weapon_Forest_Royalist_Shield_2 1 1 biome=Forest;difficulty=Medium - - - -
-  item Weapon_Forest_Royalist_Shield_3 1 1 biome=Forest;difficulty=Hard - - - -
-  item Weapon_Forest_Royalist_Shield_0 1 9 biome=Forest;difficulty=Easy - - - -
-  item Weapon_Forest_Royalist_Shield_1 1 9 biome=Forest;difficulty=Medium - - - -
-  item Weapon_Forest_Royalist_Shield_2 1 9 biome=Forest;difficulty=Hard - - - -
-  item Weapon_Jungle_Warlord_Shield_1 1 1 biome=Jungle;difficulty=Easy - - - -
-  item Weapon_Jungle_Warlord_Shield_2 1 1 biome=Jungle;difficulty=Medium - - - -
-  item Weapon_Jungle_Warlord_Shield_3 1 1 biome=Jungle;difficulty=Hard - - - -
-  item Weapon_Jungle_Warlord_Shield_0 1 9 biome=Jungle;difficulty=Easy - - - -
-  item Weapon_Jungle_Warlord_Shield_1 1 9 biome=Jungle;difficulty=Medium - - - -
-  item Weapon_Jungle_Warlord_Shield_2 1 9 biome=Jungle;difficulty=Hard - - - -
+  item Weapon_Arctic_Exile_Shield_1 1 1 biome=Mountain;difficulty=Easy - - - - perks Perk_Equipment_Brittle
+  item Weapon_Arctic_Exile_Shield_2 1 1 biome=Mountain;difficulty=Medium - - - - perks Perk_Equipment_Brittle
+  item Weapon_Arctic_Exile_Shield_3 1 1 biome=Mountain;difficulty=Hard - - - - perks Perk_Equipment_Brittle
+  item Weapon_Arctic_Exile_Shield_0 1 9 biome=Mountain;difficulty=Easy - - - - perks Perk_Equipment_Brittle
+  item Weapon_Arctic_Exile_Shield_1 1 9 biome=Mountain;difficulty=Medium - - - - perks Perk_Equipment_Brittle
+  item Weapon_Arctic_Exile_Shield_2 1 9 biome=Mountain;difficulty=Hard - - - - perks Perk_Equipment_Brittle
+  item Weapon_Desert_Outcast_Shield_1 1 1 biome=Desert;difficulty=Easy - - - - perks Perk_Equipment_Brittle
+  item Weapon_Desert_Outcast_Shield_2 1 1 biome=Desert;difficulty=Medium - - - - perks Perk_Equipment_Brittle
+  item Weapon_Desert_Outcast_Shield_3 1 1 biome=Desert;difficulty=Hard - - - - perks Perk_Equipment_Brittle
+  item Weapon_Desert_Outcast_Shield_0 1 9 biome=Desert;difficulty=Easy - - - - perks Perk_Equipment_Brittle
+  item Weapon_Desert_Outcast_Shield_1 1 9 biome=Desert;difficulty=Medium - - - - perks Perk_Equipment_Brittle
+  item Weapon_Desert_Outcast_Shield_2 1 9 biome=Desert;difficulty=Hard - - - - perks Perk_Equipment_Brittle
+  item Weapon_Forest_Royalist_Shield_1 1 1 biome=Forest;difficulty=Easy - - - - perks Perk_Equipment_Brittle
+  item Weapon_Forest_Royalist_Shield_2 1 1 biome=Forest;difficulty=Medium - - - - perks Perk_Equipment_Brittle
+  item Weapon_Forest_Royalist_Shield_3 1 1 biome=Forest;difficulty=Hard - - - - perks Perk_Equipment_Brittle
+  item Weapon_Forest_Royalist_Shield_0 1 9 biome=Forest;difficulty=Easy - - - - perks Perk_Equipment_Brittle
+  item Weapon_Forest_Royalist_Shield_1 1 9 biome=Forest;difficulty=Medium - - - - perks Perk_Equipment_Brittle
+  item Weapon_Forest_Royalist_Shield_2 1 9 biome=Forest;difficulty=Hard - - - - perks Perk_Equipment_Brittle
+  item Weapon_Jungle_Warlord_Shield_1 1 1 biome=Jungle;difficulty=Easy - - - - perks Perk_Equipment_Brittle
+  item Weapon_Jungle_Warlord_Shield_2 1 1 biome=Jungle;difficulty=Medium - - - - perks Perk_Equipment_Brittle
+  item Weapon_Jungle_Warlord_Shield_3 1 1 biome=Jungle;difficulty=Hard - - - - perks Perk_Equipment_Brittle
+  item Weapon_Jungle_Warlord_Shield_0 1 9 biome=Jungle;difficulty=Easy - - - - perks Perk_Equipment_Brittle
+  item Weapon_Jungle_Warlord_Shield_1 1 9 biome=Jungle;difficulty=Medium - - - - perks Perk_Equipment_Brittle
+  item Weapon_Jungle_Warlord_Shield_2 1 9 biome=Jungle;difficulty=Hard - - - - perks Perk_Equipment_Brittle
 list Weapon_AllRealms_Spear_LootList pick
-  item Weapon_Arctic_Exile_Spear_1 1 1 biome=Mountain;difficulty=Easy - - - -
-  item Weapon_Arctic_Exile_Spear_2 1 1 biome=Mountain;difficulty=Medium - - - -
-  item Weapon_Arctic_Exile_Spear_3 1 1 biome=Mountain;difficulty=Hard - - - -
-  item Weapon_Arctic_Exile_Spear_0 1 9 biome=Mountain;difficulty=Easy - - - -
-  item Weapon_Arctic_Exile_Spear_1 1 9 biome=Mountain;difficulty=Medium - - - -
-  item Weapon_Arctic_Exile_Spear_2 1 9 biome=Mountain;difficulty=Hard - - - -
-  item Weapon_Desert_Outcast_Spear_1 1 1 biome=Desert;difficulty=Easy - - - -
-  item Weapon_Desert_Outcast_Spear_2 1 1 biome=Desert;difficulty=Medium - - - -
-  item Weapon_Desert_Outcast_Spear_3 1 1 biome=Desert;difficulty=Hard - - - -
-  item Weapon_Desert_Outcast_Spear_0 1 9 biome=Desert;difficulty=Easy - - - -
-  item Weapon_Desert_Outcast_Spear_1 1 9 biome=Desert;difficulty=Medium - - - -
-  item Weapon_Desert_Outcast_Spear_2 1 9 biome=Desert;difficulty=Hard - - - -
-  item Weapon_Forest_Royalist_Spear_1 1 1 biome=Forest;difficulty=Easy - - - -
-  item Weapon_Forest_Royalist_Spear_2 1 1 biome=Forest;difficulty=Medium - - - -
-  item Weapon_Forest_Royalist_Spear_3 1 1 biome=Forest;difficulty=Hard - - - -
-  item Weapon_Forest_Royalist_Spear_0 1 9 biome=Forest;difficulty=Easy - - - -
-  item Weapon_Forest_Royalist_Spear_1 1 9 biome=Forest;difficulty=Medium - - - -
-  item Weapon_Forest_Royalist_Spear_2 1 9 biome=Forest;difficulty=Hard - - - -
-  item Weapon_Jungle_Warlord_Spear_1 1 1 biome=Jungle;difficulty=Easy - - - -
-  item Weapon_Jungle_Warlord_Spear_2 1 1 biome=Jungle;difficulty=Medium - - - -
-  item Weapon_Jungle_Warlord_Spear_3 1 1 biome=Jungle;difficulty=Hard - - - -
-  item Weapon_Jungle_Warlord_Spear_0 1 9 biome=Jungle;difficulty=Easy - - - -
-  item Weapon_Jungle_Warlord_Spear_1 1 9 biome=Jungle;difficulty=Medium - - - -
-  item Weapon_Jungle_Warlord_Spear_2 1 9 biome=Jungle;difficulty=Hard - - - -
+  item Weapon_Arctic_Exile_Spear_1 1 1 biome=Mountain;difficulty=Easy - - - - perks Perk_Equipment_Brittle
+  item Weapon_Arctic_Exile_Spear_2 1 1 biome=Mountain;difficulty=Medium - - - - perks Perk_Equipment_Brittle
+  item Weapon_Arctic_Exile_Spear_3 1 1 biome=Mountain;difficulty=Hard - - - - perks Perk_Equipment_Brittle
+  item Weapon_Arctic_Exile_Spear_0 1 9 biome=Mountain;difficulty=Easy - - - - perks Perk_Equipment_Brittle
+  item Weapon_Arctic_Exile_Spear_1 1 9 biome=Mountain;difficulty=Medium - - - - perks Perk_Equipment_Brittle
+  item Weapon_Arctic_Exile_Spear_2 1 9 biome=Mountain;difficulty=Hard - - - - perks Perk_Equipment_Brittle
+  item Weapon_Desert_Outcast_Spear_1 1 1 biome=Desert;difficulty=Easy - - - - perks Perk_Equipment_Brittle
+  item Weapon_Desert_Outcast_Spear_2 1 1 biome=Desert;difficulty=Medium - - - - perks Perk_Equipment_Brittle
+  item Weapon_Desert_Outcast_Spear_3 1 1 biome=Desert;difficulty=Hard - - - - perks Perk_Equipment_Brittle
+  item Weapon_Desert_Outcast_Spear_0 1 9 biome=Desert;difficulty=Easy - - - - perks Perk_Equipment_Brittle
+  item Weapon_Desert_Outcast_Spear_1 1 9 biome=Desert;difficulty=Medium - - - - perks Perk_Equipment_Brittle
+  item Weapon_Desert_Outcast_Spear_2 1 9 biome=Desert;difficulty=Hard - - - - perks Perk_Equipment_Brittle
+  item Weapon_Forest_Royalist_Spear_1 1 1 biome=Forest;difficulty=Easy - - - - perks Perk_Equipment_Brittle
+  item Weapon_Forest_Royalist_Spear_2 1 1 biome=Forest;difficulty=Medium - - - - perks Perk_Equipment_Brittle
+  item Weapon_Forest_Royalist_Spear_3 1 1 biome=Forest;difficulty=Hard - - - - perks Perk_Equipment_Brittle
+  item Weapon_Forest_Royalist_Spear_0 1 9 biome=Forest;difficulty=Easy - - - - perks Perk_Equipment_Brittle
+  item Weapon_Forest_Royalist_Spear_1 1 9 biome=Forest;difficulty=Medium - - - - perks Perk_Equipment_Brittle
+  item Weapon_Forest_Royalist_Spear_2 1 9 biome=Forest;difficulty=Hard - - - - perks Perk_Equipment_Brittle
+  item Weapon_Jungle_Warlord_Spear_1 1 1 biome=Jungle;difficulty=Easy - - - - perks Perk_Equipment_Brittle
+  item Weapon_Jungle_Warlord_Spear_2 1 1 biome=Jungle;difficulty=Medium - - - - perks Perk_Equipment_Brittle
+  item Weapon_Jungle_Warlord_Spear_3 1 1 biome=Jungle;difficulty=Hard - - - - perks Perk_Equipment_Brittle
+  item Weapon_Jungle_Warlord_Spear_0 1 9 biome=Jungle;difficulty=Easy - - - - perks Perk_Equipment_Brittle
+  item Weapon_Jungle_Warlord_Spear_1 1 9 biome=Jungle;difficulty=Medium - - - - perks Perk_Equipment_Brittle
+  item Weapon_Jungle_Warlord_Spear_2 1 9 biome=Jungle;difficulty=Hard - - - - perks Perk_Equipment_Brittle
 list Weapon_AllRealms_Sword_LootList pick
-  item Weapon_Arctic_Exile_Sword_1 1 1 biome=Mountain;difficulty=Easy - - - -
-  item Weapon_Arctic_Exile_Sword_2 1 1 biome=Mountain;difficulty=Medium - - - -
-  item Weapon_Arctic_Exile_Sword_3 1 1 biome=Mountain;difficulty=Hard - - - -
-  item Weapon_Arctic_Exile_Sword_0 1 9 biome=Mountain;difficulty=Easy - - - -
-  item Weapon_Arctic_Exile_Sword_1 1 9 biome=Mountain;difficulty=Medium - - - -
-  item Weapon_Arctic_Exile_Sword_2 1 9 biome=Mountain;difficulty=Hard - - - -
-  item Weapon_Desert_Outcast_Sword_1 1 1 biome=Desert;difficulty=Easy - - - -
-  item Weapon_Desert_Outcast_Sword_2 1 1 biome=Desert;difficulty=Medium - - - -
-  item Weapon_Desert_Outcast_Sword_3 1 1 biome=Desert;difficulty=Hard - - - -
-  item Weapon_Desert_Outcast_Sword_0 1 9 biome=Desert;difficulty=Easy - - - -
-  item Weapon_Desert_Outcast_Sword_1 1 9 biome=Desert;difficulty=Medium - - - -
-  item Weapon_Desert_Outcast_Sword_2 1 9 biome=Desert;difficulty=Hard - - - -
-  item Weapon_Forest_Royalist_Sword_1 1 1 biome=Forest;difficulty=Easy - - - -
-  item Weapon_Forest_Royalist_Sword_2 1 1 biome=Forest;difficulty=Medium - - - -
-  item Weapon_Forest_Royalist_Sword_3 1 1 biome=Forest;difficulty=Hard - - - -
-  item Weapon_Forest_Royalist_Sword_0 1 9 biome=Forest;difficulty=Easy - - - -
-  item Weapon_Forest_Royalist_Sword_1 1 9 biome=Forest;difficulty=Medium - - - -
-  item Weapon_Forest_Royalist_Sword_2 1 9 biome=Forest;difficulty=Hard - - - -
-  item Weapon_Jungle_Warlord_Sword_1 1 1 biome=Jungle;difficulty=Easy - - - -
-  item Weapon_Jungle_Warlord_Sword_2 1 1 biome=Jungle;difficulty=Medium - - - -
-  item Weapon_Jungle_Warlord_Sword_3 1 1 biome=Jungle;difficulty=Hard - - - -
-  item Weapon_Jungle_Warlord_Sword_0 1 9 biome=Jungle;difficulty=Easy - - - -
-  item Weapon_Jungle_Warlord_Sword_1 1 9 biome=Jungle;difficulty=Medium - - - -
-  item Weapon_Jungle_Warlord_Sword_2 1 9 biome=Jungle;difficulty=Hard - - - -
+  item Weapon_Arctic_Exile_Sword_1 1 1 biome=Mountain;difficulty=Easy - - - - perks Perk_Equipment_Brittle
+  item Weapon_Arctic_Exile_Sword_2 1 1 biome=Mountain;difficulty=Medium - - - - perks Perk_Equipment_Brittle
+  item Weapon_Arctic_Exile_Sword_3 1 1 biome=Mountain;difficulty=Hard - - - - perks Perk_Equipment_Brittle
+  item Weapon_Arctic_Exile_Sword_0 1 9 biome=Mountain;difficulty=Easy - - - - perks Perk_Equipment_Brittle
+  item Weapon_Arctic_Exile_Sword_1 1 9 biome=Mountain;difficulty=Medium - - - - perks Perk_Equipment_Brittle
+  item Weapon_Arctic_Exile_Sword_2 1 9 biome=Mountain;difficulty=Hard - - - - perks Perk_Equipment_Brittle
+  item Weapon_Desert_Outcast_Sword_1 1 1 biome=Desert;difficulty=Easy - - - - perks Perk_Equipment_Brittle
+  item Weapon_Desert_Outcast_Sword_2 1 1 biome=Desert;difficulty=Medium - - - - perks Perk_Equipment_Brittle
+  item Weapon_Desert_Outcast_Sword_3 1 1 biome=Desert;difficulty=Hard - - - - perks Perk_Equipment_Brittle
+  item Weapon_Desert_Outcast_Sword_0 1 9 biome=Desert;difficulty=Easy - - - - perks Perk_Equipment_Brittle
+  item Weapon_Desert_Outcast_Sword_1 1 9 biome=Desert;difficulty=Medium - - - - perks Perk_Equipment_Brittle
+  item Weapon_Desert_Outcast_Sword_2 1 9 biome=Desert;difficulty=Hard - - - - perks Perk_Equipment_Brittle
+  item Weapon_Forest_Royalist_Sword_1 1 1 biome=Forest;difficulty=Easy - - - - perks Perk_Equipment_Brittle
+  item Weapon_Forest_Royalist_Sword_2 1 1 biome=Forest;difficulty=Medium - - - - perks Perk_Equipment_Brittle
+  item Weapon_Forest_Royalist_Sword_3 1 1 biome=Forest;difficulty=Hard - - - - perks Perk_Equipment_Brittle
+  item Weapon_Forest_Royalist_Sword_0 1 9 biome=Forest;difficulty=Easy - - - - perks Perk_Equipment_Brittle
+  item Weapon_Forest_Royalist_Sword_1 1 9 biome=Forest;difficulty=Medium - - - - perks Perk_Equipment_Brittle
+  item Weapon_Forest_Royalist_Sword_2 1 9 biome=Forest;difficulty=Hard - - - - perks Perk_Equipment_Brittle
+  item Weapon_Jungle_Warlord_Sword_1 1 1 biome=Jungle;difficulty=Easy - - - - perks Perk_Equipment_Brittle
+  item Weapon_Jungle_Warlord_Sword_2 1 1 biome=Jungle;difficulty=Medium - - - - perks Perk_Equipment_Brittle
+  item Weapon_Jungle_Warlord_Sword_3 1 1 biome=Jungle;difficulty=Hard - - - - perks Perk_Equipment_Brittle
+  item Weapon_Jungle_Warlord_Sword_0 1 9 biome=Jungle;difficulty=Easy - - - - perks Perk_Equipment_Brittle
+  item Weapon_Jungle_Warlord_Sword_1 1 9 biome=Jungle;difficulty=Medium - - - - perks Perk_Equipment_Brittle
+  item Weapon_Jungle_Warlord_Sword_2 1 9 biome=Jungle;difficulty=Hard - - - - perks Perk_Equipment_Brittle
 list Wood_Loot pick
   item Wooden_Log 1 1 - @entity - - -
 list Wood_NaturalLoot pick

@@ -294,7 +294,7 @@ public sealed class BuildOffMatch : WorldMatch
         List<MailAttachment> prizes = [];
 
         foreach (var drop in LootTable.Roll(lootTable, MapSettings.BiomeOf(_world.Definition.Spec)))
-            prizes.AddRange(Mailbox.Stacks(prizes.Count, drop.ItemCrc, drop.Count, LootTable.MaterialCrcs(drop.Materials), drop.TeachItem));
+            prizes.AddRange(Mailbox.Stacks(prizes.Count, drop.ItemCrc, drop.Count, LootTable.MaterialCrcs(drop.Materials), drop.TeachItem, perks: drop.Perks));
 
         Mailbox.Send(connection, new Mail(Guid.NewGuid(), DateTimeOffset.UtcNow, MailTitle, MailBody, MailSender, Localised: true),
             prizes, Math.Max(Mailbox.DefaultSlots, prizes.Count));

@@ -151,6 +151,7 @@ public static class PlayerSaveStore
             ItemUuid = i.ItemUuid,
             Materials = i.Materials?.Select(m => (long?)m).ToArray(),
             Durability = i.Durability,
+            Perks = i.Perks?.Select(perk => (long)perk).ToArray(),
             TeachItem = i.TeachItem,
             IslandId = i.IslandId
         })];
@@ -231,6 +232,7 @@ public static class PlayerSaveStore
             ItemUuid = i.ItemUuid,
             Materials = i.Materials?.Select(m => (uint?)m).ToArray(),
             Durability = (uint?)i.Durability,
+            Perks = i.Perks?.Select(perk => (uint)perk).ToArray(),
             TeachItem = (uint?)i.TeachItem,
             IslandId = i.IslandId
         })],

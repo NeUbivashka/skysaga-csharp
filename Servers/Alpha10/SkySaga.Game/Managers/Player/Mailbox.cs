@@ -2,7 +2,7 @@ using System.Linq;
 
 namespace SkySaga.Game.Managers.Player;
 
-public readonly record struct MailAttachment(int Slot, uint ItemCrc, int Count, uint?[]? Materials, string? ItemUuid = null, uint? Durability = null, uint? TeachItem = null, Guid? IslandId = null);
+public readonly record struct MailAttachment(int Slot, uint ItemCrc, int Count, uint?[]? Materials, string? ItemUuid = null, uint? Durability = null, uint? TeachItem = null, Guid? IslandId = null, uint[]? Perks = null);
 
 public static class Mailbox
 {
@@ -33,7 +33,7 @@ public static class Mailbox
             };
 
             return Attach(entityManager, mail,
-                [.. entry.Items.Select(item => new MailAttachment(item.Slot, item.NameHash, item.Count, item.Materials, item.ItemUuid, item.Durability, item.TeachItem, item.IslandId))], entry.Slots, out _);
+                [.. entry.Items.Select(item => new MailAttachment(item.Slot, item.NameHash, item.Count, item.Materials, item.ItemUuid, item.Durability, item.TeachItem, item.IslandId, item.Perks))], entry.Slots, out _);
         })];
     }
 
@@ -67,6 +67,7 @@ public static class Mailbox
                     ItemUuid = entry.Component.InventorySlotData.ItemUUID,
                     Materials = ResourcePickups.MaterialsOf(entry.Item) is { Length: > 0 } materials ? materials : null,
                     Durability = ItemWear.DurabilityOf(entry.Item),
+                    Perks = ItemPerks.Of(entry.Item),
                     TeachItem = entry.Component.TeachItemCrc,
                     IslandId = IslandPromoters.IslandOf(entry.Item)
                 })]
@@ -110,9 +111,9 @@ public static class Mailbox
         return true;
     }
 
-    public static bool SendItem(PlayerConnection connection, string subjectKey, string messageKey, uint itemCrc, int count, uint?[]? materials = null, uint? teachItem = null, Guid? referenceId = null)
+    public static bool SendItem(PlayerConnection connection, string subjectKey, string messageKey, uint itemCrc, int count, uint?[]? materials = null, uint? teachItem = null, Guid? referenceId = null, uint[]? perks = null)
     {
-        var stacks = Stacks(0, itemCrc, count, materials, teachItem, referenceId);
+        var stacks = Stacks(0, itemCrc, count, materials, teachItem, referenceId, perks);
 
         return stacks.Count <= MaxSlots
             && Send(connection, new Mail(Guid.NewGuid(), DateTimeOffset.UtcNow, subjectKey, messageKey, DefaultSender, Localised: true), stacks, Math.Max(DefaultSlots, stacks.Count));
@@ -136,7 +137,7 @@ public static class Mailbox
         List<MailAttachment> rewards = [];
 
         foreach (var drop in drops)
-            rewards.AddRange(Stacks(rewards.Count, drop.ItemCrc, drop.Count, LootTable.MaterialCrcs(drop.Materials), drop.TeachItem, islandId));
+            rewards.AddRange(Stacks(rewards.Count, drop.ItemCrc, drop.Count, LootTable.MaterialCrcs(drop.Materials), drop.TeachItem, islandId, drop.Perks));
 
         var slots = Math.Max(DefaultSlots, rewards.Count);
         var rewardCount = rewards.Count;
@@ -299,13 +300,13 @@ public static class Mailbox
         };
     }
 
-    public static List<MailAttachment> Stacks(int firstSlot, uint itemCrc, int count, uint?[]? materials, uint? teachItem, Guid? islandId = null)
+    public static List<MailAttachment> Stacks(int firstSlot, uint itemCrc, int count, uint?[]? materials, uint? teachItem, Guid? islandId = null, uint[]? perks = null)
     {
         var limit = Math.Max(1, StackLimitTable.Get(itemCrc));
         List<MailAttachment> stacks = [];
 
         for (var left = count; left > 0; left -= limit)
-            stacks.Add(new MailAttachment(firstSlot + stacks.Count, itemCrc, Math.Min(left, limit), materials, TeachItem: teachItem, IslandId: islandId));
+            stacks.Add(new MailAttachment(firstSlot + stacks.Count, itemCrc, Math.Min(left, limit), materials, TeachItem: teachItem, IslandId: islandId, Perks: perks));
 
         return stacks;
     }
@@ -324,7 +325,7 @@ public static class Mailbox
         foreach (var attachment in attachments)
         {
             if (attachment.Slot < 0 || attachment.Slot >= slots
-                || PlayerInitializer.CreateInventoryItem(entityManager, attachment.ItemCrc, attachment.Count, attachment.ItemUuid, attachment.Materials, attachment.Durability, attachment.TeachItem, attachment.IslandId) is not { } item)
+                || PlayerInitializer.CreateInventoryItem(entityManager, attachment.ItemCrc, attachment.Count, attachment.ItemUuid, attachment.Materials, attachment.Durability, attachment.TeachItem, attachment.IslandId, perks: attachment.Perks) is not { } item)
                 continue;
 
             if (item.TryGetComponent<InventoryItemComponent>(out var component) && component.InventorySlotData.ItemUUID is null)

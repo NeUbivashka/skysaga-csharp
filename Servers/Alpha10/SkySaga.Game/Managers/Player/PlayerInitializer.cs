@@ -276,7 +276,7 @@ public class PlayerInitializer(IWorldManager worldManager)
                     if (entry.Slot < 0 || entry.Slot >= clientInventoryComponent.SlotTotal)
                         continue;
 
-                    CreateAndEquipInventoryItem(clientInventoryComponent, entry.Slot, entry.NameHash, entry.Count, entry.ItemUuid, entry.Materials, entry.Durability, entry.TeachItem, entry.IslandId);
+                    CreateAndEquipInventoryItem(clientInventoryComponent, entry.Slot, entry.NameHash, entry.Count, entry.ItemUuid, entry.Materials, entry.Durability, entry.TeachItem, entry.IslandId, entry.Perks);
                 }
 
                 EnsureItem(clientInventoryComponent, save.Inventory, "Tool_Explorer_Generic_Pickaxe_1");
@@ -506,6 +506,7 @@ public class PlayerInitializer(IWorldManager worldManager)
                         ? composition.MaterialList
                         : null,
                     Durability = ItemWear.DurabilityOf(itemEntity),
+                    Perks = ItemPerks.Of(itemEntity),
                     TeachItem = inventoryItemComponent.TeachItemCrc,
                     IslandId = IslandPromoters.IslandOf(itemEntity)
                 });
@@ -533,7 +534,7 @@ public class PlayerInitializer(IWorldManager worldManager)
     private void FillTemporaryInventory(Entity player, ClientInventoryComponent inventory, List<PlayerSaveData.InventoryEntry> saved)
     {
         foreach (var entry in saved.Where(entry => entry.Slot >= 0 && entry.Slot < inventory.SlotTotal && LimitOf(entry.NameHash) > 0))
-            CreateAndEquipInventoryItem(inventory, entry.Slot, entry.NameHash, Math.Min(entry.Count, LimitOf(entry.NameHash)), entry.ItemUuid, entry.Materials, entry.Durability, entry.TeachItem, entry.IslandId);
+            CreateAndEquipInventoryItem(inventory, entry.Slot, entry.NameHash, Math.Min(entry.Count, LimitOf(entry.NameHash)), entry.ItemUuid, entry.Materials, entry.Durability, entry.TeachItem, entry.IslandId, entry.Perks);
 
         uint slot = 0;
 
@@ -767,9 +768,9 @@ public class PlayerInitializer(IWorldManager worldManager)
     private void CreateAndEquipInventoryItem(ClientInventoryComponent inventory, int slot, string itemName, int count = 1)
         => CreateAndEquipInventoryItem(inventory, slot, Util.ComputeCrc32(itemName), count);
 
-    private Entity? CreateAndEquipInventoryItem(ClientInventoryComponent inventory, int slot, uint nameHash, int count = 1, string? itemUuid = null, uint?[]? materials = null, uint? durability = null, uint? teachItem = null, Guid? islandId = null)
+    private Entity? CreateAndEquipInventoryItem(ClientInventoryComponent inventory, int slot, uint nameHash, int count = 1, string? itemUuid = null, uint?[]? materials = null, uint? durability = null, uint? teachItem = null, Guid? islandId = null, uint[]? perks = null)
     {
-        var item = CreateInventoryItem(nameHash, count, itemUuid, materials, durability, teachItem, islandId);
+        var item = CreateInventoryItem(nameHash, count, itemUuid, materials, durability, teachItem, islandId, perks);
 
         if (item is not null)
             inventory.InventoryEntityList[slot] = item.Id;
@@ -777,11 +778,13 @@ public class PlayerInitializer(IWorldManager worldManager)
         return item;
     }
 
-    public Entity? CreateInventoryItem(uint nameHash, int count, string? itemUuid = null, uint?[]? materialOverrides = null, uint? durability = null, uint? teachItem = null, Guid? islandId = null)
-        => CreateInventoryItem(_entityManager, nameHash, count, itemUuid, materialOverrides, durability, teachItem, islandId);
+    public Entity? CreateInventoryItem(uint nameHash, int count, string? itemUuid = null, uint?[]? materialOverrides = null, uint? durability = null, uint? teachItem = null, Guid? islandId = null, uint[]? perks = null)
+        => CreateInventoryItem(_entityManager, nameHash, count, itemUuid, materialOverrides, durability, teachItem, islandId, perks: perks);
 
-    public static Entity? CreateInventoryItem(IMapEntityManager entityManager, uint nameHash, int count, string? itemUuid = null, uint?[]? materialOverrides = null, uint? durability = null, uint? teachItem = null, Guid? islandId = null, bool unlimited = false)
+    public static Entity? CreateInventoryItem(IMapEntityManager entityManager, uint nameHash, int count, string? itemUuid = null, uint?[]? materialOverrides = null, uint? durability = null, uint? teachItem = null, Guid? islandId = null, bool unlimited = false, uint[]? perks = null)
     {
+        perks ??= ItemPerks.Roll(nameHash);
+
         var durable = DurabilityTable.TryGetMax(nameHash, out var durabilityMax);
         var materialsAllowed = Environment.GetEnvironmentVariable("SKYSAGA_NO_MATERIALS") != "1";
         var materials = MaterialsFor(nameHash, materialOverrides);
@@ -806,9 +809,11 @@ public class PlayerInitializer(IWorldManager worldManager)
 
             if (durable && item.TryGetComponent<ClientDurabilityComponent>(out var wear))
             {
-                wear.DurabilityMax = durabilityMax;
-                wear.Durability = Math.Min(durability ?? durabilityMax, durabilityMax);
+                wear.DurabilityMax = ItemPerks.DurabilityWith(durabilityMax, perks);
+                wear.Durability = Math.Min(durability ?? wear.DurabilityMax, wear.DurabilityMax);
             }
+
+            ItemPerks.Set(item, perks);
 
             if (item.TryGetComponent<ClientHomeIslandReferenceComponent>(out var reference))
                 reference.IslandUuid = islandId;

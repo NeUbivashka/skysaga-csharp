@@ -879,10 +879,10 @@ public static class JobChallengeProgress
             var name = ItemTable.NameOf(ItemTable.IndexOf(drop.ItemCrc));
             var materials = LootTable.MaterialCrcs(drop.Materials);
 
-            if (!connection.WorldManager.Info.HasTemporaryInventory && InventoryItems.Give(connection, drop.ItemCrc, drop.Count, materials, drop.TeachItem))
+            if (!connection.WorldManager.Info.HasTemporaryInventory && InventoryItems.Give(connection, drop.ItemCrc, drop.Count, materials, drop.TeachItem, perks: drop.Perks))
                 Console.WriteLine($"[Challenge] {challenge.Name} loot {drop.Count} x {name}");
             else
-                Console.WriteLine(Mailbox.SendItem(connection, "SHOP_SENTTOMAILPOPUP_TITLE", "SHOP_SENTTOMAILPOPUP_MESSAGE", drop.ItemCrc, drop.Count, materials, drop.TeachItem)
+                Console.WriteLine(Mailbox.SendItem(connection, "SHOP_SENTTOMAILPOPUP_TITLE", "SHOP_SENTTOMAILPOPUP_MESSAGE", drop.ItemCrc, drop.Count, materials, drop.TeachItem, perks: drop.Perks)
                     ? $"[Challenge] {challenge.Name} loot {drop.Count} x {name} mailed: inventory full"
                     : $"[Challenge] {challenge.Name} loot {drop.Count} x {name} lost");
         }

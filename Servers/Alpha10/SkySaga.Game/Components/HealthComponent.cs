@@ -17,7 +17,6 @@ public class HealthComponent : Component
     public int? SyncedFullHPValues { get; set => SetIfChanged(ref field, value); }
 
     private const double RegenPauseSeconds = 7.5;
-    private const double RegenPerSecond = 12.5;
     private const double RegenSyncSeconds = 1;
 
     private DateTime _lastDamageUtc;
@@ -77,7 +76,7 @@ public class HealthComponent : Component
             Healed?.Invoke();
     }
 
-    public void Regenerate(DateTime now)
+    public void Regenerate(DateTime now, Func<float> perSecond)
     {
         if (IsDead || SyncedFullHPValues is not { } hp || hp >= MaxHP)
             return;
@@ -87,7 +86,7 @@ public class HealthComponent : Component
 
         var elapsed = Math.Min((now - _lastRegenUtc).TotalSeconds, (now - _lastDamageUtc).TotalSeconds - RegenPauseSeconds);
         _lastRegenUtc = now;
-        _regenCarry += elapsed * RegenPerSecond;
+        _regenCarry += elapsed * Math.Max(0, perSecond());
 
         var gain = (int)_regenCarry;
         _regenCarry -= gain;

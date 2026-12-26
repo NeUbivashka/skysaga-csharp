@@ -150,6 +150,7 @@ public class PlayerSaveData
         public string? ItemUuid { get; set; }
         public uint?[]? Materials { get; set; }
         public uint? Durability { get; set; }
+        public uint[]? Perks { get; set; }
         public uint? TeachItem { get; set; }
         public Guid? IslandId { get; set; }
     }

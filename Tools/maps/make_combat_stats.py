@@ -4,12 +4,22 @@ import os
 from targets import BUNDLE, GAME, GEODATA
 OUT = os.path.join(GAME, "Data", "CombatStats.txt")
 ITEMS_OUT = os.path.join(GAME, "Data", "ItemCombatStats.json")
+PERKS_OUT = os.path.join(GAME, "Data", "ItemPerks.json")
 ITEM_STATS = ("WeaponLevel", "WeaponLevelModifier", "ArmourLevel", "ArmourLevelModifier",
-              "KnockbackDistance", "KnockbackStrength", "KnockbackResistance")
+              "KnockbackDistance", "KnockbackStrength", "KnockbackResistance", "BaseHealthRegenRate")
 
 
 def stat(properties, name):
     return properties.get("Stat", {}).get(name, {}).get("Value", 0) if properties else 0
+
+
+def low_health(name, compare):
+    left, right = compare["Value1"]["Terms"], compare["Value2"]["Terms"]
+    value = left[0]["Value"]
+    if (compare["Operator"] != "LessThanOrEqual" or len(left) != 1 or len(right) != 1 or value["EntityType"] != "SourceEntity"
+            or value["EntityValue"]["EntityValueType"] != "HealthFraction" or right[0]["Value"]["ValueType"] != "Number"):
+        raise ValueError(f"{name}: this comparison is not supported")
+    return right[0]["Value"]["Number"]
 
 
 def condition_tree(reference, conditions):
@@ -31,25 +41,45 @@ def condition_tree(reference, conditions):
     elif test == "EntityHasTag":
         node["Value"] = entry[test]["Tag"]
         node["OfTarget"] = entry["EntityType"] == "TargetEntity"
+    elif test == "PlayersNearby":
+        node["Value"] = str(entry[test]["NumberOfPlayers"])
+    elif test == "CompareValue":
+        node["Test"] = "HealthFractionAtMost"
+        node["Value"] = str(low_health(name, entry[test]))
     else:
         raise ValueError(f"{name}: test {test} is not supported")
     return node
 
 
-def item_changes(resource, perks, effects, conditions):
+def perk_changes(perk, effects, conditions, stats=ITEM_STATS):
     changes = []
-    for entry in resource.get("PerkEntries", []):
-        for reference in perks.get(entry["Value"].lower(), {}).get("Effects", []):
-            effect = effects.get(reference["Effect"], {})
-            change = effect.get("StatChange")
-            if not change or change.get("Stat") not in ITEM_STATS:
-                continue
-            changes.append({
-                "Stat": change["Stat"], "Operation": change["Operation"], "Value": change["Value"],
-                "Final": bool(change.get("ApplyToCharacterFinalStat")),
-                "Condition": condition_tree(effect.get("Condition", {}), conditions),
-            })
+    for reference in perk.get("Effects", []):
+        effect = effects.get(reference["Effect"], {})
+        change = effect.get("StatChange")
+        if not change or change.get("Stat") not in stats:
+            continue
+        changes.append({
+            "Stat": change["Stat"], "Operation": change["Operation"], "Value": change["Value"],
+            "Final": bool(change.get("ApplyToCharacterFinalStat")),
+            "Condition": condition_tree(effect.get("Condition", {}), conditions),
+        })
     return changes
+
+
+def item_changes(resource, perks, effects, conditions):
+    return [change for entry in resource.get("PerkEntries", [])
+            for change in perk_changes(perks.get(entry["Value"].lower(), {}), effects, conditions)]
+
+
+def rolled_perks(geo, perks, effects, conditions):
+    tables = {table["Name"]: table["Perks"] for table in geo["WeightedPerkTable"]}
+    sets = {s["Name"]: [[{"Perk": p["Value"], "Weight": p["Weight"]} for p in tables[slot["PerkTable"]]] for slot in s["Slots"]]
+            for s in geo["VariablePerkSet"]}
+    items = {r["Name"]: [e["Set"] for e in r["VariablePerkEntries"]] for r in geo["Resources"] if r["VariablePerkEntries"]}
+    names = {p["Perk"] for slots in sets.values() for slot in slots for p in slot}
+    names |= {e["Value"] for loot in geo["LootLists"] for entry in loot["Entries"] for e in entry["Perks"]["PerkEntries"]}
+    changes = {n: perk_changes(perks[n.lower()], effects, conditions, ITEM_STATS + ("Health",)) for n in sorted(names)}
+    return {"Perks": changes, "Sets": sets, "Items": items}
 
 
 def with_perks(properties, perk_names, perks, effects):
@@ -120,6 +150,12 @@ def main():
         f.write("{\n" + ",\n".join(f"{json.dumps(name)}: {json.dumps(items[name], separators=(',', ':'))}"
                                    for name in sorted(items)) + "\n}\n")
     print(f"{len(items)} items -> {ITEMS_OUT}")
+    rolled = rolled_perks(geo, perks, effects, conditions)
+    with open(PERKS_OUT, "w", encoding="utf-8", newline="\n") as f:
+        f.write("{\n" + ",\n".join(
+            f"{json.dumps(part)}: {{\n" + ",\n".join(f"{json.dumps(k)}: {json.dumps(v, separators=(',', ':'))}" for k, v in rolled[part].items()) + "\n}"
+            for part in rolled) + "\n}\n")
+    print(f"{len(rolled['Items'])} items with rolled perks -> {PERKS_OUT}")
     with open(OUT, "w", encoding="utf-8", newline="\n") as f:
         f.write("\n".join(sorted(rows)) + "\n")
     print(f"{len(rows)} rows -> {OUT}")

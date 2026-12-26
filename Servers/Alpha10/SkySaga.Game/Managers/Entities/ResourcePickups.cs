@@ -106,7 +106,7 @@ public static class ResourcePickups
                     ? index < device.Materials.Length ? device.Materials[index] : null
                     : material is null ? null : (uint?)Util.ComputeCrc32(material)).ToArray();
 
-                Spawn(connection, drop.ItemCrc, drop.Count, start, voxel, owner, materials, teachItem: drop.TeachItem);
+                Spawn(connection, drop.ItemCrc, drop.Count, start, voxel, owner, materials, teachItem: drop.TeachItem, perks: drop.Perks);
             }
         }
         else
@@ -114,10 +114,10 @@ public static class ResourcePickups
 
         foreach (var stored in device.Items)
             if (stored is not null)
-                Spawn(connection, stored.ItemCrc, stored.Count, start, voxel, owner, stored.Materials, stored.Durability, stored.TeachItem, stored.IslandId);
+                Spawn(connection, stored.ItemCrc, stored.Count, start, voxel, owner, stored.Materials, stored.Durability, stored.TeachItem, stored.IslandId, stored.Perks);
     }
 
-    public static void SpawnDropped(PlayerConnection connection, uint itemCrc, int count, uint?[] materials, uint? durability = null, uint? teachItem = null, Guid? islandId = null)
+    public static void SpawnDropped(PlayerConnection connection, uint itemCrc, int count, uint?[] materials, uint? durability = null, uint? teachItem = null, Guid? islandId = null, uint[]? perks = null)
     {
         if (!connection.PlayerEntity.TryGetComponent<SmoothedTransformComponent>(out var transform))
             return;
@@ -125,7 +125,7 @@ public static class ResourcePickups
         var position = transform.Position;
         var voxel = new Vector3Int((int)MathF.Floor(position.X), (int)MathF.Floor(position.Y) + 1, (int)MathF.Floor(position.Z));
 
-        Spawn(connection, itemCrc, count, position + new Vector3(0, CreatureDropHeight, 0), voxel, owner: 0, materials, durability, teachItem, islandId);
+        Spawn(connection, itemCrc, count, position + new Vector3(0, CreatureDropHeight, 0), voxel, owner: 0, materials, durability, teachItem, islandId, perks);
     }
 
     private static void SpawnTreeLoot(PlayerConnection connection, IReadOnlyList<TreeDrop> cut, Vector3Int voxel)
@@ -190,7 +190,7 @@ public static class ResourcePickups
 
         foreach (var drop in drops)
             Spawn(connection, drop.ItemCrc, drop.Count, position + new Vector3(0, CreatureDropHeight, 0), voxel, owner: 0,
-                ResolveMaterials(drop, creature.Name), teachItem: drop.TeachItem);
+                ResolveMaterials(drop, creature.Name), teachItem: drop.TeachItem, perks: drop.Perks);
     }
 
     public static void SpawnChestLoot(PlayerConnection connection, Entity chest, Vector3 position, string? tableName, IReadOnlyList<(uint ItemCrc, int Count, uint?[] Materials)> questItems)
@@ -198,11 +198,11 @@ public static class ResourcePickups
         var start = position + new Vector3(0, ChestDropHeight, 0);
         var voxel = new Vector3Int((int)MathF.Floor(start.X), (int)MathF.Floor(start.Y) + 1, (int)MathF.Floor(start.Z));
         var stacks = (tableName is null ? [] : LootTable.Roll(tableName, MapSettings.LootPlaceOf(connection.WorldManager)))
-            .Select(drop => (drop.ItemCrc, drop.Count, Materials: ResolveMaterials(drop, ""), drop.TeachItem))
-            .GroupBy(drop => (drop.ItemCrc, drop.TeachItem, Materials: string.Join(',', drop.Materials)))
+            .Select(drop => (drop.ItemCrc, drop.Count, Materials: ResolveMaterials(drop, ""), drop.TeachItem, drop.Perks))
+            .GroupBy(drop => (drop.ItemCrc, drop.TeachItem, Materials: string.Join(',', drop.Materials), Perks: string.Join(',', drop.Perks ?? [])))
             .SelectMany(group => group.Chunk((group.Count() + MaxChestPickupsPerItem - 1) / MaxChestPickupsPerItem)
-                .Select(rolls => (group.Key.ItemCrc, Count: rolls.Sum(drop => drop.Count), group.First().Materials, group.Key.TeachItem)))
-            .Concat(questItems.Select(item => (item.ItemCrc, item.Count, item.Materials, TeachItem: (uint?)null)))
+                .Select(rolls => (group.Key.ItemCrc, Count: rolls.Sum(drop => drop.Count), group.First().Materials, group.Key.TeachItem, group.First().Perks)))
+            .Concat(questItems.Select(item => (item.ItemCrc, item.Count, item.Materials, TeachItem: (uint?)null, Perks: (uint[]?)null)))
             .ToList();
 
         Console.WriteLine($"[Chest] {chest.Name}#{chest.Id} opened by player {connection.PlayerEntity.Id}, {tableName ?? "quest items only"}: "
@@ -214,7 +214,7 @@ public static class ResourcePickups
 
             for (var left = stack.Count; left > 0; left -= limit)
                 Spawn(connection, stack.ItemCrc, Math.Min(left, limit), start, voxel, connection.PlayerEntity.Id,
-                    stack.Materials.Any(material => material is not null) ? stack.Materials : null, teachItem: stack.TeachItem);
+                    stack.Materials.Any(material => material is not null) ? stack.Materials : null, teachItem: stack.TeachItem, perks: stack.Perks);
         }
     }
 
@@ -277,14 +277,14 @@ public static class ResourcePickups
             .Select(token => $"Base_{token}_LootTable")
             .FirstOrDefault(LootTable.Exists);
 
-    private static void Spawn(PlayerConnection connection, uint itemCrc, int count, Vector3 start, Vector3Int groundFrom, int owner, uint?[]? materials = null, uint? durability = null, uint? teachItem = null, Guid? islandId = null)
+    private static void Spawn(PlayerConnection connection, uint itemCrc, int count, Vector3 start, Vector3Int groundFrom, int owner, uint?[]? materials = null, uint? durability = null, uint? teachItem = null, Guid? islandId = null, uint[]? perks = null)
     {
         if (ItemTable.IndexOf(itemCrc) == 0)
             return;
 
         var entityManager = connection.WorldManager.EntityManager;
 
-        if (connection.PlayerInitializer.CreateInventoryItem(itemCrc, count, materialOverrides: materials, durability: durability, teachItem: teachItem, islandId: islandId) is not { } item)
+        if (connection.PlayerInitializer.CreateInventoryItem(itemCrc, count, materialOverrides: materials, durability: durability, teachItem: teachItem, islandId: islandId, perks: perks) is not { } item)
             return;
 
         if (!entityManager.TryCreateEntity("Pickup", out var pickup)
