@@ -15,7 +15,9 @@ public static class EntityMoved
 
         if (connection.PlayerEntity.TryGetComponent<SmoothedTransformComponent>(out var smoothedTransformComponent))
         {
+            var from = smoothedTransformComponent.Position;
             smoothedTransformComponent.Position = new Vector3(x / 64f, (y - 0x3FC0) / 64f, z / 64f);
+            JobChallengeProgress.Travelled(connection, Vector3.Distance(from, smoothedTransformComponent.Position));
             smoothedTransformComponent.YawDegrees = (yaw - 0x3200) * 0.03125f;
 
             if (smoothedTransformComponent.Position.Y < FallLimitY && connection.WorldManager.Match is { FallsAreDeadly: true })
@@ -25,6 +27,8 @@ public static class EntityMoved
 
             if (connection.WorldManager.Areas.Count > 0)
                 FtueScript.AreasMoved(connection, smoothedTransformComponent.Position);
+
+            AdventureQuests.Moved(connection, smoothedTransformComponent.Position);
         }
 
         return true;

@@ -136,6 +136,13 @@ def selection_rows(geo):
     return rows
 
 
+def respawn_delay(spawn):
+    if spawn["RespawnStyle"] == "Never":
+        return "never"
+    delay = spawn["RespawnDelay"]
+    return f"{delay['Value']:g}" if delay["Type"] == "Value" else f"{delay['MinMax']['Min']:g}..{delay['MinMax']['Max']:g}"
+
+
 def main():
     with open(GEODATA, encoding="utf-8") as f:
         geo = json.load(f)
@@ -173,7 +180,7 @@ def main():
     constants = geo["GlobalConstants"][0]
     rows.append("immobilisetags " + ",".join(v["Value"] for v in constants["AIAbilityConstants"]["ImmobiliseAbilityTags"]["Values"]))
     rows.append(f"invisibility spawn={constants['AIInvisibilityOnSpawnTime']:g} respawn={constants['AIInvisibilityOnRespawnTime']:g}")
-    rows += [f"spawnparams {spawn['Name']} home={spawn['HomeRange']:g} roam={spawn['MaxDistanceFromSpawnPosition']:g}"
+    rows += [f"spawnparams {spawn['Name']} home={spawn['HomeRange']:g} roam={spawn['MaxDistanceFromSpawnPosition']:g} respawn={respawn_delay(spawn)}"
              for spawn in geo["SpawnParams"]]
     rows += [f"loudness {event} {value['Loudness']}" for event, value in loudness.items() if value.get("Loudness")]
     for entity in entities:

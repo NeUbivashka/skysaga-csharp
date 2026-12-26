@@ -169,6 +169,10 @@ public static class Combat
         if (ResourcePickups.RemoveDevice(connection, target, placedOnly: false))
         {
             JobChallengeProgress.Killed(connection, target, usedItemCrc, false);
+
+            if (connection.WorldManager.Landmarks.OwnerOf(target.Id) is not null)
+                connection.Ai.ScheduleRespawn(target, DateTime.UtcNow);
+
             Console.WriteLine($"[Combat] {target.Name}#{target.Id} destroyed by player {player.Id}");
             return;
         }

@@ -29,6 +29,7 @@ public static class EnteredGameplay
         Groups.GameplayStarted(connection);
         Guilds.GameplayStarted(connection);
         IslandPublishing.GameplayStarted(connection);
+        AdventureQuests.Entered(connection);
 
         if (!connection.WorldManager.Definition.Spec.IsFtue)
         {

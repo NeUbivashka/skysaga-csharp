@@ -16,6 +16,17 @@ public class ClientPerUserInventoryStoreComponent : Component
         Resend("UserInventoryStateList");
     }
 
+    public bool IsKnownTo(Guid character) => _emptyFor.ContainsKey(character);
+
+    public void SetFullFor(Guid character)
+    {
+        if (!IsEmptyFor(character))
+            return;
+
+        _emptyFor[character] = false;
+        Resend("UserInventoryStateList");
+    }
+
     public override bool TrySync(string parameterName, BitStream bitStream)
     {
         if (parameterName.Equals(nameof(IsLootFountain), StringComparison.OrdinalIgnoreCase))

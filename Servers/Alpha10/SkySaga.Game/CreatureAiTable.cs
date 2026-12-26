@@ -96,7 +96,7 @@ public sealed record AttackMotion(float OffsetZ, float Arc, bool ActiveWindowOnl
     public float Lunge => (Charge.Move ? MathF.Max(Charge.Distance, 0) : 0) + (Active.Move ? MathF.Max(Active.Distance, 0) : 0);
 }
 
-public readonly record struct SpawnParams(float HomeRange, float Roam);
+public readonly record struct SpawnParams(float HomeRange, float Roam, (float Min, float Max)? RespawnDelay = null);
 
 public sealed record SelectionTableRule(string List, string Condition);
 
@@ -377,8 +377,8 @@ public static class CreatureAiTable
                         data.Relations[relationTable] = relationRules = [];
                     relationRules.Add(new RelationRule(matcher, Enum.Parse<AiReaction>(sight), Enum.Parse<AiReaction>(close), Enum.Parse<AiReaction>(hit)));
                     break;
-                case ["spawnparams", var spawnName, var home, var roam]:
-                    data.Spawns[spawnName] = new SpawnParams(Number(home.Split('=')[1]), Number(roam.Split('=')[1]));
+                case ["spawnparams", var spawnName, var home, var roam, var respawn]:
+                    data.Spawns[spawnName] = new SpawnParams(Number(home.Split('=')[1]), Number(roam.Split('=')[1]), RespawnDelayOf(respawn.Split('=')[1]));
                     break;
                 case ["projectile", var launchAction, ..]:
                     var f = parts[2..].Select(field => field.Split('=', 2)).ToDictionary(field => field[0], field => field[1]);
@@ -447,6 +447,11 @@ public static class CreatureAiTable
         => Table.Value.Loudness.TryGetValue(sensoryEvent, out loudness);
 
     public static bool TryGetProjectile(string action, out ProjectileLaunch launch) => Table.Value.Projectiles.TryGetValue(action, out launch!);
+
+    private static (float Min, float Max)? RespawnDelayOf(string text)
+        => text == "never" ? null : text.Split("..") is [var least, var most] ? (Seconds(least), Seconds(most)) : (Seconds(text), Seconds(text));
+
+    private static float Seconds(string text) => float.Parse(text, CultureInfo.InvariantCulture);
 
     public static bool TryGetSpawnParams(string name, out SpawnParams spawn) => Table.Value.Spawns.TryGetValue(name, out spawn);
 

@@ -1,3 +1,5 @@
+using System.Linq;
+
 namespace SkySaga.Game.Components;
 
 public class InventoryComponent : Component
@@ -6,6 +8,8 @@ public class InventoryComponent : Component
     private const uint EntityListEscape = 0xF9;
 
     public byte MaxInventorySlots { get; set => SetIfChanged(ref field, value); }
+    public int SlotTotal => MaxInventorySlots + (int)ClientEquippedItemComponent.SlotCount;
+
     public uint? InventoryLoadOut { get; set => SetIfChanged(ref field, value); }
     public bool TakeOnly { get; set => SetIfChanged(ref field, value); }
 
@@ -44,9 +48,11 @@ public class InventoryComponent : Component
         }
         else if (parameterName.Equals(nameof(InventoryEntityList), StringComparison.OrdinalIgnoreCase))
         {
-            bitStream.WriteEscapedCount((uint)InventoryEntityList.Count, EntityListEscape);
+            var padding = Math.Max(0, SlotTotal - InventoryEntityList.Count);
 
-            foreach (var inventoryEntity in InventoryEntityList)
+            bitStream.WriteEscapedCount((uint)(InventoryEntityList.Count + padding), EntityListEscape);
+
+            foreach (var inventoryEntity in InventoryEntityList.Concat(Enumerable.Repeat(0, padding)))
                 bitStream.WriteFullWidthUInt32((uint)inventoryEntity);
 
             return true;

@@ -9,6 +9,7 @@ public class XPGained : ISerializablePacket
     public uint? TargetCrc;
     public InventoryItemRef? ItemSpec;
     public string? PlayerName;
+    public int? LandmarkEntityId;
     public uint BonusExperience;
 
     public BitStream Serialize()
@@ -45,7 +46,7 @@ public class XPGained : ISerializablePacket
         else
             bitStream.Write0();
 
-        bitStream.Write0();
+        InventoryItemRef.WriteOptionalUInt32(bitStream, (uint?)LandmarkEntityId);
         InventoryItemRef.WriteUInt32(bitStream, BonusExperience);
 
         return bitStream;

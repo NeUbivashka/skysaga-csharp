@@ -46,6 +46,10 @@ public class WorldMapEntityData
     public string? Proximity { get; set; }
     public List<float>? Bounds { get; set; }
     public string? OnlyIn { get; set; }
+    public string? Landmark { get; set; }
+    public string? LandmarkParent { get; set; }
+    public string? LandmarkOf { get; set; }
+    public string? Quest { get; set; }
     public int? SeaLevel { get; set; }
     public int? SeaFloorLevel { get; set; }
     public List<string>? Materials { get; set; }

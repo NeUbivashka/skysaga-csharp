@@ -6,6 +6,7 @@ public interface IWorldManager
     WorldInfo Info { get; }
     WorldMatch? Match { get; }
     RaceTimers Races { get; }
+    Landmarks Landmarks { get; }
     IslandPvP IslandPvP { get; }
     bool MayEdit(int entityId, Vector3Int voxel);
     System.Collections.Concurrent.ConcurrentDictionary<Vector3Int, float> VoxelDamage { get; }

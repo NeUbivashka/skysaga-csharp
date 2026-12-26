@@ -210,21 +210,35 @@ public static class JobChallenges
             if (!JobChallengeTable.TryGet(active.Name, out var parent) || parent.Action != "CompleteQuest")
                 continue;
 
-            foreach (var child in ChildQuests(parent))
-            {
-                var link = child;
-                HashSet<string> seen = [];
+            List<string> ends = [.. ChildQuests(parent).Select(EndOfChain)];
 
-                while (link.Name != finished.Name && seen.Add(link.Name) && JobChallengeTable.TryGet(link.Next, out var following))
-                    link = following;
-
-                if (link.Name == finished.Name)
-                {
-                    JobChallengeProgress.Finish(connection, parent);
-                    break;
-                }
-            }
+            if (ends.Contains(finished.Name) && ends.All(end => jobRank.CompletedJobChallengeList.Contains(end, StringComparer.OrdinalIgnoreCase)))
+                JobChallengeProgress.Finish(connection, parent);
         }
+    }
+
+    private static string EndOfChain(JobChallengeInfo link)
+    {
+        HashSet<string> seen = [];
+
+        while (seen.Add(link.Name) && JobChallengeTable.TryGet(link.Next, out var following))
+            link = following;
+
+        return link.Name;
+    }
+
+    public static void Resume(PlayerConnection connection, ActiveJobChallenge saved)
+    {
+        if (!JobChallengeTable.TryGet(saved.Name, out var challenge)
+            || !connection.PlayerEntity.TryGetComponent<ClientJobRankComponent>(out var jobRank)
+            || jobRank.ActiveJobChallengeList.Any(active => active.Name.Equals(saved.Name, StringComparison.OrdinalIgnoreCase)))
+            return;
+
+        jobRank.ActiveJobChallengeList = [.. jobRank.ActiveJobChallengeList, saved];
+
+        if (connection.PlayerEntity.TryGetComponent<ClientTodoListComponent>(out var todoList))
+            todoList.TodoTaskList = [.. AddTodoTask(connection, todoList.TodoTaskList, challenge)
+                .Select(task => task.JobChallenge == challenge.Name ? task with { Complete = saved.Progress >= challenge.Number } : task)];
     }
 
     public static void StartUnlockedOldCity(PlayerConnection connection, JobChallengeInfo? finished)
@@ -312,5 +326,7 @@ public static class JobChallenges
 
         if (challenge.Action is JobChallengeProgress.IslandVisits or JobChallengeProgress.IslandLikes)
             IslandPublishing.CountExisting(connection);
+
+        AdventureQuests.Started(connection, challenge);
     }
 }

@@ -30,6 +30,8 @@ public class PlayerConnection
 
     public DateTime LastFallRespawn { get; set; }
     public HashSet<string> InsideAreas { get; } = [];
+    public List<Landmark>? InsideLandmarks { get; set; }
+    public float MetresTravelled { get; set; }
 
     public int? LastUsedItemId { get; set; }
 
@@ -61,6 +63,7 @@ public class PlayerConnection
         ArgumentNullException.ThrowIfNull(player);
 
         PlayerEntity = player;
+        InsideLandmarks = null;
         World = world;
         world.Join(this);
     }
@@ -360,6 +363,7 @@ public class PlayerConnection
         else if (!WorldManager.Info.HasTemporaryInventory)
         {
             JobChallengeProgress.InventoryChanged(this);
+            AdventureQuests.Tick(this);
             ResourceEncounters.InventoryChanged(this);
             BlueprintConstruction.Tick(this);
         }

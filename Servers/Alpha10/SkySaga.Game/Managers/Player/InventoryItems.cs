@@ -43,6 +43,18 @@ public static class InventoryItems
         return new Taken(nameCrc, count, materials, durability, teachItem, islandId);
     }
 
+    public static void RemoveWhere(PlayerConnection connection, Func<uint, bool> matches)
+    {
+        if (!connection.PlayerEntity.TryGetComponent<ClientInventoryComponent>(out var inventory))
+            return;
+
+        for (var slot = 0; slot < inventory.InventoryEntityList.Count; slot++)
+            if (connection.WorldManager.EntityManager.TryGetEntity(inventory.InventoryEntityList[slot], out var item)
+                && item.TryGetComponent<InventoryItemComponent>(out var component)
+                && component.InventorySlotData.Name is uint nameCrc && matches(nameCrc))
+                Take(connection, connection.PlayerEntity.Id, slot, int.MaxValue);
+    }
+
     public static bool IsWalletCurrency(PlayerConnection connection, uint nameCrc)
         => connection.PlayerEntity.TryGetComponent<ClientWalletComponent>(out var wallet)
             && wallet.WalletCurrency.CurrencyList.Exists(entry => entry.NameHash == nameCrc);

@@ -24,6 +24,9 @@ public class AiManager
     private const string ShieldBreakerTag = "ActionShieldBreaker";
     private const string KickTag = "ActionKick";
     private const string DefaultSpawnParams = "GenericFeatureSpawner";
+
+    private readonly List<(DateTime Due, Entity Corpse)> _respawns = [];
+
     private const float ProjectileAimHeight = 1f;
     private const float Gravity = 20f;
     private const float MinSteer = 0.15f;
@@ -1380,6 +1383,13 @@ public class AiManager
         return true;
     }
 
+    public void ScheduleRespawn(Entity entity, DateTime now)
+    {
+        if (_worldManager.MapSpawnOf(entity.Id) is { } home
+            && CreatureAiTable.TryGetSpawnParams(home.SpawnParams ?? DefaultSpawnParams, out var spawn) && spawn.RespawnDelay is var (least, most))
+            _respawns.Add((now + TimeSpan.FromSeconds(least + Random.Shared.NextSingle() * (most - least)), entity));
+    }
+
     private void RemoveCorpses(DateTime now)
     {
         var corpses = _worldManager.EntityManager.Entities
@@ -1406,7 +1416,14 @@ public class AiManager
 
             Console.WriteLine($"[AiManager] Removed the corpse of {corpse.Name}#{corpse.Id}.");
 
-            foreach (var entity in _worldManager.RespawnMapCreature(corpse))
+            ScheduleRespawn(corpse, now);
+        }
+
+        foreach (var respawn in _respawns.Where(respawn => respawn.Due <= now).ToList())
+        {
+            _respawns.Remove(respawn);
+
+            foreach (var entity in _worldManager.RespawnMapCreature(respawn.Corpse))
             {
                 _playerConnectionManager.BroadcastToAll(new EntityAdd
                 {

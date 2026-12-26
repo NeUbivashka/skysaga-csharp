@@ -21,6 +21,9 @@ public static class NarrativeCompletedReceived
         Console.WriteLine($"[NarrativeCompleted] narrative {narrativeIndex} = {narrative?.Name ?? "unknown"}, "
             + $"list {listIndex} = {list?.Name ?? "unknown"}, flag={flag}, entity {entityId}");
 
+        if (narrative is not null)
+            JobChallengeProgress.NarrativeCompleted(connection, narrative.Name);
+
         if (narrative is null || list is null)
             return true;
 

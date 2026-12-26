@@ -4,7 +4,7 @@ public class DisplayPlayerJobRankUp : ISerializablePacket
 {
     public Guid? PlayerUuid;
     public string? PlayerName;
-    public bool Flag;
+    public bool IsPrestige;
     public uint? JobId;
     public byte NewRank;
 
@@ -15,7 +15,7 @@ public class DisplayPlayerJobRankUp : ISerializablePacket
 
         InventoryItemRef.WriteOptionalUuid(bitStream, PlayerUuid);
         bitStream.WriteString(PlayerName);
-        bitStream.Write(Flag);
+        bitStream.Write(IsPrestige);
         InventoryItemRef.WriteOptionalUInt32(bitStream, JobId);
         bitStream.WriteBits([NewRank], 8, true);
 

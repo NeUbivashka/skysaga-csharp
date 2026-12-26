@@ -40,6 +40,12 @@ public class Entity
 
         foreach (var component in components)
         {
+            if (component is TagsComponent tags)
+                tags.TagList = [.. TextListParameter("taglist").Select(tag => Util.ComputeCrc32(tag))];
+
+            if (component is InventoryComponent { MaxInventorySlots: > 0 } inventory)
+                inventory.InventoryEntityList = [.. Enumerable.Repeat(0, inventory.SlotTotal)];
+
             component.ParameterChanged += OnComponentParameterChanged;
             component.ParameterChangedForOthers += OnComponentParameterChangedForOthers;
 

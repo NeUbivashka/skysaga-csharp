@@ -34,7 +34,7 @@ public static class LootChests
     {
         null or "" or "Chest" => true,
         "GoldenChest" => chest == "Chest_Golden",
-        "LargeChest" or "QuestChest" => chest.StartsWith("Chest_Big", StringComparison.Ordinal),
+        "LargeChest" or "QuestChest" => chest.StartsWith("Chest_Big", StringComparison.Ordinal) || chest == "Chest_Adventure_End",
         "MajorChest" or "MinorChest" => chest.Split('_').Contains(tag[..^"Chest".Length]),
         _ => false
     };
@@ -71,13 +71,26 @@ public static class LootChests
             return;
         }
 
+        if (!JobChallengeProgress.UnlockChest(connection, chest))
+        {
+            Console.WriteLine($"[Chest] {chest.Name}#{chest.Id} is locked for player {connection.PlayerEntity.Id}");
+            return;
+        }
+
+        var table = store.IsKnownTo(character) ? null : TableOf(chest.Name);
+
+        interaction.ReleaseKey(character);
         store.SetEmptyFor(character);
         interaction.HasBeenOpened = true;
 
-        ResourcePickups.SpawnChestLoot(connection, chest, transform.Position, TableOf(chest.Name)!, JobChallengeProgress.ItemsInChest(connection, chest.Name));
+        ResourcePickups.SpawnChestLoot(connection, chest, transform.Position, table, JobChallengeProgress.ItemsInChest(connection, chest));
 
         GameEvents.Record("chest.open", connection.WorldManager.Info.Id, character, new { chest = chest.Name });
-        JobChallengeProgress.ChestFound(connection, chest.Name);
+        JobChallengeProgress.ChestFound(connection, chest);
+
+        if (table is null)
+            return;
+
         JobExperience.Grinder(connection, "Grinder_FindChest", targetCrc: Util.ComputeCrc32(chest.Name));
     }
 }

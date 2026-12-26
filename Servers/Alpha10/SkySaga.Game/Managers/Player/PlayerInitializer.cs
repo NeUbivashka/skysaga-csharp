@@ -192,8 +192,11 @@ public class PlayerInitializer(IWorldManager worldManager)
 
             if (save?.ChallengeRefreshIndex is { } savedIndex && savedIndex != refreshIndex)
                 completed = JobChallenges.ResetDailies(completed);
+
+            completed = [.. completed.Where(name => !AdventureQuestTable.IsAdventureQuest(name))];
+
             List<ActiveJobChallenge> active = [.. (save?.ActiveChallenges ?? [])
-                .Where(entry => JobChallengeTable.TryGet(entry.Name, out _) && !IslandEngagements.IsIslandQuest(entry.Name))
+                .Where(entry => JobChallengeTable.TryGet(entry.Name, out _) && !IslandEngagements.IsIslandQuest(entry.Name) && !AdventureQuestTable.IsAdventureQuest(entry.Name))
                 .Select(entry => new ActiveJobChallenge(entry.Name, entry.Progress))];
 
             clientJobRankComponent.CompletedJobChallengeList = completed;
@@ -249,10 +252,8 @@ public class PlayerInitializer(IWorldManager worldManager)
 
         if (player.TryGetComponent<ClientInventoryComponent>(out var clientInventoryComponent))
         {
-            clientInventoryComponent.MaxInventorySlots = (byte)(BackpackSlots + ClientEquippedItemComponent.SlotCount);
-
-            for (int i = 0; i < clientInventoryComponent.MaxInventorySlots; i++)
-                clientInventoryComponent.InventoryEntityList.Add(0);
+            clientInventoryComponent.MaxInventorySlots = BackpackSlots;
+            clientInventoryComponent.InventoryEntityList = [.. Enumerable.Repeat(0, clientInventoryComponent.SlotTotal)];
 
             if (Environment.GetEnvironmentVariable("SKYSAGA_NO_INVENTORY") == "1")
             {
@@ -268,7 +269,7 @@ public class PlayerInitializer(IWorldManager worldManager)
             {
                 foreach (var entry in save.Inventory)
                 {
-                    if (entry.Slot < 0 || entry.Slot >= clientInventoryComponent.MaxInventorySlots)
+                    if (entry.Slot < 0 || entry.Slot >= clientInventoryComponent.SlotTotal)
                         continue;
 
                     CreateAndEquipInventoryItem(clientInventoryComponent, entry.Slot, entry.NameHash, entry.Count, entry.ItemUuid, entry.Materials, entry.Durability, entry.TeachItem, entry.IslandId);
@@ -509,7 +510,7 @@ public class PlayerInitializer(IWorldManager worldManager)
 
     private void FillTemporaryInventory(Entity player, ClientInventoryComponent inventory, List<PlayerSaveData.InventoryEntry> saved)
     {
-        foreach (var entry in saved.Where(entry => entry.Slot >= 0 && entry.Slot < inventory.MaxInventorySlots && LimitOf(entry.NameHash) > 0))
+        foreach (var entry in saved.Where(entry => entry.Slot >= 0 && entry.Slot < inventory.SlotTotal && LimitOf(entry.NameHash) > 0))
             CreateAndEquipInventoryItem(inventory, entry.Slot, entry.NameHash, Math.Min(entry.Count, LimitOf(entry.NameHash)), entry.ItemUuid, entry.Materials, entry.Durability, entry.TeachItem, entry.IslandId);
 
         uint slot = 0;
@@ -726,7 +727,7 @@ public class PlayerInitializer(IWorldManager worldManager)
             return;
 
         vaultInventory.MaxInventorySlots = VaultSlots;
-        vaultInventory.InventoryEntityList = [.. Enumerable.Repeat(0, VaultSlots)];
+        vaultInventory.InventoryEntityList = [.. Enumerable.Repeat(0, vaultInventory.SlotTotal)];
         inventory.VaultInventoryEntity = vault.Id;
     }
 

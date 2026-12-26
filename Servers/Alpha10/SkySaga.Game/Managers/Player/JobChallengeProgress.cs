@@ -1,5 +1,6 @@
 using System.Linq;
 using System.Text.Json;
+using SkySaga.Game.Managers.World;
 
 namespace SkySaga.Game.Managers.Player;
 
@@ -16,11 +17,99 @@ public static class JobChallengeProgress
     public const string IslandVisits = "IslandVisits";
     public const string IslandLikes = "GetIslandLike";
     public const string FindChest = "FindChest";
+    public const string DiscoverLandmark = "DiscoverLandmark";
+    private const float LongestStep = 4f;
 
     public static readonly IReadOnlySet<string> SupportedActions = new HashSet<string>([Kill, Equip, Harvest, Possess, IslandVisits, IslandLikes, FindChest], StringComparer.OrdinalIgnoreCase);
 
     public static void Killed(PlayerConnection connection, Entity target, uint? weaponCrc, bool inOneHit)
-        => Advance(connection, Kill, challenge => KillMatches(challenge.Params, target, weaponCrc, inOneHit), 1);
+    {
+        Advance(connection, Kill, challenge => KillMatches(connection, Property(challenge.Params, "KillCheckParams"), target, weaponCrc, inOneHit), 1);
+
+        if (!connection.PlayerEntity.TryGetComponent<ClientJobRankComponent>(out var jobRank) || Combat.PositionOf(target) is not Vector3 position)
+            return;
+
+        foreach (var active in jobRank.ActiveJobChallengeList)
+        {
+            if (!JobChallengeTable.TryGet(active.Name, out var challenge) || !IsPossess(challenge) || active.Progress >= challenge.Number)
+                continue;
+
+            var drop = Property(challenge.Params, "DropFromKills");
+            var count = (int)Number(drop, "NumberToDrop");
+
+            if (count > 0 && KillMatches(connection, Property(drop, "KillCheck"), target, weaponCrc, inOneHit)
+                && Random.Shared.NextSingle() * 100f < Number(drop, "PercentChanceToDrop")
+                && QuestItemOf(challenge) is var (itemCrc, materials))
+                ResourcePickups.SpawnAt(connection, itemCrc, count, position, materials.Length > 0 ? materials : null);
+        }
+    }
+
+    private static (uint ItemCrc, uint?[] Materials)? QuestItemOf(JobChallengeInfo challenge)
+    {
+        var filter = Property(challenge.Params, "ItemSpec");
+        var spec = Property(Property(filter, "ItemSpec"), "ItemSpec");
+
+        if (!Flag(filter, "SpecificItem") || Text(spec, "Resource") is not { Length: > 0 } resource)
+            return null;
+
+        uint?[] materials = [.. MaterialSlots.Select(slot => Text(Property(Property(Property(spec, "Materials"), slot), "MaterialOrDefault"), "Material"))
+            .Select(material => material is { Length: > 0 } ? (uint?)Util.ComputeCrc32(material) : null)];
+
+        return (Util.ComputeCrc32(resource), materials.Any(material => material is not null) ? materials : []);
+    }
+
+    private static readonly string[] MaterialSlots = ["Primary", "Secondary", "Tertiary", "Quaternary"];
+
+    public static void LandmarkEntered(PlayerConnection connection, Landmark landmark, bool first)
+        => Advance(connection, DiscoverLandmark, challenge => (first || Flag(challenge.Params, "TriggerEveryTime"))
+            && LandmarkMatches(connection, Property(challenge.Params, "LandmarkCheck"), landmark.Name), 1);
+
+    private static bool LandmarkMatches(PlayerConnection connection, JsonElement check, string? landmark)
+        => Text(check, "BelongsToLandmark") is not { Length: > 0 } wanted
+            || connection.WorldManager.Landmarks.Belongs(landmark, wanted, Flag(check, "IncludeSubLandmarks"));
+
+    public static void Travelled(PlayerConnection connection, float distance)
+    {
+        if (distance > LongestStep)
+            return;
+
+        connection.MetresTravelled += distance;
+
+        if (connection.MetresTravelled < 1f)
+            return;
+
+        var metres = MathF.Floor(connection.MetresTravelled);
+        connection.MetresTravelled -= metres;
+        Advance(connection, "TravelAMetre", _ => true, (uint)metres);
+    }
+
+    public static void NarrativeCompleted(PlayerConnection connection, string narrative)
+        => Advance(connection, "CompleteNarrative", challenge => !Flag(challenge.Params, "SpecifyEntityNarrativeList") && Text(challenge.Params, "Narrative") == narrative, 1);
+
+    private static JsonElement LockOf(JobChallengeInfo challenge) => Property(Property(challenge.Params, "DropInChests"), "LockChestWithKeyItem");
+
+    public static (InventoryItemRef Item, bool IsConsumed)? KeyOf(JobChallengeInfo challenge)
+        => Flag(LockOf(challenge), "TestForItem") && Text(Property(Property(LockOf(challenge), "ItemSpec"), "ItemSpec"), "Resource") is { Length: > 0 } key
+            ? (new InventoryItemRef { Kind = ItemTable.IndexOf(Util.ComputeCrc32(key)) }, Flag(Property(challenge.Params, "DropInChests"), "KeyItemIsConsumed"))
+            : null;
+
+    public static bool UnlockChest(PlayerConnection connection, Entity chest)
+    {
+        if (connection.WorldManager.Landmarks.QuestOf(chest.Id) is not { } quest
+            || !JobChallengeTable.TryGet(quest, out var challenge)
+            || KeyOf(challenge) is not var (_, isConsumed)
+            || !connection.PlayerEntity.TryGetComponent<ClientJobRankComponent>(out var jobRank)
+            || !jobRank.ActiveJobChallengeList.Any(active => active.Name.Equals(quest, StringComparison.OrdinalIgnoreCase) && active.Progress < challenge.Number))
+            return true;
+
+        if (CountPossessed(connection, LockOf(challenge)) == 0)
+            return false;
+
+        if (isConsumed)
+            TakeItems(connection, LockOf(challenge), 1);
+
+        return true;
+    }
 
     public static void Watched(PlayerConnection connection, string sequence)
         => Advance(connection, "WatchAnimatedSequence", challenge => Text(challenge.Params, "AnimatedSequence") == sequence, 1);
@@ -156,15 +245,25 @@ public static class JobChallengeProgress
         => Advance(connection, "OpenMysteryBox", challenge => !Enum.TryParse<MysteryBoxRarity>(Text(challenge.Params, "MinimumRarity"), out var minimum)
             || rarity >= minimum, 1);
 
-    public static void ChestFound(PlayerConnection connection, string chest)
-        => Advance(connection, FindChest, challenge => LootChests.HasTag(chest, Text(Property(challenge.Params, "ChestCheck"), "ChestTag")), 1);
+    public static void ChestFound(PlayerConnection connection, Entity chest)
+        => Advance(connection, FindChest, challenge => ChestMatches(connection, challenge, Property(challenge.Params, "ChestCheck"), chest), 1);
 
-    public static IReadOnlyList<(uint ItemCrc, int Count)> ItemsInChest(PlayerConnection connection, string chest)
+    private static bool ChestMatches(PlayerConnection connection, JobChallengeInfo challenge, JsonElement check, Entity chest)
+    {
+        var landmarks = connection.WorldManager.Landmarks;
+
+        if (AdventureQuestTable.IsAdventureQuest(challenge.Name) && landmarks.QuestOf(chest.Id) is { } quest)
+            return challenge.Name.Equals(quest, StringComparison.OrdinalIgnoreCase);
+
+        return LootChests.HasTag(chest.Name, Text(check, "ChestTag")) && LandmarkMatches(connection, Property(check, "ChestInLandmark"), landmarks.OwnerOf(chest.Id));
+    }
+
+    public static IReadOnlyList<(uint ItemCrc, int Count, uint?[] Materials)> ItemsInChest(PlayerConnection connection, Entity chest)
     {
         if (!connection.PlayerEntity.TryGetComponent<ClientJobRankComponent>(out var jobRank))
             return [];
 
-        List<(uint, int)> items = [];
+        List<(uint, int, uint?[])> items = [];
 
         foreach (var active in jobRank.ActiveJobChallengeList)
         {
@@ -172,12 +271,10 @@ public static class JobChallengeProgress
                 continue;
 
             var drop = Property(challenge.Params, "DropInChests");
-            var filter = Property(challenge.Params, "ItemSpec");
             var count = (int)Number(drop, "NumberToDrop");
 
-            if (count > 0 && Flag(filter, "SpecificItem") && LootChests.HasTag(chest, Text(Property(drop, "ChestCheck"), "ChestTag"))
-                && Text(Property(Property(filter, "ItemSpec"), "ItemSpec"), "Resource") is { Length: > 0 } resource)
-                items.Add((Util.ComputeCrc32(resource), count));
+            if (count > 0 && ChestMatches(connection, challenge, Property(drop, "ChestCheck"), chest) && QuestItemOf(challenge) is var (itemCrc, materials))
+                items.Add((itemCrc, count, materials));
         }
 
         return items;
@@ -239,8 +336,25 @@ public static class JobChallengeProgress
                 => InPhoto(connection, entityIds, camera, Number(player, "MaxDistance"), entity => entity.TryGetComponent<ClientPlayerAspectsComponent>(out _)),
             "Viewpoint" when Property(challenge.Params, "ViewpointPhotoParams") is var viewpoint
                 => ViewpointInPhoto(connection, camera, direction * Number(viewpoint, "MaxDistance"), Number(viewpoint, "MaxRadius")),
+            "Creature" => CreatureInPhoto(connection, challenge, Property(challenge.Params, "CreaturePhotoParams"), entityIds, camera),
+            "Landmark" => LandmarkInPhoto(connection, challenge, Property(challenge.Params, "LandmarkPhotoParams"), camera, direction),
             _ => false
         }, 1);
+
+    private static bool CreatureInPhoto(PlayerConnection connection, JobChallengeInfo challenge, JsonElement parameters, IReadOnlyList<int> entityIds, Vector3 camera)
+        => entityIds.Any(id => connection.WorldManager.EntityManager.TryGetEntity(id, out var entity)
+            && Combat.PositionOf(entity) is Vector3 position && Vector3.Distance(camera, position) <= Number(parameters, "MaxDistance")
+            && KillMatches(connection, Property(parameters, "CreatureCheck"), entity, null, false)
+            && IsNewSubject(connection, challenge, entity.Name, Flag(parameters, "MustBeDifferentCreatures")));
+
+    private static bool LandmarkInPhoto(PlayerConnection connection, JobChallengeInfo challenge, JsonElement parameters, Vector3 camera, Vector3 direction)
+        => connection.WorldManager.Landmarks.All.Any(landmark => landmark.IsHitBy(camera, direction * Number(parameters, "MaxDistance"))
+            && LandmarkMatches(connection, Property(parameters, "LandmarkCheck"), landmark.Name)
+            && IsNewSubject(connection, challenge, landmark.Name, Flag(parameters, "MustBeDifferentLandmarks")));
+
+    private static bool IsNewSubject(PlayerConnection connection, JobChallengeInfo challenge, string subject, bool mustDiffer)
+        => !mustDiffer || connection.CharacterId is not { } character || !connection.WorldManager.Landmarks.States.TryGetValue(character, out var state)
+            || state.Photographed.Add($"{challenge.Name}/{subject}");
 
     private static bool ViewpointInPhoto(PlayerConnection connection, Vector3 camera, Vector3 reach, float maxRadius)
         => connection.WorldManager.EntityManager.Entities.Any(entity =>
@@ -460,6 +574,8 @@ public static class JobChallengeProgress
         else
             JobChallenges.ChainFinished(connection, challenge);
 
+        AdventureQuests.Finished(connection, challenge);
+
         JobChallenges.StartUnlockedOldCity(connection, challenge);
 
         connection.SaveState();
@@ -514,9 +630,15 @@ public static class JobChallengeProgress
         inventory.InventoryEntityList = list;
     }
 
-    private static bool KillMatches(JsonElement parameters, Entity target, uint? weaponCrc, bool inOneHit)
+    private static bool HasTag(Entity target, string tag)
+        => target.TextListParameter("taglist").Contains(tag, StringComparer.OrdinalIgnoreCase)
+            || tag == "GenericStorageProp" && target.Name.StartsWith("Crate_", StringComparison.Ordinal);
+
+    private static bool KillMatches(PlayerConnection connection, JsonElement check, Entity target, uint? weaponCrc, bool inOneHit)
     {
-        var check = Property(parameters, "KillCheckParams");
+        if (!LandmarkMatches(connection, Property(check, "EntityFromLandmark"), connection.WorldManager.Landmarks.OwnerOf(target.Id)))
+            return false;
+
         var filter = Property(check, "EntityFilter");
 
         if (Text(filter, "SelectionType") == "SpecificEntity")
@@ -525,8 +647,7 @@ public static class JobChallengeProgress
         if (Text(filter, "SelectionType") is { Length: > 0 } selection && selection != "EntityWithTag")
             return false;
 
-        if (Text(filter, "EntityWithTag") is { Length: > 0 } tag
-            && !target.TextListParameter("taglist").Contains(tag, StringComparer.OrdinalIgnoreCase))
+        if (Text(filter, "EntityWithTag") is { Length: > 0 } tag && !HasTag(target, tag))
             return false;
 
         if (Flag(check, "InOneHit") && !inOneHit)

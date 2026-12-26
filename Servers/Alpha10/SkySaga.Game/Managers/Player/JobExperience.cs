@@ -1,45 +1,56 @@
+using System.Linq;
 using SkySaga.Game.Managers.World;
 
 namespace SkySaga.Game.Managers.Player;
 
 public static class JobExperience
 {
-    public const uint GrinderExperience = 1;
-    private const float KillXpPerRootHealth = 0.5f;
+    private const float KillXp = 15f;
+    private const float PeacefulKillXp = 5f;
+    private const float DiscoveryXp = 15f;
+
+    private static float RankMultiplier(PlayerConnection connection)
+        => connection.PlayerEntity.TryGetComponent<ClientJobRankComponent>(out var jobRank)
+            ? GrinderXpTable.RankMultiplier(JobTable.HudJob, jobRank.JobList.Find(job => job.Job.Equals(JobTable.HudJob, StringComparison.OrdinalIgnoreCase))?.Rank ?? 1) : 1f;
+
+    private static float DifficultyMultiplier(IWorldManager world)
+        => world.Info.Kind == Data.Entities.WorldKind.Adventure
+            ? GrinderXpTable.DifficultyMultiplier(MapSettings.AdventureOf(world.Definition.Spec), MapSettings.DifficultyOf(world.Definition.Spec)) : 1f;
 
     public static bool Grinder(PlayerConnection connection, string challengeName, uint? targetCrc = null, InventoryItemRef? itemSpec = null)
         => JobChallengeTable.TryGet(challengeName, out var challenge)
-            && Award(connection, Math.Max(GrinderExperience, (uint)challenge.GrinderXp), challenge.Index, targetCrc, itemSpec);
+            && Award(connection, (uint)(Math.Max(1, challenge.GrinderXp) * RankMultiplier(connection)), challenge.Index, targetCrc, itemSpec);
 
     public static bool Harvested(PlayerConnection connection, uint itemCrc, int count, InventoryItemRef itemSpec)
+        => GrinderXpTable.ForHarvesting(itemCrc) is > 0 and var each
+            && JobChallengeTable.TryGet("Grinder_Harvest", out var challenge)
+            && Award(connection, (uint)(each * count * RankMultiplier(connection) * DifficultyMultiplier(connection.WorldManager)), challenge.Index, itemSpec: itemSpec);
+
+    public static void Discovered(PlayerConnection connection, int landmarkEntityId)
     {
-        if (GrinderXpTable.ForHarvesting(itemCrc) is not (> 0 and var each)
-            || !JobChallengeTable.TryGet("Grinder_Harvest", out var challenge)
-            || !connection.PlayerEntity.TryGetComponent<ClientJobRankComponent>(out var jobRank))
-            return false;
+        if (JobChallengeTable.TryGet("Grinder_DiscoverLandmark", out var challenge))
+            Award(connection, (uint)(DiscoveryXp * RankMultiplier(connection)), challenge.Index, landmarkEntityId: landmarkEntityId);
+    }
 
-        var rank = jobRank.JobList.Find(job => job.Job.Equals(JobTable.HudJob, StringComparison.OrdinalIgnoreCase))?.Rank ?? 1;
-        var world = connection.WorldManager;
-        var multiplier = GrinderXpTable.RankMultiplier(JobTable.HudJob, rank);
-
-        if (world.Info.Kind == Data.Entities.WorldKind.Adventure)
-            multiplier *= GrinderXpTable.DifficultyMultiplier(MapSettings.AdventureOf(world.Definition.Spec), MapSettings.DifficultyOf(world.Definition.Spec));
-
-        return Award(connection, (uint)(each * count * multiplier), challenge.Index, itemSpec: itemSpec);
+    public static void AdventureCompleted(PlayerConnection connection, float experience)
+    {
+        if (JobChallengeTable.TryGet("Grinder_CompleteAdventure", out var challenge))
+            Award(connection, (uint)(experience * RankMultiplier(connection) * DifficultyMultiplier(connection.WorldManager)), challenge.Index);
     }
 
     public static void Killed(Entity creature, IReadOnlyCollection<PlayerConnection> killers)
     {
-        if (!creature.TryGetComponent<ClientHealthComponent>(out var health) || !JobChallengeTable.TryGet("Grinder_Kill", out var challenge))
+        if (!JobChallengeTable.TryGet("Grinder_Kill", out var challenge))
             return;
 
-        var each = Math.Max(1, (uint)MathF.Round(MathF.Sqrt(health.MaxHP) * KillXpPerRootHealth) / (uint)killers.Count);
+        var worth = creature.TextListParameter("taglist").Contains("aggressiveai", StringComparer.OrdinalIgnoreCase) ? KillXp : PeacefulKillXp;
 
         foreach (var killer in killers)
-            Award(killer, each, challenge.Index, targetCrc: Util.ComputeCrc32(creature.Name));
+            Award(killer, (uint)Math.Max(1, worth * RankMultiplier(killer) * DifficultyMultiplier(killer.WorldManager) / killers.Count), challenge.Index,
+                targetCrc: Util.ComputeCrc32(creature.Name));
     }
 
-    public static bool Award(PlayerConnection connection, uint amount, int? jobChallengeIndex = null, uint? targetCrc = null, InventoryItemRef? itemSpec = null, string? playerName = null)
+    public static bool Award(PlayerConnection connection, uint amount, int? jobChallengeIndex = null, uint? targetCrc = null, InventoryItemRef? itemSpec = null, string? playerName = null, int? landmarkEntityId = null)
     {
         if (amount == 0
             || !JobTable.TryGet(JobTable.HudJob, out var job)
@@ -55,8 +66,13 @@ public static class JobExperience
             JobIndex = job.Index,
             TargetCrc = targetCrc,
             ItemSpec = itemSpec,
-            PlayerName = playerName
+            PlayerName = playerName,
+            LandmarkEntityId = landmarkEntityId
         });
+
+        if (after.Rank > before.Rank && connection.CharacterId is { } character)
+            foreach (var other in connection.PlayerConnectionManager.GetAllConnections().Where(other => other != connection && other.IsPlayerInitialized))
+                other.Send(new DisplayPlayerJobRankUp { PlayerUuid = character, PlayerName = connection.CharacterName, JobId = Util.ComputeCrc32(job.Name), NewRank = after.Rank });
 
         connection.SaveState();
 

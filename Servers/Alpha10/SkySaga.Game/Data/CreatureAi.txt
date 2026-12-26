@@ -2,62 +2,62 @@ damage -100:5,-40:50,-10:80,0:125,10:290,20:1050
 damagecreature -20:65,-10:80,0:125,10:290,20:1050
 immobilisetags ActionImmobilise
 invisibility spawn=10 respawn=5
-spawnparams CustomSpawner_Cage home=20 roam=2
-spawnparams DebugAIFightingSpawner home=20 roam=5
-spawnparams DefaultHomeIsland_Spawner home=100 roam=0
-spawnparams EndGame_Finite_Room1_Spawner1 home=34 roam=4
-spawnparams EndGame_Finite_Room1_Spawner2_Middle home=34 roam=4
-spawnparams EndGame_Finite_Room2_Spawner1 home=20 roam=2
-spawnparams EndGame_Finite_Room2_Spawner2 home=20 roam=2
-spawnparams EndGame_Finite_Room2_Spawner3 home=20 roam=2
-spawnparams EndGame_Finite_Room3_Spawner1 home=34 roam=3
-spawnparams EndGame_Finite_Room3_Spawner2_Archers home=34 roam=1
-spawnparams EndGame_Finite_Room3_Spawner3_Ambush home=34 roam=2
-spawnparams EndGame_Finite_Room3_Spawner4 home=34 roam=4
-spawnparams EndGame_Finite_Room3_Spawner7_Drowners home=30 roam=15
-spawnparams EndGame_Finite_Room8_Spawner_Cacti home=30 roam=8
-spawnparams EndGame_Finite_Room8_Spawner_Scarabs home=40 roam=2
-spawnparams EndGame_Finite_Room8_Spawner_Spitters home=34 roam=0
-spawnparams EndGame_Finite_Room9_Spawner_Colossaurs home=40 roam=3
-spawnparams EndGame_Finite_Room9_Spawner_Colossaur_Boss home=40 roam=3
-spawnparams EndGame_Finite_Room9_Spawner_Raptors home=34 roam=3
-spawnparams EndGame_Finite_Room9_Spawner_Raptor_Boss home=34 roam=3
-spawnparams EndGame_Finite_Room9_Spawner_SpittingPlants home=30 roam=8
-spawnparams EndGame_Finite_Room9_Spawner_Wolves home=40 roam=3
-spawnparams EndGame_Finite_RoomBoss_Spawner1_Boss home=34 roam=8
-spawnparams EndGame_Finite_RoomBoss_Spawner2 home=34 roam=5
-spawnparams EndGame_Finite_RoomBoss_Spawner3_Archers home=34 roam=3
-spawnparams EndGame_Finite_RoomBoss_Spawner4 home=34 roam=5
-spawnparams EndGame_Finite_RoomBoss_Spawner5 home=34 roam=5
-spawnparams EndGame_Finite_RoomHive_Spawner1_Boss home=50 roam=0
-spawnparams EndGame_Finite_RoomHive_Spawner2 home=34 roam=5
-spawnparams EndGame_Finite_Spawner_3 home=20 roam=4
-spawnparams FTUE_Single_Rawbone home=20 roam=5
-spawnparams GenericFeatureSpawner home=20 roam=5
-spawnparams GenericFeatureSpawner_Demo home=20 roam=5
-spawnparams GenericFeatureSpawner_InfiniteSpawn home=20 roam=5
-spawnparams GenericFeatureSpawner_NoRespawn home=20 roam=5
-spawnparams Logicnetwork_AnimalSpawner_all home=20 roam=2
-spawnparams MinionSpawner home=20 roam=4
-spawnparams MinionSpawner_1_2 home=20 roam=4
-spawnparams MinionSpawner_1_3 home=20 roam=4
-spawnparams MinionSpawner_1_4 home=20 roam=4
-spawnparams MinionSpawner_1_5 home=20 roam=4
-spawnparams MinionSpawner_1_6 home=20 roam=4
-spawnparams MinionSpawner_2_3 home=20 roam=4
-spawnparams MinionSpawner_2_5 home=20 roam=4
-spawnparams MinionSpawner_Attack home=20 roam=4
-spawnparams MinionSpawner_Defensive home=20 roam=4
-spawnparams MinionSpawner_ScarabQueenEgg home=20 roam=0
-spawnparams NocturnalTerrainSpawnerMax2 home=20 roam=5
-spawnparams NocturnalTerrainSpawnerMax3 home=20 roam=5
-spawnparams NocturnalTerrainSpawnerMax4 home=20 roam=5
-spawnparams Quest_SpawnParams home=20 roam=5
-spawnparams TerrainSpawnerMax2 home=20 roam=5
-spawnparams TerrainSpawnerMax3 home=20 roam=5
-spawnparams TerrainSpawnerMax4 home=20 roam=5
-spawnparams VisibleSpawner home=20 roam=2
-spawnparams VisibleSpawner_Rawbones home=20 roam=2
+spawnparams CustomSpawner_Cage home=20 roam=2 respawn=0
+spawnparams DebugAIFightingSpawner home=20 roam=5 respawn=0
+spawnparams DefaultHomeIsland_Spawner home=100 roam=0 respawn=360
+spawnparams EndGame_Finite_Room1_Spawner1 home=34 roam=4 respawn=2
+spawnparams EndGame_Finite_Room1_Spawner2_Middle home=34 roam=4 respawn=5
+spawnparams EndGame_Finite_Room2_Spawner1 home=20 roam=2 respawn=5
+spawnparams EndGame_Finite_Room2_Spawner2 home=20 roam=2 respawn=2
+spawnparams EndGame_Finite_Room2_Spawner3 home=20 roam=2 respawn=5
+spawnparams EndGame_Finite_Room3_Spawner1 home=34 roam=3 respawn=5
+spawnparams EndGame_Finite_Room3_Spawner2_Archers home=34 roam=1 respawn=5
+spawnparams EndGame_Finite_Room3_Spawner3_Ambush home=34 roam=2 respawn=5
+spawnparams EndGame_Finite_Room3_Spawner4 home=34 roam=4 respawn=5
+spawnparams EndGame_Finite_Room3_Spawner7_Drowners home=30 roam=15 respawn=8
+spawnparams EndGame_Finite_Room8_Spawner_Cacti home=30 roam=8 respawn=10..20
+spawnparams EndGame_Finite_Room8_Spawner_Scarabs home=40 roam=2 respawn=2..5
+spawnparams EndGame_Finite_Room8_Spawner_Spitters home=34 roam=0 respawn=0
+spawnparams EndGame_Finite_Room9_Spawner_Colossaurs home=40 roam=3 respawn=2..5
+spawnparams EndGame_Finite_Room9_Spawner_Colossaur_Boss home=40 roam=3 respawn=2..5
+spawnparams EndGame_Finite_Room9_Spawner_Raptors home=34 roam=3 respawn=4
+spawnparams EndGame_Finite_Room9_Spawner_Raptor_Boss home=34 roam=3 respawn=4
+spawnparams EndGame_Finite_Room9_Spawner_SpittingPlants home=30 roam=8 respawn=10..20
+spawnparams EndGame_Finite_Room9_Spawner_Wolves home=40 roam=3 respawn=2..5
+spawnparams EndGame_Finite_RoomBoss_Spawner1_Boss home=34 roam=8 respawn=5
+spawnparams EndGame_Finite_RoomBoss_Spawner2 home=34 roam=5 respawn=5
+spawnparams EndGame_Finite_RoomBoss_Spawner3_Archers home=34 roam=3 respawn=5
+spawnparams EndGame_Finite_RoomBoss_Spawner4 home=34 roam=5 respawn=5
+spawnparams EndGame_Finite_RoomBoss_Spawner5 home=34 roam=5 respawn=5
+spawnparams EndGame_Finite_RoomHive_Spawner1_Boss home=50 roam=0 respawn=0
+spawnparams EndGame_Finite_RoomHive_Spawner2 home=34 roam=5 respawn=5
+spawnparams EndGame_Finite_Spawner_3 home=20 roam=4 respawn=2
+spawnparams FTUE_Single_Rawbone home=20 roam=5 respawn=0.7..1.5
+spawnparams GenericFeatureSpawner home=20 roam=5 respawn=360
+spawnparams GenericFeatureSpawner_Demo home=20 roam=5 respawn=360
+spawnparams GenericFeatureSpawner_InfiniteSpawn home=20 roam=5 respawn=1
+spawnparams GenericFeatureSpawner_NoRespawn home=20 roam=5 respawn=never
+spawnparams Logicnetwork_AnimalSpawner_all home=20 roam=2 respawn=5
+spawnparams MinionSpawner home=20 roam=4 respawn=never
+spawnparams MinionSpawner_1_2 home=20 roam=4 respawn=never
+spawnparams MinionSpawner_1_3 home=20 roam=4 respawn=never
+spawnparams MinionSpawner_1_4 home=20 roam=4 respawn=never
+spawnparams MinionSpawner_1_5 home=20 roam=4 respawn=never
+spawnparams MinionSpawner_1_6 home=20 roam=4 respawn=never
+spawnparams MinionSpawner_2_3 home=20 roam=4 respawn=never
+spawnparams MinionSpawner_2_5 home=20 roam=4 respawn=never
+spawnparams MinionSpawner_Attack home=20 roam=4 respawn=never
+spawnparams MinionSpawner_Defensive home=20 roam=4 respawn=never
+spawnparams MinionSpawner_ScarabQueenEgg home=20 roam=0 respawn=never
+spawnparams NocturnalTerrainSpawnerMax2 home=20 roam=5 respawn=360
+spawnparams NocturnalTerrainSpawnerMax3 home=20 roam=5 respawn=360
+spawnparams NocturnalTerrainSpawnerMax4 home=20 roam=5 respawn=360
+spawnparams Quest_SpawnParams home=20 roam=5 respawn=60
+spawnparams TerrainSpawnerMax2 home=20 roam=5 respawn=360
+spawnparams TerrainSpawnerMax3 home=20 roam=5 respawn=360
+spawnparams TerrainSpawnerMax4 home=20 roam=5 respawn=360
+spawnparams VisibleSpawner home=20 roam=2 respawn=5
+spawnparams VisibleSpawner_Rawbones home=20 roam=2 respawn=5
 loudness Attack Loud
 loudness Build Normal
 loudness Dig Loud

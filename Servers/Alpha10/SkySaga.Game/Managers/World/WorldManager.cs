@@ -56,6 +56,8 @@ public sealed class WorldManager : IWorldManager, IDisposable
     private readonly List<(Vector3Int Block, string Metal)> _mapVeins = [];
     private readonly Dictionary<Vector3Int, string> _treeLoot = [];
     private readonly List<MapArea> _areas = [];
+
+    public Landmarks Landmarks { get; } = new();
     private readonly HashSet<string> _enteredAreas = [];
     private static readonly Vector3 DefaultAreaHalf = new(3f, 4f, 3f);
     public const string PressurePad = "LogicNetwork_Input_PressurePad_Large";
@@ -296,6 +298,9 @@ public sealed class WorldManager : IWorldManager, IDisposable
                     ? palette : Definition.Spec.Palette;
             composition.TerrainType = TerrainType.Sky;
             composition.MinWalkableYPosition = 0;
+
+            if (worldComposition.TryGetComponent<ClientAdventureQuestsComponent>(out var quests))
+                quests.PrimaryQuestData = AdventureQuests.PrimaryQuest(this);
         }
     }
 
@@ -811,7 +816,7 @@ public sealed class WorldManager : IWorldManager, IDisposable
 
         if (entities[^1].TryGetComponent<ClientInventoryComponent>(out var inventory) && inventory.MaxInventorySlots > 0)
         {
-            var slots = inventory.MaxInventorySlots + (LogicDevices.IsFireworkLauncher(entities[^1]) ? (int)ClientEquippedItemComponent.SlotCount : 0);
+            var slots = inventory.SlotTotal;
             var items = placed.Items
                 .Select(stored => stored is null ? 0
                     : PlayerInitializer.CreateInventoryItem(EntityManager, stored.ItemCrc, stored.Count, materialOverrides: stored.Materials, durability: stored.Durability, teachItem: stored.TeachItem, islandId: stored.IslandId)?.Id ?? 0)
@@ -1278,9 +1283,12 @@ public sealed class WorldManager : IWorldManager, IDisposable
                 LootChests.Setup(creature[^1]);
 
             _mapCreatureSpawns[creature[^1].Id] = (position, spec.Yaw, spec.SpawnParams);
+            Landmarks.Spawned(creature[^1], spec, position);
 
             spawned++;
         }
+
+        Landmarks.Link(EntityManager);
 
         Console.WriteLine($"[WorldManager] Spawned {spawned}/{entities.Count} entities from WorldMap.json.");
     }
@@ -1292,12 +1300,12 @@ public sealed class WorldManager : IWorldManager, IDisposable
 
         var firstSlot = (int)ClientEquippedItemComponent.SlotCount;
         List<int> items = [.. Enumerable.Repeat(0, firstSlot), .. itemSpecs
-            .Take(Math.Max(0, inventory.MaxInventorySlots - firstSlot))
+            .Take(inventory.MaxInventorySlots)
             .Select(spec => spec.Split('/'))
             .Select(spec => PlayerInitializer.CreateInventoryItem(EntityManager, Util.ComputeCrc32(spec[0]), 1,
                 materialOverrides: [.. spec.Skip(1).Select(material => (uint?)Util.ComputeCrc32(material))], unlimited: unlimited)?.Id ?? 0)];
 
-        inventory.InventoryEntityList = [.. items, .. Enumerable.Repeat(0, Math.Max(0, inventory.MaxInventorySlots - items.Count))];
+        inventory.InventoryEntityList = [.. items, .. Enumerable.Repeat(0, Math.Max(0, inventory.SlotTotal - items.Count))];
     }
 
     public (Vector3 Position, string? SpawnParams)? MapSpawnOf(int entityId)
@@ -1313,6 +1321,14 @@ public sealed class WorldManager : IWorldManager, IDisposable
         if (entities.Count > 0)
         {
             _mapCreatureSpawns[entities[^1].Id] = spawn;
+            Landmarks.Respawned(creature, entities[^1]);
+
+            if (DeviceTable.TryGetByEntity(creature.Name, out var device))
+            {
+                FillLinkedVoxels(entities[^1], device);
+                SetDeviceItemSpec(entities[^1], Util.ComputeCrc32(creature.Name), [.. ResourcePickups.MaterialsOf(creature)]);
+                PlaceLinkedVoxels(entities[^1]);
+            }
 
             if (spawn.Yaw is float yaw)
                 SetYaw(entities[^1], yaw);
@@ -1785,6 +1801,7 @@ public sealed class WorldManager : IWorldManager, IDisposable
         _treeBlocks.Clear();
         _treeLoot.Clear();
         _areas.Clear();
+        Landmarks.Clear();
         _enteredAreas.Clear();
         _spawnedBySpawner.Clear();
         ChunkManager.ClearAll();

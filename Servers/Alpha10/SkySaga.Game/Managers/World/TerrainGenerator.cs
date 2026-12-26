@@ -2,7 +2,7 @@ using System.Linq;
 
 namespace SkySaga.Game.Managers.World;
 
-public static class TerrainGenerator
+public static partial class TerrainGenerator
 {
     public const string RootFeature = "Adventure_Terrain";
     public const string OreEntity = "SparseTreeMetalOre";
@@ -65,12 +65,14 @@ public static class TerrainGenerator
 
         map.Shape();
         var arrival = map.LevelArrival();
+        map.PlaceLandmarks(AdventureQuestTable.PlanOf(MapSettings.AdventureOf(spec)), arrival);
         var blocks = map.Fill(chunks);
+        map.BuildLandmarks(chunks);
 
         return new Result(size, [.. map.Entities(arrival, creatures)], blocks);
     }
 
-    private sealed class Map
+    private sealed partial class Map
     {
         private readonly MapSpec _spec;
         private readonly int _sizeX, _sizeY, _sizeZ, _seed;
@@ -449,7 +451,7 @@ public static class TerrainGenerator
             yield return new WorldMapEntityData { Name = "SeaLevel", SeaLevel = _seaLevel, SeaFloorLevel = 0 };
             yield return new WorldMapEntityData { Name = "Airship", X = arrival.X, Y = arrival.Y, Z = arrival.Z };
 
-            foreach (var entity in Trees(arrival).Concat(Creatures(arrival, creatures)).Concat(Chests(arrival)).Concat(Veins()))
+            foreach (var entity in Trees(arrival).Concat(Creatures(arrival, creatures)).Concat(Chests(arrival)).Concat(Veins()).Concat(LandmarkEntities()))
                 yield return entity;
         }
 
@@ -471,7 +473,7 @@ public static class TerrainGenerator
                         .EnumerateArray().FirstOrDefault(entry => Text(entry, "Type") == kind);
 
                     if (placer.ValueKind != JsonValueKind.Object || Near(x, z, arrival.X, arrival.Z, ArrivalClearance) || Unevenness(x, z, 1) > 2
-                        || HeightAt(x, z) + 20 > _sizeY)
+                        || HeightAt(x, z) + 20 > _sizeY || OnSite(x, z, SiteMargin))
                         continue;
 
                     if (Flag(placer, "UseSelectionNoise") && placer.TryGetProperty("SelectionNoise", out var noise)
@@ -494,7 +496,7 @@ public static class TerrainGenerator
             {
                 var (x, z) = (_random.Next(8, _sizeX - 8), _random.Next(8, _sizeZ - 8));
 
-                if (Near(x, z, arrival.X, arrival.Z, CreatureClearance) || Unevenness(x, z, 3) > 2 || _packs.Any(pack => Near(x, z, pack.X, pack.Z, CreatureSpacing)))
+                if (Near(x, z, arrival.X, arrival.Z, CreatureClearance) || OnSite(x, z, SiteMargin) || Unevenness(x, z, 3) > 2 || _packs.Any(pack => Near(x, z, pack.X, pack.Z, CreatureSpacing)))
                     continue;
 
                 _packs.Add((x, z));
@@ -515,7 +517,7 @@ public static class TerrainGenerator
             bool Fits(int x, int z, int spacing)
                 => x > ChestRoom && z > ChestRoom && x < _sizeX - ChestRoom && z < _sizeZ - ChestRoom
                     && HeightAt(x, z) > _seaLevel && Unevenness(x, z, 1) == 0
-                    && !Near(x, z, arrival.X, arrival.Z, ArrivalClearance)
+                    && !Near(x, z, arrival.X, arrival.Z, ArrivalClearance) && !OnSite(x, z, 2)
                     && !_trees.Any(tree => Near(x, z, tree.X, tree.Z, ChestRoom))
                     && !chests.Any(chest => Near(x, z, chest.X, chest.Z, spacing));
 
@@ -572,7 +574,7 @@ public static class TerrainGenerator
                 var height = HeightAt(x, z);
                 var open = HeightAt(x - 1, z);
 
-                if (height < 14 || exposed && height - open < 6 || veins.Any(vein => Near(x, z, vein.X, vein.Z, VeinSpacing)))
+                if (height < 14 || OnSite(x, z, 2) || exposed && height - open < 6 || veins.Any(vein => Near(x, z, vein.X, vein.Z, VeinSpacing)))
                     continue;
 
                 var y = _random.Next(exposed ? Math.Clamp(open, 8, height - 5) : 6, height - 4);
