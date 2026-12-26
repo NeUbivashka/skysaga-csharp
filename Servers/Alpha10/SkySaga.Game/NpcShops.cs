@@ -8,6 +8,7 @@ namespace SkySaga.Game;
 public static class NpcShops
 {
     private const string GuildIslandShop = "HUB_NPC_GuildShop";
+    private const string HomeIslandShop = "HUB_NPC_IslandDeedShop";
 
     public static void Fill(Entity entity)
     {
@@ -15,12 +16,9 @@ public static class NpcShops
             return;
 
         var now = DateTime.UtcNow;
-        var stock = entity.Name.Equals(GuildIslandShop, StringComparison.OrdinalIgnoreCase)
-            ? new ClientShopComponent.Shop
-            {
-                Items = [.. MapSpecCatalog.For(TemplateStore.DataDirectory).GuildIslands.Select(IslandDeed)],
-                Timestamp = ShopTable.NextRefresh(now)
-            }
+        var islands = MapSpecCatalog.For(TemplateStore.DataDirectory);
+        var stock = entity.Name.Equals(GuildIslandShop, StringComparison.OrdinalIgnoreCase) ? Deeds(TeacherItems.GuildIslandDeed, islands.GuildIslands, now)
+            : entity.Name.Equals(HomeIslandShop, StringComparison.OrdinalIgnoreCase) ? Deeds(TeacherItems.HomeIslandDeed, islands.HomeIslands.Select(deed => deed.Spec), now)
             : ShopTable.Create(entity.Name, now);
 
         shop.RefreshIndex = JobChallenges.RefreshIndex(now);
@@ -48,9 +46,12 @@ public static class NpcShops
             Fill(entity);
     }
 
-    private static ClientShopComponent.ShopItem IslandDeed(MapSpecInfo spec)
+    private static ClientShopComponent.Shop Deeds(string item, IEnumerable<MapSpecInfo> specs, DateTime now)
+        => new() { Items = [.. specs.Select(spec => IslandDeed(item, spec))], Timestamp = ShopTable.NextRefresh(now) };
+
+    private static ClientShopComponent.ShopItem IslandDeed(string item, MapSpecInfo spec)
     {
-        var deed = ItemRef(TeacherItems.IslandDeed);
+        var deed = ItemRef(item);
         deed.TeachItemCrc = Util.ComputeCrc32(spec.Name);
 
         return new()

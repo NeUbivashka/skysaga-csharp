@@ -3,6 +3,9 @@ import os
 
 from targets import GAME, GEODATA
 OUT = os.path.join(GAME, "Data", "MapSpecs.txt")
+TITLES = {"Empty": "Wilderness", "Ruins": "Ruins", "Bedrock": "Bedrock", "LumoLand": "LumoLand"}
+BIOMES = {"Mountain": "Ice"}
+TEMPLATES = {"Empty": "FlatIsland", "LumoLand": "FlatIsland", "Bedrock": "MinimalIsland", "Ruins": "RuinIsland"}
 
 
 def main():
@@ -25,9 +28,15 @@ def main():
         ]
         rows.append(" ".join(str(field) or "-" for field in fields))
     initial = [f"InitialGuildIsland {biome['Name']} {biome['InitialGuildIsland']}" for biome in geo["Biomes"] if biome.get("InitialGuildIsland")]
+    for entry in sorted(geo["MapSpecs"], key=lambda e: e["Index"]):
+        spec = entry["Data"]
+        adventure = adventures.get(spec["Adventure"], {})
+        title = adventure.get("InitialHomeIslandTitle")
+        if adventure.get("WorldType") == "HomeIsland" and entry["Name"].startswith("MapSpec_Home_Island_") and title in TEMPLATES:
+            initial.append(f"HomeIslandDeed {entry['Name']} {TEMPLATES[title]} {BIOMES.get(spec['Biome'], spec['Biome'])} {TITLES[title]}")
     with open(OUT, "w", encoding="utf-8", newline="\n") as f:
         f.write("\n".join(rows + initial) + "\n")
-    print(f"{len(rows)} map specs, {len(initial)} initial guild islands -> {OUT}")
+    print(f"{len(rows)} map specs, {len(initial)} island rows -> {OUT}")
 
 
 if __name__ == "__main__":

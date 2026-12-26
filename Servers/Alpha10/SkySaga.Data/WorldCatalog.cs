@@ -98,6 +98,27 @@ public static class WorldCatalog
         }
     }
 
+    public static World ExtraHomeIsland(SkySagaDbContext db, string dataDirectory, Guid characterId, HomeIslandDeed deed)
+    {
+        var island = new World
+        {
+            Id = Guid.NewGuid(),
+            Kind = WorldKind.Island,
+            Template = deed.Template,
+            TemplateVersion = Snapshot(db, dataDirectory, deed.Template),
+            Seed = DefaultSeed,
+            OwnerCharacterId = characterId,
+            Name = deed.Name,
+            MapSpec = deed.Spec.Name,
+            CaveDisplayPlaced = true,
+            MailboxPlaced = true,
+            CreatedAt = DateTimeOffset.UtcNow
+        };
+
+        db.Worlds.Add(island);
+        return island;
+    }
+
     public static World GuildIsland(SkySagaDbContext db, string dataDirectory, Guid guildId, MapSpecInfo spec)
     {
         var template = Template(dataDirectory, WorldKind.GuildIsland);
@@ -147,10 +168,11 @@ public static class WorldCatalog
     {
         lock (CreateLock)
         {
-            if (db.OreVeins.Any(vein => vein.WorldId == worldId))
+            var island = db.Worlds.Single(w => w.Id == worldId);
+
+            if (island.MapSpec is not null || db.OreVeins.Any(vein => vein.WorldId == worldId))
                 return;
 
-            var island = db.Worlds.Single(w => w.Id == worldId);
             AddOreVeins(db, island, TemplateContent(db, dataDirectory, island));
         }
     }

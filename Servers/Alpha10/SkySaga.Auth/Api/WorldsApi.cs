@@ -31,6 +31,7 @@ public static class WorldsApi
     public static void MapWorldsApi(this WebApplication app)
     {
         app.MapGet("/api/persistent-record/worlds/listforowner/{owner:guid}", ListForOwnerAsync);
+        app.MapGet("/api/persistent-record/worlds/homeworldforowner/{owner:guid}", HomeWorldForOwnerAsync);
         app.MapPost("/api/persistent-record/worlds/getSpecific", GetSpecificAsync);
         app.MapPost("/api/persistent-record/worlds/multiGet", MultiGetAsync);
     }
@@ -52,9 +53,13 @@ public static class WorldsApi
         if (!await db.Characters.AnyAsync(c => c.Id == owner))
             return Results.Json(Array.Empty<object>());
 
-        var island = WorldCatalog.HomeIsland(db, gameData.Directory, owner);
+        WorldCatalog.HomeIsland(db, gameData.Directory, owner);
 
-        List<Dictionary<string, object?>> owned = [await CardAsync(db, gameData, island)];
+        var owned = new List<Dictionary<string, object?>>();
+
+        foreach (var island in await db.Worlds.AsNoTracking().Where(w => w.Kind == WorldKind.Island && w.OwnerCharacterId == owner && w.PublishedOf == null)
+            .OrderBy(w => w.CreatedAt).ToListAsync())
+            owned.Add(await CardAsync(db, gameData, island));
 
         if (await SocialApi.RequesterAsync(request, accounts) == owner)
             foreach (var studio in await db.Worlds.AsNoTracking()
@@ -63,6 +68,15 @@ public static class WorldsApi
                 owned.Add(await CardAsync(db, gameData, studio));
 
         return Results.Json(owned);
+    }
+
+    private static async Task<IResult> HomeWorldForOwnerAsync(Guid owner, IDbContextFactory<SkySagaDbContext> factory, GameData gameData)
+    {
+        await using var db = await factory.CreateDbContextAsync();
+
+        return await db.Characters.AnyAsync(c => c.Id == owner)
+            ? Results.Json(await CardAsync(db, gameData, WorldCatalog.HomeIsland(db, gameData.Directory, owner)))
+            : Results.NotFound();
     }
 
     private static async Task<IResult> GetSpecificAsync(HttpRequest request, IDbContextFactory<SkySagaDbContext> factory, GameData gameData)

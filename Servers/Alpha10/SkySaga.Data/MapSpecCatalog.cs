@@ -8,6 +8,8 @@ public sealed record MapSpecInfo(string Name, int TotalValue, string RootFeature
     public string Adventure => Searchable[2];
 }
 
+public sealed record HomeIslandDeed(MapSpecInfo Spec, string Template, string Name);
+
 public sealed class MapSpecCatalog
 {
     private const int SearchableCount = 14;
@@ -17,6 +19,8 @@ public sealed class MapSpecCatalog
 
     private readonly Dictionary<string, MapSpecInfo> _specs = new(StringComparer.OrdinalIgnoreCase);
     private readonly Dictionary<string, string> _guildIslands = new(StringComparer.OrdinalIgnoreCase);
+
+    private readonly Dictionary<string, HomeIslandDeed> _homeIslands = new(StringComparer.OrdinalIgnoreCase);
 
     public static MapSpecCatalog For(string dataDirectory) => Loaded.GetOrAdd(dataDirectory, directory => new MapSpecCatalog(directory));
 
@@ -28,6 +32,8 @@ public sealed class MapSpecCatalog
 
             if (parts is ["InitialGuildIsland", var biome, var spec])
                 _guildIslands[biome] = spec;
+            else if (parts is ["HomeIslandDeed", var deed, var template, .. var name])
+                _homeIslands[deed] = new HomeIslandDeed(_specs[deed], template, string.Join(' ', name));
             else if (parts.Length == SearchableCount + 3)
                 _specs[parts[0]] = new MapSpecInfo(parts[0], int.Parse(parts[1]), parts[2], [.. parts[3..].Select(part => part == "-" ? "" : part)]);
         }
@@ -38,6 +44,8 @@ public sealed class MapSpecCatalog
     public IEnumerable<string> GuildIslandBiomes => _guildIslands.Keys;
 
     public IEnumerable<MapSpecInfo> GuildIslands => _guildIslands.Values.Select(name => _specs[name]);
+
+    public IEnumerable<HomeIslandDeed> HomeIslands => _homeIslands.Values;
 
     public MapSpecInfo? Find(string? name) => name is not null && _specs.TryGetValue(name, out var spec) ? spec : null;
 

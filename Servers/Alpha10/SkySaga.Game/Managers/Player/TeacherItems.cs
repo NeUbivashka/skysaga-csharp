@@ -2,7 +2,8 @@ namespace SkySaga.Game.Managers.Player;
 
 public static class TeacherItems
 {
-    public const string IslandDeed = "GuildIslandCreator";
+    public const string GuildIslandDeed = "GuildIslandCreator";
+    public const string HomeIslandDeed = "HomeIslandCreator";
 
     private const uint JobXpScrollXp = 50;
 
@@ -23,6 +24,7 @@ public static class TeacherItems
             "LearnEmoteAction" => LearnEmote(connection, teaches),
             "LearnPlayerSigilAction" => LearnMedal(connection, teaches),
             "CreateGuildIslandAction" => Guilds.CreateIsland(connection, teaches),
+            "CreateHomeIslandAction" => HomeIslands.Create(connection, teaches),
             "CreateBlueprintStudioAction" => BlueprintStudios.Create(connection, teaches),
             _ => false
         };
@@ -30,12 +32,13 @@ public static class TeacherItems
 
     public static bool NeedsTeachItem(string itemName)
         => itemName.Equals("Recipe_Teacher", StringComparison.OrdinalIgnoreCase) || itemName.Equals("Emote_Teacher", StringComparison.OrdinalIgnoreCase)
-            || itemName.Equals(IslandDeed, StringComparison.OrdinalIgnoreCase) || itemName.Equals(BlueprintStudios.Scroll, StringComparison.OrdinalIgnoreCase)
+            || itemName.Equals(GuildIslandDeed, StringComparison.OrdinalIgnoreCase) || itemName.Equals(HomeIslandDeed, StringComparison.OrdinalIgnoreCase) || itemName.Equals(BlueprintStudios.Scroll, StringComparison.OrdinalIgnoreCase)
             || itemName.Equals(Medals.Scroll, StringComparison.OrdinalIgnoreCase);
 
     public static bool CanTeach(string itemName, uint? teaches)
         => teaches is { } crc && (itemName.Equals("Emote_Teacher", StringComparison.OrdinalIgnoreCase) ? EmoteTable.IndexOf(crc) != 0
-            : itemName.Equals(IslandDeed, StringComparison.OrdinalIgnoreCase) ? Guilds.IsIslandDeed(crc)
+            : itemName.Equals(GuildIslandDeed, StringComparison.OrdinalIgnoreCase) ? Guilds.IsIslandDeed(crc)
+            : itemName.Equals(HomeIslandDeed, StringComparison.OrdinalIgnoreCase) ? HomeIslands.Of(crc) is not null
             : itemName.Equals(BlueprintStudios.Scroll, StringComparison.OrdinalIgnoreCase) ? BlueprintStudios.Teaches(crc)
             : itemName.Equals(Medals.Scroll, StringComparison.OrdinalIgnoreCase) ? Medals.NameOf(crc) is not null
             : RecipeVariantTable.TryGet(crc, out _));

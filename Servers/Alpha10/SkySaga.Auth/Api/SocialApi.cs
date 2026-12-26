@@ -131,6 +131,7 @@ public static class SocialApi
 
         (string Biome, string Adventure)? location = kind switch
         {
+            WorldKind.Island when spec is not null => (spec.Biome, spec.Adventure),
             WorldKind.Island => ("Forest", "Home_Island_Adventure"),
             WorldKind.Hub => ("NPCfriend", "NPC_Friend_Adventure"),
             WorldKind.GuildIsland when spec is not null => (spec.Biome, spec.Adventure),

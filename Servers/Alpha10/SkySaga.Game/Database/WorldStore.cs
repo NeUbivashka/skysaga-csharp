@@ -29,6 +29,16 @@ public static class WorldStore
         return ToInfo(context, WorldCatalog.HomeIsland(context, TemplateStore.DataDirectory, characterId));
     }
 
+    public static Guid AddHomeIsland(Guid characterId, HomeIslandDeed deed)
+    {
+        using var context = GameDatabase.Context();
+        WorldCatalog.HomeIsland(context, TemplateStore.DataDirectory, characterId);
+        var island = WorldCatalog.ExtraHomeIsland(context, TemplateStore.DataDirectory, characterId, deed);
+
+        context.SaveChanges();
+        return island.Id;
+    }
+
     public static WorldInfo Instance(WorldKind kind, Guid ownerCharacterId, MapSpec? spec = null)
     {
         using var context = GameDatabase.Context();
