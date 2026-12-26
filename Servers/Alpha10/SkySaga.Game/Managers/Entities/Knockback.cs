@@ -7,6 +7,8 @@ public static class Knockback
     private const float MaxKnockbackStrength = 100f;
     private const float CurveFactor = 1f;
     private const float Gravity = 20f;
+    private const float ImpulseDirectionScale = 64f;
+    private const float ImpulseStrengthScale = 4f;
 
     private sealed class Flight
     {
@@ -14,6 +16,7 @@ public static class Knockback
         public required Vector3 Velocity;
         public required DateTime Started;
         public required bool Slides;
+        public bool Shown;
     }
 
     private static readonly Dictionary<int, Flight> Active = [];
@@ -42,9 +45,8 @@ public static class Knockback
 
     public static bool Apply(Entity target, Vector3 attackerPosition, float attackerYawDegrees, float distance, float pitchDegrees, float yawOffsetDegrees)
     {
-        if (distance <= 0 || pitchDegrees < 0 || pitchDegrees >= 90 || !target.TryGetComponent<SmoothedTransformComponent>(out var transform))
+        if (distance <= 0 || pitchDegrees < 0 || pitchDegrees > 90 || !target.TryGetComponent<SmoothedTransformComponent>(out var transform))
             return false;
-
 
         Active[target.Id] = new Flight
         {
@@ -61,7 +63,21 @@ public static class Knockback
 
     public static void Cancel(int entityId) => Active.Remove(entityId);
 
-    public static void Update(IWorldManager worldManager, DateTime now)
+    public static ApplyImpulse Impulse(int entityId, Vector3 velocity, bool recovery)
+    {
+        var speed = velocity.Length();
+        var direction = velocity / speed * ImpulseDirectionScale;
+
+        return new ApplyImpulse
+        {
+            EntityId = entityId,
+            Direction = new Vector3Int((int)MathF.Round(direction.X), (int)MathF.Round(direction.Y), (int)MathF.Round(direction.Z)),
+            Strength = (uint)MathF.Round(speed * ImpulseStrengthScale),
+            Flag = recovery
+        };
+    }
+
+    public static void Update(IWorldManager worldManager, PlayerConnectionManager connections, DateTime now)
     {
         foreach (var (entityId, flight) in Active.ToList())
         {
@@ -86,6 +102,12 @@ public static class Knockback
             {
                 Slide(worldManager, entityId, flight, transform, time);
                 continue;
+            }
+
+            if (!flight.Shown)
+            {
+                flight.Shown = true;
+                connections.BroadcastToAll(Impulse(entityId, flight.Velocity, recovery: false));
             }
 
             var position = flight.Start + flight.Velocity * time + new Vector3(0f, -Gravity * time * time / 2f, 0f);

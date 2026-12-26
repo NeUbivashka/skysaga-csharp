@@ -98,6 +98,8 @@ public class AiManager
 
     public CrumbleBlocks Crumbles { get; }
 
+    public CreatureTouch CreatureTouch { get; }
+
     private DateTime _lastUpdate = DateTime.UtcNow;
     private readonly Dictionary<int, Vector3> _bodies = [];
     private readonly Dictionary<int, Entity> _targets = [];
@@ -178,6 +180,13 @@ public class AiManager
         Devices = new LogicDevices(worldManager, playerConnectionManager, this);
         Traps = new TouchTraps(worldManager, playerConnectionManager, this);
         Crumbles = new CrumbleBlocks(worldManager, playerConnectionManager);
+        CreatureTouch = new CreatureTouch(worldManager, playerConnectionManager, this);
+    }
+
+    public void Disturb(Entity creature)
+    {
+        if (Brains.TryGetValue(creature.Id, out var brain))
+            Wake(creature, brain, DateTime.UtcNow);
     }
 
     public void Hit(Entity creature, Entity attacker)
@@ -415,7 +424,7 @@ public class AiManager
     {
         var now = DateTime.UtcNow;
 
-        Knockback.Update(_worldManager, now);
+        Knockback.Update(_worldManager, _playerConnectionManager, now);
         Perks.Update(now);
 
         if (now - _lastUpdate < UpdateInterval)
@@ -494,6 +503,14 @@ public class AiManager
 
                 Stop(entity);
                 continue;
+            }
+
+            if (health is not null)
+            {
+                CreatureTouch.Touch(entity, health, transform.Position, now);
+
+                if (health.IsDead || Knockback.IsActive(entity.Id))
+                    continue;
             }
 
             if (Fall(transform, ai, brain, delta))
@@ -1795,6 +1812,7 @@ public class AiManager
 
             Brains.Remove(corpse.Id);
             Knockback.Cancel(corpse.Id);
+            CreatureTouch.Forget(corpse.Id);
 
             Console.WriteLine($"[AiManager] Removed the corpse of {corpse.Name}#{corpse.Id}.");
 

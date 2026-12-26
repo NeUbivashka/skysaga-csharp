@@ -22,8 +22,6 @@ public static class Combat
 
     private const float BaseHealthRegenRate = 12.5f;
     private const byte CharacterStateDodge = 7;
-    private const float ImpulseDirectionScale = 64f;
-    private const float ImpulseStrengthScale = 4f;
 
     public static readonly TimeSpan CorpseLifetime = TimeSpan.FromSeconds(5);
 
@@ -355,15 +353,7 @@ public static class Combat
         if (travel <= 0 || PositionOf(target) is not Vector3 position)
             return false;
 
-        var direction = Knockback.Direction(position, from, attackerYaw, pitch, yaw) * ImpulseDirectionScale;
-
-        connections.BroadcastToAll(new ApplyImpulse
-        {
-            EntityId = target.Id,
-            Direction = new Vector3Int((int)MathF.Round(direction.X), (int)MathF.Round(direction.Y), (int)MathF.Round(direction.Z)),
-            Strength = (uint)MathF.Round(Knockback.Speed(travel) * ImpulseStrengthScale),
-            Flag = recovery
-        });
+        connections.BroadcastToAll(Knockback.Impulse(target.Id, Knockback.Direction(position, from, attackerYaw, pitch, yaw) * Knockback.Speed(travel), recovery));
 
         Console.WriteLine($"[Combat] player {target.Id} pushed {travel:0.##} m at {Knockback.Speed(travel):0.##} m/s, pitch {pitch:0}");
         return true;

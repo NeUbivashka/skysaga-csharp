@@ -5,7 +5,7 @@ namespace SkySaga.Game.Managers.World;
 public sealed class CrumbleBlocks(IWorldManager world, PlayerConnectionManager connections)
 {
     private const string Block = "CrumbleVoxel";
-    private const byte EntityVoxel = 39;
+    public const byte EntityVoxel = 39;
     private const float FootTolerance = 0.1f;
     private const float BodyHalfWidth = 0.4f;
 
@@ -18,12 +18,12 @@ public sealed class CrumbleBlocks(IWorldManager world, PlayerConnectionManager c
 
     private bool CanCrumble => world.Info.IsCopy || !world.Info.HasSavedState;
 
-    public void Touch(Entity player, IEnumerable<uint> touched, DateTime now)
+    public void Touch(Entity body, IEnumerable<Vector3Int> touched, DateTime now)
     {
-        if (!CanCrumble || Combat.PositionOf(player) is not { } feet)
+        if (!CanCrumble || Combat.PositionOf(body) is not { } feet)
             return;
 
-        var cells = touched.Select(world.CellOfTouchId)
+        var cells = touched
             .Where(cell => feet.Y >= cell.Y + 1 - FootTolerance && world.ChunkManager.GetVoxel(cell) == EntityVoxel).ToHashSet();
 
         if (cells.Count == 0)

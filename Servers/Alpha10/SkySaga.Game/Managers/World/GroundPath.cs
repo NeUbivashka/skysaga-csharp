@@ -31,7 +31,8 @@ public static class GroundPath
     }
 
     public static float? Step(IMapChunkManager chunks, Vector3 from, Vector3 next, Gait gait)
-        => Footing(chunks, next, gait) is float ground && ground - from.Y <= gait.Climb && from.Y - ground <= MaxDrop ? ground : null;
+        => Footing(chunks, next, gait) is float ground && ground - from.Y <= gait.Climb && from.Y - ground <= MaxDrop
+            && (!SpawnFinder.IsMagmaBelow(chunks, next with { Y = ground }) || SpawnFinder.IsMagmaBelow(chunks, from)) ? ground : null;
 
     public static bool IsSwimming(IMapChunkManager chunks, Vector3 position)
         => SpawnFinder.IsWaterAt(chunks, position) && !SpawnFinder.IsSolidAt(chunks, position with { Y = position.Y - WadingDepth });

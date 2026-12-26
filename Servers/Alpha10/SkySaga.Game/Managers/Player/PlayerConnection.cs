@@ -495,9 +495,6 @@ public class PlayerConnection
         || PlayerEntity.TryGetComponent<ClientPlayerAspectsComponent>(out var aspects) && aspects.IsSpectator;
     private const float HeadHeight = 1.6f;
     private const uint DrownedKillKind = 3;
-    private const byte MagmaVoxel = 135;
-    private const int MagmaTouchDamage = 120;
-    private static readonly TimeSpan VoxelTouchCooldown = TimeSpan.FromSeconds(1);
 
     private DateTime _nextVoxelTouchUtc;
 
@@ -527,24 +524,26 @@ public class PlayerConnection
         if (IsDown)
             return;
 
-        Ai.Crumbles.Touch(PlayerEntity, TouchedVoxels, now);
+        var cells = TouchedVoxels.Select(WorldManager.CellOfTouchId).ToList();
 
-        if (Ai.Traps.Touch(PlayerEntity, TouchedVoxels, now, now >= _nextVoxelTouchUtc))
+        Ai.Crumbles.Touch(PlayerEntity, cells, now);
+
+        if (Ai.Traps.Touch(PlayerEntity, cells, now, now >= _nextVoxelTouchUtc))
         {
-            _nextVoxelTouchUtc = now + VoxelTouchCooldown;
+            _nextVoxelTouchUtc = now + TouchTraps.SharedCooldown;
             return;
         }
 
         if (now < _nextVoxelTouchUtc)
             return;
 
-        if (!TouchedVoxels.Any(voxel => WorldManager.GetVoxelByTouchId(voxel) == MagmaVoxel))
+        if (!TouchedVoxels.Any(voxel => WorldManager.GetVoxelByTouchId(voxel) == TouchTraps.MagmaVoxel))
             return;
 
-        _nextVoxelTouchUtc = now + VoxelTouchCooldown;
-        health.Damage(MagmaTouchDamage, HealthComponent.DamageReasonTemperatureHot);
+        _nextVoxelTouchUtc = now + TouchTraps.SharedCooldown;
+        health.Damage(TouchTraps.MagmaDamage, HealthComponent.DamageReasonTemperatureHot);
 
-        BroadcastSelfHit(MagmaTouchDamage, HealthComponent.DamageReasonTemperatureHot);
+        BroadcastSelfHit(TouchTraps.MagmaDamage, HealthComponent.DamageReasonTemperatureHot);
 
         if (health.IsDead)
             PlayerConnectionManager.BroadcastToAll(new KillOccurred

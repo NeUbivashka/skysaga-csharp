@@ -4,7 +4,11 @@ namespace SkySaga.Game.Managers.World;
 
 public sealed class TouchTraps(IWorldManager world, PlayerConnectionManager connections, AiManager ai)
 {
-    private const byte HazardousVoxel = 130;
+    public const byte HazardousVoxel = 130;
+    public const byte MagmaVoxel = 135;
+    public const int MagmaDamage = 120;
+    public static readonly TimeSpan SharedCooldown = TimeSpan.FromSeconds(1);
+
     private const string SpikePrefix = "Spike_Trap";
     private const string SpringPrefix = "Spring_Trap";
     private const string SpikeAction = "SpikeTrap";
@@ -17,9 +21,9 @@ public sealed class TouchTraps(IWorldManager world, PlayerConnectionManager conn
 
     private readonly Dictionary<int, DateTime> _nextSpring = [];
 
-    public bool Touch(Entity player, IEnumerable<uint> touched, DateTime now, bool cooldownPassed)
+    public bool Touch(Entity body, IEnumerable<Vector3Int> touched, DateTime now, bool cooldownPassed)
     {
-        var cells = touched.Select(world.CellOfTouchId).Where(cell => world.ChunkManager.GetVoxel(cell) == HazardousVoxel).ToHashSet();
+        var cells = touched.Where(cell => world.ChunkManager.GetVoxel(cell) == HazardousVoxel).ToHashSet();
 
         if (cells.Count == 0)
             return false;
@@ -31,25 +35,25 @@ public sealed class TouchTraps(IWorldManager world, PlayerConnectionManager conn
             .ToList();
 
         foreach (var spring in traps.Where(trap => trap.Name.StartsWith(SpringPrefix, StringComparison.Ordinal)))
-            Launch(spring, player, now);
+            Launch(spring, body, now);
 
         if (!cooldownPassed || traps.Find(trap => trap.Name.StartsWith(SpikePrefix, StringComparison.Ordinal)) is not { } spikes)
             return false;
 
-        Combat.CreatureAttack(ai, connections, world, spikes, player, Spikes, avoidable: false);
+        Combat.CreatureAttack(ai, connections, world, spikes, body, Spikes, avoidable: false);
         return true;
     }
 
     private static bool IsTrap(Entity entity)
         => entity.Name.StartsWith(SpikePrefix, StringComparison.Ordinal) || entity.Name.StartsWith(SpringPrefix, StringComparison.Ordinal);
 
-    private void Launch(Entity spring, Entity player, DateTime now)
+    private void Launch(Entity spring, Entity body, DateTime now)
     {
         if (_nextSpring.TryGetValue(spring.Id, out var next) && now < next || !spring.TryGetComponent<TransformComponent>(out var transform))
             return;
 
         _nextSpring[spring.Id] = now.AddSeconds(Spring.Duration);
         ai.Devices.ShowAbility(spring, Spring, transform.Position, Vector3.UnitZ);
-        Combat.Throw(ai, connections, spring, player, SpringAction, SpringPitch);
+        Combat.Throw(ai, connections, spring, body, SpringAction, SpringPitch);
     }
 }

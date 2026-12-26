@@ -19,6 +19,9 @@ public static class SpawnFinder
     public static bool IsWaterAt(IMapChunkManager chunkManager, Vector3 position)
         => VoxelAt(chunkManager, position) == WorldManager.WaterVoxel;
 
+    public static bool IsMagmaBelow(IMapChunkManager chunkManager, Vector3 position)
+        => VoxelAt(chunkManager, position with { Y = position.Y - 0.1f }) == TouchTraps.MagmaVoxel;
+
     private static bool IsFilledAt(IMapChunkManager chunkManager, Vector3 position) => VoxelAt(chunkManager, position) != WorldChunk.Air;
 
     private static byte VoxelAt(IMapChunkManager chunkManager, Vector3 position)
