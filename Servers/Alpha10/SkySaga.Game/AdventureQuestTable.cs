@@ -54,5 +54,12 @@ public static class AdventureQuestTable
 
     public static bool IsQuestItem(uint itemCrc) => Items.Value.Contains(itemCrc) || QuestVendorTable.IsQuestItem(itemCrc);
 
+    private const string BossName = "_BOSS_";
+
+    private static readonly Lazy<HashSet<string>> Bosses = new(() => new(Data.Value.Adventures.Values
+        .SelectMany(plan => plan.Landmarks).SelectMany(landmark => landmark.Bosses), StringComparer.OrdinalIgnoreCase));
+
+    public static bool IsMissingBoss(string entity) => entity.Contains(BossName, StringComparison.OrdinalIgnoreCase) && !Bosses.Value.Contains(entity);
+
     public static AdventurePlan? PlanOf(string? adventure) => adventure is null ? null : Data.Value.Adventures.GetValueOrDefault(adventure);
 }

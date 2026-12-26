@@ -30,6 +30,10 @@ public class HealthComponent : Component
 
     public int LastKilledById { get; set => SetIfChanged(ref field, value); }
 
+    public Action? Damaged { get; set; }
+
+    public Action? Healed { get; set; }
+
     public void Damage(int amount, uint reason = DamageReasonUnspecified, int killerId = 0)
     {
         if (IsDead)
@@ -46,6 +50,9 @@ public class HealthComponent : Component
             IsDead = true;
             DiedUtc = _lastDamageUtc;
         }
+
+        if (amount > 0)
+            Damaged?.Invoke();
     }
 
     public DateTime DiedUtc { get; private set; }
@@ -63,7 +70,11 @@ public class HealthComponent : Component
         if (IsDead)
             return;
 
-        SyncedFullHPValues = Math.Min((SyncedFullHPValues ?? MaxHP) + amount, MaxHP);
+        var before = SyncedFullHPValues ?? MaxHP;
+        SyncedFullHPValues = Math.Min(before + amount, MaxHP);
+
+        if (SyncedFullHPValues > before)
+            Healed?.Invoke();
     }
 
     public void Regenerate(DateTime now)

@@ -48,6 +48,11 @@ public record JobChallengeInfo(
     public bool ResetOnLeave { get; init; }
     public string ResetTo { get; init; } = "";
     public bool ResetOnDeath { get; init; }
+    public bool ResetOnDamage { get; init; }
+    public bool ResetOnHeal { get; init; }
+    public bool ResetOnKill { get; init; }
+    public bool ResetOnReturnHome { get; init; }
+    public float ResetAfterSeconds { get; init; }
     public bool OnlyOnOwnIsland { get; init; }
     public bool NotOnOwnIsland { get; init; }
     public string LearnRecipeVariant { get; init; } = "";

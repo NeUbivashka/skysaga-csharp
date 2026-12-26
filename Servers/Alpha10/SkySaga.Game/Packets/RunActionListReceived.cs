@@ -58,7 +58,7 @@ public static class RunActionListReceived
         if (ActionListAttackTable.Get(actionListId).Count > 0)
         {
             connection.Ai.Hear(connection.PlayerEntity, "Attack");
-            JobChallengeProgress.Simple(connection, "Attack");
+            JobChallengeProgress.Swung(connection);
         }
 
         if (ActionListEatTable.TryGet(actionListId, out var eat))

@@ -1,4 +1,4 @@
-﻿using SkySaga.Data;
+using SkySaga.Data;
 using System.Linq;
 using SkySaga.Game.Database;
 namespace SkySaga.Game.Managers.Player;
@@ -196,7 +196,7 @@ public class PlayerInitializer(IWorldManager worldManager)
 
             List<ActiveJobChallenge> active = [.. (save?.ActiveChallenges ?? [])
                 .Where(entry => JobChallengeTable.TryGet(entry.Name, out _) && !IslandEngagements.IsIslandQuest(entry.Name) && !AdventureQuestTable.IsAdventureQuest(entry.Name))
-                .Select(entry => new ActiveJobChallenge(entry.Name, entry.Progress) { Subjects = [.. entry.Subjects] })];
+                .Select(entry => JobChallengeProgress.Restore(new ActiveJobChallenge(entry.Name, entry.Progress) { Subjects = [.. entry.Subjects], ResetDeadline = entry.ResetDeadline }))];
 
             clientJobRankComponent.CompletedJobChallengeList = completed;
             clientJobRankComponent.ActiveJobChallengeList = active;
@@ -215,11 +215,14 @@ public class PlayerInitializer(IWorldManager worldManager)
                 {
                     var saved = save?.Jobs.FirstOrDefault(entry => entry.Name.Equals(job.Name, StringComparison.OrdinalIgnoreCase));
 
+                    List<string> Offers(bool master) => saved?.Available is { } offers && save?.ChallengeRefreshIndex == refreshIndex
+                        ? JobChallenges.KeepOffered(job, offers, ranks, completed, active, master)
+                        : JobChallenges.RollDailies(job, ranks, completed, active, master);
+
                     return new JobProgress(job.Name, saved?.Rank ?? 0, saved?.Experience ?? 0, saved?.PrestigeRank ?? 0)
                     {
-                        NormalAvailable = saved?.Available is { } offers && save?.ChallengeRefreshIndex == refreshIndex
-                            ? JobChallenges.KeepOffered(job, offers, ranks, completed, active)
-                            : JobChallenges.RollDailies(job, ranks, completed, active)
+                        NormalAvailable = Offers(false),
+                        MasterAvailable = Offers(true)
                     };
                 })];
             clientJobRankComponent.QuestsForEntityList = JobChallenges.OffersFor(_entityManager, clientJobRankComponent.JobList);
@@ -431,7 +434,7 @@ public class PlayerInitializer(IWorldManager worldManager)
                 Rank = job.Rank,
                 Experience = job.Experience,
                 PrestigeRank = job.PrestigeRank,
-                Available = job.NormalAvailable
+                Available = [.. job.NormalAvailable, .. job.MasterAvailable]
             })];
             data.CompletedChallenges = clientJobRankComponent.CompletedJobChallengeList;
             data.ChallengeRefreshIndex = clientJobRankComponent.NormalJobChallengeRefreshData.ActiveRefreshIndex;
@@ -442,6 +445,7 @@ public class PlayerInitializer(IWorldManager worldManager)
                 Name = challenge.Name,
                 Progress = challenge.Progress,
                 Subjects = [.. challenge.Subjects],
+                ResetDeadline = challenge.ResetDeadline,
                 TodoTimestamp = todoTasks.FirstOrDefault(task => task.JobChallenge.Equals(challenge.Name, StringComparison.OrdinalIgnoreCase))?.Timestamp ?? 0
             })];
         }

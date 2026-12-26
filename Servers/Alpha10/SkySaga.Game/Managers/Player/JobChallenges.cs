@@ -15,8 +15,8 @@ public static class JobChallenges
     private static bool IsTutorial(JobChallengeInfo challenge)
         => challenge.Job == TutorialJob || TutorialPrefixes.Any(prefix => challenge.Name.StartsWith(prefix, StringComparison.Ordinal));
 
-    public static bool IsOffered(JobChallengeInfo challenge, JobInfo job, IReadOnlyDictionary<string, byte> ranks, ISet<string> done, ISet<string> running)
-        => challenge.Dailies && !challenge.Master && challenge.InQuestLog
+    public static bool IsOffered(JobChallengeInfo challenge, JobInfo job, IReadOnlyDictionary<string, byte> ranks, ISet<string> done, ISet<string> running, bool master)
+        => challenge.Dailies && challenge.Master == master && challenge.InQuestLog
            && challenge.Job == job.Name
            && IsDoable(challenge)
            && challenge.Events.Count == 0 != challenge.EventsInvert
@@ -58,7 +58,7 @@ public static class JobChallenges
     private static bool IsRankInRange(JobChallengeInfo challenge, int rank)
         => rank >= challenge.UnlockRank && rank < (long)challenge.UnlockRank + challenge.UnlockRankRange;
 
-    public static List<string> RollDailies(JobInfo job, IReadOnlyDictionary<string, byte> ranks, IReadOnlyCollection<string> completed, IReadOnlyCollection<ActiveJobChallenge> active)
+    public static List<string> RollDailies(JobInfo job, IReadOnlyDictionary<string, byte> ranks, IReadOnlyCollection<string> completed, IReadOnlyCollection<ActiveJobChallenge> active, bool master)
     {
         if (job.Hidden || job.Faction != job.Name)
             return [];
@@ -67,7 +67,7 @@ public static class JobChallenges
         var running = new HashSet<string>(active.Select(challenge => challenge.Name), StringComparer.OrdinalIgnoreCase);
 
         var candidates = JobChallengeTable.All
-            .Where(challenge => challenge.Weight > 0 && IsOffered(challenge, job, ranks, done, running))
+            .Where(challenge => challenge.Weight > 0 && IsOffered(challenge, job, ranks, done, running, master))
             .ToList();
 
         List<string> rolled = [];
@@ -94,12 +94,12 @@ public static class JobChallenges
         return index;
     }
 
-    public static List<string> KeepOffered(JobInfo job, IReadOnlyList<string> offers, IReadOnlyDictionary<string, byte> ranks, IReadOnlyCollection<string> completed, IReadOnlyCollection<ActiveJobChallenge> active)
+    public static List<string> KeepOffered(JobInfo job, IReadOnlyList<string> offers, IReadOnlyDictionary<string, byte> ranks, IReadOnlyCollection<string> completed, IReadOnlyCollection<ActiveJobChallenge> active, bool master)
     {
         var done = new HashSet<string>(completed, StringComparer.OrdinalIgnoreCase);
         var running = new HashSet<string>(active.Select(challenge => challenge.Name), StringComparer.OrdinalIgnoreCase);
 
-        return [.. offers.Where(name => JobChallengeTable.TryGet(name, out var challenge) && IsOffered(challenge, job, ranks, done, running))];
+        return [.. offers.Where(name => JobChallengeTable.TryGet(name, out var challenge) && IsOffered(challenge, job, ranks, done, running, master))];
     }
 
     public static List<string> ResetDailies(IReadOnlyList<string> completed)
@@ -127,7 +127,7 @@ public static class JobChallenges
         var active = jobRank.ActiveJobChallengeList;
 
         jobRank.JobList = [.. jobRank.JobList.Select(job => JobTable.TryGet(job.Job, out var info)
-            ? job with { NormalAvailable = RollDailies(info, ranks, completed, active) }
+            ? job with { NormalAvailable = RollDailies(info, ranks, completed, active, false), MasterAvailable = RollDailies(info, ranks, completed, active, true) }
             : job)];
         QuestVendors.Publish(connection);
 
@@ -140,15 +140,19 @@ public static class JobChallenges
     }
 
     private const string DailyFactionQuests = "dailyfactionquests";
+    private const string HardDailyFactionQuests = "harddailyfactionquests";
+    private const string MasterUnlock = "Condition_AtLeastOneBiomeMasterySigil";
+
+    private static bool IsVendor(Entity entity, string kind) => kind.Equals(entity.TextParameter("questvendorcomponentdata"), StringComparison.OrdinalIgnoreCase);
 
     public static List<QuestOffer> OffersFor(IMapEntityManager entityManager, IReadOnlyList<JobProgress> jobs)
         => [.. entityManager.Entities
-            .Where(entity => DailyFactionQuests.Equals(entity.TextParameter("questvendorcomponentdata"), StringComparison.OrdinalIgnoreCase))
+            .Where(entity => IsVendor(entity, DailyFactionQuests) || IsVendor(entity, HardDailyFactionQuests))
             .Select(entity => (entity, job: jobs.FirstOrDefault(job => JobTable.TryGet(job.Job, out var info)
                 && info.Faction.Equals(entity.TextParameter("faction"), StringComparison.OrdinalIgnoreCase)
                 && info.Faction == info.Name)))
             .Where(pair => pair.job is not null)
-            .Select(pair => new QuestOffer(pair.entity.Id, [.. pair.job!.NormalAvailable]))];
+            .Select(pair => new QuestOffer(pair.entity.Id, [.. IsVendor(pair.entity, HardDailyFactionQuests) ? pair.job!.MasterAvailable : pair.job!.NormalAvailable]))];
 
     public static List<TodoTask> TodoTasksFor(IReadOnlyList<ActiveJobChallenge> active, IReadOnlyDictionary<string, ulong> timestamps)
         => [.. active
@@ -195,15 +199,18 @@ public static class JobChallenges
         if (QuestVendors.Accept(connection, challenge))
             return true;
 
-        var jobIndex = jobRank.JobList.FindIndex(job => job.NormalAvailable.Contains(challenge.Name, StringComparer.OrdinalIgnoreCase));
+        var jobIndex = jobRank.JobList.FindIndex(job => (challenge.Master ? job.MasterAvailable : job.NormalAvailable).Contains(challenge.Name, StringComparer.OrdinalIgnoreCase));
 
-        if (jobIndex < 0 || jobRank.ActiveJobChallengeList.Any(active => active.Name.Equals(challenge.Name, StringComparison.OrdinalIgnoreCase)))
+        if (jobIndex < 0 || challenge.Master && !Holds(jobRank, MasterUnlock) || jobRank.ActiveJobChallengeList.Any(active => active.Name.Equals(challenge.Name, StringComparison.OrdinalIgnoreCase)))
             return false;
+
+        List<string> Without(List<string> offers) => [.. offers.Where(name => !name.Equals(challenge.Name, StringComparison.OrdinalIgnoreCase))];
 
         List<JobProgress> jobs = [.. jobRank.JobList];
         jobs[jobIndex] = jobs[jobIndex] with
         {
-            NormalAvailable = [.. jobs[jobIndex].NormalAvailable.Where(name => !name.Equals(challenge.Name, StringComparison.OrdinalIgnoreCase))]
+            NormalAvailable = Without(jobs[jobIndex].NormalAvailable),
+            MasterAvailable = Without(jobs[jobIndex].MasterAvailable)
         };
 
         jobRank.JobList = jobs;
@@ -212,6 +219,11 @@ public static class JobChallenges
         Start(connection, challenge);
         return true;
     }
+
+    private static bool Holds(ClientJobRankComponent jobRank, string condition)
+        => ConditionTable.Holds(condition, false,
+            name => jobRank.CompletedJobChallengeList.Contains(name, StringComparer.OrdinalIgnoreCase),
+            name => jobRank.ActiveJobChallengeList.Any(active => active.Name.Equals(name, StringComparison.OrdinalIgnoreCase)));
 
     private const string MasteryPrefix = "QC_";
     private const string ForestMastery = "QC_ForestMastery_";

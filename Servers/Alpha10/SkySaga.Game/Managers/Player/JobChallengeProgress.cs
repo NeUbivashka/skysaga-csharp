@@ -23,6 +23,7 @@ public static class JobChallengeProgress
     private const float DayStart = 0.25f;
     private const float DayEnd = 0.75f;
 
+    private const string Attack = "Attack";
     private const string CompleteAllQuests = "CompleteAllQuests";
     private const string AiCreature = "aicreature";
     private const string RealmMaterial = "Biome";
@@ -34,13 +35,14 @@ public static class JobChallengeProgress
     private static readonly HashSet<string> SupportedActions = new([Kill, Equip, Harvest, Possess, IslandVisits, IslandLikes, FindChest, DiscoverLandmark, KnowRecipe, MakeAFriend,
         "TakePhoto", "EnterBiome", "CompleteAdventure", "CompleteNarrative", "CompleteQuest", "CompleteRace", "PvPKill", "PvPMatchOrRoundEnd", "PvPWin", "KillAssist",
         "PVPFlagCaptured", "PVPLastKill", "BuildOff", "Repair", "SellItem", "BuyItem", "ConsumeItem", "Craft", "Place", "LearnRecipe", "EarnOrSpendCoins",
-        "LogicNetworkCreateConnection", "InteractWithEntity", CompleteAllQuests, "Emote"], StringComparer.OrdinalIgnoreCase);
+        "LogicNetworkCreateConnection", "InteractWithEntity", CompleteAllQuests, "Emote", Attack], StringComparer.OrdinalIgnoreCase);
 
-    private static readonly HashSet<string> PlaceBoundActions = new([Kill, Harvest, FindChest, DiscoverLandmark, "TakePhoto", "EnterBiome", "CompleteAdventure", CompleteAllQuests], StringComparer.OrdinalIgnoreCase);
+    private static readonly HashSet<string> PlaceBoundActions = new([Kill, Harvest, FindChest, DiscoverLandmark, "TakePhoto", "EnterBiome", "CompleteAdventure", CompleteAllQuests, Attack], StringComparer.OrdinalIgnoreCase);
 
     public static bool IsSupported(JobChallengeInfo challenge)
         => SupportedActions.Contains(challenge.Action) && challenge.Action switch
         {
+            Kill => !AdventureQuestTable.IsMissingBoss(Text(Property(Property(challenge.Params, "KillCheckParams"), "EntityFilter"), "SpecificEntity") ?? ""),
             "PvPKill" => Number(challenge.Params, "MinimumArmourValue") <= 0,
             "TakePhoto" => !Flag(challenge.Params, "MustBeSelfie") && !Flag(Property(challenge.Params, "PlayerPhotoParams"), "MustBeFriend")
                 && !Flag(Property(challenge.Params, "PlayerPhotoParams"), "MustBeDifferentPlayers"),
@@ -57,6 +59,8 @@ public static class JobChallengeProgress
 
         switch (challenge.Action)
         {
+            case Attack:
+                return world.EntityManager.Entities.Any(entity => HasTag(entity, AiCreature) && HasTag(entity, Text(parameters, "EnemyWithTag") ?? ""));
             case Kill:
                 return HasCreature(Property(parameters, "KillCheckParams"));
             case "TakePhoto":
@@ -152,14 +156,15 @@ public static class JobChallengeProgress
 
         foreach (var active in jobRank.ActiveJobChallengeList.ToList())
         {
-            if (!JobChallengeTable.TryGet(active.Name, out var challenge) || !challenge.ResetOnLeave
+            if (!JobChallengeTable.TryGet(active.Name, out var challenge)
+                || !(challenge.ResetOnLeave || challenge.ResetOnReturnHome && IsOnOwnIsland(connection))
                 || AdventureQuestTable.IsAdventureQuest(challenge.Name) || IsForThisWorld(connection, challenge))
                 continue;
 
             if (challenge.ResetTo.Length > 0)
                 JobChallenges.Restart(connection, challenge);
             else if (active.Progress > 0 && active.Progress < challenge.Number)
-                jobRank.ActiveJobChallengeList = [.. jobRank.ActiveJobChallengeList.Select(entry => entry.Name == active.Name ? entry with { Progress = 0, Subjects = [] } : entry)];
+                jobRank.ActiveJobChallengeList = [.. jobRank.ActiveJobChallengeList.Select(entry => entry.Name == active.Name ? Emptied(entry) : entry)];
         }
 
         if (connection.WorldManager.Info.Kind == Data.Entities.WorldKind.Hub)
@@ -185,8 +190,33 @@ public static class JobChallengeProgress
     private static bool Agrees(JsonElement settings, string name, bool value)
         => Text(settings, name) switch { "Yes" => value, "No" => !value, _ => true };
 
+    public static void Swung(PlayerConnection connection)
+        => Advance(connection, Attack, challenge => Text(challenge.Params, "EnemyWithTag") is null or "", 1);
+
+    public static void Attacked(PlayerConnection connection, Entity target, string action, bool attackerInAir, bool victimInAir)
+        => Advance(connection, Attack, challenge => Text(challenge.Params, "EnemyWithTag") is { Length: > 0 } tag && HasTag(target, tag)
+            && !Flag(challenge.Params, "PVPOnly")
+            && Agrees(challenge.Params, "AttackerInAir", attackerInAir)
+            && Agrees(challenge.Params, "VictimInAir", victimInAir)
+            && (Text(challenge.Params, "WithSpecificAttack") is not { Length: > 0 } specific || specific == action)
+            && (Text(challenge.Params, "AttackType") is not { Length: > 0 } type || Text(challenge.Params, "WithSpecificAttackType") != "Yes"
+                || (ActionStatTable.Get(action).Tags ?? []).Contains("Attack_" + type))
+            && IsNewSubject(connection, challenge, Flag(challenge.Params, "AllowSameTypeButDifferentInstance") ? $"{connection.WorldManager.Info.Id}/{target.Id}" : target.Name,
+                Flag(challenge.Params, "MustAllBeDifferent")), 1);
+
+    public static void Assisted(PlayerConnection connection, Entity target, uint? weaponCrc)
+    {
+        Advance(connection, Kill, challenge => Property(challenge.Params, "KillCheckParams") is var check && Flag(check, "AssistsCountAsKills")
+            && !Flag(check, "InOneHit") && KillMatches(connection, check, target, weaponCrc, false)
+            && IsNewSubject(connection, challenge, target.Name, Flag(challenge.Params, "MustAllBeDifferent")), 1);
+
+        if (HasTag(target, AiCreature))
+            Advance(connection, "KillAssist", challenge => Text(challenge.Params, "EnemyType") is null or "", 1);
+    }
+
     public static void Killed(PlayerConnection connection, Entity target, uint? weaponCrc, bool inOneHit)
     {
+        Reset(connection, challenge => challenge.ResetOnKill);
         Advance(connection, Kill, challenge => KillMatches(connection, Property(challenge.Params, "KillCheckParams"), target, weaponCrc, inOneHit)
             && IsNewSubject(connection, challenge, target.Name, Flag(challenge.Params, "MustAllBeDifferent")), 1);
 
@@ -444,16 +474,47 @@ public static class JobChallengeProgress
 
     public static void Died(PlayerConnection connection)
     {
-        if (!connection.PlayerEntity.TryGetComponent<ClientJobRankComponent>(out var jobRank)
-            || !jobRank.ActiveJobChallengeList.Any(IsResetByDeath))
-            return;
-
-        jobRank.ActiveJobChallengeList = [.. jobRank.ActiveJobChallengeList.Select(active => IsResetByDeath(active) ? active with { Progress = 0, Subjects = [] } : active)];
-        connection.SaveState();
+        Reset(connection, challenge => challenge.ResetOnDeath);
     }
 
-    private static bool IsResetByDeath(ActiveJobChallenge active)
-        => active.Progress > 0 && JobChallengeTable.TryGet(active.Name, out var challenge) && challenge.ResetOnDeath && active.Progress < challenge.Number;
+    public static void Damaged(PlayerConnection connection) => Reset(connection, challenge => challenge.ResetOnDamage);
+
+    public static void Healed(PlayerConnection connection) => Reset(connection, challenge => challenge.ResetOnHeal);
+
+    public static ActiveJobChallenge Restore(ActiveJobChallenge active)
+        => JobChallengeTable.TryGet(active.Name, out var challenge) && challenge.ResetAfterSeconds > 0
+            && active.Progress > 0 && active.Progress < challenge.Number && active.ResetDeadline <= RakNet.RakNet.GetTime() ? Emptied(active) : active;
+
+    public static void CheckDeadlines(PlayerConnection connection)
+    {
+        if (connection.PlayerEntity is null || !connection.PlayerEntity.TryGetComponent<ClientJobRankComponent>(out var jobRank))
+            return;
+
+        var now = RakNet.RakNet.GetTime();
+
+        if (jobRank.ActiveJobChallengeList.Any(active => active.ResetDeadline > 0 && active.ResetDeadline <= now))
+            Reset(connection, _ => true, active => active.ResetDeadline > 0 && active.ResetDeadline <= now);
+    }
+
+    private static ActiveJobChallenge Emptied(ActiveJobChallenge active) => active with { Progress = 0, Subjects = [], ResetDeadline = 0 };
+
+    private static void Reset(PlayerConnection connection, Func<JobChallengeInfo, bool> applies, Func<ActiveJobChallenge, bool>? only = null)
+    {
+        if (!connection.PlayerEntity.TryGetComponent<ClientJobRankComponent>(out var jobRank))
+            return;
+
+        bool IsReset(ActiveJobChallenge active) => active.Progress > 0 && only?.Invoke(active) != false
+            && JobChallengeTable.TryGet(active.Name, out var challenge) && active.Progress < challenge.Number && applies(challenge);
+
+        var lost = jobRank.ActiveJobChallengeList.Where(IsReset).Select(active => active.Name).ToList();
+
+        if (lost.Count == 0)
+            return;
+
+        jobRank.ActiveJobChallengeList = [.. jobRank.ActiveJobChallengeList.Select(active => lost.Contains(active.Name) ? Emptied(active) : active)];
+        connection.SaveState();
+        Console.WriteLine($"[Challenge] {string.Join(", ", lost)} starts over");
+    }
 
     public static void Interacted(PlayerConnection connection, string entity)
         => Advance(connection, "InteractWithEntity", challenge => Text(challenge.Params, "Entity") == entity, 1);
@@ -683,7 +744,12 @@ public static class JobChallengeProgress
 
             var wasReached = active[i].Progress >= challenge.Number;
 
-            active[i] = active[i] with { Progress = progress };
+            active[i] = active[i] with
+            {
+                Progress = progress,
+                ResetDeadline = challenge.ResetAfterSeconds <= 0 || progress >= challenge.Number ? 0
+                    : active[i].Progress == 0 ? RakNet.RakNet.GetTime() + (ulong)(challenge.ResetAfterSeconds * 1000) : active[i].ResetDeadline
+            };
             changed = true;
 
             Console.WriteLine($"[Challenge] {challenge.Name} {progress}/{challenge.Number}");

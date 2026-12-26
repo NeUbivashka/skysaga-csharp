@@ -64,6 +64,13 @@ public class PlayerConnection
         ArgumentNullException.ThrowIfNull(player);
 
         PlayerEntity = player;
+
+        if (player.TryGetComponent<ClientHealthComponent>(out var health))
+        {
+            health.Damaged = () => JobChallengeProgress.Damaged(this);
+            health.Healed = () => JobChallengeProgress.Healed(this);
+        }
+
         InsideLandmarks = null;
         World = world;
         world.Join(this);
@@ -356,6 +363,7 @@ public class PlayerConnection
 
         JobChallenges.RefreshIfDue(this);
         JobChallengeProgress.CheckFriends(this);
+        JobChallengeProgress.CheckDeadlines(this);
         ShopPurchases.RefreshIfDue(this);
 
         if (WorldManager.Info.IsStudio)
@@ -387,6 +395,9 @@ public class PlayerConnection
             {
                 _groupKnowsDead = IsDown;
                 Groups.HealthStateChanged(this, _groupKnowsDead);
+
+                if (IsDown)
+                    JobChallengeProgress.Died(this);
             }
 
             Groups.Tick(this);

@@ -5,7 +5,8 @@ namespace SkySaga.Game;
 
 public record ConditionReference(string Condition, bool Invert);
 
-public record ConditionInfo(string Name, string Test, bool Invert, string? JobChallenge, List<ConditionReference>? References);
+public record ConditionInfo(string Name, string Test, bool Invert, string? JobChallenge, List<ConditionReference>? References,
+    List<string>? SigilAwards = null, int Level = 0);
 
 public static class ConditionTable
 {
@@ -36,6 +37,7 @@ public static class ConditionTable
         {
             "JobChallengeComplete" => condition.JobChallenge is { } challenge && isComplete(challenge),
             "JobChallengeActive" => condition.JobChallenge is { } challenge && isActive(challenge),
+            "SigilLevel" => (condition.SigilAwards ?? []).Count(isComplete) >= condition.Level,
             "ConditionOrList" => Combine(condition, isComplete, isActive, depth, any: true),
             "ConditionAndList" => Combine(condition, isComplete, isActive, depth, any: false),
             _ => null

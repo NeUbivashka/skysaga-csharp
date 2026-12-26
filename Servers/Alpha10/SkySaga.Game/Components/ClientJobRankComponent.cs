@@ -5,11 +5,13 @@ namespace SkySaga.Game.Components;
 public record JobProgress(string Job, byte Rank, uint Experience, uint PrestigeRank)
 {
     public List<string> NormalAvailable { get; init; } = [];
+    public List<string> MasterAvailable { get; init; } = [];
 }
 
 public record ActiveJobChallenge(string Name, uint Progress)
 {
     public HashSet<string> Subjects { get; init; } = [];
+    public ulong ResetDeadline { get; init; }
 }
 
 public record ActiveRewardTrack(string Challenge, int Index, Guid Island, uint Stage, uint Progress);
@@ -64,7 +66,7 @@ public class ClientJobRankComponent : Component
                 bitStream.WriteRanged(Math.Min(job.Rank, JobRankMax), JobRankMax);
                 bitStream.WriteFullWidthUInt32(job.Experience);
                 WriteCrcList(bitStream, job.NormalAvailable, AvailableJobChallengeListEscape);
-                WriteCrcList(bitStream, [], AvailableJobChallengeListEscape);
+                WriteCrcList(bitStream, job.MasterAvailable, AvailableJobChallengeListEscape);
                 bitStream.WriteFullWidthUInt32(job.PrestigeRank);
             }
 
@@ -76,7 +78,7 @@ public class ClientJobRankComponent : Component
             bitStream.WriteEscapedCount((uint)ActiveJobChallengeList.Count, ActiveJobChallengeListEscape);
 
             foreach (var challenge in ActiveJobChallengeList)
-                WriteActive(bitStream, challenge.Name, challenge.Progress);
+                WriteActive(bitStream, challenge.Name, challenge.Progress, challenge.ResetDeadline);
 
             return true;
         }
@@ -138,13 +140,13 @@ public class ClientJobRankComponent : Component
         return false;
     }
 
-    private static void WriteActive(BitStream bitStream, string name, uint progress)
+    private static void WriteActive(BitStream bitStream, string name, uint progress, ulong resetDeadline = 0)
     {
         WriteCrc(bitStream, name);
         bitStream.WriteFullWidthUInt32(progress);
         bitStream.Write0();
         bitStream.WriteUInt64(0);
-        bitStream.WriteUInt64(0);
+        bitStream.WriteUInt64(resetDeadline);
         bitStream.WriteUInt64(0);
         bitStream.Write0();
         bitStream.Write0();

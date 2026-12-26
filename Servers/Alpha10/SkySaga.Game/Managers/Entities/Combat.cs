@@ -24,7 +24,7 @@ public static class Combat
 
     private static readonly TimeSpan AssistWindow = TimeSpan.FromSeconds(15);
 
-    private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<Entity, ConcurrentDictionary<Guid, DateTime>> Hits = [];
+    private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<Entity, ConcurrentDictionary<Guid, (DateTime At, uint? Weapon)>> Hits = [];
 
     private static List<PlayerConnection> Killers(PlayerConnection killer, Entity creature)
     {
@@ -32,7 +32,7 @@ public static class Combat
 
         return Hits.TryGetValue(creature, out var hits)
             ? [.. killer.PlayerConnectionManager.GetAllConnections().Where(connection => connection == killer
-                || connection.CharacterId is { } character && hits.TryGetValue(character, out var at) && now - at <= AssistWindow)]
+                || connection.CharacterId is { } character && hits.TryGetValue(character, out var hit) && now - hit.At <= AssistWindow)]
             : [killer];
     }
 
@@ -136,8 +136,11 @@ public static class Combat
 
         Perks.Hit(target);
 
+        if (!isPlayer)
+            JobChallengeProgress.Attacked(connection, target, attacks[0].EquippedAction, blast is null && IsInAir(connection.WorldManager, player), IsInAir(connection.WorldManager, target));
+
         if (!isPlayer && connection.CharacterId is { } character)
-            Hits.GetOrCreateValue(target)[character] = DateTime.UtcNow;
+            Hits.GetOrCreateValue(target)[character] = (DateTime.UtcNow, usedItemCrc);
 
         if (!health.IsDead && target.TryGetComponent<ClientEnemyAiComponent>(out _))
         {
@@ -186,8 +189,14 @@ public static class Combat
         Console.WriteLine($"[Combat] {target.Name}#{target.Id} killed by player {player.Id}");
         GameEvents.Record("combat.kill", connection.WorldManager.Info.Id, connection.CharacterId, new { creature = target.Name });
 
+        var killers = Killers(connection, target);
+
         JobChallengeProgress.Killed(connection, target, usedItemCrc, wasUnhurt);
-        JobExperience.Killed(target, Killers(connection, target));
+
+        foreach (var helper in killers.Where(helper => helper != connection))
+            JobChallengeProgress.Assisted(helper, target, Hits.TryGetValue(target, out var hits) && hits.TryGetValue(helper.CharacterId!.Value, out var last) ? last.Weapon : null);
+
+        JobExperience.Killed(target, killers);
 
         ResourcePickups.SpawnCreatureLoot(connection, target);
     }
@@ -289,6 +298,14 @@ public static class Combat
         if (Knockback.Apply(target, from, 0f, travel, pitchDegrees, 0f))
             Console.WriteLine($"[Combat] {target.Name}#{target.Id} thrown {travel:0.##} m by {source.Name}#{source.Id}");
     }
+
+    private const float FootHalfWidth = 0.3f;
+    private const float GroundDistance = 0.25f;
+
+    private static bool IsInAir(IWorldManager world, Entity body)
+        => PositionOf(body) is Vector3 feet && !(from x in (float[])[-FootHalfWidth, FootHalfWidth]
+            from z in (float[])[-FootHalfWidth, FootHalfWidth]
+            select feet + new Vector3(x, -GroundDistance, z)).Any(below => SpawnFinder.IsSolidAt(world.ChunkManager, below));
 
     internal const float BodyHalfWidth = 0.5f;
     internal const float BodyHeight = 2f;

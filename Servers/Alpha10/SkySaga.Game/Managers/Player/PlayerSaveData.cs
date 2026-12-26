@@ -1,4 +1,4 @@
-﻿namespace SkySaga.Game.Managers.Player;
+namespace SkySaga.Game.Managers.Player;
 
 public class PlayerSaveData
 {
@@ -85,6 +85,7 @@ public class PlayerSaveData
         public string Name { get; set; } = "";
         public uint Progress { get; set; }
         public ulong TodoTimestamp { get; set; }
+        public ulong ResetDeadline { get; set; }
         public List<string> Subjects { get; set; } = [];
     }
 

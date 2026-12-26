@@ -8,7 +8,7 @@ DATA_OUT = os.path.join(GAME, "Data", "JobChallenges.json")
 CONDITIONS_OUT = os.path.join(GAME, "Data", "Conditions.json")
 SIGILS_OUT = os.path.join(GAME, "Data", "SigilAwards.txt")
 
-CONDITION_TESTS = {"JobChallengeComplete", "JobChallengeActive", "ConditionOrList", "ConditionAndList"}
+CONDITION_TESTS = {"JobChallengeComplete", "JobChallengeActive", "ConditionOrList", "ConditionAndList", "SigilLevel"}
 
 
 def valid_difficulties(settings):
@@ -70,11 +70,16 @@ def challenge(c):
         "OnlyOnOwnIsland": bool((c.get("BiomeSettings") or {}).get("OnlyAllowedOnOwnHomeIsland")),
         "NotOnOwnIsland": is_foreign_island(c.get("BiomeSettings") or {}),
         "ResetOnDeath": bool((c.get("ResetProgressWhen") or {}).get("PlayerDies")),
+        "ResetOnDamage": bool((c.get("ResetProgressWhen") or {}).get("PlayerTakesDamage")),
+        "ResetOnHeal": bool((c.get("ResetProgressWhen") or {}).get("PlayerHealsDamage")),
+        "ResetOnKill": bool((c.get("ResetProgressWhen") or {}).get("PlayerKillsAnything")),
+        "ResetOnReturnHome": bool((c.get("ResetProgressWhen") or {}).get("PlayerReturnsHome")),
+        "ResetAfterSeconds": c.get("ResetProgressTimeLimitFromFirstProgressInSeconds") or 0,
         "Params": params,
     }
 
 
-def condition(c):
+def condition(c, awards):
     test = c["Test"]
     result = {"Name": c["Name"], "Test": test if test in CONDITION_TESTS else "Unsupported", "Invert": bool(c.get("Invert"))}
     if test in ("JobChallengeComplete", "JobChallengeActive"):
@@ -82,6 +87,9 @@ def condition(c):
     elif test in ("ConditionOrList", "ConditionAndList"):
         result["References"] = [{"Condition": r["ConditionReference"]["Condition"], "Invert": bool(r["ConditionReference"]["Invert"])}
                                 for r in c[test]["ConditionList"]["ConditionReferences"]]
+    elif test == "SigilLevel":
+        result["SigilAwards"] = awards.get(c[test]["Sigil"], [])
+        result["Level"] = c[test]["SigilLevel"]
     return result
 
 
@@ -93,8 +101,12 @@ def main():
         f.write("\n".join(c["Name"] for c in challenges) + "\n")
     with open(DATA_OUT, "w", encoding="utf-8", newline="\n") as f:
         json.dump([challenge(c) for c in challenges], f, separators=(",", ":"))
+    sigil_awards = {}
+    for c in challenges:
+        if (c.get("Awards") or {}).get("EnableSigil"):
+            sigil_awards.setdefault(c["Awards"]["EnableSigil"], []).append(c["Name"])
     with open(CONDITIONS_OUT, "w", encoding="utf-8", newline="\n") as f:
-        json.dump([condition(c) for c in geo["Conditions"]], f, separators=(",", ":"))
+        json.dump([condition(c, sigil_awards) for c in geo["Conditions"]], f, separators=(",", ":"))
     sigils = {sigil["Name"]: sigil["Index"] + 1 for sigil in geo["PlayerSigils"]}
     awards = [(sigils[c["Awards"]["EnableSigil"]], c["Name"]) for c in challenges if (c.get("Awards") or {}).get("EnableSigil")]
     with open(SIGILS_OUT, "w", encoding="utf-8", newline="\n") as f:

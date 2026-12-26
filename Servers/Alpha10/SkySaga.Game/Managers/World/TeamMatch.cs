@@ -409,7 +409,6 @@ public sealed class TeamMatch : WorldMatch
         victim.LastKilledBy = killer?.Character;
         victim.Hits.Clear();
         Show(victim, connection);
-        JobChallengeProgress.Died(connection);
         LoseGainedItems(victim, connection);
         Console.WriteLine($"[TeamMatch] {connection.CharacterName} dies, killer {killer?.Character.ToString() ?? "none"}, {helpers.Count} assists, score {_component.Team1Score}:{_component.Team2Score}.");
     }
