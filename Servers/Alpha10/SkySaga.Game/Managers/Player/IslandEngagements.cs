@@ -99,7 +99,7 @@ public static class IslandEngagements
 
         Drop(connection, rewarded ? OrdinaryIsland : PromotedIsland);
         Start(connection, rewarded ? PromotedIsland : OrdinaryIsland);
-        JobChallengeProgress.EngagedWithIsland(connection, first, rewarded);
+        JobChallengeProgress.EngagedWithIsland(connection, rewarded);
 
         if (rewarded)
             Medals.EngagementRewarded(connection);

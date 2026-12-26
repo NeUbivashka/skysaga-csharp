@@ -6,6 +6,10 @@ public static partial class TerrainGenerator
 {
     private const string LandmarkLight = "Light_Brazier_A";
     private const string QuestSpawnParams = "Quest_SpawnParams";
+    private const string FactoryFeature = "Firework_Factory_Feature";
+    private const string FactoryLandmark = "Firework_Factory_Landmark";
+    private const string FactoryDevice = "Fireworks_Device";
+    private const int FactoryOdds = 3;
     private const int SiteRadius = 12;
     private const int SiteBlend = 7;
     private const int PropCopies = 4;
@@ -101,6 +105,19 @@ public static partial class TerrainGenerator
                 Flatten(x, z, level);
                 _sites.Add(new Site(new AdventureLandmark(camp.Landmark, "Surface", null, camp.Style, [], [vendor.Entity], [], [], [], 0) { Devices = vendor.Devices }, x, z, level, 1, 0));
             }
+        }
+
+        public void PlaceFireworksFactory(Vector3Int arrival, int worldSeed)
+        {
+            if (new Random(worldSeed).Next(FactoryOdds) != 0 || _sites.Exists(site => site.Landmark.Name == FactoryLandmark))
+                return;
+
+            var (x, z, _, _) = FindSite((arrival.X, arrival.Z), arrival, 0);
+            var level = Math.Max(HeightAt(x, z), Math.Max(_seaLevel + 2, 2));
+
+            Flatten(x, z, level);
+            _sites.Add(new Site(new AdventureLandmark(FactoryFeature, "Surface", null, "Factory", [], [], [], [], [], 0), x, z, level, 1, 0));
+            _sites.Add(new Site(new AdventureLandmark(FactoryLandmark, "Nested", FactoryFeature, "", [], [], [], [], [LandmarkLight], 0) { Devices = [FactoryDevice] }, x, z, level, 1, 0));
         }
 
         private static int Depth(int level) => Math.Clamp(level - 3, 8, EntranceDepth);
@@ -247,6 +264,19 @@ public static partial class TerrainGenerator
                                 foreach (var side in new[] { -1, 1 })
                                     Fill(site, u - 2, u + 2, v + side * (2 - layer), v + side * (2 - layer), floor + layer, floor + layer, roof);
 
+                        break;
+
+                    case "Surface" when site.Landmark.Style == "Factory":
+                        Fill(site, -8, 8, -8, 8, floor - 1, floor - 1, stone);
+                        Ring(site, 7, 2, stone, Fill);
+
+                        foreach (var (u, v) in new[] { (7, 7), (7, -7), (-7, 7), (-7, -7) })
+                            Fill(site, u, u, v, v, floor + 2, floor + 5, trim);
+
+                        for (var layer = 0; layer < 4; layer++)
+                            Fill(site, -8 + layer * 2, 8 - layer * 2, -8, 8, floor + 6 + layer, floor + 6 + layer, roof);
+
+                        Fill(site, -6, -5, -6, -5, floor, floor + 12, trim);
                         break;
 
                     case "Surface":

@@ -68,6 +68,8 @@ public static class FtueScript
     public static bool TryGetProximity(string name, out FtueProximity proximity)
         => Data.Value.Proximity.TryGetValue(name, out proximity!);
 
+    public static bool Knows(string action) => Data.Value.Actions.ContainsKey(action);
+
     public static void Run(PlayerConnection connection, IEnumerable<string> actions, Entity? target = null)
     {
         foreach (var action in actions)

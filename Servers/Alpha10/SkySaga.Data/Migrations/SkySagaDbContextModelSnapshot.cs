@@ -1953,7 +1953,11 @@ namespace SkySaga.Data.Migrations
 
                             b1.Property<Guid?>("HeldLeft");
 
+                            b1.Property<int?>("HeldLeftSlot");
+
                             b1.Property<Guid?>("HeldRight");
+
+                            b1.Property<int?>("HeldRightSlot");
 
                             b1.Property<long>("LastActivatedSlot");
 
@@ -1982,12 +1986,16 @@ namespace SkySaga.Data.Migrations
                                     b2.Property<int>("__synthesizedOrdinal")
                                         .ValueGeneratedOnAdd();
 
+                                    b2.Property<Guid?>("Detail");
+
                                     b2.Property<long>("Hand");
 
                                     b2.Property<string>("Item")
                                         .IsRequired();
 
                                     b2.Property<Guid?>("ItemUuid");
+
+                                    b2.PrimitiveCollection<List<long?>>("Materials");
 
                                     b2.Property<long>("Slot");
 

@@ -20,6 +20,11 @@ def is_foreign_island(settings):
     return settings.get("AdventureType") == "HomeIsland" and not settings.get("IsAllowedOnOwnHomeIsland") and not settings.get("OnlyAllowedOnOwnHomeIsland")
 
 
+def equipment(requirements):
+    return [{"Location": entry["EquipLocation"], "Item": entry["ItemSpecFilter"]["ItemSpec"]["ItemSpec"]["Resource"]}
+            for entry in requirements.get("EquipmentRequirementFilter", [])]
+
+
 def challenge(c):
     params = c.get(c["ActionName"] + "Params", {})
     condition = c.get("Condition") or {}
@@ -48,6 +53,12 @@ def challenge(c):
         "UnlockRankRange": unlocked.get("JobRankRange", 0),
         "UnlockChallenge": unlocked.get("JobChallengeRequired", ""),
         "LockChallenge": unlocked.get("JobChallengeRequiredToLock", ""),
+        "UnlockCondition": (unlocked.get("UnlockCondition") or {}).get("Condition", ""),
+        "UnlockConditionInvert": bool((unlocked.get("UnlockCondition") or {}).get("Invert")),
+        "RecipeKnowledge": unlocked.get("RecipeKnowledgeRequired", ""),
+        "AutoReactivates": bool(c.get("AutoReactivates")),
+        "Equipment": equipment(c.get("EquipmentRequirements") or {}),
+        "OnCompleted": [entry["ActionAlways"] for entry in (c.get("OnCompletedActions") or {}).get("AlwaysActions", [])],
         "Weight": c.get("RandomFrequencyWeighting", 0),
         "OnlyAtDay": bool(time_of_day.get("OnlyAtDay")),
         "OnlyAtNight": bool(time_of_day.get("OnlyAtNight")),

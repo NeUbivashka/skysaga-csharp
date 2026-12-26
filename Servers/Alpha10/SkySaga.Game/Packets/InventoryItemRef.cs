@@ -1,4 +1,6 @@
-﻿namespace SkySaga.Game.Packets;
+﻿using System.Linq;
+
+namespace SkySaga.Game.Packets;
 
 public class InventoryItemRef
 {
@@ -24,6 +26,12 @@ public class InventoryItemRef
     public static Guid? DetailOf(Entity item) => item.TryGetComponent<ClientHomeIslandReferenceComponent>(out var reference) ? reference.IslandUuid
         : item.TryGetComponent<MysteryCraftingPropertiesComponent>(out var crafted) ? crafted.Reference
         : item.TryGetComponent<BlueprintDataStoreComponent>(out var store) ? store.Project?.BlueprintId : null;
+
+    public bool IsSameItem(InventoryItemRef other)
+        => Kind == other.Kind && ItemUuid == other.ItemUuid
+            && (ItemUuid is not null || TeachItemCrc == other.TeachItemCrc && DetailUuid == other.DetailUuid && Filled(Amounts).SequenceEqual(Filled(other.Amounts)));
+
+    private static IEnumerable<uint?> Filled(List<uint?> materials) => materials.Take(materials.FindLastIndex(material => material is not null) + 1);
 
     public void Encode(BitStream bitStream)
     {

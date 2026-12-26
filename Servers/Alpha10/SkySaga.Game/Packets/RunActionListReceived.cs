@@ -50,6 +50,10 @@ public static class RunActionListReceived
         }
 
         var usedItem = UsedItem(connection) is { } inHand && !ItemWear.IsBroken(inHand.Entity) ? UsedItem(connection) : null;
+
+        if (hasVoxel == 1 && hitNormal == Vector3.Zero && ActionListVoxelActionTable.Has(actionListId, "PlaceVoxelAction"))
+            usedItem = BlockInHands(connection);
+
         var usedItemCrc = usedItem?.Crc;
 
         Combat.ActionStarted(connection, actionListId);
@@ -144,6 +148,12 @@ public static class RunActionListReceived
                 return true;
             }
 
+            if (GetWorldVoxel(connection, placeAt) is not (Air or WorldManager.WaterVoxel))
+            {
+                ResendVoxel(connection, placeAt, (byte)placedBlock);
+                return true;
+            }
+
             SetWorldVoxel(connection.WorldManager, placeAt, (byte)placedBlock);
 
             if (connection.WorldManager.InArea("OldCity_PuzzleBridge", placeAt))
@@ -218,7 +228,10 @@ public static class RunActionListReceived
             ItemWear.ToolHit(digger, 1);
 
         if (DamageVoxel(connection.WorldManager, connection.PlayerConnectionManager, connection.PlayerEntity.Id, voxel, voxelType, voxelStats.Durability, hitDamage))
+        {
             ResourcePickups.SpawnFromVoxel(connection, voxel, voxelType, collect);
+            JobChallengeProgress.Dug(connection, digger is null ? null : UsedCrc(digger));
+        }
     }
 
     internal static void BlastVoxel(IWorldManager world, PlayerConnectionManager connections, int sourceId, Vector3Int voxel, float strength, float powerTier)
@@ -371,8 +384,13 @@ public static class RunActionListReceived
             return;
         }
 
-        if (connection.Ai.Projectiles.LaunchFromPlayer(connection, origin, aim, projectile, launch.Resource, thrown, launcher.Crc, launcher.Entity) && launch.ConsumesResource)
-            ConsumeOne(connection, thrown);
+        if (connection.Ai.Projectiles.LaunchFromPlayer(connection, origin, aim, projectile, launch.Resource, thrown, launcher.Crc, launcher.Entity))
+        {
+            JobChallengeProgress.Launched(connection, launch.Resource);
+
+            if (launch.ConsumesResource)
+                ConsumeOne(connection, thrown);
+        }
     }
 
     private static Entity? FindItem(PlayerConnection connection, uint crc)
@@ -409,6 +427,18 @@ public static class RunActionListReceived
 
         if (connection.LastUsedItemId == itemEntity.Id || connection.LastUsedItemId == slot)
             connection.LastUsedItemId = null;
+    }
+
+    private static (Entity Entity, uint Crc)? BlockInHands(PlayerConnection connection)
+    {
+        foreach (var hand in new[] { ClientEquippedItemComponent.Slot.LeftHand, ClientEquippedItemComponent.Slot.RightHand })
+            if (ItemIdentity.Held(connection, (int)hand) is { } held
+                && held.TryGetComponent<InventoryItemComponent>(out var item)
+                && item.InventorySlotData.Name is uint crc
+                && BlockCrcMapping.GetBlockId(crc, ResourcePickups.MaterialsOf(held)) is not null)
+                return (held, crc);
+
+        return null;
     }
 
     private static (Entity Entity, uint Crc)? UsedItem(PlayerConnection connection)

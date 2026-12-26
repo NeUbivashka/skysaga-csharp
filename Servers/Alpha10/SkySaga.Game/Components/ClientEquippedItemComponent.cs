@@ -57,6 +57,15 @@ public class ClientEquippedItemComponent : Component
         EquippedItems = items;
     }
 
+    public InventoryItemRef RefOf(int slot) => EquippedItems[slot] == 0 ? new InventoryItemRef() : new InventoryItemRef
+    {
+        Kind = EquippedItems[slot],
+        Amounts = EquippedItemMaterials[slot] is { } materials ? [.. materials] : [],
+        TeachItemCrc = EquippedItemTeachItems[slot],
+        ItemUuid = EquippedItemUuids[slot],
+        DetailUuid = EquippedItemDetails[slot],
+    };
+
     public override bool TrySync(string parameterName, BitStream bitStream)
     {
         if (parameterName.Equals("EquippedItemSpecs", StringComparison.OrdinalIgnoreCase))
@@ -65,14 +74,7 @@ public class ClientEquippedItemComponent : Component
 
             for (var i = 0; i < SlotCount; i++)
             {
-                new InventoryItemRef
-                {
-                    Kind = EquippedItems[i],
-                    Amounts = EquippedItems[i] != 0 && EquippedItemMaterials[i] is { } materials ? [.. materials] : [],
-                    TeachItemCrc = EquippedItems[i] != 0 ? EquippedItemTeachItems[i] : null,
-                    ItemUuid = EquippedItems[i] != 0 ? EquippedItemUuids[i] : null,
-                    DetailUuid = EquippedItems[i] != 0 ? EquippedItemDetails[i] : null,
-                }.Encode(bitStream);
+                RefOf(i).Encode(bitStream);
             }
 
             return true;

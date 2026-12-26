@@ -89,7 +89,7 @@ public class PlayerInitializer(IWorldManager worldManager)
             foreach (var entry in (saved.Hotbar ?? []).Where(entry => !_worldManager.Info.HasTemporaryInventory
                 || _worldManager.Match?.ItemLimit(Util.ComputeCrc32(entry.Item)) > 0))
                 settings.SetHotbarItem(entry.Slot, entry.Hand,
-                    new InventoryItemRef { Kind = ItemTable.IndexOf(entry.Item), ItemUuid = entry.ItemUuid, TeachItemCrc = entry.TeachItem });
+                    new InventoryItemRef { Kind = ItemTable.IndexOf(entry.Item), ItemUuid = entry.ItemUuid, TeachItemCrc = entry.TeachItem, Amounts = [.. entry.Materials ?? []], DetailUuid = entry.Detail });
         }
 
         if (player.TryGetComponent<ClientHealthComponent>(out var clientHealthComponent))
@@ -319,8 +319,8 @@ public class PlayerInitializer(IWorldManager worldManager)
             if (player.TryGetComponent<ClientEquippedItemComponent>(out var equipped))
             {
                 EquipArmourFromInventory(clientInventoryComponent, equipped);
-                HoldItem(clientInventoryComponent, equipped, ClientEquippedItemComponent.Slot.LeftHand, save?.Settings?.HeldLeft);
-                HoldItem(clientInventoryComponent, equipped, ClientEquippedItemComponent.Slot.RightHand, save?.Settings?.HeldRight);
+                HoldItem(clientInventoryComponent, equipped, ClientEquippedItemComponent.Slot.LeftHand, save?.Settings?.HeldLeft, save?.Settings?.HeldLeftSlot);
+                HoldItem(clientInventoryComponent, equipped, ClientEquippedItemComponent.Slot.RightHand, save?.Settings?.HeldRight, save?.Settings?.HeldRightSlot);
             }
 
             if (player.TryGetComponent<ClientSettingsComponent>(out var hotbarSettings))
@@ -404,6 +404,8 @@ public class PlayerInitializer(IWorldManager worldManager)
                         Item = ItemTable.NameOf(x.item!.Kind),
                         ItemUuid = x.item.ItemUuid,
                         TeachItem = x.item.TeachItemCrc,
+                        Materials = [.. x.item.Amounts],
+                        Detail = x.item.DetailUuid,
                     })],
             };
 
@@ -411,6 +413,12 @@ public class PlayerInitializer(IWorldManager worldManager)
             {
                 data.Settings.HeldLeft = equipped.EquippedItemUuids[(int)ClientEquippedItemComponent.Slot.LeftHand];
                 data.Settings.HeldRight = equipped.EquippedItemUuids[(int)ClientEquippedItemComponent.Slot.RightHand];
+
+                if (player.TryGetComponent<ClientInventoryComponent>(out var held))
+                {
+                    data.Settings.HeldLeftSlot = ItemIdentity.SlotOf(_entityManager, held, equipped.RefOf((int)ClientEquippedItemComponent.Slot.LeftHand)) is >= 0 and var left ? left : null;
+                    data.Settings.HeldRightSlot = ItemIdentity.SlotOf(_entityManager, held, equipped.RefOf((int)ClientEquippedItemComponent.Slot.RightHand)) is >= 0 and var right ? right : null;
+                }
             }
         }
 
@@ -514,6 +522,8 @@ public class PlayerInitializer(IWorldManager worldManager)
                 data.Settings.Hotbar = outside.Settings?.Hotbar;
                 data.Settings.HeldLeft = outside.Settings?.HeldLeft;
                 data.Settings.HeldRight = outside.Settings?.HeldRight;
+                data.Settings.HeldLeftSlot = outside.Settings?.HeldLeftSlot;
+                data.Settings.HeldRightSlot = outside.Settings?.HeldRightSlot;
             }
         }
 
@@ -587,14 +597,19 @@ public class PlayerInitializer(IWorldManager worldManager)
     private void AttachHotbarItems(ClientInventoryComponent inventory, ClientSettingsComponent settings)
     {
         var itemsByUuid = new Dictionary<Guid, (uint?[] Materials, uint? TeachItem, Guid? Detail)>();
+        var stacks = new Dictionary<ushort, InventoryItemRef>();
 
         foreach (var entityId in inventory.InventoryEntityList)
         {
             if (entityId != 0
                 && _entityManager.TryGetEntity(entityId, out var itemEntity)
-                && itemEntity.TryGetComponent<InventoryItemComponent>(out var item)
-                && Guid.TryParse(item.InventorySlotData.ItemUUID, out var uuid))
-                itemsByUuid[uuid] = (ResourcePickups.MaterialsOf(itemEntity), item.TeachItemCrc, InventoryItemRef.DetailOf(itemEntity));
+                && itemEntity.TryGetComponent<InventoryItemComponent>(out var item))
+            {
+                if (ItemIdentity.UuidOf(item) is { } uuid)
+                    itemsByUuid[uuid] = (ResourcePickups.MaterialsOf(itemEntity), item.TeachItemCrc, InventoryItemRef.DetailOf(itemEntity));
+                else
+                    stacks.TryAdd(ItemTable.IndexOf(item.InventorySlotData.Name ?? 0), ItemIdentity.RefOf(itemEntity, item));
+            }
         }
 
         var items = (InventoryItemRef?[])settings.HotbarItems.Clone();
@@ -609,6 +624,10 @@ public class PlayerInitializer(IWorldManager worldManager)
                 item.Amounts = [.. owned.Materials];
                 item.TeachItemCrc = owned.TeachItem;
                 item.DetailUuid = owned.Detail;
+            }
+            else if (item.ItemUuid is not null && !ItemIdentity.HasUuid(Util.ComputeCrc32(ItemTable.NameOf(item.Kind))))
+            {
+                items[i] = stacks.GetValueOrDefault(item.Kind);
             }
             else if (item.TeachItemCrc is null && TeacherItems.NeedsTeachItem(ItemTable.NameOf(item.Kind)))
             {
@@ -653,21 +672,23 @@ public class PlayerInitializer(IWorldManager worldManager)
         equipped.EquippedItemUuids = uuids;
     }
 
-    private void HoldItem(ClientInventoryComponent inventory, ClientEquippedItemComponent equipped, ClientEquippedItemComponent.Slot hand, Guid? held)
+    private void HoldItem(ClientInventoryComponent inventory, ClientEquippedItemComponent equipped, ClientEquippedItemComponent.Slot hand, Guid? held, int? heldSlot)
     {
-        if (held is null)
+        if (held is null && heldSlot is null)
             return;
 
-        foreach (var entityId in inventory.InventoryEntityList)
+        for (var slot = 0; slot < inventory.InventoryEntityList.Count; slot++)
         {
+            var entityId = inventory.InventoryEntityList[slot];
+
             if (entityId == 0
                 || !_entityManager.TryGetEntity(entityId, out var itemEntity)
                 || !itemEntity.TryGetComponent<InventoryItemComponent>(out var item)
                 || item.InventorySlotData.Name is not { } crc
-                || !Guid.TryParse(item.InventorySlotData.ItemUUID, out var uuid) || uuid != held)
+                || (held is null ? slot != heldSlot : ItemIdentity.UuidOf(item) != held))
                 continue;
 
-            equipped.SetSlot((uint)hand, ItemTable.IndexOf(crc), uuid, ResourcePickups.MaterialsOf(itemEntity), item.TeachItemCrc, InventoryItemRef.DetailOf(itemEntity));
+            equipped.SetSlot((uint)hand, ItemTable.IndexOf(crc), ItemIdentity.UuidOf(item), ResourcePickups.MaterialsOf(itemEntity), item.TeachItemCrc, InventoryItemRef.DetailOf(itemEntity));
             return;
         }
     }
@@ -804,7 +825,7 @@ public class PlayerInitializer(IWorldManager worldManager)
                 inventoryItemComponent.TeachItemCrc = RecipeVariantTable.Resolve(teachItem) ?? own?.TeachItemCrc;
                 inventoryItemComponent.InventorySlotData.Count = unlimited ? StackLimitTable.Get(nameHash) : count;
                 inventoryItemComponent.InventorySlotData.IsUnlimited = unlimited;
-                inventoryItemComponent.InventorySlotData.ItemUUID = UnequippableTable.Contains(nameHash) ? null : itemUuid ?? Util.NewGuid();
+                inventoryItemComponent.InventorySlotData.ItemUUID = ItemIdentity.HasUuid(nameHash) ? itemUuid ?? Util.NewGuid() : null;
             }
         }
 

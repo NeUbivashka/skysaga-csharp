@@ -61,6 +61,8 @@ public class CharacterSettings
     public long LastActivatedSlot { get; set; }
     public Guid? HeldLeft { get; set; }
     public Guid? HeldRight { get; set; }
+    public int? HeldLeftSlot { get; set; }
+    public int? HeldRightSlot { get; set; }
     public string? MiniMap { get; set; }
     public List<HotbarSlot>? Hotbar { get; set; }
 }
@@ -72,6 +74,8 @@ public class HotbarSlot
     public string Item { get; set; } = "";
     public Guid? ItemUuid { get; set; }
     public long? TeachItem { get; set; }
+    public List<long?>? Materials { get; set; }
+    public Guid? Detail { get; set; }
 }
 
 public class CharacterCurrency

@@ -6,6 +6,9 @@ public static class ItemSortTable
 {
     public const int NoObjectType = 16;
 
+    private static readonly string[] ObjectTypes = ["Voxel", "Generic", "Generated", "Tool", "CraftingDevice", "Currency", "Clothing", "Consumable", "Furniture",
+        "PortalStone", "MysteryBox", "Key", "SpawnCreature", "LogicNetworkDevice", "InteractableDevice", "VoxelProp"];
+
     private static readonly Lazy<Dictionary<uint, ItemSortInfo>> ByItem = new(Load);
 
     private static Dictionary<uint, ItemSortInfo> Load()
@@ -26,6 +29,9 @@ public static class ItemSortTable
 
         return map;
     }
+
+    public static bool IsOfType(uint itemCrc, string objectType)
+        => TryGet(itemCrc, out var info) && info.ObjectType < ObjectTypes.Length && ObjectTypes[info.ObjectType] == objectType;
 
     public static bool TryGet(uint itemCrc, out ItemSortInfo info) => ByItem.Value.TryGetValue(itemCrc, out info);
 }

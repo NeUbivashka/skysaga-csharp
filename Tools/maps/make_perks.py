@@ -59,6 +59,10 @@ def main():
         for entry in (material.get("PerksForConsumables") or {}).get("PerkEntries") or []:
             rows.append(f"materialperk {material['Name']} {entry['Value']}")
 
+    for item in geo["Resources"]:
+        for entry in item.get("PerkEntries") or []:
+            rows.append(f"itemperk {item['Name']} {entry['Value']}")
+
     used = set()
     for action in geo["EntityActions"]:
         if action.get("Category") != "ApplyPerkAction":

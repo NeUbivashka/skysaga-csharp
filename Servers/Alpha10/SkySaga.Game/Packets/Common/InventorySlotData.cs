@@ -27,6 +27,13 @@ public class InventorySlotData : ISerializableType
         return copy;
     }
 
+    public InventorySlotData WithoutUuid()
+    {
+        var copy = (InventorySlotData)MemberwiseClone();
+        copy.ItemUUID = null;
+        return copy;
+    }
+
     public void Serialize(BitStream bitStream)
     {
         bitStream.WriteRangedIndex(Name is { } crc ? ItemTable.IndexOf(crc) : 0u, ItemTable.Count);

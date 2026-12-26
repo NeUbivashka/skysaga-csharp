@@ -20,7 +20,7 @@ public static class JobChallenges
            && challenge.Job == job.Name
            && IsDoable(challenge)
            && challenge.Events.Count == 0 != challenge.EventsInvert
-           && IsUnlocked(challenge, ranks, done)
+           && IsUnlocked(challenge, ranks, done, running)
            && !running.Contains(challenge.Name)
            && !done.Contains(challenge.Name)
            && ConditionTable.Holds(challenge.Condition, challenge.ConditionInvert, done.Contains, running.Contains);
@@ -41,8 +41,11 @@ public static class JobChallenges
         return Doable[first.Name] = AreAllSupported(first);
     }
 
-    private static bool IsUnlocked(JobChallengeInfo challenge, IReadOnlyDictionary<string, byte> ranks, ISet<string> done)
+    private static bool IsUnlocked(JobChallengeInfo challenge, IReadOnlyDictionary<string, byte> ranks, ISet<string> done, ISet<string> running)
     {
+        if (!ConditionTable.Holds(challenge.UnlockCondition, challenge.UnlockConditionInvert, done.Contains, running.Contains))
+            return false;
+
         if (challenge.UnlockChallenge.Length > 0 && !done.Contains(challenge.UnlockChallenge))
             return false;
 
@@ -103,7 +106,7 @@ public static class JobChallenges
     }
 
     public static List<string> ResetDailies(IReadOnlyList<string> completed)
-        => [.. completed.Where(name => !JobChallengeTable.TryGet(name, out var challenge) || !challenge.Dailies || !challenge.Reactivate)];
+        => [.. completed.Where(name => !JobChallengeTable.TryGet(name, out var challenge) || !(challenge.Dailies && challenge.Reactivate || challenge.AutoReactivates))];
 
     public static uint RefreshIndex(DateTime utcNow) => (uint)(utcNow.Date - DateTime.UnixEpoch).TotalDays;
 
@@ -134,6 +137,7 @@ public static class JobChallenges
         var lastIndex = jobRank.NormalJobChallengeRefreshData.ActiveRefreshIndex;
         jobRank.NormalJobChallengeRefreshData = RefreshData(lastIndex);
         jobRank.MasterJobChallengeRefreshData = RefreshData(lastIndex);
+        StartAutomatic(connection);
         connection.SaveState();
 
         Console.WriteLine($"[Challenge] daily quests refreshed (day {jobRank.NormalJobChallengeRefreshData.ActiveRefreshIndex})");
@@ -243,6 +247,51 @@ public static class JobChallenges
             Start(connection, start);
     }
 
+    private const string TestPrefix = "TS_";
+    private const string CommunityIslands = "QC_UGCBasics_Step01";
+
+    public static void StartAutomatic(PlayerConnection connection)
+    {
+        if (!connection.PlayerEntity.TryGetComponent<ClientJobRankComponent>(out var jobRank))
+            return;
+
+        foreach (var challenge in JobChallengeTable.All.Where(challenge => (challenge.AutoActivate || challenge.Name == CommunityIslands)
+            && !IsTutorial(challenge) && !IsOldCity(challenge.Name) && !challenge.Name.StartsWith(TestPrefix, StringComparison.Ordinal) && IsDoable(challenge)).ToList())
+        {
+            var done = new HashSet<string>(jobRank.CompletedJobChallengeList, StringComparer.OrdinalIgnoreCase);
+            var running = new HashSet<string>(jobRank.ActiveJobChallengeList.Select(active => active.Name), StringComparer.OrdinalIgnoreCase);
+            var ranks = jobRank.JobList.ToDictionary(job => job.Job, job => job.Rank, StringComparer.OrdinalIgnoreCase);
+
+            if (!done.Contains(challenge.Name)
+                && !Chain(challenge).Any(link => running.Contains(link.Name))
+                && IsUnlocked(challenge, ranks, done, running)
+                && (challenge.RecipeKnowledge != "JustForResource" || JobChallengeProgress.KnowsRecipeOf(connection, challenge)))
+                Start(connection, challenge);
+        }
+    }
+
+    public static void DropLocked(PlayerConnection connection, JobChallengeInfo finished)
+    {
+        if (!connection.PlayerEntity.TryGetComponent<ClientJobRankComponent>(out var jobRank))
+            return;
+
+        bool IsLocked(string name) => JobChallengeTable.TryGet(name, out var challenge) && challenge.Name != finished.Name
+            && challenge.LockChallenge.Equals(finished.Name, StringComparison.OrdinalIgnoreCase);
+
+        HashSet<string> dropped = new(jobRank.ActiveJobChallengeList.Select(active => active.Name).Where(IsLocked)
+            .SelectMany(name => { JobChallengeTable.TryGet(name, out var challenge); return ChildQuests(challenge).Select(child => child.Name).Prepend(name); }), StringComparer.OrdinalIgnoreCase);
+
+        if (dropped.Count == 0)
+            return;
+
+        jobRank.ActiveJobChallengeList = [.. jobRank.ActiveJobChallengeList.Where(active => !dropped.Contains(active.Name))];
+
+        if (connection.PlayerEntity.TryGetComponent<ClientTodoListComponent>(out var todoList))
+            todoList.TodoTaskList = [.. todoList.TodoTaskList.Where(task => !dropped.Contains(task.JobChallenge))];
+
+        Console.WriteLine($"[Challenge] {finished.Name} locks {string.Join(", ", dropped)}");
+    }
+
     public static void Restart(PlayerConnection connection, JobChallengeInfo challenge)
     {
         if (!connection.PlayerEntity.TryGetComponent<ClientJobRankComponent>(out var jobRank) || !JobChallengeTable.TryGet(challenge.ResetTo, out var first))
@@ -262,7 +311,7 @@ public static class JobChallenges
 
     private const string OldCityComplete = "OldCity_Complete";
 
-    private static bool IsOldCity(string name) => OldCityPrefixes.Any(prefix => name.StartsWith(prefix, StringComparison.OrdinalIgnoreCase));
+    public static bool IsOldCity(string name) => OldCityPrefixes.Any(prefix => name.StartsWith(prefix, StringComparison.OrdinalIgnoreCase));
 
     public static bool IsOldCityEnd(JobChallengeInfo challenge) => challenge.Name == OldCityComplete;
 
@@ -374,7 +423,11 @@ public static class JobChallenges
             || jobRank.ActiveJobChallengeList.Any(active => active.Name.Equals(challenge.Name, StringComparison.OrdinalIgnoreCase)))
             return;
 
-        if ((IsOldCity(challenge.Name) || IsMastery(challenge.Name)) && jobRank.CompletedJobChallengeList.Contains(challenge.Name, StringComparer.OrdinalIgnoreCase))
+        if ((IsOldCity(challenge.Name) || IsMastery(challenge.Name) || challenge.AutoActivate) && jobRank.CompletedJobChallengeList.Contains(challenge.Name, StringComparer.OrdinalIgnoreCase))
+            return;
+
+        if (challenge.LockChallenge.Length > 0 && !challenge.LockChallenge.Equals(challenge.Name, StringComparison.OrdinalIgnoreCase)
+            && jobRank.CompletedJobChallengeList.Contains(challenge.LockChallenge, StringComparer.OrdinalIgnoreCase))
             return;
 
         jobRank.ActiveJobChallengeList = [.. jobRank.ActiveJobChallengeList, new ActiveJobChallenge(challenge.Name, 0)

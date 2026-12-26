@@ -25,6 +25,10 @@ public static class JobChallengeProgress
 
     private const string Attack = "Attack";
     private const string CompleteAllQuests = "CompleteAllQuests";
+    private const string LaunchProjectile = "LaunchProjectile";
+    private const string DigVoxel = "DigVoxel";
+    private const string ActivateBuildingGrid = "ActivateBuildingGrid";
+    private const string EnterMovementState = "EnterMovementState";
     private const string AiCreature = "aicreature";
     private const string RealmMaterial = "Biome";
     private const string AnyColour = "_Basic";
@@ -35,9 +39,11 @@ public static class JobChallengeProgress
     private static readonly HashSet<string> SupportedActions = new([Kill, Equip, Harvest, Possess, IslandVisits, IslandLikes, FindChest, DiscoverLandmark, KnowRecipe, MakeAFriend,
         "TakePhoto", "EnterBiome", "CompleteAdventure", "CompleteNarrative", "CompleteQuest", "CompleteRace", "PvPKill", "PvPMatchOrRoundEnd", "PvPWin", "KillAssist",
         "PVPFlagCaptured", "PVPLastKill", "BuildOff", "Repair", "SellItem", "BuyItem", "ConsumeItem", "Craft", "Place", "LearnRecipe", "EarnOrSpendCoins",
-        "LogicNetworkCreateConnection", "InteractWithEntity", CompleteAllQuests, "Emote", Attack, CompleteDungeon], StringComparer.OrdinalIgnoreCase);
+        "LogicNetworkCreateConnection", "InteractWithEntity", CompleteAllQuests, "Emote", Attack, CompleteDungeon,
+        "RaceLeaderboardEntries", "ShareIsland", "EngageWithHomeIsland", "UseVoxelCreationTool", LaunchProjectile, DigVoxel, ActivateBuildingGrid, EnterMovementState], StringComparer.OrdinalIgnoreCase);
 
-    private static readonly HashSet<string> PlaceBoundActions = new([Kill, Harvest, FindChest, DiscoverLandmark, "TakePhoto", "EnterBiome", "CompleteAdventure", CompleteAllQuests, Attack], StringComparer.OrdinalIgnoreCase);
+    private static readonly HashSet<string> PlaceBoundActions = new([Kill, Harvest, FindChest, DiscoverLandmark, "TakePhoto", "EnterBiome", "CompleteAdventure", CompleteAllQuests, Attack,
+        LaunchProjectile, DigVoxel, ActivateBuildingGrid, EnterMovementState], StringComparer.OrdinalIgnoreCase);
 
     public static bool IsSupported(JobChallengeInfo challenge)
         => SupportedActions.Contains(challenge.Action) && challenge.Action switch
@@ -169,6 +175,8 @@ public static class JobChallengeProgress
 
         if (connection.WorldManager.Info.Kind == Data.Entities.WorldKind.Hub)
             JobChallenges.StartForestMastery(connection);
+
+        JobChallenges.StartAutomatic(connection);
 
         Advance(connection, "EnterBiome", challenge => IsNewSubject(connection, challenge, IslandKey(connection), Flag(challenge.Params, "MustAllBeDifferent")), 1);
     }
@@ -624,9 +632,33 @@ public static class JobChallengeProgress
     public static void LikedIsland(PlayerConnection connection, bool own, bool friend)
         => Advance(connection, "LikeIsland", challenge => (!own || Flag(challenge.Params, "CanBeOwnIsland")) && (!friend || Flag(challenge.Params, "CanBeFriendIsland")), 1);
 
-    public static void EngagedWithIsland(PlayerConnection connection, bool first, bool rewarded)
-        => Advance(connection, "EngageWithHomeIsland", challenge => (first || !Flag(challenge.Params, "MustBeDifferentIslands"))
-            && (rewarded || !Flag(challenge.Params, "MustHaveEarnedReward")), 1);
+    public static void EngagedWithIsland(PlayerConnection connection, bool rewarded)
+        => Advance(connection, "EngageWithHomeIsland", challenge => (rewarded || !Flag(challenge.Params, "MustHaveEarnedReward"))
+            && IsNewSubject(connection, challenge, IslandKey(connection), Flag(challenge.Params, "MustBeDifferentIslands")), 1);
+
+    public static void Launched(PlayerConnection connection, uint itemCrc)
+        => Advance(connection, LaunchProjectile, challenge => ItemMatches(Property(challenge.Params, "ItemFilter"), itemCrc), 1);
+
+    public static void Dug(PlayerConnection connection, uint? toolCrc)
+        => Advance(connection, DigVoxel, challenge => ItemMatches(Property(challenge.Params, "UsingToolFilter"), toolCrc), 1);
+
+    public static void GridActivated(PlayerConnection connection) => Advance(connection, ActivateBuildingGrid, _ => true, 1);
+
+    public static void Moved(PlayerConnection connection, string state)
+        => Advance(connection, EnterMovementState, challenge => Text(challenge.Params, "MovementState") == state, 1);
+
+    public static bool KnowsRecipeOf(PlayerConnection connection, JobChallengeInfo challenge)
+        => challenge.Action != "Craft" || RecipeTable.TryGetByOutput(ItemOf(Property(challenge.Params, "ItemSpecFilter")), out var recipe)
+            && connection.PlayerEntity.TryGetComponent<RecipeBookComponent>(out var book) && book.RecipeList.Any(known => known.Recipe == recipe.WireIndex);
+
+    public static void RecipeLearned(PlayerConnection connection, string variant)
+        => Advance(connection, "LearnRecipe", challenge => Text(challenge.Params, "LearnMethod") == "Any"
+            && (Text(challenge.Params, "RecipeVariant") is not { Length: > 0 } wanted || wanted == variant), 1);
+
+    private static bool WearsRequired(PlayerConnection connection, JobChallengeInfo challenge)
+        => challenge.Equipment.Count == 0 || connection.PlayerEntity.TryGetComponent<ClientEquippedItemComponent>(out var equipped)
+            && challenge.Equipment.All(required => Enum.TryParse<ClientEquippedItemComponent.Slot>(required.Location, out var slot)
+                && equipped.EquippedItems[(int)slot] == ItemTable.IndexOf(Util.ComputeCrc32(required.Item)));
 
     public static void RewardTrackStage(PlayerConnection connection, string track)
         => Advance(connection, "CompleteRewardTrackStage", challenge => Text(challenge.Params, "RewardTrack") == track, 1);
@@ -739,6 +771,7 @@ public static class JobChallengeProgress
                 || active[i].Progress >= challenge.Number && !IsPossess(challenge)
                 || !IsRightTime(connection, challenge)
                 || !HasFriendsNearby(connection, challenge.FriendsRequired)
+                || !WearsRequired(connection, challenge)
                 || PlaceBoundActions.Contains(action) && !AdventureQuestTable.IsAdventureQuest(challenge.Name) && !IsForThisWorld(connection, challenge))
                 continue;
 
@@ -917,6 +950,10 @@ public static class JobChallengeProgress
             playername.RefreshSigils(jobRank.CompletedJobChallengeList);
 
         JobChallenges.StartUnlockedOldCity(connection, challenge);
+        JobChallenges.DropLocked(connection, challenge);
+
+        if (!JobChallenges.IsOldCity(challenge.Name))
+            FtueScript.Run(connection, challenge.OnCompleted.Where(FtueScript.Knows));
 
         connection.SaveState();
         IslandEngagements.ChallengeFinished(connection, challenge);
@@ -1015,6 +1052,9 @@ public static class JobChallengeProgress
             var resource = Text(Property(Property(filter, "ItemSpec"), "ItemSpec"), "Resource");
             return !string.IsNullOrEmpty(resource) && Util.ComputeCrc32(resource) == crc;
         }
+
+        if (Text(filter, "ResourceType") is { Length: > 0 } type && !ItemSortTable.IsOfType(crc, type))
+            return false;
 
         var entries = Property(Property(filter, "ResourceTags"), "FilterEntries");
 

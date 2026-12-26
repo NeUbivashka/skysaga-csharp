@@ -1,13 +1,10 @@
 namespace SkySaga.Game.Packets;
 
-public class BuildingGridActivated : ISerializablePacket
+public static class BuildingGridActivated
 {
-    public BitStream Serialize()
+    public static bool Handle(PlayerConnection connection)
     {
-        var bitStream = new BitStream();
-
-        bitStream.WritePacketId(PacketId.BuildingGridActivated);
-
-        return bitStream;
+        JobChallengeProgress.GridActivated(connection);
+        return true;
     }
 }

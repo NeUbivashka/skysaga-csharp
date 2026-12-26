@@ -163,6 +163,10 @@ public static class InventoryItemTransfer
         if (moved >= count)
         {
             placed = item;
+
+            if (fromMail && name is uint collected && !ItemIdentity.HasUuid(collected))
+                itemComponent.InventorySlotData = itemComponent.InventorySlotData.WithoutUuid();
+
             List<int> sourceList = [.. from.InventoryEntityList];
             sourceList[slot] = 0;
             from.InventoryEntityList = sourceList;

@@ -166,9 +166,14 @@ public sealed class TeamFlags
         => new(equipped.EquippedItems[hand], equipped.EquippedItemUuids[hand], equipped.EquippedItemMaterials[hand], equipped.EquippedItemTeachItems[hand], equipped.EquippedItemDetails[hand], blockId);
 
     private bool IsOwned(ClientInventoryComponent inventory, HeldItem held)
-        => held.Item != 0 && inventory.InventoryEntityList.Any(id => _world.EntityManager.TryGetEntity(id, out var item)
-            && item.TryGetComponent<InventoryItemComponent>(out var component)
-            && Guid.TryParse(component.InventorySlotData.ItemUUID, out var uuid) && uuid == held.Uuid);
+        => ItemIdentity.SlotOf(_world.EntityManager, inventory, new InventoryItemRef
+        {
+            Kind = held.Item,
+            Amounts = [.. held.Materials ?? []],
+            TeachItemCrc = held.TeachItem,
+            ItemUuid = held.Uuid,
+            DetailUuid = held.Detail,
+        }) >= 0;
 
     private void LetGo(PlayerConnection connection, Flag flag)
     {

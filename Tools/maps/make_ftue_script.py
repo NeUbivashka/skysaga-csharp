@@ -74,6 +74,7 @@ def main():
     loadouts = loadout_items(geo)
     pending = [name for entry in sequences + narratives + lists for name in entry["actions"]]
     pending += [name for entry in proximity.values() for name in entry["enter"] + entry["first"]]
+    pending += [name for entry in geo["JobChallenges"] if entry["Name"].startswith("QC_") for name in always(entry["OnCompletedActions"])]
     actions = {}
     while pending:
         name = pending.pop()

@@ -16,14 +16,15 @@ public static class PerkTable
     private const string FoodHealthStat = "FoodHealthBoostMultiplier";
 
     private sealed record Data(Dictionary<string, Perk> Perks, Dictionary<string, PeriodicPerkEffect> Periodic,
-        Dictionary<string, PerkEntry[]> Actions, Dictionary<string, PerkCondition> Conditions, Dictionary<uint, float> FoodHealth);
+        Dictionary<string, PerkEntry[]> Actions, Dictionary<string, PerkCondition> Conditions, Dictionary<uint, float> FoodHealth,
+        HashSet<(ushort Item, string Perk)> Items);
 
     private static readonly Lazy<Data> Table = new(Load);
 
     private static Data Load()
     {
         var data = new Data(new(StringComparer.OrdinalIgnoreCase), new(StringComparer.OrdinalIgnoreCase),
-            new(StringComparer.OrdinalIgnoreCase), new(StringComparer.OrdinalIgnoreCase), []);
+            new(StringComparer.OrdinalIgnoreCase), new(StringComparer.OrdinalIgnoreCase), [], []);
         var foodEffects = new Dictionary<string, float>(StringComparer.OrdinalIgnoreCase);
         var materialPerks = new List<(string Material, string Perk)>();
         var path = Path.Combine(AppContext.BaseDirectory, "Data", "Perks.txt");
@@ -50,6 +51,9 @@ public static class PerkTable
                     break;
                 case ["materialperk", var material, var perk]:
                     materialPerks.Add((material, perk));
+                    break;
+                case ["itemperk", var item, var perk]:
+                    data.Items.Add((ItemTable.IndexOf(item), perk));
                     break;
                 case ["applyperk", var action, ..]:
                     data.Actions[action] = [.. parts[2..].Select(Entry)];
@@ -83,6 +87,8 @@ public static class PerkTable
 
     public static float FoodHealthMultiplier(IEnumerable<uint?> materials)
         => materials.OfType<uint>().Aggregate(1f, (total, material) => total * Table.Value.FoodHealth.GetValueOrDefault(material, 1f));
+
+    public static bool ItemHas(ushort item, string perk) => Table.Value.Items.Contains((item, perk));
 
     public static bool TryGetPerk(string name, out Perk perk) => Table.Value.Perks.TryGetValue(name, out perk!);
 

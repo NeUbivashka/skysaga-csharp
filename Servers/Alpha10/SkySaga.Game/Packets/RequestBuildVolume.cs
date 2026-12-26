@@ -209,8 +209,7 @@ public static class RequestBuildVolume
 
     private static Entity? OtherHand(PlayerConnection connection)
     {
-        if (!connection.PlayerEntity.TryGetComponent<ClientEquippedItemComponent>(out var equipped)
-            || !connection.PlayerEntity.TryGetComponent<ClientInventoryComponent>(out var inventory))
+        if (!connection.PlayerEntity.TryGetComponent<ClientEquippedItemComponent>(out var equipped))
             return null;
 
         const int left = (int)ClientEquippedItemComponent.Slot.LeftHand;
@@ -221,15 +220,7 @@ public static class RequestBuildVolume
             : equipped.EquippedItems[right] == gauntlet ? left
             : -1;
 
-        if (other < 0 || equipped.EquippedItemUuids[other] is not { } uuid)
-            return null;
-
-        return inventory.InventoryEntityList
-            .Select(id => id != 0 && connection.WorldManager.EntityManager.TryGetEntity(id, out var item) ? item : null)
-            .FirstOrDefault(item => item is not null
-                && item.TryGetComponent<InventoryItemComponent>(out var component)
-                && Guid.TryParse(component.InventorySlotData.ItemUUID, out var candidate)
-                && candidate == uuid);
+        return other < 0 ? null : ItemIdentity.Held(connection, other);
     }
 
     private static bool IsInReach(PlayerConnection connection, Box box)

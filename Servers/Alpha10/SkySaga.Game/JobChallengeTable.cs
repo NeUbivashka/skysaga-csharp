@@ -3,6 +3,8 @@ using System.Text.Json;
 
 namespace SkySaga.Game;
 
+public sealed record EquipmentRequirement(string Location, string Item);
+
 public record JobChallengeInfo(
     string Name,
     string Job,
@@ -29,6 +31,12 @@ public record JobChallengeInfo(
     public int UnlockRankRange { get; init; }
     public string UnlockChallenge { get; init; } = "";
     public string LockChallenge { get; init; } = "";
+    public string UnlockCondition { get; init; } = "";
+    public bool UnlockConditionInvert { get; init; }
+    public string RecipeKnowledge { get; init; } = "";
+    public bool AutoReactivates { get; init; }
+    public List<EquipmentRequirement> Equipment { get; init; } = [];
+    public List<string> OnCompleted { get; init; } = [];
     public int Weight { get; init; }
     public bool OnlyAtDay { get; init; }
     public bool OnlyAtNight { get; init; }

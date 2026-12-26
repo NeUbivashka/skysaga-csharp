@@ -219,6 +219,7 @@ public class PlayerConnection
             PacketId.SetInputMovement => SetInputMovement.Handle(this, bitStream),
             PacketId.SetLookAtDirection => SetLookAtDirection.Handle(this, bitStream),
             PacketId.SetPlayerState => SetPlayerState.Handle(this, bitStream),
+            PacketId.BuildingGridActivated => BuildingGridActivated.Handle(this),
             PacketId.PlayerDodged => PlayerDodged.Handle(this, bitStream),
             PacketId.PerformJump => PerformJump.Handle(this, bitStream),
             PacketId.EntityLanded => Packets.EntityLanded.Handle(this, bitStream),

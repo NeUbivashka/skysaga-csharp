@@ -285,8 +285,10 @@ public static class PlayerSaveStore
         LastActivatedSlot = settings.LastActivatedSlot,
         HeldLeft = settings.HeldLeft,
         HeldRight = settings.HeldRight,
+        HeldLeftSlot = settings.HeldLeftSlot,
+        HeldRightSlot = settings.HeldRightSlot,
         MiniMap = settings.MiniMap is null ? null : JsonSerializer.Serialize(settings.MiniMap),
-        Hotbar = settings.Hotbar?.Select(h => new HotbarSlot { Slot = h.Slot, Hand = h.Hand, Item = h.Item, ItemUuid = h.ItemUuid, TeachItem = h.TeachItem }).ToList()
+        Hotbar = settings.Hotbar?.Select(h => new HotbarSlot { Slot = h.Slot, Hand = h.Hand, Item = h.Item, ItemUuid = h.ItemUuid, TeachItem = h.TeachItem, Materials = h.Materials?.Select(material => (long?)material).ToList(), Detail = h.Detail }).ToList()
     };
 
     private static PlayerSaveData.SettingsEntry ToSaveData(CharacterSettings settings) => new()
@@ -302,7 +304,9 @@ public static class PlayerSaveStore
         LastActivatedSlot = (uint)settings.LastActivatedSlot,
         HeldLeft = settings.HeldLeft,
         HeldRight = settings.HeldRight,
+        HeldLeftSlot = settings.HeldLeftSlot,
+        HeldRightSlot = settings.HeldRightSlot,
         MiniMap = settings.MiniMap is null ? null : JsonSerializer.Deserialize<MiniMapSettings>(settings.MiniMap),
-        Hotbar = settings.Hotbar?.Select(h => new PlayerSaveData.HotbarEntry { Slot = (uint)h.Slot, Hand = (uint)h.Hand, Item = h.Item, ItemUuid = h.ItemUuid, TeachItem = (uint?)h.TeachItem }).ToList()
+        Hotbar = settings.Hotbar?.Select(h => new PlayerSaveData.HotbarEntry { Slot = (uint)h.Slot, Hand = (uint)h.Hand, Item = h.Item, ItemUuid = h.ItemUuid, TeachItem = (uint?)h.TeachItem, Materials = h.Materials?.Select(material => (uint?)material).ToArray(), Detail = h.Detail }).ToList()
     };
 }

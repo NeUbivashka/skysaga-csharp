@@ -118,6 +118,8 @@ public class PlayerSaveData
         public uint LastActivatedSlot { get; set; }
         public Guid? HeldLeft { get; set; }
         public Guid? HeldRight { get; set; }
+        public int? HeldLeftSlot { get; set; }
+        public int? HeldRightSlot { get; set; }
         public MiniMapSettings? MiniMap { get; set; }
 
         public List<HotbarEntry>? Hotbar { get; set; }
@@ -130,6 +132,8 @@ public class PlayerSaveData
         public string Item { get; set; } = "";
         public Guid? ItemUuid { get; set; }
         public uint? TeachItem { get; set; }
+        public uint?[]? Materials { get; set; }
+        public Guid? Detail { get; set; }
     }
 
     public class CurrencyEntry

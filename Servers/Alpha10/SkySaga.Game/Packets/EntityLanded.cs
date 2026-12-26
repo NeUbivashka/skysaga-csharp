@@ -1,3 +1,7 @@
+using System.Linq;
+using SkySaga.Game.Database;
+using SkySaga.Data.Entities;
+
 namespace SkySaga.Game.Packets;
 
 public static class EntityLanded
@@ -6,6 +10,7 @@ public static class EntityLanded
     private const float HeightScale = 1f / 16;
     private const float SafeFallHeight = 5f;
     private const float DamagePerVoxel = 66f;
+    private const string NoFallDamagePerk = "Perk_Settler_NoFallDamage";
 
     public static bool Handle(PlayerConnection connection, BitStream bitStream)
     {
@@ -14,6 +19,9 @@ public static class EntityLanded
 
         var fallHeight = (fallStart - landing) * HeightScale;
         var damage = (int)((fallHeight - SafeFallHeight) * DamagePerVoxel);
+
+        if (damage > 0 && FallsSafely(connection))
+            damage = 0;
 
         if (damage > 0 && connection.PlayerEntity.TryGetComponent<SmoothedTransformComponent>(out var transform))
         {
@@ -31,4 +39,16 @@ public static class EntityLanded
 
         return true;
     }
+
+    private static bool FallsSafely(PlayerConnection connection)
+        => connection.PlayerEntity.TryGetComponent<ClientEquippedItemComponent>(out var equipped)
+            && equipped.EquippedItems.Any(item => PerkTable.ItemHas(item, NoFallDamagePerk))
+            && InSettlerMode(connection);
+
+    private static bool InSettlerMode(PlayerConnection connection) => connection.WorldManager.Info.Kind switch
+    {
+        WorldKind.Hub or WorldKind.BlueprintStudio or WorldKind.BuildOff => true,
+        WorldKind.Island or WorldKind.GuildIsland => connection.CharacterId is { } character && WorldStore.CanBuild(connection.WorldManager.Info, character),
+        _ => false
+    };
 }
