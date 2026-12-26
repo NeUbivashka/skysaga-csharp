@@ -44,8 +44,9 @@ public static class SocialApi
         app.MapPost("/api/persistent-record/characters/_findWithOnlineInfo", FindWithOnlineInfoAsync);
     }
 
-    private static async Task<IResult> ProfileBatchAsync(HttpRequest request, IDbContextFactory<SkySagaDbContext> factory, GameTables tables, GameData gameData)
+    private static async Task<IResult> ProfileBatchAsync(HttpRequest request, AccountService accounts, IDbContextFactory<SkySagaDbContext> factory, GameTables tables, GameData gameData)
     {
+        var viewer = await RequesterAsync(request, accounts);
         var body = await BodyAsync(request);
         var recipients = Uuids(body, "recipients");
 
@@ -66,18 +67,23 @@ public static class SocialApi
                 c.CompletedChallenges,
                 c.LearnedSigils,
                 c.CustomisationData,
-                OnlineWorld = db.Worlds.Where(w => w.Id == c.OnlineWorldId).Select(w => new { w.Kind, w.MapSpec, w.PublishedOf }).FirstOrDefault(),
+                Group = db.PlayerGroupMembers.Where(m => m.CharacterId == c.Id && db.PlayerGroupMembers.Count(other => other.GroupId == m.GroupId) > 1)
+                    .Select(m => (Guid?)m.GroupId).FirstOrDefault(),
                 Guild = db.GuildMembers.Where(m => m.CharacterId == c.Id)
                     .Join(db.Guilds, m => m.GuildId, g => g.Id, (m, g) => new { g.Id, g.Name, g.LeaderId }).FirstOrDefault()
             })
             .ToListAsync();
 
-        var catalog = MapSpecCatalog.For(gameData.Directory);
+        var locations = await LocationsAsync(db, gameData, viewer, [.. characters.Select(c => c.OnlineWorldId).OfType<Guid>().Distinct()]);
 
         var result = characters.Select(c =>
         {
-            var data = OnlineData(c.Id, c.Name, c.OnlineWorldId, c.OnlineWorld?.PublishedOf, c.OnlineWorld?.Kind, catalog.Find(c.OnlineWorld?.MapSpec), SigilList(tables, c.CurrentSigil, PlayerSigils.Owned(gameData.Directory, c.CompletedChallenges, c.LearnedSigils)),
+            var location = c.OnlineWorldId is { } online ? locations[online] : null;
+            var data = OnlineData(c.Id, c.Name, location, SigilList(tables, c.CurrentSigil, PlayerSigils.Owned(gameData.Directory, c.CompletedChallenges, c.LearnedSigils)),
                 tables.SignatureMaterial(c.CustomisationData));
+
+            if (c.Group is { } group)
+                data["groupUuid"] = group.ToString();
 
             if (c.Guild is { } guild)
             {
@@ -109,40 +115,95 @@ public static class SocialApi
         };
     }
 
-    private static Dictionary<string, object> OnlineData(Guid id, string name, Guid? worldId, Guid? publishedOf, WorldKind? kind, MapSpecInfo? spec, Dictionary<string, object> sigilList,
-        string? playerMaterial)
+    private sealed record Location(Guid World, Guid Instance, string? Biome, string? Adventure, Guid? Owner, string? OwnerType, Guid? GroupLock, bool MayJoin);
+
+    private static async Task<Dictionary<Guid, Location>> LocationsAsync(SkySagaDbContext db, GameData gameData, Guid? viewer, Guid[] ids)
+    {
+        var worlds = await db.Worlds.AsNoTracking().Where(w => ids.Contains(w.Id)).ToDictionaryAsync(w => w.Id);
+        var loaded = await db.LoadedWorlds.AsNoTracking().Where(w => ids.Contains(w.WorldId)).ToDictionaryAsync(w => w.WorldId);
+
+        var owners = loaded.Values.Where(w => w.Kind == WorldKind.Adventure).Select(w => w.OwnerCharacterId).OfType<Guid>().ToArray();
+        var groups = await db.PlayerGroupMembers.AsNoTracking().Where(m => owners.Contains(m.CharacterId)).ToDictionaryAsync(m => m.CharacterId, m => m.GroupId);
+
+        var viewerGuild = await db.GuildMembers.AsNoTracking().Where(m => m.CharacterId == viewer).Select(m => (Guid?)m.GuildId).FirstOrDefaultAsync();
+        var friends = await db.Friendships.AsNoTracking().Where(f => f.FriendId == viewer).Select(f => f.CharacterId).ToListAsync();
+        var catalog = MapSpecCatalog.For(gameData.Directory);
+
+        return ids.ToDictionary(id => id, id =>
+        {
+            var world = worlds.GetValueOrDefault(id);
+            var instance = loaded.GetValueOrDefault(id);
+            var kind = world?.Kind ?? instance?.Kind;
+            var owner = world?.OwnerCharacterId ?? instance?.OwnerCharacterId;
+            var guild = kind == WorldKind.GuildIsland && world?.VisitAccess == WorldAccess.Guild ? world.OwnerGuildId : null;
+            var (biome, adventure) = PlaceOf(kind, catalog.Find(world?.MapSpec), instance?.MapSpec);
+
+            var mayJoin = viewer is null || world?.PublishedOf is not null || kind switch
+            {
+                WorldKind.Hub or WorldKind.Adventure => true,
+                WorldKind.Island or WorldKind.GuildIsland => owner == viewer || world?.VisitAccess == WorldAccess.Everyone || guild is not null,
+                WorldKind.BlueprintStudio => owner == viewer || world?.BuildAccess == WorldAccess.Friends && owner is { } host && friends.Contains(host),
+                _ => false
+            };
+
+            return new Location(world?.PublishedOf ?? id, id, biome, adventure, guild ?? owner, guild is not null ? "G" : owner is not null ? "C" : null,
+                kind == WorldKind.Adventure ? owner is { } leader && groups.TryGetValue(leader, out var group) ? group : id : null, mayJoin);
+        });
+    }
+
+    private static (string? Biome, string? Adventure) PlaceOf(WorldKind? kind, MapSpecInfo? spec, string? loadedSpec)
+    {
+        if (kind == WorldKind.Hub)
+            return ("NPCfriend", "NPC_Friend_Adventure");
+
+        if (spec is not null)
+            return (spec.Biome, spec.Adventure);
+
+        if (kind == WorldKind.Island)
+            return ("Forest", "Home_Island_Adventure");
+
+        if (loadedSpec is null)
+            return (null, null);
+
+        using var document = JsonDocument.Parse(loadedSpec);
+        var named = document.RootElement[0];
+
+        return (named[0].ValueKind == JsonValueKind.String ? named[0].GetString() : null, named[2].ValueKind == JsonValueKind.String ? named[2].GetString() : null);
+    }
+
+    private static Dictionary<string, object> OnlineData(Guid id, string name, Location? location, Dictionary<string, object> sigilList, string? playerMaterial)
     {
         var data = new Dictionary<string, object>
         {
             ["characterUuid"] = id.ToString(),
             ["characterName"] = name,
-            ["featureUnlock"] = FeatureUnlocks.Unlocked.ToArray(),
+            ["featureUnlock"] = FeatureUnlocks.Unlocked.Where(feature => feature != "JumpToLocation" || location?.MayJoin != false).ToArray(),
             ["sigilList"] = sigilList
         };
 
         if (playerMaterial is not null)
             data["playerMaterialCRC"] = playerMaterial;
 
-        if (worldId is not { } world)
+        if (location is null)
             return data;
 
-        data["currentWorld"] = (publishedOf ?? world).ToString();
-        data["instanceUuid"] = world.ToString();
+        data["currentWorld"] = location.World.ToString();
+        data["instanceUuid"] = location.Instance.ToString();
 
-        (string Biome, string Adventure)? location = kind switch
+        if (location is { Biome: { } biome, Adventure: { } adventure })
         {
-            WorldKind.Island when spec is not null => (spec.Biome, spec.Adventure),
-            WorldKind.Island => ("Forest", "Home_Island_Adventure"),
-            WorldKind.Hub => ("NPCfriend", "NPC_Friend_Adventure"),
-            WorldKind.GuildIsland when spec is not null => (spec.Biome, spec.Adventure),
-            _ => null
-        };
-
-        if (location is { } place)
-        {
-            data["currentWorldBiome"] = place.Biome;
-            data["currentWorldAdventure"] = place.Adventure;
+            data["currentWorldBiome"] = biome;
+            data["currentWorldAdventure"] = adventure;
         }
+
+        if (location is { Owner: { } owner, OwnerType: { } ownerType })
+        {
+            data["worldOwnerUuid"] = owner.ToString();
+            data["worldOwnerType"] = ownerType;
+        }
+
+        if (location.GroupLock is { } groupLock)
+            data["groupLock"] = groupLock.ToString();
 
         return data;
     }
@@ -413,12 +474,20 @@ public static class SocialApi
         var me = Uuids(body, "character").FirstOrDefault();
         var firstResult = Math.Max(0, Number(body, "firstResult") ?? 0);
         var pageSize = Math.Clamp(Number(body, "pageSize") ?? DefaultPageSize, 1, 100);
-        var prefix = body.ValueKind == JsonValueKind.Object && body.TryGetProperty("filter", out var filter) ? Text(filter, "nameStartsWith") ?? "" : "";
+        var filter = body.ValueKind == JsonValueKind.Object && body.TryGetProperty("filter", out var value) ? value : default;
+        var prefix = Text(filter, "nameStartsWith") ?? "";
 
         await using var db = await factory.CreateDbContextAsync();
 
         var ids = select(db, me);
         var query = db.Characters.AsNoTracking().Where(c => ids.Contains(c.Id) && c.Name.ToLower().StartsWith(prefix.ToLower()));
+
+        if (Flag(filter, "online") is { } online)
+            query = query.Where(c => c.OnlineWorldId != null == online);
+
+        if (Flag(filter, "includeFriends") is false)
+            query = query.Where(c => !db.Friendships.Any(f => f.CharacterId == me && f.FriendId == c.Id));
+
         var total = await query.CountAsync();
         var page = await query.OrderBy(c => c.Name).Skip(firstResult).Take(pageSize).Select(c => new { c.Id, c.Name }).ToListAsync();
 
