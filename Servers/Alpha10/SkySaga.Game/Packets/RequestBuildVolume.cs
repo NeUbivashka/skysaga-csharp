@@ -101,6 +101,8 @@ public static class RequestBuildVolume
                 && world.MayEdit(connection.PlayerEntity.Id, cell))
             .ToList();
 
+        var materials = ResourcePickups.MaterialsOf(held);
+
         if (cells.Count == 0 || !Consume(connection, held, heldItem, itemCrc, cells.Count))
             return 0;
 
@@ -110,7 +112,7 @@ public static class RequestBuildVolume
         {
             world.VoxelDamage.TryRemove(cell, out _);
             world.VoxelRegeneration.TryRemove(cell, out _);
-            JobChallengeProgress.PlacedItem(connection, itemCrc);
+            JobChallengeProgress.PlacedItem(connection, itemCrc, materials);
         }
 
         connection.Ai.Hear(connection.PlayerEntity, "Build");

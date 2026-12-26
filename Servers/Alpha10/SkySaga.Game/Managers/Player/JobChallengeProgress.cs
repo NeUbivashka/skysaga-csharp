@@ -1,5 +1,6 @@
 using System.Linq;
 using System.Text.Json;
+using SkySaga.Game.Database;
 using SkySaga.Game.Managers.World;
 
 namespace SkySaga.Game.Managers.Player;
@@ -22,14 +23,33 @@ public static class JobChallengeProgress
     private const float DayStart = 0.25f;
     private const float DayEnd = 0.75f;
 
-    public static readonly IReadOnlySet<string> SupportedActions = new HashSet<string>([Kill, Equip, Harvest, Possess, IslandVisits, IslandLikes, FindChest], StringComparer.OrdinalIgnoreCase);
+    private const string KnowRecipe = "KnowRecipe";
+    public const string MakeAFriend = "MakeAFriend";
+    private static readonly TimeSpan FriendsCheckInterval = TimeSpan.FromSeconds(10);
+
+    private static readonly HashSet<string> SupportedActions = new([Kill, Equip, Harvest, Possess, IslandVisits, IslandLikes, FindChest, DiscoverLandmark, KnowRecipe, MakeAFriend,
+        "TakePhoto", "EnterBiome", "CompleteAdventure", "CompleteNarrative", "CompleteQuest", "CompleteRace", "PvPKill", "PvPMatchOrRoundEnd", "PvPWin", "KillAssist",
+        "PVPFlagCaptured", "PVPLastKill", "BuildOff", "Repair", "SellItem", "BuyItem", "ConsumeItem", "Craft", "Place", "LearnRecipe", "EarnOrSpendCoins",
+        "LogicNetworkCreateConnection", "InteractWithEntity"], StringComparer.OrdinalIgnoreCase);
 
     private static readonly HashSet<string> PlaceBoundActions = new([Kill, Harvest, FindChest, DiscoverLandmark, "TakePhoto", "EnterBiome", "CompleteAdventure"], StringComparer.OrdinalIgnoreCase);
+
+    public static bool IsSupported(JobChallengeInfo challenge)
+        => SupportedActions.Contains(challenge.Action) && challenge.Action switch
+        {
+            "PvPKill" => Number(challenge.Params, "MinimumArmourValue") <= 0,
+            "TakePhoto" => !Flag(challenge.Params, "MustBeSelfie") && !Flag(Property(challenge.Params, "PlayerPhotoParams"), "MustBeFriend")
+                && !Flag(Property(challenge.Params, "PlayerPhotoParams"), "MustBeDifferentPlayers"),
+            _ => true
+        };
 
     private static bool IsForThisWorld(PlayerConnection connection, JobChallengeInfo challenge)
     {
         var world = connection.WorldManager;
         var spec = world.Definition.Spec;
+
+        if (challenge.OnlyOnOwnIsland && !IsOnOwnIsland(connection) || challenge.NotOnOwnIsland && IsOnOwnIsland(connection))
+            return false;
 
         return (challenge.Adventure.Length == 0 || challenge.Adventure == MapSettings.AdventureOf(spec))
             && (challenge.Biome.Length == 0 || challenge.Biome == MapSettings.BiomeOf(spec))
@@ -41,6 +61,16 @@ public static class JobChallengeProgress
                 _ => true
             };
     }
+
+    private static bool IsOnOwnIsland(PlayerConnection connection)
+        => connection.CharacterId is { } character && connection.WorldManager.Info is { IsIsland: true } info && info.IsOwnedBy(character);
+
+    private static string IslandKey(PlayerConnection connection) => (connection.WorldManager.Info.PublishedOf ?? connection.WorldManager.Info.Id).ToString();
+
+    private static bool HasFriendsNearby(PlayerConnection connection, int required)
+        => required <= 0 || connection.CharacterId is { } character
+            && connection.PlayerConnectionManager.GetAllConnections()
+                .Count(other => other != connection && other.CharacterId is { } id && PublishStore.AreFriends(character, id)) >= required;
 
     private static bool IsRightTime(PlayerConnection connection, JobChallengeInfo challenge)
     {
@@ -79,7 +109,7 @@ public static class JobChallengeProgress
         if (connection.WorldManager.Info.Kind == Data.Entities.WorldKind.Hub)
             JobChallenges.StartForestMastery(connection);
 
-        Advance(connection, "EnterBiome", _ => true, 1);
+        Advance(connection, "EnterBiome", challenge => IsNewSubject(connection, challenge, IslandKey(connection), Flag(challenge.Params, "MustAllBeDifferent")), 1);
     }
 
     public static void AdventureCompleted(PlayerConnection connection) => Advance(connection, "CompleteAdventure", _ => true, 1);
@@ -216,10 +246,62 @@ public static class JobChallengeProgress
     public static void UsedGauntlet(PlayerConnection connection, string mode, int size)
         => Advance(connection, "UseVoxelCreationTool", challenge => Text(challenge.Params, "Mode") == mode && size >= Number(challenge.Params, "Size"), 1);
 
-    public static void PlacedItem(PlayerConnection connection, uint itemCrc)
+    public static void PlacedItem(PlayerConnection connection, uint itemCrc, IReadOnlyList<uint?>? materials = null)
+        => Advance(connection, "Place", challenge => (connection.WorldManager.Match is BuildOffMatch
+                ? challenge.Adventure == BuildOffArena
+                : challenge.Adventure != BuildOffArena && IsForThisWorld(connection, challenge))
+            && Text(challenge.Params, "PlaceInEntity") is null or ""
+            && ItemMatches(Property(challenge.Params, "ItemSpec"), itemCrc)
+            && MaterialsMatch(Property(challenge.Params, "ItemSpec"), materials), 1);
+
+    private static bool MaterialsMatch(JsonElement filter, IReadOnlyList<uint?>? materials)
     {
-        if (connection.WorldManager.Match is SkySaga.Game.Managers.World.BuildOffMatch)
-            Advance(connection, "Place", challenge => challenge.Adventure == BuildOffArena && ItemMatches(Property(challenge.Params, "ItemSpec"), itemCrc), 1);
+        var wanted = Property(Property(Property(filter, "ItemSpec"), "ItemSpec"), "Materials");
+
+        return !Flag(filter, "SpecificItem") || Enumerable.Range(0, MaterialSlots.Length).All(slot =>
+            Text(Property(Property(wanted, MaterialSlots[slot]), "MaterialOrDefault"), "Material") is not { Length: > 0 } material
+                || materials is not null && slot < materials.Count && materials[slot] == Util.ComputeCrc32(material));
+    }
+
+    public static void Crafted(PlayerConnection connection, uint itemCrc, IReadOnlyList<uint?>? materials, uint count)
+        => Advance(connection, "Craft", challenge => ItemMatches(Property(challenge.Params, "ItemSpecFilter"), itemCrc)
+            && MaterialsMatch(Property(challenge.Params, "ItemSpecFilter"), materials), count);
+
+    public static void Bought(PlayerConnection connection, uint itemCrc, int count)
+        => Advance(connection, "BuyItem", challenge => ItemMatches(Property(challenge.Params, "ItemSpec"), itemCrc), (uint)Math.Max(count, 0));
+
+    public static void Consumed(PlayerConnection connection, uint itemCrc)
+        => Advance(connection, "ConsumeItem", challenge => ItemMatches(Property(challenge.Params, "ItemFilter"), itemCrc), 1);
+
+    public static void Wired(PlayerConnection connection, string source, string target)
+        => Advance(connection, "LogicNetworkCreateConnection", challenge => IsDevice(Property(challenge.Params, "FromObject"), source)
+            && IsDevice(Property(challenge.Params, "ToObject"), target), 1);
+
+    private static bool IsDevice(JsonElement filter, string entity)
+        => !Flag(filter, "TestForItem") || Text(Property(Property(filter, "ItemSpec"), "ItemSpec"), "Resource") is { Length: > 0 } item
+            && DeviceTable.TryGet(Util.ComputeCrc32(item), out var device) && device.Entity.Equals(entity, StringComparison.OrdinalIgnoreCase);
+
+    public static void RecipesChanged(PlayerConnection connection)
+    {
+        if (connection.PlayerEntity.TryGetComponent<ClientJobRankComponent>(out var jobRank) && connection.PlayerEntity.TryGetComponent<RecipeBookComponent>(out var book))
+            Update(connection, jobRank, KnowRecipe, _ => (uint)book.RecipeList.Count);
+    }
+
+    public static void CheckFriends(PlayerConnection connection)
+    {
+        if (DateTime.UtcNow < connection.FriendsCheckDueUtc || connection.CharacterId is not { } character
+            || !connection.PlayerEntity.TryGetComponent<ClientJobRankComponent>(out var jobRank)
+            || !jobRank.ActiveJobChallengeList.Any(active => JobChallengeTable.TryGet(active.Name, out var challenge) && challenge.Action == MakeAFriend && active.Progress < challenge.Number))
+            return;
+
+        connection.FriendsCheckDueUtc = DateTime.UtcNow + FriendsCheckInterval;
+        var friends = PublishStore.FriendsOf(character).Select(friend => friend.ToString()).ToList();
+
+        Update(connection, jobRank, MakeAFriend, challenge =>
+        {
+            var known = jobRank.ActiveJobChallengeList.Find(active => active.Name.Equals(challenge.Name, StringComparison.OrdinalIgnoreCase))!;
+            return (uint)friends.Count(friend => !known.Subjects.Contains(friend));
+        });
     }
 
     public static void BuildOffCompleted(PlayerConnection connection, int rank)
@@ -379,11 +461,7 @@ public static class JobChallengeProgress
         => Advance(connection, Harvest, challenge => ItemMatches(Property(challenge.Params, "ItemSpec"), itemCrc), (uint)Math.Max(count, 0));
 
     public static void RaceCompleted(PlayerConnection connection)
-    {
-        var isOwnIsland = connection.CharacterId is { } character && connection.WorldManager.Info is { IsIsland: true } info && info.IsOwnedBy(character);
-
-        Advance(connection, "CompleteRace", challenge => isOwnIsland || !challenge.OnlyOnOwnIsland, 1);
-    }
+        => Advance(connection, "CompleteRace", challenge => IsOnOwnIsland(connection) || !challenge.OnlyOnOwnIsland, 1);
 
     public static void Published(PlayerConnection connection, string activity)
     {
@@ -426,6 +504,7 @@ public static class JobChallengeProgress
                 => InPhoto(connection, entityIds, camera, Number(player, "MaxDistance"), entity => entity.TryGetComponent<ClientPlayerAspectsComponent>(out _)),
             "Viewpoint" when Property(challenge.Params, "ViewpointPhotoParams") is var viewpoint
                 => ViewpointInPhoto(connection, camera, direction * Number(viewpoint, "MaxDistance"), Number(viewpoint, "MaxRadius")),
+            "None" or null => IsNewSubject(connection, challenge, IslandKey(connection), Flag(challenge.Params, "MustBeDifferentIslands")),
             "Creature" => CreatureInPhoto(connection, challenge, Property(challenge.Params, "CreaturePhotoParams"), entityIds, camera),
             "Landmark" => LandmarkInPhoto(connection, challenge, Property(challenge.Params, "LandmarkPhotoParams"), camera, direction),
             _ => false
@@ -505,6 +584,7 @@ public static class JobChallengeProgress
                 || !challenge.Action.Equals(action, StringComparison.OrdinalIgnoreCase)
                 || active[i].Progress >= challenge.Number && !IsPossess(challenge)
                 || !IsRightTime(connection, challenge)
+                || !HasFriendsNearby(connection, challenge.FriendsRequired)
                 || PlaceBoundActions.Contains(action) && !AdventureQuestTable.IsAdventureQuest(challenge.Name) && !IsForThisWorld(connection, challenge))
                 continue;
 

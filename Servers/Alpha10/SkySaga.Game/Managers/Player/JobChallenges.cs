@@ -18,12 +18,28 @@ public static class JobChallenges
     public static bool IsOffered(JobChallengeInfo challenge, JobInfo job, IReadOnlyDictionary<string, byte> ranks, ISet<string> done, ISet<string> running)
         => challenge.Dailies && !challenge.Master && challenge.InQuestLog
            && challenge.Job == job.Name
-           && (JobChallengeProgress.SupportedActions.Contains(challenge.Action) || IsMastery(challenge.Name))
+           && IsDoable(challenge)
            && challenge.Events.Count == 0 != challenge.EventsInvert
            && IsUnlocked(challenge, ranks, done)
            && !running.Contains(challenge.Name)
            && !done.Contains(challenge.Name)
            && ConditionTable.Holds(challenge.Condition, challenge.ConditionInvert, done.Contains, running.Contains);
+
+    private static readonly System.Collections.Concurrent.ConcurrentDictionary<string, bool> Doable = new(StringComparer.OrdinalIgnoreCase);
+
+    private static bool IsDoable(JobChallengeInfo first)
+    {
+        if (Doable.TryGetValue(first.Name, out var known))
+            return known;
+
+        HashSet<string> seen = new(StringComparer.OrdinalIgnoreCase);
+
+        bool AreAllSupported(JobChallengeInfo link)
+            => !seen.Add(link.Name) || JobChallengeProgress.IsSupported(link) && ChildQuests(link).All(AreAllSupported)
+                && (!JobChallengeTable.TryGet(link.Next, out var next) || AreAllSupported(next));
+
+        return Doable[first.Name] = AreAllSupported(first);
+    }
 
     private static bool IsUnlocked(JobChallengeInfo challenge, IReadOnlyDictionary<string, byte> ranks, ISet<string> done)
     {
@@ -36,9 +52,11 @@ public static class JobChallenges
         if (challenge.UnlockJob.Length == 0)
             return true;
 
-        var rank = Math.Max(ranks.GetValueOrDefault(challenge.UnlockJob), ranks.GetValueOrDefault(JobTable.HudJob));
-        return rank >= challenge.UnlockRank && rank < (long)challenge.UnlockRank + challenge.UnlockRankRange;
+        return IsRankInRange(challenge, ranks.GetValueOrDefault(challenge.UnlockJob)) || IsRankInRange(challenge, ranks.GetValueOrDefault(JobTable.HudJob));
     }
+
+    private static bool IsRankInRange(JobChallengeInfo challenge, int rank)
+        => rank >= challenge.UnlockRank && rank < (long)challenge.UnlockRank + challenge.UnlockRankRange;
 
     public static List<string> RollDailies(JobInfo job, IReadOnlyDictionary<string, byte> ranks, IReadOnlyCollection<string> completed, IReadOnlyCollection<ActiveJobChallenge> active)
     {
@@ -333,7 +351,11 @@ public static class JobChallenges
         if ((IsOldCity(challenge.Name) || IsMastery(challenge.Name)) && jobRank.CompletedJobChallengeList.Contains(challenge.Name, StringComparer.OrdinalIgnoreCase))
             return;
 
-        jobRank.ActiveJobChallengeList = [.. jobRank.ActiveJobChallengeList, new ActiveJobChallenge(challenge.Name, 0)];
+        jobRank.ActiveJobChallengeList = [.. jobRank.ActiveJobChallengeList, new ActiveJobChallenge(challenge.Name, 0)
+        {
+            Subjects = challenge.Action == JobChallengeProgress.MakeAFriend && connection.CharacterId is { } self
+                ? [.. Database.PublishStore.FriendsOf(self).Select(friend => friend.ToString())] : []
+        }];
 
         if (connection.PlayerEntity.TryGetComponent<ClientTodoListComponent>(out var todoList))
             todoList.TodoTaskList = AddTodoTask(connection, todoList.TodoTaskList, challenge);
@@ -360,6 +382,7 @@ public static class JobChallenges
         if (challenge.Action is JobChallengeProgress.IslandVisits or JobChallengeProgress.IslandLikes)
             IslandPublishing.CountExisting(connection);
 
+        JobChallengeProgress.RecipesChanged(connection);
         AdventureQuests.Started(connection, challenge);
     }
 }

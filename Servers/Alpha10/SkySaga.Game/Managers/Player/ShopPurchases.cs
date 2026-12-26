@@ -107,6 +107,7 @@ public static class ShopPurchases
         if (offer.Id is { } limited && connection.PlayerEntity.TryGetComponent<ClientShopItemRestrictionComponent>(out var restrictions))
             restrictions.AddAmount(limited, count);
 
+        JobChallengeProgress.Bought(connection, bought, amount);
         connection.SaveState();
         Console.WriteLine($"[Shop] {connection.CharacterName} bought {amount} x {name} for {string.Join(" + ", costs.Select(cost => $"{cost.Quantity * count} {ItemTable.NameOf(cost.Item.Kind)}"))}");
         return true;

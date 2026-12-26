@@ -80,6 +80,7 @@ public static class RunActionListReceived
             if (usedItem is { } teacher && TeacherItems.Use(connection, learn, teacher.Entity))
             {
                 ConsumeOne(connection, teacher.Entity);
+                JobChallengeProgress.Consumed(connection, teacher.Crc);
                 connection.SaveState();
             }
 
@@ -154,8 +155,9 @@ public static class RunActionListReceived
 
             if (usedItem is { } placedItem)
             {
+                var placedMaterials = ResourcePickups.MaterialsOf(placedItem.Entity);
                 ConsumeOne(connection, placedItem.Entity);
-                JobChallengeProgress.PlacedItem(connection, placedItem.Crc);
+                JobChallengeProgress.PlacedItem(connection, placedItem.Crc, placedMaterials);
             }
 
             Console.WriteLine($"[Voxel] placed {placedBlock} at {placeAt}");
@@ -316,7 +318,7 @@ public static class RunActionListReceived
                 SyncData = entity.GetSyncData(newEntity: true)
             });
 
-        JobChallengeProgress.PlacedItem(connection, UsedCrc(item));
+        JobChallengeProgress.PlacedItem(connection, UsedCrc(item), materials);
         ConsumeOne(connection, item);
 
         var transform = entities[^1].TryGetComponent<TransformComponent>(out var placedTransform) ? placedTransform : null;
@@ -337,6 +339,7 @@ public static class RunActionListReceived
 
         health.Heal(healing);
         ConsumeOne(connection, food.Entity);
+        JobChallengeProgress.Consumed(connection, food.Crc);
 
         connection.PlayerConnectionManager.BroadcastToAll(new HealOccurred
         {

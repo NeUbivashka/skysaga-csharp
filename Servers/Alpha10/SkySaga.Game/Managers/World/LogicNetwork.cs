@@ -218,6 +218,9 @@ public sealed class LogicNetwork(WorldManager world, PlayerConnectionManager con
         connections.BroadcastToAll(new AddLogicNetworkConnection { Connection = ToPacket(source, target, added), Reason = reason });
         Store(target);
 
+        if (source.Entity.Name != CastingWand && target.Entity.Name != CastingWand)
+            Player.JobChallengeProgress.Wired(connection, source.Entity.Name, target.Entity.Name);
+
         Console.WriteLine($"[Logic] wired {source.Entity.Name}#{source.Entity.Id}:{added.OutputPin} to {target.Entity.Name}#{target.Entity.Id}:{added.InputPin}");
     }
 

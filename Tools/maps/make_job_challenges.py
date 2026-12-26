@@ -16,6 +16,10 @@ def valid_difficulties(settings):
     return [] if len(valid) == 3 else valid
 
 
+def is_foreign_island(settings):
+    return settings.get("AdventureType") == "HomeIsland" and not settings.get("IsAllowedOnOwnHomeIsland") and not settings.get("OnlyAllowedOnOwnHomeIsland")
+
+
 def challenge(c):
     params = c.get(c["ActionName"] + "Params", {})
     condition = c.get("Condition") or {}
@@ -64,6 +68,7 @@ def challenge(c):
         "ResetOnLeave": bool((c.get("ResetProgressWhen") or {}).get("PlayerLeavesBiome")),
         "ResetTo": (c.get("Chain") or {}).get("ChallengeToResetTo", ""),
         "OnlyOnOwnIsland": bool((c.get("BiomeSettings") or {}).get("OnlyAllowedOnOwnHomeIsland")),
+        "NotOnOwnIsland": is_foreign_island(c.get("BiomeSettings") or {}),
         "ResetOnDeath": bool((c.get("ResetProgressWhen") or {}).get("PlayerDies")),
         "Params": params,
     }

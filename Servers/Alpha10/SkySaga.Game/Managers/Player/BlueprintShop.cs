@@ -18,8 +18,11 @@ public static class BlueprintShop
             return;
         }
 
-        if (Deliver(connection, Scroll, teachItem: Util.ComputeCrc32(BlueprintRules.Data.StudioMapSpec)))
-            Console.WriteLine($"[Blueprints] {connection.CharacterName} took a studio scroll.");
+        if (!Deliver(connection, Scroll, teachItem: Util.ComputeCrc32(BlueprintRules.Data.StudioMapSpec)))
+            return;
+
+        Console.WriteLine($"[Blueprints] {connection.CharacterName} took a studio scroll.");
+        JobChallengeProgress.Bought(connection, Scroll, 1);
     }
 
     private static bool Deliver(PlayerConnection connection, uint itemCrc, uint? teachItem = null, Guid? referenceId = null)

@@ -70,6 +70,9 @@ public static class TeacherItems
         name = variant.Name;
         var learned = book.Learn(recipe.WireIndex, [variant.WireIndex]);
 
+        if (learned)
+            JobChallengeProgress.RecipesChanged(connection);
+
         Console.WriteLine($"[Learn] {variant.Name} {(learned ? "learned" : "already known")}");
         return learned;
     }

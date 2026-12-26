@@ -93,7 +93,10 @@ public static class Crafting
         Console.WriteLine($"[Crafting] collected {entry.ReadyQuantity} x {recipe.Output} [{string.Join(",", entry.OutputMaterials)}]");
 
         if (!connection.WorldManager.Info.HasTemporaryInventory)
+        {
             JobExperience.Award(connection, RecipeTable.ExperiencePerItem(recipe) * entry.ReadyQuantity);
+            JobChallengeProgress.Crafted(connection, Util.ComputeCrc32(recipe.Output), entry.OutputMaterials, entry.ReadyQuantity);
+        }
     }
 
     private static string? Reject(PlayerConnection connection, int entityId, ushort variant, int count, out RecipeInfo recipe)

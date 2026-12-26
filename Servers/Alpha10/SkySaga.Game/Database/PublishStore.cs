@@ -175,6 +175,12 @@ public static class PublishStore
             return unseen;
         });
 
+    public static List<Guid> FriendsOf(Guid characterId)
+    {
+        using var context = GameDatabase.Context();
+        return [.. context.Friendships.Where(f => f.CharacterId == characterId).Select(f => f.FriendId)];
+    }
+
     public static bool AreFriends(Guid characterId, Guid other)
     {
         using var context = GameDatabase.Context();
