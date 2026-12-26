@@ -248,14 +248,14 @@ public static class JobChallenges
     }
 
     private const string TestPrefix = "TS_";
-    private const string CommunityIslands = "QC_UGCBasics_Step01";
+    private static readonly HashSet<string> StoryChains = new(["QC_UGCBasics_Step01", "QC_SecondHome_00", "QC_RaceIsland_00", "QC_Decorator_00"], StringComparer.OrdinalIgnoreCase);
 
     public static void StartAutomatic(PlayerConnection connection)
     {
         if (!connection.PlayerEntity.TryGetComponent<ClientJobRankComponent>(out var jobRank))
             return;
 
-        foreach (var challenge in JobChallengeTable.All.Where(challenge => (challenge.AutoActivate || challenge.Name == CommunityIslands)
+        foreach (var challenge in JobChallengeTable.All.Where(challenge => (challenge.AutoActivate || StoryChains.Contains(challenge.Name))
             && !IsTutorial(challenge) && !IsOldCity(challenge.Name) && !challenge.Name.StartsWith(TestPrefix, StringComparison.Ordinal) && IsDoable(challenge)).ToList())
         {
             var done = new HashSet<string>(jobRank.CompletedJobChallengeList, StringComparer.OrdinalIgnoreCase);
@@ -323,6 +323,13 @@ public static class JobChallenges
                 .Select(name => { JobChallengeTable.TryGet(name, out var child); return child; })
                 .ToList()
             : [];
+
+    public static void StartUnlockedBy(PlayerConnection connection, JobChallengeInfo finished)
+    {
+        if (JobChallengeTable.All.Any(challenge => (challenge.AutoActivate || StoryChains.Contains(challenge.Name))
+            && challenge.UnlockChallenge.Equals(finished.Name, StringComparison.OrdinalIgnoreCase)))
+            StartAutomatic(connection);
+    }
 
     public static void ChainFinished(PlayerConnection connection, JobChallengeInfo finished)
     {
@@ -460,6 +467,9 @@ public static class JobChallenges
 
         if (challenge.Action is JobChallengeProgress.IslandVisits or JobChallengeProgress.IslandLikes)
             IslandPublishing.CountExisting(connection);
+
+        if (challenge.Action == JobChallengeProgress.PhotoLikes && connection.CharacterId is { } owner)
+            Database.PhotoStore.TakeUnseenLikes(owner);
 
         JobChallengeProgress.RecipesChanged(connection);
         AdventureQuests.Started(connection, challenge);

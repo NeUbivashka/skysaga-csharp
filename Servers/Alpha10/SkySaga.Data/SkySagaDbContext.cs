@@ -30,6 +30,7 @@ public class SkySagaDbContext(DbContextOptions<SkySagaDbContext> options) : DbCo
     public DbSet<AuthSession> AuthSessions => Set<AuthSession>();
     public DbSet<PasswordReset> PasswordResets => Set<PasswordReset>();
     public DbSet<Photo> Photos => Set<Photo>();
+    public DbSet<PhotoLike> PhotoLikes => Set<PhotoLike>();
     public DbSet<CharacterFollow> CharacterFollows => Set<CharacterFollow>();
     public DbSet<FriendRequest> FriendRequests => Set<FriendRequest>();
     public DbSet<Friendship> Friendships => Set<Friendship>();
@@ -116,6 +117,13 @@ public class SkySagaDbContext(DbContextOptions<SkySagaDbContext> options) : DbCo
             photo.Property(p => p.Caption).HasMaxLength(256);
             photo.Property(p => p.Md5).HasMaxLength(32);
             photo.HasOne<Character>().WithMany().HasForeignKey(p => p.OwnerCharacterId).OnDelete(DeleteBehavior.Cascade);
+        });
+
+        model.Entity<PhotoLike>(like =>
+        {
+            like.HasKey(l => new { l.PhotoId, l.CharacterId });
+            like.HasOne<Photo>().WithMany().HasForeignKey(l => l.PhotoId).OnDelete(DeleteBehavior.Cascade);
+            like.HasOne<Character>().WithMany().HasForeignKey(l => l.CharacterId).OnDelete(DeleteBehavior.Cascade);
         });
 
         model.Entity<CharacterFollow>(follow =>

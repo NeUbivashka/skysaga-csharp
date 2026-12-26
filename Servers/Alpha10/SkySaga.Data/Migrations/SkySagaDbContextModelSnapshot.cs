@@ -1421,6 +1421,10 @@ namespace SkySaga.Data.Migrations
                         .HasColumnType("real[]")
                         .HasColumnName("player_position");
 
+                    b.Property<int>("UnseenLikes")
+                        .HasColumnType("integer")
+                        .HasColumnName("unseen_likes");
+
                     b.Property<Guid>("UploadToken")
                         .HasColumnType("uuid")
                         .HasColumnName("upload_token");
@@ -1448,6 +1452,29 @@ namespace SkySaga.Data.Migrations
                         .HasDatabaseName("ix_photos_owner_character_id_world_id");
 
                     b.ToTable("photos", (string)null);
+                });
+
+            modelBuilder.Entity("SkySaga.Data.Entities.PhotoLike", b =>
+                {
+                    b.Property<Guid>("PhotoId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("photo_id");
+
+                    b.Property<Guid>("CharacterId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("character_id");
+
+                    b.Property<DateTimeOffset>("LikedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("liked_at");
+
+                    b.HasKey("PhotoId", "CharacterId")
+                        .HasName("pk_photo_likes");
+
+                    b.HasIndex("CharacterId")
+                        .HasDatabaseName("ix_photo_likes_character_id");
+
+                    b.ToTable("photo_likes", (string)null);
                 });
 
             modelBuilder.Entity("SkySaga.Data.Entities.PlacedDevice", b =>
@@ -2342,6 +2369,23 @@ namespace SkySaga.Data.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
                         .HasConstraintName("fk_photos_characters_owner_character_id");
+                });
+
+            modelBuilder.Entity("SkySaga.Data.Entities.PhotoLike", b =>
+                {
+                    b.HasOne("SkySaga.Data.Entities.Character", null)
+                        .WithMany()
+                        .HasForeignKey("CharacterId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_photo_likes_characters_character_id");
+
+                    b.HasOne("SkySaga.Data.Entities.Photo", null)
+                        .WithMany()
+                        .HasForeignKey("PhotoId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_photo_likes_photos_photo_id");
                 });
 
             modelBuilder.Entity("SkySaga.Data.Entities.PlacedDevice", b =>

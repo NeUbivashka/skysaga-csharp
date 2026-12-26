@@ -12,6 +12,7 @@ public class Photo
     public bool VisiblePublic { get; set; } = true;
     public bool VisibleFriends { get; set; } = true;
     public int Likes { get; set; }
+    public int UnseenLikes { get; set; }
     public float[] CameraPosition { get; set; } = [];
     public float[] PlayerPosition { get; set; } = [];
     public float[] FacingDirection { get; set; } = [];
@@ -21,4 +22,11 @@ public class Photo
     public DateTimeOffset? UploadedAt { get; set; }
     public string? Md5 { get; set; }
     public byte[]? Image { get; set; }
+}
+
+public class PhotoLike
+{
+    public Guid PhotoId { get; set; }
+    public Guid CharacterId { get; set; }
+    public DateTimeOffset LikedAt { get; set; }
 }

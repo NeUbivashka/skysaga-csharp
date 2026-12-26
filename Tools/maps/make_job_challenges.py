@@ -6,6 +6,7 @@ from targets import GAME, GEODATA
 NAMES_OUT = os.path.join(GAME, "Data", "JobChallenges.txt")
 DATA_OUT = os.path.join(GAME, "Data", "JobChallenges.json")
 CONDITIONS_OUT = os.path.join(GAME, "Data", "Conditions.json")
+ITEM_COLOURS = {"QC_Decorator_03a": "Blue", "QC_Decorator_04a": "Purple", "QC_Decorator_05a": "Black"}
 SIGILS_OUT = os.path.join(GAME, "Data", "SigilAwards.txt")
 
 CONDITION_TESTS = {"JobChallengeComplete", "JobChallengeActive", "ConditionOrList", "ConditionAndList", "SigilLevel"}
@@ -25,8 +26,21 @@ def equipment(requirements):
             for entry in requirements.get("EquipmentRequirementFilter", [])]
 
 
-def challenge(c):
-    params = c.get(c["ActionName"] + "Params", {})
+def coloured_item(c, params, geo):
+    colour = ITEM_COLOURS.get(c["Name"])
+    if not colour:
+        return params
+    table = next(t for t in geo["LootTables"] if t["Name"] == params["LootTable"])
+    loot = next(l for l in geo["LootLists"] if l["Name"] == table["Entries"][0]["LootTableOrList"]["LootList"])
+    item = loot["Entries"][0]["ItemSpec"]
+    materials = {slot: {"MaterialOrDefault": {"Material": value["MaterialOrDefault"]["Material"].split("_")[0] + "_" + colour, "Type": "Specific"}} if value else {}
+                 for slot, value in item["Materials"].items()}
+    spec = {"Materials": materials, "Resource": item["Resource"]}
+    return {**params, "ItemSpec": {"ItemSpec": {"ItemSpec": spec}, "SpecificItem": True, "TestForItem": True}}
+
+
+def challenge(c, geo):
+    params = coloured_item(c, c.get(c["ActionName"] + "Params", {}), geo)
     condition = c.get("Condition") or {}
     unlocked = c.get("UnlockedBy") or {}
     time_of_day = c.get("TimeOfDay") or {}
@@ -111,7 +125,7 @@ def main():
     with open(NAMES_OUT, "w", encoding="utf-8", newline="\n") as f:
         f.write("\n".join(c["Name"] for c in challenges) + "\n")
     with open(DATA_OUT, "w", encoding="utf-8", newline="\n") as f:
-        json.dump([challenge(c) for c in challenges], f, separators=(",", ":"))
+        json.dump([challenge(c, geo) for c in challenges], f, separators=(",", ":"))
     sigil_awards = {}
     for c in challenges:
         if (c.get("Awards") or {}).get("EnableSigil"):

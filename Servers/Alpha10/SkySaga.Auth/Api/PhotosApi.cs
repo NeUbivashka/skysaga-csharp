@@ -27,7 +27,12 @@ public static class PhotosApi
         app.MapPost(Route + "/_searchByName", EmptySearch);
         app.MapPost(Route + "/_searchRandomByWorldId", SearchRandomByWorldAsync);
         app.MapPost(Route + "/_searchByMapSpec", EmptySearch);
-        app.MapPost(Route + "/_multiLikeGet", () => Results.Json(new { result = new { likes = new { } } }));
+        app.MapPost(Route + "/_multiLikeGet", LikeCountsAsync);
+        app.MapPost(Route + "/_like", (HttpRequest request, AccountService accounts, IDbContextFactory<SkySagaDbContext> factory) => LikeAsync(request, accounts, factory, true));
+        app.MapPost(Route + "/_unlike", (HttpRequest request, AccountService accounts, IDbContextFactory<SkySagaDbContext> factory) => LikeAsync(request, accounts, factory, false));
+        app.MapPost(Route + "/_report", ReportAsync);
+        app.MapPost("/api/persistent-record/likes/_multiIsLiked", LikedByCharacterAsync);
+        app.MapPost("/api/persistent-record/curatedcontent/ugcbrowserphotocontent/_search", BrowseAsync);
         app.MapPost(Route + "/_whichIsCooler", () => Results.Text(""));
     }
 
@@ -137,6 +142,90 @@ public static class PhotosApi
         return Results.Json(new { result = new { totalHits, results } });
     }
 
+    private static IQueryable<Photo> Visible(SkySagaDbContext db) => db.Photos.Where(p => p.UploadedAt != null && !p.IsAvatar && p.VisiblePublic);
+
+    private static async Task<IResult> BrowseAsync(HttpRequest request, IDbContextFactory<SkySagaDbContext> factory)
+    {
+        var parameters = await ParametersAsync(request);
+        var first = Math.Max(0, Number(parameters, "first") ?? 0);
+        var pageSize = Math.Clamp(Number(parameters, "pageSize") ?? DefaultPageSize, 0, 100);
+        var sort = SocialApi.Text(parameters, "sort") ?? "hotness";
+        var now = DateTimeOffset.UtcNow;
+        var since = sort.StartsWith("oneDay", StringComparison.OrdinalIgnoreCase) ? now.AddDays(-1)
+            : sort.StartsWith("sevenDay", StringComparison.OrdinalIgnoreCase) || sort.Equals("hotness", StringComparison.OrdinalIgnoreCase) ? now.AddDays(-7)
+            : DateTimeOffset.MinValue;
+
+        await using var db = await factory.CreateDbContextAsync();
+        var photos = Visible(db).AsNoTracking();
+        var total = await photos.CountAsync();
+        var page = await photos.OrderByDescending(p => db.PhotoLikes.Count(l => l.PhotoId == p.Id && l.LikedAt >= since))
+            .ThenByDescending(p => p.CreatedAt).ThenBy(p => p.Id).Skip(first).Take(pageSize).ToListAsync();
+        var results = new List<object>();
+
+        foreach (var photo in page)
+            results.Add(await RecordAsync(db, photo, request));
+
+        Console.WriteLine($"[Photo] browser sort {sort}, from {first}: {results.Count} of {total}");
+        return Results.Json(new { result = new { totalHotPhotoCount = total, hotUgcPhotos = results, promotedUgcPhotos = Array.Empty<object>() } });
+    }
+
+    private static async Task<IResult> LikeAsync(HttpRequest request, AccountService accounts, IDbContextFactory<SkySagaDbContext> factory, bool liked)
+    {
+        var id = Uuid(await ParametersAsync(request), "id");
+
+        if (await RequesterAsync(request, accounts) is not { } me)
+            return SocialApi.Refuse(StatusCodes.Status401Unauthorized, "No game session");
+
+        await using var db = await factory.CreateDbContextAsync();
+
+        if (await Visible(db).AsNoTracking().Where(p => p.Id == id).Select(p => new { p.Id, p.OwnerCharacterId }).SingleOrDefaultAsync() is not { } photo)
+            return NotFound();
+
+        await using var transaction = await db.Database.BeginTransactionAsync();
+        var now = DateTimeOffset.UtcNow;
+        var changed = liked
+            ? await db.Database.ExecuteSqlInterpolatedAsync($"INSERT INTO photo_likes (photo_id, character_id, liked_at) VALUES ({photo.Id}, {me}, {now}) ON CONFLICT DO NOTHING")
+            : -await db.PhotoLikes.Where(l => l.PhotoId == photo.Id && l.CharacterId == me).ExecuteDeleteAsync();
+        var unseen = photo.OwnerCharacterId == me ? 0 : changed;
+
+        await db.Photos.Where(p => p.Id == photo.Id)
+            .ExecuteUpdateAsync(update => update.SetProperty(p => p.Likes, p => p.Likes + changed).SetProperty(p => p.UnseenLikes, p => p.UnseenLikes + unseen));
+        await transaction.CommitAsync();
+
+        var total = await db.Photos.Where(p => p.Id == photo.Id).Select(p => p.Likes).SingleAsync();
+        Console.WriteLine($"[Photo] {me} {(liked ? "likes" : "unlikes")} {photo.Id}, {total} in total");
+
+        return Results.Json(new { result = new { id = photo.Id.ToString(), total } });
+    }
+
+    private static async Task<IResult> LikeCountsAsync(HttpRequest request, IDbContextFactory<SkySagaDbContext> factory)
+    {
+        var ids = SocialApi.Uuids(await ParametersAsync(request), "ids");
+
+        await using var db = await factory.CreateDbContextAsync();
+        var likes = await db.Photos.Where(p => ids.Contains(p.Id)).ToDictionaryAsync(p => p.Id.ToString(), p => p.Likes);
+
+        return Results.Json(new { result = new { likes } });
+    }
+
+    private static async Task<IResult> LikedByCharacterAsync(HttpRequest request, AccountService accounts, IDbContextFactory<SkySagaDbContext> factory)
+    {
+        var ids = SocialApi.Uuids(await ParametersAsync(request), "ids");
+        var me = await RequesterAsync(request, accounts);
+
+        await using var db = await factory.CreateDbContextAsync();
+        var liked = await db.PhotoLikes.Where(l => l.CharacterId == me && ids.Contains(l.PhotoId)).Select(l => l.PhotoId).ToHashSetAsync();
+
+        return Results.Json(new { result = new { likes = ids.Distinct().ToDictionary(id => id.ToString(), liked.Contains) } });
+    }
+
+    private static async Task<IResult> ReportAsync(HttpRequest request, AccountService accounts)
+    {
+        var parameters = await ParametersAsync(request);
+        Console.WriteLine($"[Photo] {await RequesterAsync(request, accounts)} reports {Uuid(parameters, "photoUUID")}: {Flag(parameters, "report") ?? true}");
+        return Results.Json(new { result = new { } });
+    }
+
     private static async Task<IResult> SearchRandomByWorldAsync(HttpRequest request, IDbContextFactory<SkySagaDbContext> factory)
     {
         var worldId = Uuid(await ParametersAsync(request), "id");
@@ -179,7 +268,8 @@ public static class PhotosApi
     public static async Task<object> RecordAsync(SkySagaDbContext db, Photo photo, HttpRequest request)
     {
         var ownerName = await db.Characters.Where(c => c.Id == photo.OwnerCharacterId).Select(c => c.Name).SingleOrDefaultAsync();
-        var image = new { url = $"http://{PublicHost(request)}{FileUrl(photo.Id)}", hash = photo.Md5 ?? "" };
+        var created = photo.CreatedAt.ToUnixTimeMilliseconds();
+        var image = new { url = $"http://{PublicHost(request)}{FileUrl(photo.Id)}", hash = photo.Md5 ?? "", created };
 
         var game = new Dictionary<string, object?>
         {
@@ -204,6 +294,9 @@ public static class PhotosApi
             thumbnail = image,
             scaled = image,
             file = image,
+            likes = photo.Likes,
+            creationDate = created,
+            ownerName = ownerName ?? "",
             access = new { visiblePublic = photo.VisiblePublic, visibleFriends = photo.VisibleFriends },
             game,
             privateData = new { owner = photo.OwnerCharacterId.ToString(), ownerName = ownerName ?? "" }

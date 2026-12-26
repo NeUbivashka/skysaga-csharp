@@ -33,6 +33,7 @@ public class PlayerConnection
     public List<Landmark>? InsideLandmarks { get; set; }
     public float MetresTravelled { get; set; }
     public DateTime FriendsCheckDueUtc { get; set; }
+    public DateTime PhotoLikesCheckDueUtc { get; set; }
 
     public int? LastUsedItemId { get; set; }
 
@@ -365,6 +366,7 @@ public class PlayerConnection
 
         JobChallenges.RefreshIfDue(this);
         JobChallengeProgress.CheckFriends(this);
+        JobChallengeProgress.CheckPhotoLikes(this);
         JobChallengeProgress.CheckDeadlines(this);
         ShopPurchases.RefreshIfDue(this);
 

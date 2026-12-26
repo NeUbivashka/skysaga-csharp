@@ -17,6 +17,7 @@ public static class JobChallengeProgress
     public const string Possess = "Possess";
     public const string IslandVisits = "IslandVisits";
     public const string IslandLikes = "GetIslandLike";
+    public const string PhotoLikes = "GetPhotoLike";
     public const string FindChest = "FindChest";
     public const string DiscoverLandmark = "DiscoverLandmark";
     private const float LongestStep = 4f;
@@ -35,12 +36,13 @@ public static class JobChallengeProgress
     private const string KnowRecipe = "KnowRecipe";
     public const string MakeAFriend = "MakeAFriend";
     private static readonly TimeSpan FriendsCheckInterval = TimeSpan.FromSeconds(10);
+    private static readonly TimeSpan PhotoLikesCheckInterval = TimeSpan.FromSeconds(10);
 
-    private static readonly HashSet<string> SupportedActions = new([Kill, Equip, Harvest, Possess, IslandVisits, IslandLikes, FindChest, DiscoverLandmark, KnowRecipe, MakeAFriend,
+    private static readonly HashSet<string> SupportedActions = new([Kill, Equip, Harvest, Possess, IslandVisits, IslandLikes, PhotoLikes, FindChest, DiscoverLandmark, KnowRecipe, MakeAFriend,
         "TakePhoto", "EnterBiome", "CompleteAdventure", "CompleteNarrative", "CompleteQuest", "CompleteRace", "PvPKill", "PvPMatchOrRoundEnd", "PvPWin", "KillAssist",
         "PVPFlagCaptured", "PVPLastKill", "BuildOff", "Repair", "SellItem", "BuyItem", "ConsumeItem", "Craft", "Place", "LearnRecipe", "EarnOrSpendCoins",
         "LogicNetworkCreateConnection", "InteractWithEntity", CompleteAllQuests, "Emote", Attack, CompleteDungeon,
-        "RaceLeaderboardEntries", "ShareIsland", "EngageWithHomeIsland", "UseVoxelCreationTool", LaunchProjectile, DigVoxel, ActivateBuildingGrid, EnterMovementState], StringComparer.OrdinalIgnoreCase);
+        "RaceLeaderboardEntries", "ShareIsland", "EngageWithHomeIsland", "UseVoxelCreationTool", LaunchProjectile, DigVoxel, ActivateBuildingGrid, EnterMovementState, "LikeIsland"], StringComparer.OrdinalIgnoreCase);
 
     private static readonly HashSet<string> PlaceBoundActions = new([Kill, Harvest, FindChest, DiscoverLandmark, "TakePhoto", "EnterBiome", "CompleteAdventure", CompleteAllQuests, Attack,
         LaunchProjectile, DigVoxel, ActivateBuildingGrid, EnterMovementState], StringComparer.OrdinalIgnoreCase);
@@ -50,7 +52,7 @@ public static class JobChallengeProgress
         {
             Kill => !AdventureQuestTable.IsMissingBoss(Text(Property(Property(challenge.Params, "KillCheckParams"), "EntityFilter"), "SpecificEntity") ?? ""),
             "PvPKill" => Number(challenge.Params, "MinimumArmourValue") <= 0,
-            "TakePhoto" => !Flag(challenge.Params, "MustBeSelfie") && !Flag(Property(challenge.Params, "PlayerPhotoParams"), "MustBeFriend")
+            "TakePhoto" => !Flag(Property(challenge.Params, "PlayerPhotoParams"), "MustBeFriend")
                 && !Flag(Property(challenge.Params, "PlayerPhotoParams"), "MustBeDifferentPlayers"),
             _ => true
         };
@@ -428,6 +430,19 @@ public static class JobChallengeProgress
         });
     }
 
+    public static void CheckPhotoLikes(PlayerConnection connection)
+    {
+        if (DateTime.UtcNow < connection.PhotoLikesCheckDueUtc || connection.CharacterId is not { } character
+            || !connection.PlayerEntity.TryGetComponent<ClientJobRankComponent>(out var jobRank)
+            || !jobRank.ActiveJobChallengeList.Any(active => JobChallengeTable.TryGet(active.Name, out var challenge) && challenge.Action == PhotoLikes && active.Progress < challenge.Number))
+            return;
+
+        connection.PhotoLikesCheckDueUtc = DateTime.UtcNow + PhotoLikesCheckInterval;
+
+        if (PhotoStore.TakeUnseenLikes(character) is var change and not 0)
+            CountTotals(connection, PhotoLikes, change, PhotoStore.TotalLikes(character));
+    }
+
     public static void BuildOffCompleted(PlayerConnection connection, int rank)
     {
         Advance(connection, "BuildOff", challenge => (int)Number(challenge.Params, "RankRequired") is var required && (required == 0 || rank <= required), 1);
@@ -663,7 +678,7 @@ public static class JobChallengeProgress
     public static void RewardTrackStage(PlayerConnection connection, string track)
         => Advance(connection, "CompleteRewardTrackStage", challenge => Text(challenge.Params, "RewardTrack") == track, 1);
 
-    public static void IslandCount(PlayerConnection connection, string action, int change, int total)
+    public static void CountTotals(PlayerConnection connection, string action, int change, int total)
     {
         if (!connection.PlayerEntity.TryGetComponent<ClientJobRankComponent>(out var jobRank))
             return;
@@ -681,8 +696,8 @@ public static class JobChallengeProgress
         });
     }
 
-    public static void PhotoTaken(PlayerConnection connection, IReadOnlyList<int> entityIds, Vector3 camera, Vector3 direction)
-        => Advance(connection, "TakePhoto", challenge => !Flag(challenge.Params, "MustBeSelfie") && Text(challenge.Params, "MustBePhotoOf") switch
+    public static void PhotoTaken(PlayerConnection connection, IReadOnlyList<int> entityIds, Vector3 camera, Vector3 direction, Vector3 facing)
+        => Advance(connection, "TakePhoto", challenge => (!Flag(challenge.Params, "MustBeSelfie") || Vector3.Dot(direction, facing) < 0) && Text(challenge.Params, "MustBePhotoOf") switch
         {
             "Player" when Property(challenge.Params, "PlayerPhotoParams") is var player && !Flag(player, "MustBeFriend") && !Flag(player, "MustBeDifferentPlayers")
                 => InPhoto(connection, entityIds, camera, Number(player, "MaxDistance"), entity => entity.TryGetComponent<ClientPlayerAspectsComponent>(out _)),
@@ -951,6 +966,7 @@ public static class JobChallengeProgress
 
         JobChallenges.StartUnlockedOldCity(connection, challenge);
         JobChallenges.DropLocked(connection, challenge);
+        JobChallenges.StartUnlockedBy(connection, challenge);
 
         if (!JobChallenges.IsOldCity(challenge.Name))
             FtueScript.Run(connection, challenge.OnCompleted.Where(FtueScript.Knows));

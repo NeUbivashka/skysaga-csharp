@@ -169,8 +169,8 @@ public static class IslandPublishing
     private static void Count(PlayerConnection connection, Guid owner, UnseenIslandEvents unseen)
     {
         var (visits, likes) = PublishStore.Totals(owner);
-        JobChallengeProgress.IslandCount(connection, JobChallengeProgress.IslandVisits, unseen.Visits, visits);
-        JobChallengeProgress.IslandCount(connection, JobChallengeProgress.IslandLikes, unseen.Likes, likes);
+        JobChallengeProgress.CountTotals(connection, JobChallengeProgress.IslandVisits, unseen.Visits, visits);
+        JobChallengeProgress.CountTotals(connection, JobChallengeProgress.IslandLikes, unseen.Likes, likes);
     }
 
     public static void Liked(PlayerConnection connection, Guid? island)
