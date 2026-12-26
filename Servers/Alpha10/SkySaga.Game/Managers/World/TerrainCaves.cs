@@ -185,6 +185,9 @@ public static partial class TerrainGenerator
 
         private string[] CaveCreatures(Random random)
         {
+            if (CreaturesOf(_spec, CaveCreatureSlot) is { } chosen)
+                return chosen;
+
             var difficulty = MapSettings.DifficultyOf(_spec);
             var sets = Table("CaveCreatures", _biome).EnumerateArray()
                 .Where(set => set.GetProperty("Difficulties").GetArrayLength() == 0 || set.GetProperty("Difficulties").EnumerateArray().Any(value => value.GetString() == difficulty)).ToArray();

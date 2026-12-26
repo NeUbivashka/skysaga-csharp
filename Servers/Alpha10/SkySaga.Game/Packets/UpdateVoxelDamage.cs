@@ -3,7 +3,7 @@ namespace SkySaga.Game.Packets;
 public class UpdateVoxelDamage : ISerializablePacket
 {
     private const uint HealthMax = 0x7FFF;
-    private const int VoxelIndexBits = 26;
+    internal const int VoxelIndexBits = 26;
     private const uint HomeIslandMapSize = 0;
     private const ulong NoRegeneration = long.MaxValue / 2;
 

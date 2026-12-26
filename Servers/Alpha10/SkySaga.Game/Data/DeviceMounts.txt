@@ -585,7 +585,7 @@ Spike_Trap free 0 1
 Spike_Trap_Large free 0 1
 Spike_Trap_Large_Titan free 0 1
 Spike_Trap_Titan free 0 1
-Spring_Trap free 0 2
+Spring_Trap free 0 1
 Spring_Trap_Large free 0 1
 Stalacmite_Ice_Large free 0 3
 Stalacmite_Ice_Medium free 0 2

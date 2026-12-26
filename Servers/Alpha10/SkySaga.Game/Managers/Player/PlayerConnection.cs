@@ -524,7 +524,16 @@ public class PlayerConnection
 
     private void ApplyVoxelTouch(HealthComponent health, DateTime now)
     {
-        if (IsDown || now < _nextVoxelTouchUtc)
+        if (IsDown)
+            return;
+
+        if (Ai.Traps.Touch(PlayerEntity, TouchedVoxels, now, now >= _nextVoxelTouchUtc))
+        {
+            _nextVoxelTouchUtc = now + VoxelTouchCooldown;
+            return;
+        }
+
+        if (now < _nextVoxelTouchUtc)
             return;
 
         if (!TouchedVoxels.Any(voxel => WorldManager.GetVoxelByTouchId(voxel) == MagmaVoxel))

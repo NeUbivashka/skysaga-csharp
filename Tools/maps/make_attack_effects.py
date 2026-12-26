@@ -45,6 +45,12 @@ def main():
         name = next((a for a in entity_actions(action) if a in attacks), None)
         push = knockback(attacks[name], stats) if name else "0 0 0 0"
         rows.append(f"equipped {action['Name']} {name or '-'} {push} {miss:g} {perk or '-'}")
+    for touch in geo["VoxelTouchActionDatas"]:
+        for action in touch["Actions"]:
+            for entry in action["TouchingEntityActions"].get("EntityActions", []):
+                if entry["ActionEntity"] in attacks:
+                    push = knockback(attacks[entry["ActionEntity"]], properties[action["TouchingEntityActionPhysicalProperties"]])
+                    rows.append(f"equipped {touch['Name']} {entry['ActionEntity']} {push} 0 -")
     with open(OUT, "w", encoding="utf-8", newline="\n") as f:
         f.write("\n".join(rows) + "\n")
     print(f"{len(rows)} rows -> {OUT}")

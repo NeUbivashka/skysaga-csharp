@@ -6,6 +6,7 @@ OUT = os.path.join(GAME, "Data", "Devices.txt")
 LOOT_OUT = os.path.join(GAME, "Data", "DeviceLoot.txt")
 MOUNTS_OUT = os.path.join(GAME, "Data", "DeviceMounts.txt")
 WALL_BACK_Z = (-0.6, 0.05)
+HAZARDOUS_VOXEL = 130
 WORLD_ONLY = {"Mushroom_Cave_A", "Mushroom_Cave_B", "Door_Stone_Double_5x8_Checkpoint", "Spawner_PortalRift", "Spawner_PortalRift_Rawbones", "Chest_EndGame"}
 NATURE = ("Bush_Desert_", "Crop_", "Grass_Clump_", "Mushroom_Field_", "Shrub_")
 
@@ -26,6 +27,11 @@ def mount(occupancy, bounds):
     elif bottom == top:
         bottom = top - 1
     return f"{'wall' if on_wall else 'free'} {bottom} {top}"
+
+
+def trap_cells(entity):
+    voxels = entity["parameters"].get("voxels", {}).get("value") or []
+    return [dict(zip("XYZ", position)) for position, voxel_type in voxels if voxel_type == HAZARDOUS_VOXEL]
 
 
 def entity_creating_items(geo):
@@ -69,10 +75,11 @@ def main():
         mesh = (entity_infos.get(entity.lower(), {}).get("Mesh") or "").lower()
         occupancy = mesh_infos.get(mesh, {}).get("VoxelOccupancy") or [{"X": 0, "Y": 0, "Z": 0}]
         occupancy = collapse_thin_axes(occupancy, mesh_infos.get(mesh, {}).get("Size", {}))
+        occupancy = trap_cells(entities[entity]) or occupancy
         xs, ys, zs = ([o[axis] for o in occupancy] for axis in "XYZ")
         bounds = mesh_infos.get(mesh, {}).get("Bounds")
         if bounds:
-            mounts[entity] = f"{entity} {mount(occupancy, bounds)}"
+            mounts[entity] = f"{entity} {'free 0 1' if trap_cells(entities[entity]) else mount(occupancy, bounds)}"
         cells = ";".join(f"{o['X']},{o['Y']},{o['Z']}" for o in occupancy)
         rows.append(f"{resource['Name']} {entity} {min(xs)} {max(xs)} {min(ys)} {min(zs)} {max(zs)} {cells}")
         tables = entities[entity]["parameters"].get("loottables", {}).get("value")

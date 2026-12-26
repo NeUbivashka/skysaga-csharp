@@ -590,11 +590,11 @@ SpiderWeb_A SpiderWeb_A 0 0 0 0 0 0,0,0
 SpiderWeb_B SpiderWeb_B -1 0 0 -1 0 -1,0,-1;-1,1,0;0,1,-1
 SpiderWeb_C SpiderWeb_C 0 0 0 0 0 0,0,0
 Spike_Trap Spike_Trap 0 0 0 0 0 0,0,0
-Spike_Trap_Large Spike_Trap_Large -1 1 0 -1 1 -1,0,-1;-1,0,0;-1,0,1;0,0,-1;0,0,0;0,0,1;1,0,-1;1,0,0;1,0,1
-Spike_Trap_Large_Titan Spike_Trap_Large_Titan -1 1 0 -1 1 -1,0,-1;-1,0,0;-1,0,1;0,0,-1;0,0,0;0,0,1;1,0,-1;1,0,0;1,0,1
+Spike_Trap_Large Spike_Trap_Large -1 1 0 -1 1 -1,0,0;0,0,0;1,0,0;-1,0,-1;0,0,-1;1,0,-1;-1,0,1;0,0,1;1,0,1
+Spike_Trap_Large_Titan Spike_Trap_Large_Titan -1 1 0 -1 1 -1,0,0;0,0,0;1,0,0;-1,0,-1;0,0,-1;1,0,-1;-1,0,1;0,0,1;1,0,1
 Spike_Trap_Titan Spike_Trap_Titan 0 0 0 0 0 0,0,0
-Spring_Trap Spring_Trap 0 0 0 0 0 0,0,0;0,1,0;0,2,0
-Spring_Trap_Large Spring_Trap_Large -1 1 0 -1 1 -1,0,-1;-1,0,0;-1,0,1;0,0,-1;0,0,0;0,0,1;1,0,-1;1,0,0;1,0,1
+Spring_Trap Spring_Trap 0 0 0 0 0 0,0,0
+Spring_Trap_Large Spring_Trap_Large -1 1 0 -1 1 -1,0,0;0,0,0;1,0,0;-1,0,-1;0,0,-1;1,0,-1;-1,0,1;0,0,1;1,0,1
 Stalacmite_Ice_Large Stalacmite_Ice_Large 0 0 0 0 0 0,0,0;0,1,0;0,2,0
 Stalacmite_Ice_Medium Stalacmite_Ice_Medium 0 0 0 0 0 0,0,0;0,1,0
 Stalacmite_Ice_Small Stalacmite_Ice_Small 0 0 0 0 0 0,0,0

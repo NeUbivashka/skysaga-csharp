@@ -390,6 +390,18 @@ public static class Combat
         Console.WriteLine($"[Combat] {target.Name}#{target.Id} knocked back {travel:0.##} m (distance {distance:0.##}, strength {strength:0.##}, resistance {resistance:0.##}, pitch {attack.KnockbackPitch:0.##})");
     }
 
+    internal static void Throw(AiManager ai, PlayerConnectionManager connections, Entity source, Entity player, string equippedAction, float pitchDegrees)
+    {
+        var equipped = AttackEffectTable.GetEquipped(equippedAction);
+        var effect = AttackEffectTable.Get(equipped.EntityAction);
+        var stats = CharacterStats(source);
+        var travel = Knockback.Distance(stats.KnockbackDistance * equipped.KnockbackDistance, stats.KnockbackStrength * equipped.KnockbackStrength,
+            CharacterStats(player).KnockbackResistance);
+
+        ai.Interrupt(player, effect);
+        Push(connections, player, PositionOf(source) ?? Vector3.Zero, 0f, travel, pitchDegrees, 0f, effect.KnockbackRecovery);
+    }
+
     internal static void PushAway(Entity source, Entity target, Vector3 from, float distanceFactor, float strengthFactor, float pitchDegrees)
     {
         var stats = CharacterStats(source);

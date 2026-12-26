@@ -8,6 +8,15 @@ from targets import GAME, GEODATA
 OUT = os.path.join(GAME, "Data", "AdventureQuests.json")
 ENTITIES = os.path.join(GAME, "Data", "Entities.json")
 ROOT_FEATURE = "Adventure_Terrain"
+FINALS = {
+    "AQ_Forest_Mastery_10": {},
+    "AQ_Jungle_Mastery_10": {
+        "FeatureGroup_Overground_Satsu_Village_Island": ("Village", ["Jungle_Lizard_WardrakeTakara_BOSS_3"]),
+        "FeatureGroup_Overground_Satsu_Village": ("Fort", ["Jungle_Lizard_WardrakeHokkush_BOSS_3", "Jungle_Lizard_Brute_BOSS_3"]),
+    },
+}
+FINAL_CREATURES = "CreatureSet_Jungle_LizardPeople"
+TITAN_DUNGEON = "Dungeon_Titan_Dungeon"
 ARRIVAL = "Player_Start_Point_1"
 MAX_CREATURE_KINDS = 6
 GUARDS = 5
@@ -70,6 +79,8 @@ class Plan:
         kind, parent = "Surface", None
         if name == ARRIVAL:
             kind = "Arrival"
+        elif name.startswith("Underworld_Titan_Dungeon_"):
+            kind, parent = "Room", TITAN_DUNGEON
         elif name.startswith("Underworld_"):
             kind = "Room"
             entrance = next((other for other in reversed(self.landmarks) if other["Kind"] == "Entrance"), None)
@@ -122,6 +133,8 @@ class Plan:
         where = get(check, "EntityFromLandmark", "BelongsToLandmark")
         entry = self.find(where) if where else landmark or self.find(ARRIVAL)
         boss = get(check, "EntityFilter", "SpecificEntity")
+        if boss and any(boss in other["Bosses"] for other in self.landmarks):
+            return
         if boss:
             if boss not in self.entities:
                 raise ValueError(f"{self.adventure['Name']}: no entity {boss}")
@@ -236,6 +249,8 @@ class Plan:
 
     def build(self):
         seen = set()
+        for name, (style, bosses) in FINALS.get(self.adventure["Name"], {}).items():
+            self.find(name).update(Style=style, Bosses=list(bosses), Creatures=self.creatures(FINAL_CREATURES), Guards=GUARDS)
         self.walk(self.adventure["PrimaryAdventureQuest"], seen)
         for quest, landmark in self.waiting:
             drop = quest["PossessParams"]["DropFromKills"]
@@ -272,7 +287,7 @@ def main():
     adventures, quests = {}, set()
 
     for adventure in sorted(geo["Adventures"], key=lambda entry: entry["Name"]):
-        if adventure.get("RootFeature") != ROOT_FEATURE or not adventure["Name"].startswith("AQ_") or not adventure.get("PrimaryAdventureQuest"):
+        if adventure.get("RootFeature") != ROOT_FEATURE and adventure["Name"] not in FINALS or not adventure["Name"].startswith("AQ_") or not adventure.get("PrimaryAdventureQuest"):
             continue
         if adventure["PrimaryAdventureQuest"] not in tables["JobChallenges"]:
             continue

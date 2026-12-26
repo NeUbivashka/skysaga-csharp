@@ -47,13 +47,11 @@ public static class MapSettings
     {
         var region = Names.Value.FirstOrDefault(entry => entry.Key.Table == "Regions" && entry.Value == spec.Searchable[RegionSlot]).Key.Name;
 
-        if (region is null)
-            return null;
-
-        var template = "Adventure_" + region;
-        var path = Path.Combine(dataDirectory, template + ".json");
-
-        return File.Exists(path) || File.Exists(path + ".gz") ? template : null;
+        return new[] { AdventureOf(spec), region }.OfType<string>().Select(name => "Adventure_" + name).FirstOrDefault(template =>
+        {
+            var path = Path.Combine(dataDirectory, template + ".json");
+            return File.Exists(path) || File.Exists(path + ".gz");
+        });
     }
 
     public static void Apply(MapSpec spec, WorldMapData map)
@@ -99,6 +97,9 @@ public static class MapSettings
     public static string DifficultyOf(MapSpec spec) => Difficulties[Math.Min(spec.Searchable[DifficultySlot], 2)];
 
     public static string? AdventureOf(MapSpec spec) => NamesByIndex.Value.GetValueOrDefault(("Adventures", spec.Searchable[AdventureSlot]));
+
+    public static string? CreatureSetOf(MapSpec spec, int slot)
+        => spec.Searchable[slot] == 0 ? null : NamesByIndex.Value.GetValueOrDefault(("CreatureSets", spec.Searchable[slot]));
 
     public static string TerrainGeneratorOf(MapSpec spec)
         => NamesByIndex.Value.GetValueOrDefault(("TerrainGenerators", spec.Searchable[12])) ?? "";

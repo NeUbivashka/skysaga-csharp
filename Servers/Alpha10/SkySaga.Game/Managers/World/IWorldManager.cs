@@ -30,6 +30,7 @@ public interface IWorldManager
     Entity? SpawnTree(string typeName, Vector3Int root, int seed, bool fromMap);
     bool IsUnderwater(Vector3 position);
     byte GetVoxelByTouchId(uint touchId);
+    Vector3Int CellOfTouchId(uint touchId);
     float FallDamageScale(Vector3 position);
     void SendSea(PlayerConnection connection);
     bool IsDugEntity(int entityId);

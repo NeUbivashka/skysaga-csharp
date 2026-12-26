@@ -124,16 +124,17 @@ class Creatures:
 class Dungeon:
     def __init__(self):
         self.voxels, self.entities, self.corridors = {}, [], []
+        self.x, self.y = CENTRE_X, FLOOR_Y
 
     def set(self, x, y, z, block):
-        self.voxels[CENTRE_X + x, FLOOR_Y + y, z] = block
+        self.voxels[self.x + x, self.y + y, z] = block
 
     def clear(self, x, y, z):
-        self.voxels.pop((CENTRE_X + x, FLOOR_Y + y, z), None)
+        self.voxels.pop((self.x + x, self.y + y, z), None)
 
     def put(self, name, x, y, z, yaw=0, **extra):
-        self.entities.append({"name": name, "x": CENTRE_X + x, "y": FLOOR_Y + y, "z": z, "yaw": yaw, **extra})
-        return [CENTRE_X + x, FLOOR_Y + y, z]
+        self.entities.append({"name": name, "x": self.x + x, "y": self.y + y, "z": z, "yaw": yaw, **extra})
+        return [self.x + x, self.y + y, z]
 
     def shell(self, half, z, length, height):
         for x in range(-half - WALL, half + WALL + 1):
@@ -142,7 +143,7 @@ class Dungeon:
                     inside = abs(x) <= half and 0 <= dz < length
                     if inside and 0 <= y < height:
                         self.clear(x, y, z + dz)
-                    elif (CENTRE_X + x, FLOOR_Y + y, z + dz) not in self.voxels:
+                    elif (self.x + x, self.y + y, z + dz) not in self.voxels:
                         self.set(x, y, z + dz, self.facing(x, y, z + dz, half, height))
 
     @staticmethod
@@ -172,11 +173,11 @@ class Dungeon:
     def lamps(self, half, z, length, height):
         for dz in range(5, length - 2, LAMP_STEP):
             for x in (-half, half):
-                if (CENTRE_X + x, FLOOR_Y, z + dz) not in self.voxels:
+                if (self.x + x, self.y, z + dz) not in self.voxels:
                     self.put(LAMP, x, 0, z + dz)
             self.put(CEILING_LAMP, 0, height - 1, z + dz)
         for x in (-7, 7):
-            if all((CENTRE_X + x + side, FLOOR_Y + y, z + length - 1) not in self.voxels for side in (-1, 0, 1) for y in (4, 5, 6)):
+            if all((self.x + x + side, self.y + y, z + length - 1) not in self.voxels for side in (-1, 0, 1) for y in (4, 5, 6)):
                 self.put(WALL_LAMP, x, 4, z + length - 1, 180)
 
     def pillars(self, half, z, length, height):
@@ -245,13 +246,13 @@ class Dungeon:
             squads = creatures.squads(entry["list"], biome)
             if not squads:
                 continue
-            at = [CENTRE_X + entry["x"], FLOOR_Y + entry["y"], z + entry["z"]]
+            at = [self.x + entry["x"], self.y + entry["y"], z + entry["z"]]
             if entry["crystal"]:
                 self.put(CRYSTAL, entry["x"], entry["y"], z + entry["z"])
             found.append({"Params": entry["params"], "At": at, "Crystal": CRYSTAL if entry["crystal"] else None,
                           "Squads": squads})
         depth = PIT_DEPTH if style == "pit" else 0
-        return {"Name": name, "Min": [CENTRE_X - half, FLOOR_Y - depth, z], "Max": [CENTRE_X + half + 1, FLOOR_Y + height, z + length], "Spawners": found}
+        return {"Name": name, "Min": [self.x - half, self.y - depth, z], "Max": [self.x + half + 1, self.y + height, z + length], "Spawners": found}
 
 
 def minmax(value):

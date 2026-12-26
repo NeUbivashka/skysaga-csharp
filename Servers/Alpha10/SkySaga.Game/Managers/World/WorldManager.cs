@@ -1022,14 +1022,16 @@ public sealed class WorldManager : IWorldManager, IDisposable
         return ChunkManager.GetVoxel(voxel) == WaterVoxel;
     }
 
-    public byte GetVoxelByTouchId(uint touchId)
+    public byte GetVoxelByTouchId(uint touchId) => ChunkManager.GetVoxel(CellOfTouchId(touchId));
+
+    public Vector3Int CellOfTouchId(uint touchId)
     {
         var sizeX = (uint)(Definition.MapSizeChunks.X * ChunkSize);
         var sizeZ = (uint)(Definition.MapSizeChunks.Z * ChunkSize);
         var layer = sizeX * sizeZ;
         var row = touchId % layer;
 
-        return ChunkManager.GetVoxel(new Vector3Int((int)(row % sizeX), (int)(touchId / layer), (int)(row / sizeX)));
+        return new Vector3Int((int)(row % sizeX), (int)(touchId / layer), (int)(row / sizeX));
     }
 
     public float FallDamageScale(Vector3 position)

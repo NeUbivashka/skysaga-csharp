@@ -252,7 +252,7 @@ public sealed class LogicDevices(IWorldManager world, PlayerConnectionManager co
         ShowAbility(device, Dart, transform.Position, forward);
     }
 
-    private void ShowAbility(Entity device, CreatureAbility ability, Vector3 position, Vector3 forward)
+    public void ShowAbility(Entity device, CreatureAbility ability, Vector3 position, Vector3 forward)
         => connections.BroadcastToAll(new EntityPerformedAbility
         {
             EntityId = device.Id,

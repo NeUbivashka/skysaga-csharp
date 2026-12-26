@@ -218,3 +218,4 @@ equipped TwoHanded_Super SuperAttack_Generic 0 0 0 0 1 -
 equipped TwoHanded_Super_Brute SuperAttack_Generic 0 0 0 0 2 -
 equipped Unlock_JobChallenge - 0 0 0 0 1 -
 equipped VolumeBuild - 0 0 0 0 1 -
+equipped SpikeTrap PropAttack_SpikeTrap 2 100 0 0 0 -

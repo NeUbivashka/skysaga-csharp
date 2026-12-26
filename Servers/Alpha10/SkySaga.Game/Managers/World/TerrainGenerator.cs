@@ -5,8 +5,12 @@ namespace SkySaga.Game.Managers.World;
 public static partial class TerrainGenerator
 {
     public const string RootFeature = "Adventure_Terrain";
+    public const string FlyingFeature = "FeatureGroup_Overground_Satsu_Village_Island";
     public const string OreEntity = "SparseTreeMetalOre";
 
+    private const string FlyingGenerator = "Jungle_Island_NoSea";
+    private const int TerrainCreatureSlot = 6;
+    private const int CaveCreatureSlot = 7;
     private const int ChunkSize = 32;
     private const float CoastSlope = 14f;
     private const float BeachWidth = 7f;
@@ -55,7 +59,7 @@ public static partial class TerrainGenerator
     public sealed record Result(Vector3Int SizeChunks, List<WorldMapEntityData> Entities, int Blocks);
 
     public static bool Applies(WorldInfo world, MapSpec spec)
-        => world.Kind == SkySaga.Data.Entities.WorldKind.Adventure && spec.FeatureName == RootFeature
+        => world.Kind == SkySaga.Data.Entities.WorldKind.Adventure && spec.FeatureName is RootFeature or FlyingFeature
             && Tables.Value.GetProperty("Biomes").TryGetProperty(MapSettings.BiomeOf(spec), out _);
 
     public static Result Build(IMapChunkManager chunks, MapSpec spec, int worldSeed, IReadOnlyList<string> creatures)
@@ -72,8 +76,12 @@ public static partial class TerrainGenerator
         var blocks = map.Fill(chunks);
         map.BuildLandmarks(chunks);
 
-        return new Result(size, [.. map.Entities(arrival, creatures)], blocks);
+        return new Result(size, [.. map.Entities(arrival, CreaturesOf(spec, TerrainCreatureSlot) ?? creatures)], blocks);
     }
+
+    private static string[]? CreaturesOf(MapSpec spec, int slot)
+        => MapSettings.CreatureSetOf(spec, slot) is { } set && Tables.Value.GetProperty("CreatureSets").TryGetProperty(set, out var names)
+            ? [.. names.EnumerateArray().Select(name => name.GetString()!)] : null;
 
     private sealed partial class Map
     {
@@ -99,7 +107,7 @@ public static partial class TerrainGenerator
             _topography = new byte[_height.Length];
 
             var biome = Table("Biomes", _biome);
-            var name = MapSettings.TerrainGeneratorOf(spec) is { Length: > 0 } chosen ? chosen : biome.GetProperty("TerrainGenerators")[0].GetProperty("Value").GetString()!;
+            var name = MapSettings.TerrainGeneratorOf(spec) is { Length: > 0 } chosen ? chosen : spec.FeatureName == FlyingFeature ? FlyingGenerator : biome.GetProperty("TerrainGenerators")[0].GetProperty("Value").GetString()!;
 
             _generator = Table("TerrainGenerators", name);
             _base = Table("TerrainBases", Text(_generator, "TerrainBase"));

@@ -3,6 +3,7 @@ namespace SkySaga.Game.Packets;
 public static class TouchedVoxelTrackingSyncUp
 {
     private const uint CountEscape = 100;
+    private const uint VoxelIndexMask = (1u << UpdateVoxelDamage.VoxelIndexBits) - 1;
 
     public static bool Handle(PlayerConnection connection, BitStream bitStream)
     {
@@ -20,7 +21,7 @@ public static class TouchedVoxelTrackingSyncUp
             if (!bitStream.ReadBits(sides, 8, alignBitsToRight: true))
                 return false;
 
-            touched.Add(voxel);
+            touched.Add(voxel & VoxelIndexMask);
         }
 
         connection.TouchedVoxels = touched;

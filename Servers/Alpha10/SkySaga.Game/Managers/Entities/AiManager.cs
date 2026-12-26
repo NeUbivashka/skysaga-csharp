@@ -94,6 +94,8 @@ public class AiManager
 
     public LogicDevices Devices { get; }
 
+    public TouchTraps Traps { get; }
+
     private DateTime _lastUpdate = DateTime.UtcNow;
     private readonly Dictionary<int, Vector3> _bodies = [];
     private readonly Dictionary<int, Entity> _targets = [];
@@ -172,6 +174,7 @@ public class AiManager
         _playerConnectionManager = playerConnectionManager ?? throw new ArgumentNullException(nameof(playerConnectionManager));
         _projectiles = new Projectiles(worldManager, playerConnectionManager, this);
         Devices = new LogicDevices(worldManager, playerConnectionManager, this);
+        Traps = new TouchTraps(worldManager, playerConnectionManager, this);
     }
 
     public void Hit(Entity creature, Entity attacker)
