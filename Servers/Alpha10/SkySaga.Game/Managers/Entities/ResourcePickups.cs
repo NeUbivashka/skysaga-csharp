@@ -160,9 +160,7 @@ public static class ResourcePickups
             : null;
         var position = new Vector3(voxel.X + 0.5f, voxel.Y + 0.5f, voxel.Z + 0.5f);
 
-        var table = vein.Name == "SparseTreeKeystoneOre" ? "OreSeam_Keystone_LootTable" : "OreSeam_Metal_LootTable";
-
-        foreach (var drop in LootTable.Roll(table, ""))
+        foreach (var drop in LootTable.Roll(VeinTable(vein), ""))
         {
             var materials = drop.Materials.Select(name => name == LootTable.EntityMaterial
                 ? material
@@ -171,6 +169,12 @@ public static class ResourcePickups
             Spawn(connection, drop.ItemCrc, drop.Count, position, voxel, connection.PlayerEntity.Id, materials);
         }
     }
+
+    public static string VeinTable(Entity vein) => vein.Name == "SparseTreeKeystoneOre" ? "OreSeam_Keystone_LootTable" : "OreSeam_Metal_LootTable";
+
+    public static IEnumerable<(uint Item, uint? Material, float Amount)> CreatureSupply(string creature)
+        => LootTableName(creature) is not { } table ? []
+            : LootTable.Expected(table, creature.Split('_')[0]).Select(entry => (entry.Drop.ItemCrc, ResolveMaterials(entry.Drop, creature).FirstOrDefault(), entry.Amount));
 
     public static void SpawnCreatureLoot(PlayerConnection connection, Entity creature)
     {

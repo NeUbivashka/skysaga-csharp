@@ -113,6 +113,41 @@ public static class LootTable
         return drops;
     }
 
+    public static List<(LootDrop Drop, float Amount)> Expected(string tableName, string biome)
+    {
+        var expected = new List<(LootDrop, float)>();
+
+        ExpectTable(tableName, biome, 1f, expected, 0);
+
+        return expected;
+    }
+
+    private static void ExpectTable(string tableName, string biome, float times, List<(LootDrop, float)> expected, int depth)
+    {
+        if (depth > MaxDepth || !Data.Value.Tables.TryGetValue(tableName, out var entries))
+            return;
+
+        foreach (var entry in entries.Where(entry => entry.Biomes.Allows(biome)))
+        {
+            var share = times * entry.Quantity * Math.Clamp(entry.Percentage / 100f, 0f, 1f);
+
+            if (!entry.IsList)
+            {
+                ExpectTable(entry.Name, biome, share, expected, depth + 1);
+                continue;
+            }
+
+            if (!Data.Value.Lists.TryGetValue(entry.Name, out var list))
+                continue;
+
+            var valid = list.Entries.Where(item => item.Biomes.Allows(biome)).ToList();
+            var total = valid.Sum(item => item.Frequency);
+
+            foreach (var item in valid)
+                expected.Add((item.Drop, share * item.Quantity * (list.AddAll ? 1f : total > 0f ? item.Frequency / total : 0f)));
+        }
+    }
+
     private static void RollTable(string tableName, string biome, List<LootDrop> drops, int depth)
     {
         if (depth > MaxDepth || !Data.Value.Tables.TryGetValue(tableName, out var entries))

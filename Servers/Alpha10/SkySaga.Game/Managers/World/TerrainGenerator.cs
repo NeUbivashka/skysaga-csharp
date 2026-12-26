@@ -66,6 +66,7 @@ public static partial class TerrainGenerator
         map.Shape();
         var arrival = map.LevelArrival();
         map.PlaceLandmarks(AdventureQuestTable.PlanOf(MapSettings.AdventureOf(spec)), arrival);
+        map.PlaceQuestVendors(arrival);
         var blocks = map.Fill(chunks);
         map.BuildLandmarks(chunks);
 

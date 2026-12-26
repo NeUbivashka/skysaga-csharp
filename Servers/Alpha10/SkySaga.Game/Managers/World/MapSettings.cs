@@ -105,6 +105,12 @@ public static class MapSettings
     public static byte? PaletteVoxel(MapSpec spec, string slot)
         => Names.Value.TryGetValue(($"Palette{spec.Palette}", slot), out var voxel) ? (byte)voxel : null;
 
+    public static string PaletteOf(MapSpec spec)
+        => NamesByIndex.Value.GetValueOrDefault(("BiomePalettes", spec.Palette)) ?? "";
+
+    public static string MapSizeOf(MapSpec spec)
+        => NamesByIndex.Value.GetValueOrDefault(("MapSizes", spec.Searchable[MapSpec.MapSizeSlot])) ?? "";
+
     public static string BiomeOf(MapSpec spec)
         => NamesByIndex.Value.GetValueOrDefault(("Biomes", spec.Searchable[BiomeSlot])) ?? "";
 

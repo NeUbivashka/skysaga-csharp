@@ -15,7 +15,10 @@ public sealed record AdventureLandmark(
     List<string> Creatures,
     List<string> Bosses,
     List<string> Props,
-    int Guards);
+    int Guards)
+{
+    public List<string> Devices { get; init; } = [];
+}
 
 public sealed record AdventurePlan(string Quest, List<string> Steps, List<AdventureLandmark> Landmarks);
 
@@ -45,9 +48,11 @@ public static class AdventureQuestTable
 
     public static int CompletionXp(string biome) => Data.Value.CompletionXp.GetValueOrDefault(biome);
 
-    public static bool IsAdventureQuest(string challenge) => Quests.Value.Contains(challenge);
+    public static bool IsMainQuest(string challenge) => Quests.Value.Contains(challenge);
 
-    public static bool IsQuestItem(uint itemCrc) => Items.Value.Contains(itemCrc);
+    public static bool IsAdventureQuest(string challenge) => IsMainQuest(challenge) || QuestVendorTable.IsVendorQuest(challenge);
+
+    public static bool IsQuestItem(uint itemCrc) => Items.Value.Contains(itemCrc) || QuestVendorTable.IsQuestItem(itemCrc);
 
     public static AdventurePlan? PlanOf(string? adventure) => adventure is null ? null : Data.Value.Adventures.GetValueOrDefault(adventure);
 }

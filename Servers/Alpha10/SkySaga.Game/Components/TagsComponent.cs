@@ -1,3 +1,5 @@
+using System.Linq;
+
 namespace SkySaga.Game.Components;
 
 public class TagsComponent : Component
@@ -29,7 +31,7 @@ public class TagsComponent : Component
     {
         bitStream.WriteEscapedCount((uint)tags.Count, TagCountEscape);
 
-        foreach (var tag in tags)
+        foreach (var tag in tags.Order())
         {
             bitStream.Write1();
             bitStream.WriteFullWidthUInt32(tag);

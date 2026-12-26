@@ -39,6 +39,7 @@ public interface IWorldManager
     bool FirstAreaEntry(string name);
     void OpenPressurePadDoors(PlayerConnection connection);
     IReadOnlyList<TreeDrop> CutTreeBlock(Vector3Int block);
+    IEnumerable<TreeDrop> StandingTrees();
     bool CanUseDoor(Entity door, Guid? character);
     bool CanInteract(Entity entity, Guid? character);
     bool SetDoorOpen(Entity door, bool open, bool save = true);

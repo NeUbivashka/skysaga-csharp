@@ -5,6 +5,7 @@ namespace SkySaga.Game.Managers.Player;
 public static class Narratives
 {
     private const string AdventurePrefix = "Narrative_AQ_";
+    private const string VendorIntroPrefix = "Narrative_Intro_";
 
     public static void Completed(PlayerConnection connection, FtueNarrative narrative, FtueNarrativeList list)
     {
@@ -18,7 +19,8 @@ public static class Narratives
     }
 
     public static void AdventureStarted(PlayerConnection connection)
-        => Forget(connection, name => name.StartsWith(AdventurePrefix, StringComparison.OrdinalIgnoreCase));
+        => Forget(connection, name => name.StartsWith(AdventurePrefix, StringComparison.OrdinalIgnoreCase)
+            || QuestVendorTable.Vendors.Any(vendor => name.Equals(VendorIntroPrefix + vendor.Name, StringComparison.OrdinalIgnoreCase)));
 
     public static void QuestStarted(PlayerConnection connection, JobChallengeInfo challenge)
     {

@@ -35,6 +35,7 @@ public sealed class AdventureState
 
     public List<string> Done { get; set; } = [];
 
+    public Dictionary<string, List<string>> Vendors { get; } = new(StringComparer.OrdinalIgnoreCase);
 
     public bool Completed { get; set; }
 }
@@ -53,11 +54,14 @@ public sealed class Landmarks
 
     public Dictionary<Guid, AdventureState> States { get; } = [];
 
+    public QuestSupply? Supply { get; set; }
+
     public void Clear()
     {
         _all.Clear();
         _owners.Clear();
         _quests.Clear();
+        Supply = null;
     }
 
     public void Spawned(Entity entity, WorldMapEntityData spec, Vector3 position)

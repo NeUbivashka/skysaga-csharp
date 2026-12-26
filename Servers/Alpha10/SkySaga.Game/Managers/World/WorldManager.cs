@@ -1520,6 +1520,29 @@ public sealed class WorldManager : IWorldManager, IDisposable
         return [new TreeDrop(table, null)];
     }
 
+    public IEnumerable<TreeDrop> StandingTrees()
+    {
+        foreach (var (id, blocks) in _treeBlocks)
+        {
+            if (!EntityManager.TryGetEntity(id, out var entity))
+                continue;
+
+            var materials = entity.TryGetComponent<MaterialCompositionComponent>(out var composition) ? composition.MaterialList : [];
+            var trunk = materials.Length > 0 ? materials[0] : null;
+            var tree = entity.TryGetComponent<ClientTreeComponent>(out var grown) ? grown : null;
+            var leavesTable = tree?.TreeType is { } type ? LeavesLootTable(type) : null;
+
+            for (var index = 0; index < blocks.Count; index++)
+                if (tree is not null && index < tree.Description.Count && tree.Description[index].IsDecoration)
+                {
+                    if (leavesTable is not null)
+                        yield return new TreeDrop(leavesTable, materials.Length > 1 ? materials[1] : trunk);
+                }
+                else if (_treeLoot.TryGetValue(blocks[index], out var table))
+                    yield return new TreeDrop(table, trunk);
+        }
+    }
+
     private List<TreeDrop> FellTree(ClientTreeComponent tree, List<Vector3Int> blocks, Vector3Int cut, string table, uint? trunk, uint? leaves)
     {
         var destroyed = tree.PartsDestroyed.ToArray();

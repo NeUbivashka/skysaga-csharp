@@ -18,7 +18,10 @@ public static class SetCurrentEmote
         emotes.EmoteId = (ushort)emote;
 
         if (emote != 0)
+        {
             emotes.EmoteTriggered++;
+            JobChallengeProgress.Emoted(connection, EmoteTable.NameOf((ushort)emote));
+        }
 
         Console.WriteLine($"[Emote] {entityId} emote {(emote == 0 ? "stopped" : EmoteTable.NameOf((ushort)emote))}");
         return true;

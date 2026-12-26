@@ -24,7 +24,9 @@ public static class AdventureQuests
 
         JobChallengeProgress.EnteredWorld(connection);
 
-        if (PlanOf(world) is not { } plan)
+        var plan = PlanOf(world);
+
+        if (plan is null && !QuestVendors.ArePresent(world))
         {
             RemoveQuestItems(connection);
             return;
@@ -37,17 +39,20 @@ public static class AdventureQuests
             foreach (var active in state.Active)
                 Resume(connection, active);
 
+            QuestVendors.Publish(connection);
             Console.WriteLine($"[AdventureQuest] {connection.CharacterName} resumes {string.Join(", ", state.Active.Select(active => active.Name))}");
             return;
         }
 
-        world.Landmarks.States[character] = new AdventureState();
+        world.Landmarks.States[character] = state = new AdventureState();
         Narratives.AdventureStarted(connection);
         RemoveQuestItems(connection);
-        jobRank.CompletedJobChallengeList = [.. jobRank.CompletedJobChallengeList.Except(plan.Steps, StringComparer.OrdinalIgnoreCase)];
+        jobRank.CompletedJobChallengeList = [.. jobRank.CompletedJobChallengeList.Except(plan?.Steps ?? [], StringComparer.OrdinalIgnoreCase)];
 
-        if (JobChallengeTable.TryGet(plan.Quest, out var first))
+        if (plan is not null && JobChallengeTable.TryGet(plan.Quest, out var first))
             JobChallenges.Start(connection, first);
+
+        QuestVendors.Entered(connection, state);
     }
 
     private static void Resume(PlayerConnection connection, ActiveJobChallenge active)

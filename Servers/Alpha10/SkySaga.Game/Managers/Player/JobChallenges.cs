@@ -27,7 +27,7 @@ public static class JobChallenges
 
     private static readonly System.Collections.Concurrent.ConcurrentDictionary<string, bool> Doable = new(StringComparer.OrdinalIgnoreCase);
 
-    private static bool IsDoable(JobChallengeInfo first)
+    public static bool IsDoable(JobChallengeInfo first)
     {
         if (Doable.TryGetValue(first.Name, out var known))
             return known;
@@ -74,17 +74,24 @@ public static class JobChallenges
 
         while (rolled.Count < job.ActiveChallenges && candidates.Count > 0)
         {
-            var pick = Random.Shared.Next(candidates.Sum(challenge => challenge.Weight));
-            var index = 0;
-
-            while (pick >= candidates[index].Weight)
-                pick -= candidates[index++].Weight;
+            var index = PickByWeight(candidates);
 
             rolled.Add(candidates[index].Name);
             candidates.RemoveAt(index);
         }
 
         return rolled;
+    }
+
+    public static int PickByWeight(IReadOnlyList<JobChallengeInfo> candidates)
+    {
+        var pick = Random.Shared.Next(candidates.Sum(challenge => challenge.Weight));
+        var index = 0;
+
+        while (pick >= candidates[index].Weight)
+            pick -= candidates[index++].Weight;
+
+        return index;
     }
 
     public static List<string> KeepOffered(JobInfo job, IReadOnlyList<string> offers, IReadOnlyDictionary<string, byte> ranks, IReadOnlyCollection<string> completed, IReadOnlyCollection<ActiveJobChallenge> active)
@@ -122,7 +129,7 @@ public static class JobChallenges
         jobRank.JobList = [.. jobRank.JobList.Select(job => JobTable.TryGet(job.Job, out var info)
             ? job with { NormalAvailable = RollDailies(info, ranks, completed, active) }
             : job)];
-        jobRank.QuestsForEntityList = OffersFor(connection.WorldManager.EntityManager, jobRank.JobList);
+        QuestVendors.Publish(connection);
 
         var lastIndex = jobRank.NormalJobChallengeRefreshData.ActiveRefreshIndex;
         jobRank.NormalJobChallengeRefreshData = RefreshData(lastIndex);
@@ -185,6 +192,9 @@ public static class JobChallenges
             || !connection.PlayerEntity.TryGetComponent<ClientJobRankComponent>(out var jobRank))
             return false;
 
+        if (QuestVendors.Accept(connection, challenge))
+            return true;
+
         var jobIndex = jobRank.JobList.FindIndex(job => job.NormalAvailable.Contains(challenge.Name, StringComparer.OrdinalIgnoreCase));
 
         if (jobIndex < 0 || jobRank.ActiveJobChallengeList.Any(active => active.Name.Equals(challenge.Name, StringComparison.OrdinalIgnoreCase)))
@@ -197,7 +207,7 @@ public static class JobChallenges
         };
 
         jobRank.JobList = jobs;
-        jobRank.QuestsForEntityList = OffersFor(connection.WorldManager.EntityManager, jobs);
+        QuestVendors.Publish(connection);
 
         Start(connection, challenge);
         return true;
@@ -267,14 +277,15 @@ public static class JobChallenges
         }
     }
 
-    private static string EndOfChain(JobChallengeInfo link)
+    private static string EndOfChain(JobChallengeInfo link) => Chain(link).Last().Name;
+
+    public static IEnumerable<JobChallengeInfo> Chain(JobChallengeInfo link)
     {
-        HashSet<string> seen = [];
+        HashSet<string> seen = [link.Name];
+        yield return link;
 
-        while (seen.Add(link.Name) && JobChallengeTable.TryGet(link.Next, out var following))
-            link = following;
-
-        return link.Name;
+        while (JobChallengeTable.TryGet(link.Next, out var following) && seen.Add(following.Name))
+            yield return link = following;
     }
 
     public static void Resume(PlayerConnection connection, ActiveJobChallenge saved)

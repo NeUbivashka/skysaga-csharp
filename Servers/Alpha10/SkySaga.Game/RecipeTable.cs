@@ -7,8 +7,10 @@ public readonly record struct RecipeInput(string Resource, int Quantity)
 {
     private const char TagMark = '#';
 
+    public bool IsTag => Resource[0] == TagMark;
+
     public bool Takes(uint itemCrc)
-        => Resource[0] == TagMark
+        => IsTag
             ? ItemTagTable.TryGet(itemCrc, out var tags) && tags.Contains(Util.ComputeCrc32(Resource[1..]))
             : itemCrc == Util.ComputeCrc32(Resource);
 }

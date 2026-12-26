@@ -26,6 +26,7 @@ public static partial class TerrainGenerator
     private static readonly (int U, int V)[] NestedSpots = [(0, 0), (6, 0), (-6, 0), (0, 6), (0, -6)];
     private static readonly (int U, int V)[] ChestSpots = [(0, 4), (4, 0), (-4, 0), (0, -4), (3, 3), (-3, -3)];
     private static readonly (int U, int V)[] NpcSpots = [(2, -2), (-2, 2), (-2, -2)];
+    private static readonly (int U, int V) DeviceSpot = (-3, 0);
     private static readonly (int U, int V)[] BossSpots = [(0, 1), (1, -1)];
     private static readonly (int U, int V)[] CreatureSpots = [(3, -3), (-3, 3), (1, 3), (-1, -3), (3, 1), (-3, -1), (1, -2), (-1, 2), (2, -4), (-2, 4), (-4, 2), (4, -2)];
     private static readonly (int U, int V)[] EntranceSpots = [(-3, 4), (2, -4), (3, 4), (-2, -4)];
@@ -84,6 +85,21 @@ public static partial class TerrainGenerator
                 Flatten(x, z, level);
                 _sites.Add(new Site(landmark, x, z, level, turnU, turnV));
                 from = (x, z);
+            }
+        }
+
+        public void PlaceQuestVendors(Vector3Int arrival)
+        {
+            foreach (var vendor in QuestVendorTable.Vendors)
+            {
+                if (vendor.Camps.Find(camp => _sites.TrueForAll(site => site.Landmark.Name != camp.Landmark)) is not { } camp)
+                    continue;
+
+                var (x, z, _, _) = FindSite((arrival.X, arrival.Z), arrival, 0);
+                var level = Math.Max(HeightAt(x, z), Math.Max(_seaLevel + 2, 2));
+
+                Flatten(x, z, level);
+                _sites.Add(new Site(new AdventureLandmark(camp.Landmark, "Surface", null, camp.Style, [], [vendor.Entity], [], [], [], 0) { Devices = vendor.Devices }, x, z, level, 1, 0));
             }
         }
 
@@ -327,6 +343,9 @@ public static partial class TerrainGenerator
 
                 for (var i = 0; i < landmark.Props.Count * PropCopies; i++)
                     yield return At(landmark.Props[i % landmark.Props.Count], PropSpots[i % PropSpots.Length]);
+
+                foreach (var device in landmark.Devices)
+                    yield return At(device, DeviceSpot);
 
                 var spots = landmark.Kind == "Entrance" ? EntranceSpots : CreatureSpots;
 
