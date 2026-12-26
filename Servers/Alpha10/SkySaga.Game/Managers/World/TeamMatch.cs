@@ -17,6 +17,7 @@ public sealed class TeamMatch : WorldMatch
         public uint Assists { get; set; }
         public uint Captures { get; set; }
         public uint Deaths { get; set; }
+        public uint Score => Kills + Assists + Captures * CapturePoints;
         public Guid? LastKilledBy { get; set; }
         public List<Hit> Hits { get; } = [];
         public Dictionary<uint, int>? Brought { get; set; }
@@ -141,7 +142,7 @@ public sealed class TeamMatch : WorldMatch
         {
             score.Kills = fighter.Kills;
             score.Deaths = fighter.Deaths;
-            score.Score = fighter.Kills + fighter.Assists + fighter.Captures * CapturePoints;
+            score.Score = fighter.Score;
         }
     }
 
@@ -453,6 +454,9 @@ public sealed class TeamMatch : WorldMatch
                 JobChallengeProgress.LastKill(connection, "Round");
 
             JobChallengeProgress.TeamGameEnded(connection, "Round", _world.Info.GameMode.ToString(), fighter.Team == winner ? method : null);
+
+            if (winner != TeamComponent.NoTeam && fighter.Team != winner)
+                JobChallengeProgress.RoundLost(connection);
         }
 
         Enter(PvPGameState.RoundOver, present, now);
@@ -464,6 +468,10 @@ public sealed class TeamMatch : WorldMatch
 
         foreach (var (fighter, connection) in present)
             JobChallengeProgress.TeamGameEnded(connection, "Match", _world.Info.GameMode.ToString(), fighter.Team == winner ? "Score" : null);
+
+        if (present.Where(player => player.Fighter.Score > 0).OrderByDescending(player => player.Fighter.Score).ThenBy(player => player.Fighter.Deaths)
+            .Select(player => player.Connection).FirstOrDefault() is { } best)
+            JobChallengeProgress.BestPlayer(best);
 
         _component.GameModeClosing = true;
         Enter(PvPGameState.MatchOver, present, now);

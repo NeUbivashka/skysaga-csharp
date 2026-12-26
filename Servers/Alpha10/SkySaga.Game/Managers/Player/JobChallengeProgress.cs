@@ -471,8 +471,7 @@ public static class JobChallengeProgress
         Advance(connection, "PVPFlagCaptured", challenge => (!Flag(challenge.Params, "TakenFromEnemyBase") || takenFromBase)
             && (!Flag(challenge.Params, "WinningRoundCapture") || winsRound), 1);
 
-        if (JobChallengeTable.TryGet("Grinder_PVPCaptureFlag", out var grinder))
-            JobExperience.Award(connection, (uint)grinder.GrinderXp, grinder.Index);
+        AwardGrinder(connection, "Grinder_PVPCaptureFlag");
     }
 
     private const string CompleteDungeon = "CompleteEndGameAdventure";
@@ -493,7 +492,17 @@ public static class JobChallengeProgress
         Advance(connection, "PvPWin", challenge => Text(challenge.Params, "WinType") == end && IsGameMode(challenge, mode)
             && Flag(Property(Property(challenge.Params, "ValidWinMethods"), wonBy), "Value"), 1);
 
-        if (end == "Match" && JobChallengeTable.TryGet("Grinder_PVPWinMatch", out var grinder))
+        if (end == "Match")
+            AwardGrinder(connection, "Grinder_PVPWinMatch");
+    }
+
+    public static void RoundLost(PlayerConnection connection) => AwardGrinder(connection, "Grinder_PVPLoseMatch");
+
+    public static void BestPlayer(PlayerConnection connection) => AwardGrinder(connection, "Grinder_PVPManOfTheMatch");
+
+    private static void AwardGrinder(PlayerConnection connection, string name)
+    {
+        if (JobChallengeTable.TryGet(name, out var grinder))
             JobExperience.Award(connection, (uint)grinder.GrinderXp, grinder.Index);
     }
 
