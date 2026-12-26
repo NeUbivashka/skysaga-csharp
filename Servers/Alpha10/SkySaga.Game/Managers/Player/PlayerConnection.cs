@@ -527,6 +527,8 @@ public class PlayerConnection
         if (IsDown)
             return;
 
+        Ai.Crumbles.Touch(PlayerEntity, TouchedVoxels, now);
+
         if (Ai.Traps.Touch(PlayerEntity, TouchedVoxels, now, now >= _nextVoxelTouchUtc))
         {
             _nextVoxelTouchUtc = now + VoxelTouchCooldown;

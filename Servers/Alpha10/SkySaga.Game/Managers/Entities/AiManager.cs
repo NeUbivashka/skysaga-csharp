@@ -96,6 +96,8 @@ public class AiManager
 
     public TouchTraps Traps { get; }
 
+    public CrumbleBlocks Crumbles { get; }
+
     private DateTime _lastUpdate = DateTime.UtcNow;
     private readonly Dictionary<int, Vector3> _bodies = [];
     private readonly Dictionary<int, Entity> _targets = [];
@@ -175,6 +177,7 @@ public class AiManager
         _projectiles = new Projectiles(worldManager, playerConnectionManager, this);
         Devices = new LogicDevices(worldManager, playerConnectionManager, this);
         Traps = new TouchTraps(worldManager, playerConnectionManager, this);
+        Crumbles = new CrumbleBlocks(worldManager, playerConnectionManager);
     }
 
     public void Hit(Entity creature, Entity attacker)
@@ -422,6 +425,7 @@ public class AiManager
         _lastUpdate = now;
 
         RemoveCorpses(now);
+        Crumbles.Tick(now);
         _projectiles.Update(now, delta);
 
         var players = _playerConnectionManager.GetAllConnections()

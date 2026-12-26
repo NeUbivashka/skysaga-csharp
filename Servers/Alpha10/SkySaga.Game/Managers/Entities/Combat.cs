@@ -181,6 +181,9 @@ public static class Combat
             return;
         }
 
+        if (connection.Ai.Crumbles.Destroyed(target))
+            return;
+
         if (connection.WorldManager.IsProtectedDevice(target))
         {
             health.Revive();

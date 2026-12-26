@@ -11,6 +11,7 @@ public class HealthComponent : Component
     public const uint DamageReasonDrowned = 3;
     public const uint DamageReasonTemperatureHot = 5;
     public const uint DamageReasonDebug = 6;
+    public const uint DamageReasonSelfDestruct = 8;
 
     public int MaxHP { get; set; } = 1000;
 
