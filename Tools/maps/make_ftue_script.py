@@ -59,10 +59,11 @@ def main():
 
     sequences = [{"name": entry["Name"], "actions": always(entry["OnCompleteActions"])}
                  for entry in sorted(geo["AnimatedSequences"], key=lambda entry: entry["Index"])]
-    narratives = [{"name": entry["Name"], "actions": always(entry["CompleteAction"])}
+    narratives = [{"name": entry["Name"], "actions": always(entry["CompleteAction"]), "resetsOnWorldLoad": entry["ResetsOnWorldLoad"]}
                   for entry in sorted(geo["Narrative"], key=lambda entry: entry["Index"])]
     lists = [{"name": entry["Name"],
               "narratives": [item["Narrative"] for item in entry["Narratives"]["Narratives"]],
+              "completeOnceSeen": [item["Narrative"] for item in entry["Narratives"]["Narratives"] if item["CompleteOnceSeen"]],
               "actions": always(entry["NarrativeListCompleteClientActions"])}
              for entry in sorted(geo["NarrativeLists"], key=lambda entry: entry["Index"])]
     proximity = {entry["Name"]: {"enter": always(entry["OnEntityEnteredProximity"]),

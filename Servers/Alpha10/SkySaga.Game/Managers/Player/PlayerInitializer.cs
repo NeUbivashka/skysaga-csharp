@@ -40,12 +40,8 @@ public class PlayerInitializer(IWorldManager worldManager)
                 ? save.Playername
                 : characterName;
 
-            var sigilFields = (Environment.GetEnvironmentVariable("SKYSAGA_SIGIL_FIELDS") ?? "0,0").Split(',');
-            var sigilA = uint.TryParse(sigilFields[0], out var a) ? a : 0u;
-            var sigilB = sigilFields.Length > 1 && uint.TryParse(sigilFields[1], out var b) ? b : 0u;
-
-            clientPlayernameComponent.AvailablePlayerSigilList = [.. PlayerSigils.Starter.Select(index => (index, sigilA, sigilB))];
-            clientPlayernameComponent.CurrentSigil = PlayerSigils.Current((int?)save?.CurrentSigil);
+            clientPlayernameComponent.RefreshSigils(save?.CompletedChallenges);
+            clientPlayernameComponent.CurrentSigil = PlayerSigils.Current((int?)save?.CurrentSigil, clientPlayernameComponent.OwnedSigils);
         }
 
         if (player.TryGetComponent<ClientOwnerComponent>(out var owner))
@@ -185,6 +181,9 @@ public class PlayerInitializer(IWorldManager worldManager)
         if (player.TryGetComponent<RecipeBookComponent>(out var recipeBook))
             recipeBook.Restore(save?.KnownRecipes ?? [.. RecipeTable.All.Where(recipe => recipe.NewPlayers).Select(recipe => recipe.Name)]);
 
+        if (player.TryGetComponent<ClientPlayerNarrativeComponent>(out var narratives))
+            narratives.NarrativesCompleted = Narratives.Restore(save?.CompletedNarratives);
+
         if (player.TryGetComponent<ClientJobRankComponent>(out var clientJobRankComponent))
         {
             var refreshIndex = JobChallenges.RefreshIndex(DateTime.UtcNow);
@@ -197,7 +196,7 @@ public class PlayerInitializer(IWorldManager worldManager)
 
             List<ActiveJobChallenge> active = [.. (save?.ActiveChallenges ?? [])
                 .Where(entry => JobChallengeTable.TryGet(entry.Name, out _) && !IslandEngagements.IsIslandQuest(entry.Name) && !AdventureQuestTable.IsAdventureQuest(entry.Name))
-                .Select(entry => new ActiveJobChallenge(entry.Name, entry.Progress))];
+                .Select(entry => new ActiveJobChallenge(entry.Name, entry.Progress) { Subjects = [.. entry.Subjects] })];
 
             clientJobRankComponent.CompletedJobChallengeList = completed;
             clientJobRankComponent.ActiveJobChallengeList = active;
@@ -343,6 +342,9 @@ public class PlayerInitializer(IWorldManager worldManager)
 
         var data = new PlayerSaveData { Mails = Mailbox.Capture(_entityManager, player) };
 
+        if (player.TryGetComponent<ClientPlayerNarrativeComponent>(out var narratives))
+            data.CompletedNarratives = narratives.NarrativesCompleted;
+
         if (player.TryGetComponent<ClientPlayernameComponent>(out var clientPlayernameComponent))
             data.Playername = clientPlayernameComponent.Playername;
 
@@ -439,6 +441,7 @@ public class PlayerInitializer(IWorldManager worldManager)
             {
                 Name = challenge.Name,
                 Progress = challenge.Progress,
+                Subjects = [.. challenge.Subjects],
                 TodoTimestamp = todoTasks.FirstOrDefault(task => task.JobChallenge.Equals(challenge.Name, StringComparison.OrdinalIgnoreCase))?.Timestamp ?? 0
             })];
         }

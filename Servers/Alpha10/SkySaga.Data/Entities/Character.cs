@@ -34,6 +34,7 @@ public class Character
     public List<string>? KeyboundEmotes { get; set; }
     public List<string>? KnownRecipes { get; set; }
     public List<string>? CompletedChallenges { get; set; }
+    public List<string>? CompletedNarratives { get; set; }
     public List<KnownResource> KnownResources { get; set; } = [];
     public string MysteryBoxPrizes { get; set; } = "[]";
 
@@ -108,4 +109,5 @@ public class ActiveChallenge
     public required string Name { get; set; }
     public long Progress { get; set; }
     public decimal TodoTimestamp { get; set; }
+    public List<string>? Subjects { get; set; }
 }

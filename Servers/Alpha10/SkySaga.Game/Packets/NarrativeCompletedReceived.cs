@@ -21,15 +21,21 @@ public static class NarrativeCompletedReceived
         Console.WriteLine($"[NarrativeCompleted] narrative {narrativeIndex} = {narrative?.Name ?? "unknown"}, "
             + $"list {listIndex} = {list?.Name ?? "unknown"}, flag={flag}, entity {entityId}");
 
-        if (narrative is not null)
-            JobChallengeProgress.NarrativeCompleted(connection, narrative.Name);
-
-        if (narrative is null || list is null)
+        if (narrative is null)
             return true;
+
+        if (list is null)
+        {
+            JobChallengeProgress.NarrativeCompleted(connection, narrative.Name);
+            return true;
+        }
 
         if (!list.Narratives.Contains(narrative.Name))
             Console.WriteLine($"[NarrativeCompleted] {narrative.Name} is not in {list.Name}");
 
+        Narratives.Completed(connection, narrative, list);
+
+        JobChallengeProgress.NarrativeCompleted(connection, narrative.Name);
         FtueScript.Run(connection, narrative.Actions);
 
         if (list.Narratives.LastOrDefault() != narrative.Name)

@@ -6,8 +6,14 @@ from targets import GAME, GEODATA
 NAMES_OUT = os.path.join(GAME, "Data", "JobChallenges.txt")
 DATA_OUT = os.path.join(GAME, "Data", "JobChallenges.json")
 CONDITIONS_OUT = os.path.join(GAME, "Data", "Conditions.json")
+SIGILS_OUT = os.path.join(GAME, "Data", "SigilAwards.txt")
 
 CONDITION_TESTS = {"JobChallengeComplete", "JobChallengeActive", "ConditionOrList", "ConditionAndList"}
+
+
+def valid_difficulties(settings):
+    valid = [name for name in ("Easy", "Medium", "Hard") if (settings.get(name) or {}).get("IsValid")]
+    return [] if len(valid) == 3 else valid
 
 
 def challenge(c):
@@ -49,6 +55,14 @@ def challenge(c):
         "MailReward": (c.get("Awards") or {}).get("MailReward", ""),
         "LearnRecipeVariant": (c.get("Awards") or {}).get("LearnRecipeVariant", ""),
         "Adventure": (c.get("BiomeSettings") or {}).get("Adventure", ""),
+        "Biome": (c.get("BiomeSettings") or {}).get("Biome", ""),
+        "AdventureType": (c.get("BiomeSettings") or {}).get("AdventureType", ""),
+        "AdventureQuestType": c.get("AdventureQuestType", ""),
+        "IsCommunityQuest": bool(c.get("IsCommunityQuest")),
+        "IsHomeIslandQuest": bool(c.get("IsHomeIslandQuest")),
+        "ValidDifficulties": valid_difficulties(c.get("ValidOnDifficulty") or {}),
+        "ResetOnLeave": bool((c.get("ResetProgressWhen") or {}).get("PlayerLeavesBiome")),
+        "ResetTo": (c.get("Chain") or {}).get("ChallengeToResetTo", ""),
         "OnlyOnOwnIsland": bool((c.get("BiomeSettings") or {}).get("OnlyAllowedOnOwnHomeIsland")),
         "ResetOnDeath": bool((c.get("ResetProgressWhen") or {}).get("PlayerDies")),
         "Params": params,
@@ -76,6 +90,10 @@ def main():
         json.dump([challenge(c) for c in challenges], f, separators=(",", ":"))
     with open(CONDITIONS_OUT, "w", encoding="utf-8", newline="\n") as f:
         json.dump([condition(c) for c in geo["Conditions"]], f, separators=(",", ":"))
+    sigils = {sigil["Name"]: sigil["Index"] + 1 for sigil in geo["PlayerSigils"]}
+    awards = [(sigils[c["Awards"]["EnableSigil"]], c["Name"]) for c in challenges if (c.get("Awards") or {}).get("EnableSigil")]
+    with open(SIGILS_OUT, "w", encoding="utf-8", newline="\n") as f:
+        f.write("\n".join(f"{index} {name}" for index, name in awards) + "\n")
     print(f"{len(challenges)} job challenges, {len(geo['Conditions'])} conditions")
 
 

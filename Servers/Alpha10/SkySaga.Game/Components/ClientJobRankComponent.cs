@@ -7,7 +7,10 @@ public record JobProgress(string Job, byte Rank, uint Experience, uint PrestigeR
     public List<string> NormalAvailable { get; init; } = [];
 }
 
-public record ActiveJobChallenge(string Name, uint Progress);
+public record ActiveJobChallenge(string Name, uint Progress)
+{
+    public HashSet<string> Subjects { get; init; } = [];
+}
 
 public record ActiveRewardTrack(string Challenge, int Index, Guid Island, uint Stage, uint Progress);
 

@@ -35,7 +35,6 @@ public sealed class AdventureState
 
     public List<string> Done { get; set; } = [];
 
-    public HashSet<string> Photographed { get; } = [];
 
     public bool Completed { get; set; }
 }

@@ -39,6 +39,14 @@ public record JobChallengeInfo(
     public bool PutAwardsInInventory { get; init; }
     public string MailReward { get; init; } = "";
     public string Adventure { get; init; } = "";
+    public string Biome { get; init; } = "";
+    public List<string> ValidDifficulties { get; init; } = [];
+    public string AdventureType { get; init; } = "";
+    public string AdventureQuestType { get; init; } = "";
+    public bool IsCommunityQuest { get; init; }
+    public bool IsHomeIslandQuest { get; init; }
+    public bool ResetOnLeave { get; init; }
+    public string ResetTo { get; init; } = "";
     public bool ResetOnDeath { get; init; }
     public bool OnlyOnOwnIsland { get; init; }
     public string LearnRecipeVariant { get; init; } = "";

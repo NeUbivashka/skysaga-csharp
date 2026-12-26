@@ -19,12 +19,90 @@ public static class JobChallengeProgress
     public const string FindChest = "FindChest";
     public const string DiscoverLandmark = "DiscoverLandmark";
     private const float LongestStep = 4f;
+    private const float DayStart = 0.25f;
+    private const float DayEnd = 0.75f;
 
     public static readonly IReadOnlySet<string> SupportedActions = new HashSet<string>([Kill, Equip, Harvest, Possess, IslandVisits, IslandLikes, FindChest], StringComparer.OrdinalIgnoreCase);
 
+    private static readonly HashSet<string> PlaceBoundActions = new([Kill, Harvest, FindChest, DiscoverLandmark, "TakePhoto", "EnterBiome", "CompleteAdventure"], StringComparer.OrdinalIgnoreCase);
+
+    private static bool IsForThisWorld(PlayerConnection connection, JobChallengeInfo challenge)
+    {
+        var world = connection.WorldManager;
+        var spec = world.Definition.Spec;
+
+        return (challenge.Adventure.Length == 0 || challenge.Adventure == MapSettings.AdventureOf(spec))
+            && (challenge.Biome.Length == 0 || challenge.Biome == MapSettings.BiomeOf(spec))
+            && (challenge.ValidDifficulties.Count == 0 || MapSettings.AdventureOf(spec) is not null && challenge.ValidDifficulties.Contains(MapSettings.DifficultyOf(spec)))
+            && challenge.AdventureType switch
+            {
+                "HomeIsland" => world.Info.IsIsland,
+                "Social" => world.Info.Kind == Data.Entities.WorldKind.Hub,
+                _ => true
+            };
+    }
+
+    private static bool IsRightTime(PlayerConnection connection, JobChallengeInfo challenge)
+    {
+        if (!challenge.OnlyAtDay && !challenge.OnlyAtNight)
+            return true;
+
+        var clock = connection.WorldManager.EntityManager.Entities
+            .Select(entity => entity.TryGetComponent<ClientTimeOfDayComponent>(out var component) ? component : null)
+            .FirstOrDefault(component => component is not null);
+
+        if (clock is null)
+            return false;
+
+        var isDay = clock.CurrentTime(RakNet.RakNet.GetTime()) / (float)TimeOfDayComponent.DayLength is >= DayStart and < DayEnd;
+
+        return isDay ? !challenge.OnlyAtNight : !challenge.OnlyAtDay;
+    }
+
+    public static void EnteredWorld(PlayerConnection connection)
+    {
+        if (!connection.PlayerEntity.TryGetComponent<ClientJobRankComponent>(out var jobRank))
+            return;
+
+        foreach (var active in jobRank.ActiveJobChallengeList.ToList())
+        {
+            if (!JobChallengeTable.TryGet(active.Name, out var challenge) || !challenge.ResetOnLeave
+                || AdventureQuestTable.IsAdventureQuest(challenge.Name) || IsForThisWorld(connection, challenge))
+                continue;
+
+            if (challenge.ResetTo.Length > 0)
+                JobChallenges.Restart(connection, challenge);
+            else if (active.Progress > 0 && active.Progress < challenge.Number)
+                jobRank.ActiveJobChallengeList = [.. jobRank.ActiveJobChallengeList.Select(entry => entry.Name == active.Name ? entry with { Progress = 0, Subjects = [] } : entry)];
+        }
+
+        if (connection.WorldManager.Info.Kind == Data.Entities.WorldKind.Hub)
+            JobChallenges.StartForestMastery(connection);
+
+        Advance(connection, "EnterBiome", _ => true, 1);
+    }
+
+    public static void AdventureCompleted(PlayerConnection connection) => Advance(connection, "CompleteAdventure", _ => true, 1);
+
+    private static void QuestCompleted(PlayerConnection connection, JobChallengeInfo finished)
+        => Advance(connection, "CompleteQuest", challenge => !Flag(challenge.Params, "UseSpecificQuests")
+            && Property(challenge.Params, "NonSpecificQuestSettings") is { ValueKind: JsonValueKind.Object } settings
+            && (Text(settings, "Faction") is not { Length: > 0 } faction || faction == finished.Job)
+            && Agrees(settings, "IsDaily", finished.Dailies)
+            && Agrees(settings, "IsCQ", finished.IsCommunityQuest)
+            && Agrees(settings, "IsMasterQuest", finished.Master)
+            && Agrees(settings, "IsHomeIslandQuest", finished.IsHomeIslandQuest)
+            && Agrees(settings, "IsEndOfChain", finished.Next.Length == 0)
+            && Property(settings, "AdventureQuestTypesAllowed") is { ValueKind: JsonValueKind.Array } types
+            && types.EnumerateArray().Any(type => type.GetString() == finished.AdventureQuestType), 1);
+
+    private static bool Agrees(JsonElement settings, string name, bool value)
+        => Text(settings, name) switch { "Yes" => value, "No" => !value, _ => true };
+
     public static void Killed(PlayerConnection connection, Entity target, uint? weaponCrc, bool inOneHit)
     {
-        Advance(connection, Kill, challenge => KillMatches(connection, Property(challenge.Params, "KillCheckParams"), target, weaponCrc, inOneHit), 1);
+        Advance(connection, Kill, challenge => KillMatches(connection, Property(challenge.Params, "KillCheckParams"), target, weaponCrc, inOneHit)
+            && IsNewSubject(connection, challenge, target.Name, Flag(challenge.Params, "MustAllBeDifferent")), 1);
 
         if (!connection.PlayerEntity.TryGetComponent<ClientJobRankComponent>(out var jobRank) || Combat.PositionOf(target) is not Vector3 position)
             return;
@@ -62,7 +140,8 @@ public static class JobChallengeProgress
 
     public static void LandmarkEntered(PlayerConnection connection, Landmark landmark, bool first)
         => Advance(connection, DiscoverLandmark, challenge => (first || Flag(challenge.Params, "TriggerEveryTime"))
-            && LandmarkMatches(connection, Property(challenge.Params, "LandmarkCheck"), landmark.Name), 1);
+            && LandmarkMatches(connection, Property(challenge.Params, "LandmarkCheck"), landmark.Name)
+            && IsNewSubject(connection, challenge, landmark.Name, Flag(challenge.Params, "MustAllBeDifferent")), 1);
 
     private static bool LandmarkMatches(PlayerConnection connection, JsonElement check, string? landmark)
         => Text(check, "BelongsToLandmark") is not { Length: > 0 } wanted
@@ -85,6 +164,17 @@ public static class JobChallengeProgress
 
     public static void NarrativeCompleted(PlayerConnection connection, string narrative)
         => Advance(connection, "CompleteNarrative", challenge => !Flag(challenge.Params, "SpecifyEntityNarrativeList") && Text(challenge.Params, "Narrative") == narrative, 1);
+
+    public static IReadOnlyList<string> NarrativesOf(JobChallengeInfo challenge)
+    {
+        if (challenge.Action != "CompleteNarrative")
+            return [];
+
+        if (!Flag(challenge.Params, "SpecifyEntityNarrativeList"))
+            return Text(challenge.Params, "Narrative") is { Length: > 0 } narrative ? [narrative] : [];
+
+        return FtueScript.List(Text(Property(Property(challenge.Params, "EntityNarrativeListData"), "NarrativeListParams"), "NarrativeList") ?? "")?.Narratives ?? [];
+    }
 
     private static JsonElement LockOf(JobChallengeInfo challenge) => Property(Property(challenge.Params, "DropInChests"), "LockChestWithKeyItem");
 
@@ -190,7 +280,7 @@ public static class JobChallengeProgress
             || !jobRank.ActiveJobChallengeList.Any(IsResetByDeath))
             return;
 
-        jobRank.ActiveJobChallengeList = [.. jobRank.ActiveJobChallengeList.Select(active => IsResetByDeath(active) ? active with { Progress = 0 } : active)];
+        jobRank.ActiveJobChallengeList = [.. jobRank.ActiveJobChallengeList.Select(active => IsResetByDeath(active) ? active with { Progress = 0, Subjects = [] } : active)];
         connection.SaveState();
     }
 
@@ -353,8 +443,9 @@ public static class JobChallengeProgress
             && IsNewSubject(connection, challenge, landmark.Name, Flag(parameters, "MustBeDifferentLandmarks")));
 
     private static bool IsNewSubject(PlayerConnection connection, JobChallengeInfo challenge, string subject, bool mustDiffer)
-        => !mustDiffer || connection.CharacterId is not { } character || !connection.WorldManager.Landmarks.States.TryGetValue(character, out var state)
-            || state.Photographed.Add($"{challenge.Name}/{subject}");
+        => !mustDiffer || !connection.PlayerEntity.TryGetComponent<ClientJobRankComponent>(out var jobRank)
+            || jobRank.ActiveJobChallengeList.Find(active => active.Name.Equals(challenge.Name, StringComparison.OrdinalIgnoreCase)) is { } active
+                && active.Subjects.Add(subject);
 
     private static bool ViewpointInPhoto(PlayerConnection connection, Vector3 camera, Vector3 reach, float maxRadius)
         => connection.WorldManager.EntityManager.Entities.Any(entity =>
@@ -412,7 +503,9 @@ public static class JobChallengeProgress
         {
             if (!JobChallengeTable.TryGet(active[i].Name, out var challenge)
                 || !challenge.Action.Equals(action, StringComparison.OrdinalIgnoreCase)
-                || active[i].Progress >= challenge.Number && !IsPossess(challenge))
+                || active[i].Progress >= challenge.Number && !IsPossess(challenge)
+                || !IsRightTime(connection, challenge)
+                || PlaceBoundActions.Contains(action) && !AdventureQuestTable.IsAdventureQuest(challenge.Name) && !IsForThisWorld(connection, challenge))
                 continue;
 
             var progress = Math.Min(next(challenge), (uint)challenge.Number);
@@ -575,6 +668,10 @@ public static class JobChallengeProgress
             JobChallenges.ChainFinished(connection, challenge);
 
         AdventureQuests.Finished(connection, challenge);
+        QuestCompleted(connection, challenge);
+
+        if (connection.PlayerEntity.TryGetComponent<ClientPlayernameComponent>(out var playername))
+            playername.RefreshSigils(jobRank.CompletedJobChallengeList);
 
         JobChallenges.StartUnlockedOldCity(connection, challenge);
 

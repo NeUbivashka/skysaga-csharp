@@ -18,7 +18,7 @@ public static class JobChallenges
     public static bool IsOffered(JobChallengeInfo challenge, JobInfo job, IReadOnlyDictionary<string, byte> ranks, ISet<string> done, ISet<string> running)
         => challenge.Dailies && !challenge.Master && challenge.InQuestLog
            && challenge.Job == job.Name
-           && JobChallengeProgress.SupportedActions.Contains(challenge.Action)
+           && (JobChallengeProgress.SupportedActions.Contains(challenge.Action) || IsMastery(challenge.Name))
            && challenge.Events.Count == 0 != challenge.EventsInvert
            && IsUnlocked(challenge, ranks, done)
            && !running.Contains(challenge.Name)
@@ -36,7 +36,7 @@ public static class JobChallenges
         if (challenge.UnlockJob.Length == 0)
             return true;
 
-        var rank = ranks.GetValueOrDefault(challenge.UnlockJob);
+        var rank = Math.Max(ranks.GetValueOrDefault(challenge.UnlockJob), ranks.GetValueOrDefault(JobTable.HudJob));
         return rank >= challenge.UnlockRank && rank < (long)challenge.UnlockRank + challenge.UnlockRankRange;
     }
 
@@ -185,6 +185,38 @@ public static class JobChallenges
         return true;
     }
 
+    private const string MasteryPrefix = "QC_";
+    private const string ForestMastery = "QC_ForestMastery_";
+    private const string ForestMasteryStart = "QC_ForestMastery_Step01_A_Enter";
+
+    public static bool IsMastery(string name) => name.StartsWith(MasteryPrefix, StringComparison.Ordinal) && name.Contains("Mastery_", StringComparison.Ordinal);
+
+    public static void StartForestMastery(PlayerConnection connection)
+    {
+        if (connection.PlayerEntity.TryGetComponent<ClientJobRankComponent>(out var jobRank)
+            && !jobRank.ActiveJobChallengeList.Select(active => active.Name).Concat(jobRank.CompletedJobChallengeList)
+                .Any(name => name.StartsWith(ForestMastery, StringComparison.OrdinalIgnoreCase))
+            && JobChallengeTable.TryGet(ForestMasteryStart, out var start))
+            Start(connection, start);
+    }
+
+    public static void Restart(PlayerConnection connection, JobChallengeInfo challenge)
+    {
+        if (!connection.PlayerEntity.TryGetComponent<ClientJobRankComponent>(out var jobRank) || !JobChallengeTable.TryGet(challenge.ResetTo, out var first))
+            return;
+
+        bool IsLink(string name) => name.Equals(challenge.Name, StringComparison.OrdinalIgnoreCase) || name.Equals(first.Name, StringComparison.OrdinalIgnoreCase);
+
+        jobRank.ActiveJobChallengeList = [.. jobRank.ActiveJobChallengeList.Where(active => !IsLink(active.Name))];
+        jobRank.CompletedJobChallengeList = [.. jobRank.CompletedJobChallengeList.Where(name => !IsLink(name))];
+
+        if (connection.PlayerEntity.TryGetComponent<ClientTodoListComponent>(out var todoList))
+            todoList.TodoTaskList = [.. todoList.TodoTaskList.Where(task => !IsLink(task.JobChallenge))];
+
+        Console.WriteLine($"[Challenge] {challenge.Name} was left, back to {first.Name}");
+        Start(connection, first);
+    }
+
     private const string OldCityComplete = "OldCity_Complete";
 
     private static bool IsOldCity(string name) => OldCityPrefixes.Any(prefix => name.StartsWith(prefix, StringComparison.OrdinalIgnoreCase));
@@ -298,7 +330,7 @@ public static class JobChallenges
             || jobRank.ActiveJobChallengeList.Any(active => active.Name.Equals(challenge.Name, StringComparison.OrdinalIgnoreCase)))
             return;
 
-        if (IsOldCity(challenge.Name) && jobRank.CompletedJobChallengeList.Contains(challenge.Name, StringComparer.OrdinalIgnoreCase))
+        if ((IsOldCity(challenge.Name) || IsMastery(challenge.Name)) && jobRank.CompletedJobChallengeList.Contains(challenge.Name, StringComparer.OrdinalIgnoreCase))
             return;
 
         jobRank.ActiveJobChallengeList = [.. jobRank.ActiveJobChallengeList, new ActiveJobChallenge(challenge.Name, 0)];
@@ -306,6 +338,7 @@ public static class JobChallenges
         if (connection.PlayerEntity.TryGetComponent<ClientTodoListComponent>(out var todoList))
             todoList.TodoTaskList = AddTodoTask(connection, todoList.TodoTaskList, challenge);
 
+        Narratives.QuestStarted(connection, challenge);
         connection.SaveState();
 
         Console.WriteLine($"[Challenge] {challenge.Name} activated ({challenge.Action} x{challenge.Number}, {challenge.Xp} XP)");

@@ -63,6 +63,7 @@ public static class SocialApi
                 Friends = db.Friendships.Count(f => f.CharacterId == c.Id),
                 c.OnlineWorldId,
                 c.CurrentSigil,
+                c.CompletedChallenges,
                 c.CustomisationData,
                 OnlineWorld = db.Worlds.Where(w => w.Id == c.OnlineWorldId).Select(w => new { w.Kind, w.MapSpec, w.PublishedOf }).FirstOrDefault(),
                 Guild = db.GuildMembers.Where(m => m.CharacterId == c.Id)
@@ -74,7 +75,7 @@ public static class SocialApi
 
         var result = characters.Select(c =>
         {
-            var data = OnlineData(c.Id, c.Name, c.OnlineWorldId, c.OnlineWorld?.PublishedOf, c.OnlineWorld?.Kind, catalog.Find(c.OnlineWorld?.MapSpec), SigilList(tables, c.CurrentSigil),
+            var data = OnlineData(c.Id, c.Name, c.OnlineWorldId, c.OnlineWorld?.PublishedOf, c.OnlineWorld?.Kind, catalog.Find(c.OnlineWorld?.MapSpec), SigilList(tables, c.CurrentSigil, PlayerSigils.Owned(gameData.Directory, c.CompletedChallenges)),
                 tables.SignatureMaterial(c.CustomisationData));
 
             if (c.Guild is { } guild)
@@ -95,15 +96,15 @@ public static class SocialApi
         return Results.Json(new { result });
     }
 
-    private static Dictionary<string, object> SigilList(GameTables tables, int? currentSigil)
+    private static Dictionary<string, object> SigilList(GameTables tables, int? currentSigil, IReadOnlyList<(uint Index, uint Rank)> owned)
     {
-        var owned = PlayerSigils.Starter.Select(tables.SigilName).OfType<string>().ToArray();
+        var named = owned.Where(sigil => tables.SigilName(sigil.Index) is not null).ToArray();
 
         return new Dictionary<string, object>
         {
-            ["activeSigil"] = tables.SigilName(PlayerSigils.Current(currentSigil)) ?? "",
-            ["number"] = owned.Length,
-            ["sigils"] = owned.Select(name => new Dictionary<string, object> { ["crc"] = name, ["level"] = 0 }).ToArray()
+            ["activeSigil"] = tables.SigilName(PlayerSigils.Current(currentSigil, owned)) ?? "",
+            ["number"] = named.Length,
+            ["sigils"] = named.Select(sigil => new Dictionary<string, object> { ["crc"] = tables.SigilName(sigil.Index)!, ["level"] = sigil.Rank }).ToArray()
         };
     }
 

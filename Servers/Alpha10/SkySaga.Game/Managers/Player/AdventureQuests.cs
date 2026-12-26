@@ -22,6 +22,8 @@ public static class AdventureQuests
 
         var world = connection.WorldManager;
 
+        JobChallengeProgress.EnteredWorld(connection);
+
         if (PlanOf(world) is not { } plan)
         {
             RemoveQuestItems(connection);
@@ -40,6 +42,7 @@ public static class AdventureQuests
         }
 
         world.Landmarks.States[character] = new AdventureState();
+        Narratives.AdventureStarted(connection);
         RemoveQuestItems(connection);
         jobRank.CompletedJobChallengeList = [.. jobRank.CompletedJobChallengeList.Except(plan.Steps, StringComparer.OrdinalIgnoreCase)];
 
@@ -166,6 +169,7 @@ public static class AdventureQuests
 
         state.Completed = true;
 
+        JobChallengeProgress.AdventureCompleted(connection);
         JobExperience.AdventureCompleted(connection, AdventureQuestTable.CompletionXp(MapSettings.BiomeOf(world.Definition.Spec)));
 
         Console.WriteLine($"[AdventureQuest] {connection.CharacterName} completed {MapSettings.AdventureOf(world.Definition.Spec)}");

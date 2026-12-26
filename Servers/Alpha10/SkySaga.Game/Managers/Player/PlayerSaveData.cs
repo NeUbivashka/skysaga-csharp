@@ -29,6 +29,7 @@ public class PlayerSaveData
     public List<JobEntry> Jobs { get; set; } = [];
 
     public List<string>? CompletedChallenges { get; set; }
+    public List<string>? CompletedNarratives { get; set; }
 
     public uint? ChallengeRefreshIndex { get; set; }
 
@@ -84,6 +85,7 @@ public class PlayerSaveData
         public string Name { get; set; } = "";
         public uint Progress { get; set; }
         public ulong TodoTimestamp { get; set; }
+        public List<string> Subjects { get; set; } = [];
     }
 
     public class KnownResourceEntry

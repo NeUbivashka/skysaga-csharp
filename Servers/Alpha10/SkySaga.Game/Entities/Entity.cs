@@ -107,7 +107,7 @@ public class Entity
             if (onlyParameter is not null && !parameterName.Equals(onlyParameter, StringComparison.OrdinalIgnoreCase))
                 continue;
 
-            if (!includeOwnerOnly && OwnerOnlyTable.Contains(componentName))
+            if (!includeOwnerOnly && OwnerOnlyTable.Contains(componentName, parameterName))
                 continue;
 
             if (!_components.TryGetValue(componentName, out var component))

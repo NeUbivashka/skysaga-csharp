@@ -120,6 +120,10 @@ namespace SkySaga.Data.Migrations
                         .HasColumnType("bigint")
                         .HasColumnName("progress");
 
+                    b.PrimitiveCollection<List<string>>("Subjects")
+                        .HasColumnType("text[]")
+                        .HasColumnName("subjects");
+
                     b.Property<decimal>("TodoTimestamp")
                         .HasPrecision(20)
                         .HasColumnType("numeric(20,0)")
@@ -447,6 +451,10 @@ namespace SkySaga.Data.Migrations
                     b.PrimitiveCollection<List<string>>("CompletedChallenges")
                         .HasColumnType("text[]")
                         .HasColumnName("completed_challenges");
+
+                    b.PrimitiveCollection<List<string>>("CompletedNarratives")
+                        .HasColumnType("text[]")
+                        .HasColumnName("completed_narratives");
 
                     b.Property<DateTimeOffset>("CreatedAt")
                         .HasColumnType("timestamp with time zone")

@@ -6,9 +6,9 @@ namespace SkySaga.Game;
 
 public sealed record FtueSequence(string Name, List<string> Actions);
 
-public sealed record FtueNarrative(string Name, List<string> Actions);
+public sealed record FtueNarrative(string Name, List<string> Actions, bool ResetsOnWorldLoad);
 
-public sealed record FtueNarrativeList(string Name, List<string> Narratives, List<string> Actions);
+public sealed record FtueNarrativeList(string Name, List<string> Narratives, List<string> CompleteOnceSeen, List<string> Actions);
 
 public sealed record FtueProximity(List<string> Enter, List<string> First);
 
@@ -58,6 +58,12 @@ public static class FtueScript
 
     public static FtueNarrativeList? List(int wireIndex)
         => wireIndex >= 1 && wireIndex <= Data.Value.Lists.Count ? Data.Value.Lists[wireIndex - 1] : null;
+
+    public static int NarrativeWireIndex(string name) => Data.Value.Narratives.FindIndex(narrative => narrative.Name == name) + 1;
+
+    public static bool ResetsOnWorldLoad(string narrative) => Data.Value.Narratives.Any(entry => entry.Name == narrative && entry.ResetsOnWorldLoad);
+
+    public static FtueNarrativeList? List(string name) => Data.Value.Lists.FirstOrDefault(list => list.Name == name);
 
     public static bool TryGetProximity(string name, out FtueProximity proximity)
         => Data.Value.Proximity.TryGetValue(name, out proximity!);

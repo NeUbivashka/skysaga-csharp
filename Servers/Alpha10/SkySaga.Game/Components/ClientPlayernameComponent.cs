@@ -1,4 +1,7 @@
-﻿namespace SkySaga.Game.Components;
+﻿using System.Linq;
+using SkySaga.Data;
+
+namespace SkySaga.Game.Components;
 
 public class ClientPlayernameComponent : Component
 {
@@ -7,7 +10,17 @@ public class ClientPlayernameComponent : Component
 
     public uint CurrentSigil { get; set => SetIfChanged(ref field, value); }
 
-    public List<(uint Index, uint A, uint B)> AvailablePlayerSigilList { get; set => SetIfChanged(ref field, value); } = [];
+    public List<(uint Index, uint Progress, uint Rank)> AvailablePlayerSigilList { get; set => SetIfChanged(ref field, value); } = [];
+
+    public IEnumerable<(uint Index, uint Rank)> OwnedSigils => AvailablePlayerSigilList.Select(entry => (entry.Index, entry.Rank));
+
+    public void RefreshSigils(IEnumerable<string>? completedChallenges)
+    {
+        List<(uint, uint, uint)> owned = [.. PlayerSigils.Owned(Path.Combine(AppContext.BaseDirectory, "Data"), completedChallenges).Select(sigil => (sigil.Index, 0u, sigil.Rank))];
+
+        if (!owned.SequenceEqual(AvailablePlayerSigilList))
+            AvailablePlayerSigilList = owned;
+    }
 
     public string? Playername
     {
@@ -35,11 +48,11 @@ public class ClientPlayernameComponent : Component
         {
             bitStream.WriteEscapedCount((uint)AvailablePlayerSigilList.Count, SigilListEscape);
 
-            foreach (var (index, a, b) in AvailablePlayerSigilList)
+            foreach (var (index, progress, rank) in AvailablePlayerSigilList)
             {
                 bitStream.WriteRangedIndex(index, SigilTableCount);
-                bitStream.WriteFullWidthUInt32(a);
-                bitStream.WriteFullWidthUInt32(b);
+                bitStream.WriteFullWidthUInt32(progress);
+                bitStream.WriteFullWidthUInt32(rank);
             }
 
             return true;

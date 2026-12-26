@@ -136,6 +136,7 @@ public static class PlayerSaveStore
         character.KnownRecipes = data.KnownRecipes;
         character.KnownResources = [.. data.KnownResources.Select(r => new KnownResource { NameHash = r.NameHash, Materials = [.. r.Materials.Select(m => (long)m)] })];
         character.CompletedChallenges = data.CompletedChallenges;
+        character.CompletedNarratives = data.CompletedNarratives;
         character.MysteryBoxPrizes = JsonSerializer.Serialize(data.MysteryBoxPrizes);
         character.ShopPurchases = JsonSerializer.Serialize(data.ShopPurchases);
 
@@ -166,7 +167,8 @@ public static class PlayerSaveStore
             CharacterId = character.Id,
             Name = a.Name,
             Progress = a.Progress,
-            TodoTimestamp = a.TodoTimestamp
+            TodoTimestamp = a.TodoTimestamp,
+            Subjects = a.Subjects
         })];
         character.Mails = [.. data.Mails.Select(m => new CharacterMail
         {
@@ -215,6 +217,7 @@ public static class PlayerSaveStore
         KnownRecipes = character.KnownRecipes,
         KnownResources = [.. character.KnownResources.Select(r => new PlayerSaveData.KnownResourceEntry { NameHash = (uint)r.NameHash, Materials = [.. r.Materials.Select(m => (uint)m)] })],
         CompletedChallenges = character.CompletedChallenges,
+        CompletedNarratives = character.CompletedNarratives,
         MysteryBoxPrizes = JsonSerializer.Deserialize<List<PlayerSaveData.InventoryEntry>>(character.MysteryBoxPrizes) ?? [],
         ShopPurchases = JsonSerializer.Deserialize<List<PlayerSaveData.ShopPurchaseEntry>>(character.ShopPurchases) ?? [],
         Currencies = [.. character.Currencies.Select(c => new PlayerSaveData.CurrencyEntry { NameHash = (uint)c.NameHash, Value = c.Value })],
@@ -241,7 +244,8 @@ public static class PlayerSaveStore
         {
             Name = a.Name,
             Progress = (uint)a.Progress,
-            TodoTimestamp = (ulong)a.TodoTimestamp
+            TodoTimestamp = (ulong)a.TodoTimestamp,
+            Subjects = a.Subjects ?? []
         })],
         Mails = [.. character.Mails.OrderBy(m => m.SentAt).Select(m => new PlayerSaveData.MailEntry
         {
