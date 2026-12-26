@@ -40,6 +40,7 @@ public class PlayerInitializer(IWorldManager worldManager)
                 ? save.Playername
                 : characterName;
 
+            clientPlayernameComponent.LearnedSigils = save?.LearnedSigils ?? [];
             clientPlayernameComponent.RefreshSigils(save?.CompletedChallenges);
             clientPlayernameComponent.CurrentSigil = PlayerSigils.Current((int?)save?.CurrentSigil, clientPlayernameComponent.OwnedSigils);
         }
@@ -350,7 +351,10 @@ public class PlayerInitializer(IWorldManager worldManager)
             data.CompletedNarratives = narratives.NarrativesCompleted;
 
         if (player.TryGetComponent<ClientPlayernameComponent>(out var clientPlayernameComponent))
+        {
             data.Playername = clientPlayernameComponent.Playername;
+            data.LearnedSigils = clientPlayernameComponent.LearnedSigils;
+        }
 
         if (player.TryGetComponent<ClientCharacterCustomisationComponent>(out var customisation))
         {

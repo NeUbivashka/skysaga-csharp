@@ -504,6 +504,10 @@ namespace SkySaga.Data.Migrations
                         .HasColumnType("real")
                         .HasColumnName("look_pitch");
 
+                    b.PrimitiveCollection<List<string>>("LearnedSigils")
+                        .HasColumnType("text[]")
+                        .HasColumnName("learned_sigils");
+
                     b.Property<string>("MysteryBoxPrizes")
                         .IsRequired()
                         .ValueGeneratedOnAdd()

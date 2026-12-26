@@ -137,6 +137,7 @@ public static class PlayerSaveStore
         character.KnownResources = [.. data.KnownResources.Select(r => new KnownResource { NameHash = r.NameHash, Materials = [.. r.Materials.Select(m => (long)m)] })];
         character.CompletedChallenges = data.CompletedChallenges;
         character.CompletedNarratives = data.CompletedNarratives;
+        character.LearnedSigils = data.LearnedSigils;
         character.MysteryBoxPrizes = JsonSerializer.Serialize(data.MysteryBoxPrizes);
         character.ShopPurchases = JsonSerializer.Serialize(data.ShopPurchases);
 
@@ -218,6 +219,7 @@ public static class PlayerSaveStore
         KnownResources = [.. character.KnownResources.Select(r => new PlayerSaveData.KnownResourceEntry { NameHash = (uint)r.NameHash, Materials = [.. r.Materials.Select(m => (uint)m)] })],
         CompletedChallenges = character.CompletedChallenges,
         CompletedNarratives = character.CompletedNarratives,
+        LearnedSigils = character.LearnedSigils,
         MysteryBoxPrizes = JsonSerializer.Deserialize<List<PlayerSaveData.InventoryEntry>>(character.MysteryBoxPrizes) ?? [],
         ShopPurchases = JsonSerializer.Deserialize<List<PlayerSaveData.ShopPurchaseEntry>>(character.ShopPurchases) ?? [],
         Currencies = [.. character.Currencies.Select(c => new PlayerSaveData.CurrencyEntry { NameHash = (uint)c.NameHash, Value = c.Value })],

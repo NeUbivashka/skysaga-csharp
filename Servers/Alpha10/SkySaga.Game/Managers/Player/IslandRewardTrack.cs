@@ -83,5 +83,6 @@ public static class IslandRewardTrack
         Refresh(connection);
         Console.WriteLine($"[RewardTrack] {connection.CharacterName} claimed stage {published.RewardStage} of {published.WorldId}.");
         JobChallengeProgress.RewardTrackStage(connection, Data.RewardTrack);
+        Medals.MilestoneReached(connection);
     }
 }

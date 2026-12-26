@@ -69,7 +69,7 @@ public static class NPCShopSell
         if (teaches is { } taught)
             return RecipeVariantTable.TryGet(taught, out var variant) && RecipeTable.TryGetByVariant(variant.WireIndex, out var recipe)
                 ? (recipe.Value, recipe.TradeInCurrency)
-                : EmoteTable.ValueOf(taught) is { } emote ? (emote, Coins) : null;
+                : (EmoteTable.ValueOf(taught) ?? Medals.ValueOf(taught)) is { } price ? (price, Coins) : null;
 
         return ItemValueTable.TryGet(itemCrc, out var value) && value.IsSellable ? (value.Value, Coins) : null;
     }

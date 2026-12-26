@@ -33,6 +33,8 @@ public static class ExecuteEntityAction
         { Util.ComputeCrc32("EatAction"), "EatAction" },
         { Util.ComputeCrc32("LearnEmoteAction"), "LearnEmoteAction" },
         { Util.ComputeCrc32("LearnRecipeAction"), "LearnRecipeAction" },
+        { Util.ComputeCrc32("LearnPlayerSigilAction"), "LearnPlayerSigilAction" },
+        { Util.ComputeCrc32("GainJobXPAction"), "GainJobXPAction" },
         { Util.ComputeCrc32("LearnHomeIslandTitleAction"), "LearnHomeIslandTitleAction" },
         { Util.ComputeCrc32("UnlockJobChallengeAction"), "UnlockJobChallengeAction" },
         { Util.ComputeCrc32("BlockAction"), "BlockAction" },

@@ -14,9 +14,11 @@ public class ClientPlayernameComponent : Component
 
     public IEnumerable<(uint Index, uint Rank)> OwnedSigils => AvailablePlayerSigilList.Select(entry => (entry.Index, entry.Rank));
 
+    public List<string> LearnedSigils { get; set; } = [];
+
     public void RefreshSigils(IEnumerable<string>? completedChallenges)
     {
-        List<(uint, uint, uint)> owned = [.. PlayerSigils.Owned(Path.Combine(AppContext.BaseDirectory, "Data"), completedChallenges).Select(sigil => (sigil.Index, 0u, sigil.Rank))];
+        List<(uint, uint, uint)> owned = [.. PlayerSigils.Owned(Path.Combine(AppContext.BaseDirectory, "Data"), completedChallenges, LearnedSigils).Select(sigil => (sigil.Index, 0u, sigil.Rank))];
 
         if (!owned.SequenceEqual(AvailablePlayerSigilList))
             AvailablePlayerSigilList = owned;

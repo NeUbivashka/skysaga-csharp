@@ -59,6 +59,7 @@ public static class NotifyPhotoCaptured
         JobChallengeProgress.PhotoTaken(connection, [.. entityIds.Select(id => (int)id)],
             new Vector3(cameraPosition[0], cameraPosition[1], cameraPosition[2]),
             new Vector3(cameraDirection[0], cameraDirection[1], cameraDirection[2]));
+        Medals.PhotoTaken(connection);
         return true;
     }
 

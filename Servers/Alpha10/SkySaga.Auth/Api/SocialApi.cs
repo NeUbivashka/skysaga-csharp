@@ -64,6 +64,7 @@ public static class SocialApi
                 c.OnlineWorldId,
                 c.CurrentSigil,
                 c.CompletedChallenges,
+                c.LearnedSigils,
                 c.CustomisationData,
                 OnlineWorld = db.Worlds.Where(w => w.Id == c.OnlineWorldId).Select(w => new { w.Kind, w.MapSpec, w.PublishedOf }).FirstOrDefault(),
                 Guild = db.GuildMembers.Where(m => m.CharacterId == c.Id)
@@ -75,7 +76,7 @@ public static class SocialApi
 
         var result = characters.Select(c =>
         {
-            var data = OnlineData(c.Id, c.Name, c.OnlineWorldId, c.OnlineWorld?.PublishedOf, c.OnlineWorld?.Kind, catalog.Find(c.OnlineWorld?.MapSpec), SigilList(tables, c.CurrentSigil, PlayerSigils.Owned(gameData.Directory, c.CompletedChallenges)),
+            var data = OnlineData(c.Id, c.Name, c.OnlineWorldId, c.OnlineWorld?.PublishedOf, c.OnlineWorld?.Kind, catalog.Find(c.OnlineWorld?.MapSpec), SigilList(tables, c.CurrentSigil, PlayerSigils.Owned(gameData.Directory, c.CompletedChallenges, c.LearnedSigils)),
                 tables.SignatureMaterial(c.CustomisationData));
 
             if (c.Guild is { } guild)

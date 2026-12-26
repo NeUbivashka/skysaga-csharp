@@ -30,6 +30,7 @@ public class PlayerSaveData
 
     public List<string>? CompletedChallenges { get; set; }
     public List<string>? CompletedNarratives { get; set; }
+    public List<string>? LearnedSigils { get; set; }
 
     public uint? ChallengeRefreshIndex { get; set; }
 

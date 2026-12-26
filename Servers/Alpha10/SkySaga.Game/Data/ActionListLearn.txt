@@ -1,5 +1,7 @@
 1491 CreateBlueprintStudioAction
 1494 CreateGuildIslandAction
+1578 GainJobXPAction
 1662 LearnEmoteAction
+1668 LearnPlayerSigilAction
 1671 LearnRecipeAction
 1728 PromoteIslandAction

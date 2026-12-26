@@ -35,6 +35,7 @@ public class Character
     public List<string>? KnownRecipes { get; set; }
     public List<string>? CompletedChallenges { get; set; }
     public List<string>? CompletedNarratives { get; set; }
+    public List<string>? LearnedSigils { get; set; }
     public List<KnownResource> KnownResources { get; set; } = [];
     public string MysteryBoxPrizes { get; set; } = "[]";
 

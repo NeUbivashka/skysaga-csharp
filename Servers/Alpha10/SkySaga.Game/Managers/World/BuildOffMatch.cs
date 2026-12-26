@@ -285,6 +285,7 @@ public sealed class BuildOffMatch : WorldMatch
         SendPrize(connection, place.LootTable);
         JobExperience.Award(connection, place.Xp);
         JobChallengeProgress.BuildOffCompleted(connection, contestant.Rank);
+        Medals.BuildOffCompleted(connection);
         Console.WriteLine($"[BuildOff] {connection.CharacterName} takes place {contestant.Rank} with {contestant.Score} points.");
     }
 
