@@ -1,0 +1,2351 @@
+{
+ "MinimumPlayers": 3,
+ "CraftingSeconds": 0.0,
+ "Phases": {
+  "WaitingForPlayers": 90,
+  "Begin": 5,
+  "Failed": 15,
+  "Complete": 300
+ },
+ "SpawnParams": {
+  "EndGame_Finite_Room1_Spawner1": {
+   "Total": 5,
+   "AtOnce": 5,
+   "Delay": [
+    2.0,
+    2.0
+   ],
+   "AfterAllDead": false,
+   "PlayerRange": 0,
+   "Scatter": 4
+  },
+  "EndGame_Finite_Room1_Spawner2_Middle": {
+   "Total": 7,
+   "AtOnce": 7,
+   "Delay": [
+    5.0,
+    5.0
+   ],
+   "AfterAllDead": false,
+   "PlayerRange": 0,
+   "Scatter": 4
+  },
+  "EndGame_Finite_Room2_Spawner1": {
+   "Total": 6,
+   "AtOnce": 6,
+   "Delay": [
+    5.0,
+    5.0
+   ],
+   "AfterAllDead": true,
+   "PlayerRange": 15.0,
+   "Scatter": 2
+  },
+  "EndGame_Finite_Room2_Spawner2": {
+   "Total": 6,
+   "AtOnce": 6,
+   "Delay": [
+    2.0,
+    2.0
+   ],
+   "AfterAllDead": false,
+   "PlayerRange": 15.0,
+   "Scatter": 2
+  },
+  "EndGame_Finite_Room2_Spawner3": {
+   "Total": 6,
+   "AtOnce": 2,
+   "Delay": [
+    5.0,
+    5.0
+   ],
+   "AfterAllDead": false,
+   "PlayerRange": 15.0,
+   "Scatter": 2
+  },
+  "EndGame_Finite_Room3_Spawner1": {
+   "Total": 2,
+   "AtOnce": 2,
+   "Delay": [
+    5.0,
+    5.0
+   ],
+   "AfterAllDead": false,
+   "PlayerRange": 0,
+   "Scatter": 3
+  },
+  "EndGame_Finite_Room3_Spawner2_Archers": {
+   "Total": 2,
+   "AtOnce": 2,
+   "Delay": [
+    5.0,
+    5.0
+   ],
+   "AfterAllDead": false,
+   "PlayerRange": 0,
+   "Scatter": 1
+  },
+  "EndGame_Finite_Room3_Spawner3_Ambush": {
+   "Total": 4,
+   "AtOnce": 4,
+   "Delay": [
+    5.0,
+    5.0
+   ],
+   "AfterAllDead": false,
+   "PlayerRange": 6.0,
+   "Scatter": 2
+  },
+  "EndGame_Finite_Room3_Spawner4": {
+   "Total": 5,
+   "AtOnce": 5,
+   "Delay": [
+    5.0,
+    5.0
+   ],
+   "AfterAllDead": false,
+   "PlayerRange": 20.0,
+   "Scatter": 4
+  },
+  "EndGame_Finite_Room3_Spawner7_Drowners": {
+   "Total": 0,
+   "AtOnce": 1,
+   "Delay": [
+    8.0,
+    8.0
+   ],
+   "AfterAllDead": false,
+   "PlayerRange": 5.0,
+   "Scatter": 15
+  },
+  "EndGame_Finite_Room8_Spawner_Cacti": {
+   "Total": 0,
+   "AtOnce": 1,
+   "Delay": [
+    10.0,
+    20.0
+   ],
+   "AfterAllDead": false,
+   "PlayerRange": 0,
+   "Scatter": 8
+  },
+  "EndGame_Finite_Room8_Spawner_Scarabs": {
+   "Total": 3,
+   "AtOnce": 3,
+   "Delay": [
+    2.0,
+    5.0
+   ],
+   "AfterAllDead": false,
+   "PlayerRange": 10.0,
+   "Scatter": 2
+  },
+  "EndGame_Finite_Room8_Spawner_Spitters": {
+   "Total": 1,
+   "AtOnce": 1,
+   "Delay": [
+    0.0,
+    0.0
+   ],
+   "AfterAllDead": false,
+   "PlayerRange": 0,
+   "Scatter": 0
+  },
+  "EndGame_Finite_Room9_Spawner_Colossaurs": {
+   "Total": 1,
+   "AtOnce": 1,
+   "Delay": [
+    2.0,
+    5.0
+   ],
+   "AfterAllDead": false,
+   "PlayerRange": 0,
+   "Scatter": 3
+  },
+  "EndGame_Finite_Room9_Spawner_Colossaur_Boss": {
+   "Total": 5,
+   "AtOnce": 5,
+   "Delay": [
+    2.0,
+    5.0
+   ],
+   "AfterAllDead": false,
+   "PlayerRange": 0,
+   "Scatter": 3
+  },
+  "EndGame_Finite_Room9_Spawner_Raptors": {
+   "Total": 5,
+   "AtOnce": 5,
+   "Delay": [
+    4.0,
+    4.0
+   ],
+   "AfterAllDead": false,
+   "PlayerRange": 0,
+   "Scatter": 3
+  },
+  "EndGame_Finite_Room9_Spawner_Raptor_Boss": {
+   "Total": 6,
+   "AtOnce": 6,
+   "Delay": [
+    4.0,
+    4.0
+   ],
+   "AfterAllDead": false,
+   "PlayerRange": 0,
+   "Scatter": 3
+  },
+  "EndGame_Finite_Room9_Spawner_SpittingPlants": {
+   "Total": 0,
+   "AtOnce": 1,
+   "Delay": [
+    10.0,
+    20.0
+   ],
+   "AfterAllDead": false,
+   "PlayerRange": 10.0,
+   "Scatter": 8
+  },
+  "EndGame_Finite_Room9_Spawner_Wolves": {
+   "Total": 1,
+   "AtOnce": 1,
+   "Delay": [
+    2.0,
+    5.0
+   ],
+   "AfterAllDead": false,
+   "PlayerRange": 0,
+   "Scatter": 3
+  },
+  "EndGame_Finite_RoomBoss_Spawner1_Boss": {
+   "Total": 1,
+   "AtOnce": 1,
+   "Delay": [
+    5.0,
+    5.0
+   ],
+   "AfterAllDead": false,
+   "PlayerRange": 0,
+   "Scatter": 8
+  },
+  "EndGame_Finite_RoomBoss_Spawner2": {
+   "Total": 0,
+   "AtOnce": 4,
+   "Delay": [
+    5.0,
+    5.0
+   ],
+   "AfterAllDead": false,
+   "PlayerRange": 0,
+   "Scatter": 5
+  },
+  "EndGame_Finite_RoomBoss_Spawner3_Archers": {
+   "Total": 1,
+   "AtOnce": 1,
+   "Delay": [
+    5.0,
+    5.0
+   ],
+   "AfterAllDead": false,
+   "PlayerRange": 0,
+   "Scatter": 3
+  },
+  "EndGame_Finite_RoomBoss_Spawner4": {
+   "Total": 1,
+   "AtOnce": 1,
+   "Delay": [
+    5.0,
+    5.0
+   ],
+   "AfterAllDead": false,
+   "PlayerRange": 0,
+   "Scatter": 5
+  },
+  "EndGame_Finite_RoomBoss_Spawner5": {
+   "Total": 3,
+   "AtOnce": 3,
+   "Delay": [
+    5.0,
+    5.0
+   ],
+   "AfterAllDead": false,
+   "PlayerRange": 0,
+   "Scatter": 5
+  },
+  "EndGame_Finite_RoomHive_Spawner1_Boss": {
+   "Total": 1,
+   "AtOnce": 1,
+   "Delay": [
+    0.0,
+    0.0
+   ],
+   "AfterAllDead": false,
+   "PlayerRange": 0,
+   "Scatter": 0
+  },
+  "EndGame_Finite_RoomHive_Spawner2": {
+   "Total": 4,
+   "AtOnce": 4,
+   "Delay": [
+    5.0,
+    5.0
+   ],
+   "AfterAllDead": false,
+   "PlayerRange": 0,
+   "Scatter": 5
+  },
+  "EndGame_Finite_Spawner_3": {
+   "Total": 9,
+   "AtOnce": 4,
+   "Delay": [
+    2.0,
+    2.0
+   ],
+   "AfterAllDead": false,
+   "PlayerRange": 0,
+   "Scatter": 4
+  }
+ },
+ "Dungeons": [
+  {
+   "Queue": "EndGame_Forest",
+   "Template": "Dungeon_Forest",
+   "MapSpec": "MapSpec_EndGame_ForestAdventure",
+   "Quest": "EndGameObjective_Forest",
+   "Board": "24edccce-d65e-545f-ab37-02ca6b186187",
+   "Display": "AdventureRotation_EndGame_Forest",
+   "Start": [
+    144,
+    96,
+    13
+   ],
+   "Doors": [
+    [
+     144,
+     96,
+     30
+    ],
+    [
+     144,
+     96,
+     80
+    ],
+    [
+     144,
+     96,
+     122
+    ],
+    [
+     144,
+     96,
+     188
+    ],
+    [
+     144,
+     96,
+     246
+    ]
+   ],
+   "Rooms": [
+    {
+     "Name": "Landmark_1",
+     "Min": [
+      129,
+      96,
+      34
+     ],
+     "Max": [
+      160,
+      110,
+      74
+     ],
+     "Spawners": [
+      {
+       "Params": "EndGame_Finite_Room1_Spawner1",
+       "At": [
+        144,
+        96,
+        46
+       ],
+       "Crystal": null,
+       "Squads": [
+        {
+         "Weight": 1,
+         "Members": [
+          "Rawbone_Summoner_BOSS_4",
+          "Rawbone_Archer_4",
+          "Rawbone_Archer_4",
+          "Rawbone_Champion_4",
+          "Rawbone_Defender_4"
+         ]
+        }
+       ]
+      },
+      {
+       "Params": "EndGame_Finite_Room1_Spawner2_Middle",
+       "At": [
+        144,
+        96,
+        61
+       ],
+       "Crystal": null,
+       "Squads": [
+        {
+         "Weight": 1,
+         "Members": [
+          "Rawbone_Summoner_BOSS_4",
+          "Rawbone_Archer_4",
+          "Rawbone_Archer_4",
+          "Rawbone_Champion_4",
+          "Rawbone_Defender_4"
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "Name": "Landmark_2",
+     "Min": [
+      133,
+      96,
+      84
+     ],
+     "Max": [
+      156,
+      114,
+      116
+     ],
+     "Spawners": [
+      {
+       "Params": "EndGame_Finite_Room2_Spawner1",
+       "At": [
+        144,
+        96,
+        93
+       ],
+       "Crystal": null,
+       "Squads": [
+        {
+         "Weight": 1,
+         "Members": [
+          "Forest_HumanA_Beastmaster_3",
+          "Forest_HumanA_Fighter_3",
+          "Forest_HumanA_Beast_3",
+          "Forest_HumanA_Beast_3"
+         ]
+        }
+       ]
+      },
+      {
+       "Params": "EndGame_Finite_Room2_Spawner2",
+       "At": [
+        144,
+        97,
+        101
+       ],
+       "Crystal": null,
+       "Squads": [
+        {
+         "Weight": 1,
+         "Members": [
+          "Forest_HumanA_Beastmaster_3",
+          "Forest_HumanA_Fighter_3",
+          "Forest_HumanA_Beast_3",
+          "Forest_HumanA_Beast_3"
+         ]
+        }
+       ]
+      },
+      {
+       "Params": "EndGame_Finite_Room2_Spawner3",
+       "At": [
+        144,
+        98,
+        110
+       ],
+       "Crystal": null,
+       "Squads": [
+        {
+         "Weight": 1,
+         "Members": [
+          "Forest_HumanA_Beastmaster_BOSS_4",
+          "Forest_HumanA_Fighter_4",
+          "Forest_HumanA_Beast_4",
+          "Forest_HumanA_Beast_4",
+          "Forest_HumanA_Archer_4"
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "Name": "Landmark_3",
+     "Min": [
+      125,
+      90,
+      126
+     ],
+     "Max": [
+      164,
+      114,
+      182
+     ],
+     "Spawners": [
+      {
+       "Params": "EndGame_Finite_Room3_Spawner1",
+       "At": [
+        144,
+        96,
+        133
+       ],
+       "Crystal": null,
+       "Squads": [
+        {
+         "Weight": 2,
+         "Members": [
+          "Forest_HumanA_Fighter_3",
+          "Forest_HumanA_Fighter_3"
+         ]
+        }
+       ]
+      },
+      {
+       "Params": "EndGame_Finite_Room3_Spawner2_Archers",
+       "At": [
+        128,
+        100,
+        150
+       ],
+       "Crystal": null,
+       "Squads": [
+        {
+         "Weight": 2,
+         "Members": [
+          "Forest_HumanA_Fighter_3",
+          "Forest_HumanA_Archer_3"
+         ]
+        },
+        {
+         "Weight": 1,
+         "Members": [
+          "Forest_HumanA_Bombardier_3",
+          "Forest_HumanA_Bombardier_3",
+          "Forest_HumanA_Rogue_3"
+         ]
+        }
+       ]
+      },
+      {
+       "Params": "EndGame_Finite_Room3_Spawner2_Archers",
+       "At": [
+        160,
+        100,
+        150
+       ],
+       "Crystal": null,
+       "Squads": [
+        {
+         "Weight": 2,
+         "Members": [
+          "Forest_HumanA_Fighter_3",
+          "Forest_HumanA_Archer_3"
+         ]
+        },
+        {
+         "Weight": 1,
+         "Members": [
+          "Forest_HumanA_Bombardier_3",
+          "Forest_HumanA_Bombardier_3",
+          "Forest_HumanA_Rogue_3"
+         ]
+        }
+       ]
+      },
+      {
+       "Params": "EndGame_Finite_Room3_Spawner3_Ambush",
+       "At": [
+        144,
+        96,
+        166
+       ],
+       "Crystal": null,
+       "Squads": [
+        {
+         "Weight": 1,
+         "Members": [
+          "Forest_HumanA_Blademaster_3",
+          "Forest_HumanA_Archer_3",
+          "Forest_HumanA_Archer_3",
+          "Forest_HumanA_Fighter_3",
+          "Forest_HumanA_Fighter_3"
+         ]
+        }
+       ]
+      },
+      {
+       "Params": "EndGame_Finite_Room3_Spawner7_Drowners",
+       "At": [
+        137,
+        90,
+        151
+       ],
+       "Crystal": null,
+       "Squads": [
+        {
+         "Weight": 1,
+         "Members": [
+          "SpittingPlant_3"
+         ]
+        }
+       ]
+      },
+      {
+       "Params": "EndGame_Finite_Room3_Spawner7_Drowners",
+       "At": [
+        151,
+        90,
+        151
+       ],
+       "Crystal": null,
+       "Squads": [
+        {
+         "Weight": 1,
+         "Members": [
+          "SpittingPlant_3"
+         ]
+        }
+       ]
+      },
+      {
+       "Params": "EndGame_Finite_Room3_Spawner4",
+       "At": [
+        144,
+        96,
+        175
+       ],
+       "Crystal": null,
+       "Squads": [
+        {
+         "Weight": 1,
+         "Members": [
+          "Forest_Human_Guardian_BOSS_4",
+          "Forest_Human_Pikeman_4",
+          "Forest_Human_Champion_4",
+          "Forest_Human_Champion_4",
+          "Forest_Human_Archer_4"
+         ]
+        },
+        {
+         "Weight": 1,
+         "Members": [
+          "Forest_Human_Brute_3",
+          "Forest_Human_Pikeman_3",
+          "Forest_Human_Pikeman_3",
+          "Forest_Human_Archer_3"
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "Name": "Landmark_Boss",
+     "Min": [
+      133,
+      96,
+      192
+     ],
+     "Max": [
+      156,
+      118,
+      240
+     ],
+     "Spawners": [
+      {
+       "Params": "EndGame_Finite_RoomBoss_Spawner4",
+       "At": [
+        144,
+        96,
+        201
+       ],
+       "Crystal": null,
+       "Squads": [
+        {
+         "Weight": 1,
+         "Members": [
+          "Forest_Bear_Leader_BOSS_4"
+         ]
+        }
+       ]
+      },
+      {
+       "Params": "EndGame_Finite_RoomBoss_Spawner5",
+       "At": [
+        144,
+        96,
+        209
+       ],
+       "Crystal": null,
+       "Squads": [
+        {
+         "Weight": 10,
+         "Members": [
+          "Forest_Skitterling_Fighter_3",
+          "Forest_Skitterling_Fighter_3"
+         ]
+        },
+        {
+         "Weight": 3,
+         "Members": [
+          "Forest_Skitterling_Leader_3",
+          "Forest_Skitterling_Fighter_3",
+          "Forest_Skitterling_Fighter_3",
+          "Forest_Skitterling_Spitter_3"
+         ]
+        },
+        {
+         "Weight": 7,
+         "Members": [
+          "Forest_Skitterling_Spitter_3",
+          "Forest_Skitterling_Fighter_3",
+          "Forest_Skitterling_Fighter_3"
+         ]
+        },
+        {
+         "Weight": 2,
+         "Members": [
+          "Forest_Skitterling_Bomber_3",
+          "Forest_Skitterling_Fighter_3",
+          "Forest_Skitterling_Fighter_3",
+          "Forest_Skitterling_Spitter_3"
+         ]
+        },
+        {
+         "Weight": 1,
+         "Members": [
+          "Forest_Skitterling_Fighter_3"
+         ]
+        }
+       ]
+      },
+      {
+       "Params": "EndGame_Finite_RoomBoss_Spawner3_Archers",
+       "At": [
+        135,
+        100,
+        222
+       ],
+       "Crystal": null,
+       "Squads": [
+        {
+         "Weight": 10,
+         "Members": [
+          "Rawbone_Archer_3"
+         ]
+        }
+       ]
+      },
+      {
+       "Params": "EndGame_Finite_RoomBoss_Spawner3_Archers",
+       "At": [
+        153,
+        100,
+        222
+       ],
+       "Crystal": null,
+       "Squads": [
+        {
+         "Weight": 10,
+         "Members": [
+          "Rawbone_Archer_3"
+         ]
+        }
+       ]
+      },
+      {
+       "Params": "EndGame_Finite_RoomBoss_Spawner2",
+       "At": [
+        138,
+        96,
+        217
+       ],
+       "Crystal": "Spawner_PortalRift_Rawbones",
+       "Squads": [
+        {
+         "Weight": 10,
+         "Members": [
+          "Rawbone_Bombardier_3",
+          "Rawbone_Rogue_3",
+          "Rawbone_Rogue_3"
+         ]
+        },
+        {
+         "Weight": 5,
+         "Members": [
+          "Rawbone_Champion_3",
+          "Rawbone_Rogue_3",
+          "Rawbone_Rogue_3",
+          "Rawbone_Archer_3"
+         ]
+        },
+        {
+         "Weight": 10,
+         "Members": [
+          "Rawbone_Defender_3",
+          "Rawbone_Defender_3",
+          "Rawbone_Pikeman_3",
+          "Rawbone_Pikeman_3"
+         ]
+        },
+        {
+         "Weight": 1,
+         "Members": [
+          "Rawbone_Fighter_3"
+         ]
+        }
+       ]
+      },
+      {
+       "Params": "EndGame_Finite_RoomBoss_Spawner2",
+       "At": [
+        150,
+        96,
+        230
+       ],
+       "Crystal": "Spawner_PortalRift_Rawbones",
+       "Squads": [
+        {
+         "Weight": 10,
+         "Members": [
+          "Rawbone_Bombardier_3",
+          "Rawbone_Rogue_3",
+          "Rawbone_Rogue_3"
+         ]
+        },
+        {
+         "Weight": 5,
+         "Members": [
+          "Rawbone_Champion_3",
+          "Rawbone_Rogue_3",
+          "Rawbone_Rogue_3",
+          "Rawbone_Archer_3"
+         ]
+        },
+        {
+         "Weight": 10,
+         "Members": [
+          "Rawbone_Defender_3",
+          "Rawbone_Defender_3",
+          "Rawbone_Pikeman_3",
+          "Rawbone_Pikeman_3"
+         ]
+        },
+        {
+         "Weight": 1,
+         "Members": [
+          "Rawbone_Fighter_3"
+         ]
+        }
+       ]
+      },
+      {
+       "Params": "EndGame_Finite_RoomBoss_Spawner1_Boss",
+       "At": [
+        144,
+        96,
+        233
+       ],
+       "Crystal": null,
+       "Squads": [
+        {
+         "Weight": 1,
+         "Members": [
+          "Rawbone_Summoner_BOSS_4",
+          "Rawbone_Blademaster_BOSS_3",
+          "Rawbone_Brute_BOSS_3"
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "Finish": {
+    "Min": [
+     133,
+     96,
+     250
+    ],
+    "Max": [
+     156,
+     114,
+     268
+    ]
+   }
+  },
+  {
+   "Queue": "EndGame_Desert",
+   "Template": "Dungeon_Desert",
+   "MapSpec": "MapSpec_EndGame_DesertAdventure",
+   "Quest": "EndGameObjective_Desert",
+   "Board": "a7f01e67-f742-5eef-8641-9faa492036be",
+   "Display": "AdventureRotation_EndGame_Desert",
+   "Start": [
+    144,
+    96,
+    13
+   ],
+   "Doors": [
+    [
+     144,
+     96,
+     30
+    ],
+    [
+     144,
+     96,
+     88
+    ],
+    [
+     144,
+     96,
+     146
+    ],
+    [
+     144,
+     96,
+     212
+    ],
+    [
+     144,
+     96,
+     262
+    ]
+   ],
+   "Rooms": [
+    {
+     "Name": "Landmark_12",
+     "Min": [
+      125,
+      96,
+      34
+     ],
+     "Max": [
+      164,
+      110,
+      82
+     ],
+     "Spawners": [
+      {
+       "Params": "EndGame_Finite_RoomBoss_Spawner5",
+       "At": [
+        144,
+        96,
+        44
+       ],
+       "Crystal": null,
+       "Squads": [
+        {
+         "Weight": 4,
+         "Members": [
+          "Desert_Scarab_Rhino_3",
+          "Desert_Scarab_Fighter_3",
+          "Desert_Scarab_Fighter_3",
+          "Desert_Scarab_Soldier_3"
+         ]
+        },
+        {
+         "Weight": 2,
+         "Members": [
+          "Desert_Scarab_Soldier_3",
+          "Desert_Scarab_Fighter_3"
+         ]
+        },
+        {
+         "Weight": 1,
+         "Members": [
+          "Desert_Scarab_Fighter_3"
+         ]
+        }
+       ]
+      },
+      {
+       "Params": "EndGame_Finite_RoomBoss_Spawner2",
+       "At": [
+        134,
+        96,
+        60
+       ],
+       "Crystal": "Spawner_PortalRift_Rawbones",
+       "Squads": [
+        {
+         "Weight": 10,
+         "Members": [
+          "Rawbone_Bombardier_3",
+          "Rawbone_Rogue_3",
+          "Rawbone_Rogue_3"
+         ]
+        },
+        {
+         "Weight": 5,
+         "Members": [
+          "Rawbone_Champion_3",
+          "Rawbone_Rogue_3",
+          "Rawbone_Rogue_3",
+          "Rawbone_Archer_3"
+         ]
+        },
+        {
+         "Weight": 10,
+         "Members": [
+          "Rawbone_Defender_3",
+          "Rawbone_Defender_3",
+          "Rawbone_Pikeman_3",
+          "Rawbone_Pikeman_3"
+         ]
+        },
+        {
+         "Weight": 1,
+         "Members": [
+          "Rawbone_Fighter_3"
+         ]
+        }
+       ]
+      },
+      {
+       "Params": "EndGame_Finite_RoomBoss_Spawner2",
+       "At": [
+        154,
+        96,
+        72
+       ],
+       "Crystal": "Spawner_PortalRift_Rawbones",
+       "Squads": [
+        {
+         "Weight": 10,
+         "Members": [
+          "Rawbone_Bombardier_3",
+          "Rawbone_Rogue_3",
+          "Rawbone_Rogue_3"
+         ]
+        },
+        {
+         "Weight": 5,
+         "Members": [
+          "Rawbone_Champion_3",
+          "Rawbone_Rogue_3",
+          "Rawbone_Rogue_3",
+          "Rawbone_Archer_3"
+         ]
+        },
+        {
+         "Weight": 10,
+         "Members": [
+          "Rawbone_Defender_3",
+          "Rawbone_Defender_3",
+          "Rawbone_Pikeman_3",
+          "Rawbone_Pikeman_3"
+         ]
+        },
+        {
+         "Weight": 1,
+         "Members": [
+          "Rawbone_Fighter_3"
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "Name": "Landmark_8",
+     "Min": [
+      133,
+      96,
+      92
+     ],
+     "Max": [
+      156,
+      114,
+      140
+     ],
+     "Spawners": [
+      {
+       "Params": "EndGame_Finite_Room8_Spawner_Scarabs",
+       "At": [
+        144,
+        96,
+        102
+       ],
+       "Crystal": null,
+       "Squads": [
+        {
+         "Weight": 4,
+         "Members": [
+          "Desert_Scarab_Rhino_3",
+          "Desert_Scarab_Fighter_3",
+          "Desert_Scarab_Fighter_3",
+          "Desert_Scarab_Soldier_3"
+         ]
+        },
+        {
+         "Weight": 2,
+         "Members": [
+          "Desert_Scarab_Soldier_3",
+          "Desert_Scarab_Fighter_3"
+         ]
+        },
+        {
+         "Weight": 1,
+         "Members": [
+          "Desert_Scarab_Fighter_3"
+         ]
+        }
+       ]
+      },
+      {
+       "Params": "EndGame_Finite_Room8_Spawner_Scarabs",
+       "At": [
+        144,
+        96,
+        116
+       ],
+       "Crystal": null,
+       "Squads": [
+        {
+         "Weight": 4,
+         "Members": [
+          "Desert_Scarab_Rhino_3",
+          "Desert_Scarab_Fighter_3",
+          "Desert_Scarab_Fighter_3",
+          "Desert_Scarab_Soldier_3"
+         ]
+        },
+        {
+         "Weight": 2,
+         "Members": [
+          "Desert_Scarab_Soldier_3",
+          "Desert_Scarab_Fighter_3"
+         ]
+        },
+        {
+         "Weight": 1,
+         "Members": [
+          "Desert_Scarab_Fighter_3"
+         ]
+        }
+       ]
+      },
+      {
+       "Params": "EndGame_Finite_Room8_Spawner_Scarabs",
+       "At": [
+        144,
+        96,
+        130
+       ],
+       "Crystal": null,
+       "Squads": [
+        {
+         "Weight": 4,
+         "Members": [
+          "Desert_Scarab_Rhino_3",
+          "Desert_Scarab_Fighter_3",
+          "Desert_Scarab_Fighter_3",
+          "Desert_Scarab_Soldier_3"
+         ]
+        },
+        {
+         "Weight": 2,
+         "Members": [
+          "Desert_Scarab_Soldier_3",
+          "Desert_Scarab_Fighter_3"
+         ]
+        },
+        {
+         "Weight": 1,
+         "Members": [
+          "Desert_Scarab_Fighter_3"
+         ]
+        }
+       ]
+      },
+      {
+       "Params": "EndGame_Finite_Room8_Spawner_Spitters",
+       "At": [
+        136,
+        96,
+        122
+       ],
+       "Crystal": null,
+       "Squads": [
+        {
+         "Weight": 1,
+         "Members": [
+          "Desert_Scarab_Spitter_3"
+         ]
+        }
+       ]
+      },
+      {
+       "Params": "EndGame_Finite_Room8_Spawner_Spitters",
+       "At": [
+        152,
+        96,
+        122
+       ],
+       "Crystal": null,
+       "Squads": [
+        {
+         "Weight": 1,
+         "Members": [
+          "Desert_Scarab_Spitter_3"
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "Name": "Landmark_3",
+     "Min": [
+      125,
+      90,
+      150
+     ],
+     "Max": [
+      164,
+      114,
+      206
+     ],
+     "Spawners": [
+      {
+       "Params": "EndGame_Finite_Room3_Spawner1",
+       "At": [
+        144,
+        96,
+        157
+       ],
+       "Crystal": null,
+       "Squads": [
+        {
+         "Weight": 1,
+         "Members": [
+          "Desert_Cat_Rogue_3",
+          "Desert_Cat_Fighter_3"
+         ]
+        },
+        {
+         "Weight": 1,
+         "Members": [
+          "Desert_Cat_Pikeman_3",
+          "Desert_Cat_Fighter_3"
+         ]
+        }
+       ]
+      },
+      {
+       "Params": "EndGame_Finite_Room3_Spawner2_Archers",
+       "At": [
+        128,
+        100,
+        174
+       ],
+       "Crystal": null,
+       "Squads": [
+        {
+         "Weight": 2,
+         "Members": [
+          "Desert_Cat_Fighter_3",
+          "Desert_Cat_Archer_3"
+         ]
+        },
+        {
+         "Weight": 1,
+         "Members": [
+          "Desert_Cat_Bombardier_3",
+          "Desert_Cat_Bombardier_3",
+          "Desert_Cat_Rogue_3"
+         ]
+        }
+       ]
+      },
+      {
+       "Params": "EndGame_Finite_Room3_Spawner2_Archers",
+       "At": [
+        160,
+        100,
+        174
+       ],
+       "Crystal": null,
+       "Squads": [
+        {
+         "Weight": 2,
+         "Members": [
+          "Desert_Cat_Fighter_3",
+          "Desert_Cat_Archer_3"
+         ]
+        },
+        {
+         "Weight": 1,
+         "Members": [
+          "Desert_Cat_Bombardier_3",
+          "Desert_Cat_Bombardier_3",
+          "Desert_Cat_Rogue_3"
+         ]
+        }
+       ]
+      },
+      {
+       "Params": "EndGame_Finite_Room3_Spawner3_Ambush",
+       "At": [
+        144,
+        96,
+        190
+       ],
+       "Crystal": null,
+       "Squads": [
+        {
+         "Weight": 1,
+         "Members": [
+          "Desert_Cat_Defender_3",
+          "Desert_Cat_Fighter_3",
+          "Desert_Cat_Fighter_3"
+         ]
+        }
+       ]
+      },
+      {
+       "Params": "EndGame_Finite_Room3_Spawner7_Drowners",
+       "At": [
+        137,
+        90,
+        175
+       ],
+       "Crystal": null,
+       "Squads": [
+        {
+         "Weight": 1,
+         "Members": [
+          "SpittingPlant_3"
+         ]
+        }
+       ]
+      },
+      {
+       "Params": "EndGame_Finite_Room3_Spawner7_Drowners",
+       "At": [
+        151,
+        90,
+        175
+       ],
+       "Crystal": null,
+       "Squads": [
+        {
+         "Weight": 1,
+         "Members": [
+          "SpittingPlant_3"
+         ]
+        }
+       ]
+      },
+      {
+       "Params": "EndGame_Finite_Room3_Spawner4",
+       "At": [
+        144,
+        96,
+        199
+       ],
+       "Crystal": null,
+       "Squads": [
+        {
+         "Weight": 1,
+         "Members": [
+          "Desert_Cat_Brute_BOSS_4",
+          "Desert_Cat_Pikeman_4",
+          "Desert_Cat_Blademaster_4",
+          "Desert_Cat_Blademaster_4",
+          "Desert_Cat_Defender_4"
+         ]
+        },
+        {
+         "Weight": 1,
+         "Members": [
+          "Desert_Cat_Beastmaster_3",
+          "Desert_Cat_Beast_3",
+          "Desert_Cat_Defender_3",
+          "Desert_Cat_Defender_3"
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "Name": "Landmark_Boss_Hive",
+     "Min": [
+      121,
+      96,
+      216
+     ],
+     "Max": [
+      168,
+      112,
+      256
+     ],
+     "Spawners": [
+      {
+       "Params": "EndGame_Finite_RoomHive_Spawner2",
+       "At": [
+        132,
+        96,
+        230
+       ],
+       "Crystal": null,
+       "Squads": [
+        {
+         "Weight": 1,
+         "Members": [
+          "Desert_Scarab_Rhino_3",
+          "Desert_Scarab_Soldier_3",
+          "Desert_Scarab_Soldier_3",
+          "Desert_Scarab_Flyer_3"
+         ]
+        }
+       ]
+      },
+      {
+       "Params": "EndGame_Finite_RoomHive_Spawner2",
+       "At": [
+        156,
+        96,
+        230
+       ],
+       "Crystal": null,
+       "Squads": [
+        {
+         "Weight": 1,
+         "Members": [
+          "Desert_Scarab_Rhino_3",
+          "Desert_Scarab_Soldier_3",
+          "Desert_Scarab_Soldier_3",
+          "Desert_Scarab_Flyer_3"
+         ]
+        }
+       ]
+      },
+      {
+       "Params": "EndGame_Finite_RoomHive_Spawner1_Boss",
+       "At": [
+        144,
+        96,
+        246
+       ],
+       "Crystal": null,
+       "Squads": [
+        {
+         "Weight": 1,
+         "Members": [
+          "Desert_Scarab_Queen_BOSS_4"
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "Finish": {
+    "Min": [
+     133,
+     96,
+     266
+    ],
+    "Max": [
+     156,
+     114,
+     284
+    ]
+   }
+  },
+  {
+   "Queue": "EndGame_Jungle",
+   "Template": "Dungeon_Jungle",
+   "MapSpec": "MapSpec_EndGame_JungleAdventure",
+   "Quest": "EndGameObjective_Jungle",
+   "Board": "82ef86c8-2606-59ad-954a-f34650e7ba68",
+   "Display": "AdventureRotation_EndGame_Jungle",
+   "Start": [
+    144,
+    96,
+    13
+   ],
+   "Doors": [
+    [
+     144,
+     96,
+     30
+    ],
+    [
+     144,
+     96,
+     80
+    ],
+    [
+     144,
+     96,
+     122
+    ],
+    [
+     144,
+     96,
+     172
+    ],
+    [
+     144,
+     96,
+     230
+    ]
+   ],
+   "Rooms": [
+    {
+     "Name": "Landmark_1",
+     "Min": [
+      129,
+      96,
+      34
+     ],
+     "Max": [
+      160,
+      110,
+      74
+     ],
+     "Spawners": [
+      {
+       "Params": "EndGame_Finite_Room1_Spawner1",
+       "At": [
+        144,
+        96,
+        46
+       ],
+       "Crystal": null,
+       "Squads": [
+        {
+         "Weight": 1,
+         "Members": [
+          "Rawbone_Summoner_BOSS_4",
+          "Rawbone_Archer_4",
+          "Rawbone_Archer_4",
+          "Rawbone_Champion_4",
+          "Rawbone_Defender_4"
+         ]
+        }
+       ]
+      },
+      {
+       "Params": "EndGame_Finite_Room1_Spawner2_Middle",
+       "At": [
+        144,
+        96,
+        61
+       ],
+       "Crystal": null,
+       "Squads": [
+        {
+         "Weight": 1,
+         "Members": [
+          "Rawbone_Summoner_BOSS_4",
+          "Rawbone_Archer_4",
+          "Rawbone_Archer_4",
+          "Rawbone_Champion_4",
+          "Rawbone_Defender_4"
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "Name": "Landmark_13",
+     "Min": [
+      125,
+      96,
+      84
+     ],
+     "Max": [
+      164,
+      120,
+      116
+     ],
+     "Spawners": [
+      {
+       "Params": "EndGame_Finite_Spawner_3",
+       "At": [
+        144,
+        97,
+        100
+       ],
+       "Crystal": null,
+       "Squads": [
+        {
+         "Weight": 1,
+         "Members": [
+          "Jungle_Lizard_Champion_3",
+          "Jungle_Lizard_Rogue_3",
+          "Jungle_Lizard_Rogue_3",
+          "Jungle_Lizard_Archer_3"
+         ]
+        }
+       ]
+      },
+      {
+       "Params": "EndGame_Finite_RoomBoss_Spawner4",
+       "At": [
+        144,
+        98,
+        110
+       ],
+       "Crystal": null,
+       "Squads": [
+        {
+         "Weight": 1,
+         "Members": [
+          "Jungle_Colossaur_Brute_BOSS_4"
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "Name": "Landmark_9",
+     "Min": [
+      133,
+      96,
+      126
+     ],
+     "Max": [
+      156,
+      110,
+      166
+     ],
+     "Spawners": [
+      {
+       "Params": "EndGame_Finite_Room9_Spawner_SpittingPlants",
+       "At": [
+        136,
+        96,
+        138
+       ],
+       "Crystal": null,
+       "Squads": [
+        {
+         "Weight": 1,
+         "Members": [
+          "SpittingPlant_4"
+         ]
+        }
+       ]
+      },
+      {
+       "Params": "EndGame_Finite_Room9_Spawner_SpittingPlants",
+       "At": [
+        152,
+        96,
+        138
+       ],
+       "Crystal": null,
+       "Squads": [
+        {
+         "Weight": 1,
+         "Members": [
+          "SpittingPlant_4"
+         ]
+        }
+       ]
+      },
+      {
+       "Params": "EndGame_Finite_Room9_Spawner_Raptor_Boss",
+       "At": [
+        144,
+        96,
+        141
+       ],
+       "Crystal": null,
+       "Squads": [
+        {
+         "Weight": 1,
+         "Members": [
+          "Jungle_Raptor_Leader_BOSS_4",
+          "Jungle_Raptor_Hunter_3",
+          "Jungle_Raptor_Hunter_3",
+          "Jungle_Raptor_Fighter_3",
+          "Jungle_Raptor_Fighter_3",
+          "Jungle_Raptor_Fighter_3"
+         ]
+        }
+       ]
+      },
+      {
+       "Params": "EndGame_Finite_Room9_Spawner_Colossaur_Boss",
+       "At": [
+        144,
+        96,
+        158
+       ],
+       "Crystal": null,
+       "Squads": [
+        {
+         "Weight": 1,
+         "Members": [
+          "Jungle_Colossaur_Brute_BOSS_4",
+          "Jungle_Colossaur_Fighter_3",
+          "Jungle_Colossaur_Fighter_3",
+          "Jungle_ExplodingFrog_3",
+          "Jungle_ExplodingFrog_3"
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "Name": "Landmark_Boss",
+     "Min": [
+      133,
+      96,
+      176
+     ],
+     "Max": [
+      156,
+      118,
+      224
+     ],
+     "Spawners": [
+      {
+       "Params": "EndGame_Finite_RoomBoss_Spawner4",
+       "At": [
+        144,
+        96,
+        185
+       ],
+       "Crystal": null,
+       "Squads": [
+        {
+         "Weight": 1,
+         "Members": [
+          "Jungle_Colossaur_Brute_BOSS_4"
+         ]
+        }
+       ]
+      },
+      {
+       "Params": "EndGame_Finite_RoomBoss_Spawner5",
+       "At": [
+        144,
+        96,
+        193
+       ],
+       "Crystal": null,
+       "Squads": [
+        {
+         "Weight": 10,
+         "Members": [
+          "Jungle_Raptor_Fighter_3",
+          "Jungle_Raptor_Fighter_3"
+         ]
+        },
+        {
+         "Weight": 8,
+         "Members": [
+          "Jungle_Raptor_Spitter_3",
+          "Jungle_Raptor_Spitter_3",
+          "Jungle_Raptor_Fighter_3",
+          "Jungle_Raptor_Fighter_3"
+         ]
+        },
+        {
+         "Weight": 4,
+         "Members": [
+          "Jungle_Raptor_Hunter_3",
+          "Jungle_Raptor_Fighter_3",
+          "Jungle_Raptor_Fighter_3",
+          "Jungle_Raptor_Fighter_3"
+         ]
+        },
+        {
+         "Weight": 2,
+         "Members": [
+          "Jungle_Raptor_Leader_3",
+          "Jungle_Raptor_Hunter_3",
+          "Jungle_Raptor_Fighter_3",
+          "Jungle_Raptor_Fighter_3",
+          "Jungle_Raptor_Fighter_3"
+         ]
+        },
+        {
+         "Weight": 1,
+         "Members": [
+          "Jungle_Raptor_Hunter_3"
+         ]
+        }
+       ]
+      },
+      {
+       "Params": "EndGame_Finite_RoomBoss_Spawner3_Archers",
+       "At": [
+        135,
+        100,
+        206
+       ],
+       "Crystal": null,
+       "Squads": [
+        {
+         "Weight": 10,
+         "Members": [
+          "Rawbone_Archer_3"
+         ]
+        }
+       ]
+      },
+      {
+       "Params": "EndGame_Finite_RoomBoss_Spawner3_Archers",
+       "At": [
+        153,
+        100,
+        206
+       ],
+       "Crystal": null,
+       "Squads": [
+        {
+         "Weight": 10,
+         "Members": [
+          "Rawbone_Archer_3"
+         ]
+        }
+       ]
+      },
+      {
+       "Params": "EndGame_Finite_RoomBoss_Spawner2",
+       "At": [
+        138,
+        96,
+        201
+       ],
+       "Crystal": "Spawner_PortalRift_Rawbones",
+       "Squads": [
+        {
+         "Weight": 10,
+         "Members": [
+          "Rawbone_Bombardier_3",
+          "Rawbone_Rogue_3",
+          "Rawbone_Rogue_3"
+         ]
+        },
+        {
+         "Weight": 5,
+         "Members": [
+          "Rawbone_Champion_3",
+          "Rawbone_Rogue_3",
+          "Rawbone_Rogue_3",
+          "Rawbone_Archer_3"
+         ]
+        },
+        {
+         "Weight": 10,
+         "Members": [
+          "Rawbone_Defender_3",
+          "Rawbone_Defender_3",
+          "Rawbone_Pikeman_3",
+          "Rawbone_Pikeman_3"
+         ]
+        },
+        {
+         "Weight": 1,
+         "Members": [
+          "Rawbone_Fighter_3"
+         ]
+        }
+       ]
+      },
+      {
+       "Params": "EndGame_Finite_RoomBoss_Spawner2",
+       "At": [
+        150,
+        96,
+        214
+       ],
+       "Crystal": "Spawner_PortalRift_Rawbones",
+       "Squads": [
+        {
+         "Weight": 10,
+         "Members": [
+          "Rawbone_Bombardier_3",
+          "Rawbone_Rogue_3",
+          "Rawbone_Rogue_3"
+         ]
+        },
+        {
+         "Weight": 5,
+         "Members": [
+          "Rawbone_Champion_3",
+          "Rawbone_Rogue_3",
+          "Rawbone_Rogue_3",
+          "Rawbone_Archer_3"
+         ]
+        },
+        {
+         "Weight": 10,
+         "Members": [
+          "Rawbone_Defender_3",
+          "Rawbone_Defender_3",
+          "Rawbone_Pikeman_3",
+          "Rawbone_Pikeman_3"
+         ]
+        },
+        {
+         "Weight": 1,
+         "Members": [
+          "Rawbone_Fighter_3"
+         ]
+        }
+       ]
+      },
+      {
+       "Params": "EndGame_Finite_RoomBoss_Spawner1_Boss",
+       "At": [
+        144,
+        96,
+        217
+       ],
+       "Crystal": null,
+       "Squads": [
+        {
+         "Weight": 1,
+         "Members": [
+          "Rawbone_Summoner_BOSS_4",
+          "Rawbone_Blademaster_BOSS_3",
+          "Rawbone_Brute_BOSS_3"
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "Finish": {
+    "Min": [
+     133,
+     96,
+     234
+    ],
+    "Max": [
+     156,
+     114,
+     252
+    ]
+   }
+  },
+  {
+   "Queue": "EndGame_Arctic",
+   "Template": "Dungeon_Mountain",
+   "MapSpec": "MapSpec_EndGame_ArcticAdventure",
+   "Quest": "EndGameObjective_Arctic",
+   "Board": "19713626-8d54-5535-8bd1-3342cd797f1f",
+   "Display": "AdventureRotation_EndGame_Mountain",
+   "Start": [
+    144,
+    96,
+    13
+   ],
+   "Doors": [
+    [
+     144,
+     96,
+     30
+    ],
+    [
+     144,
+     96,
+     64
+    ],
+    [
+     144,
+     96,
+     106
+    ],
+    [
+     144,
+     96,
+     140
+    ],
+    [
+     144,
+     96,
+     198
+    ]
+   ],
+   "Rooms": [
+    {
+     "Name": "Landmark_UGC",
+     "Min": [
+      133,
+      96,
+      34
+     ],
+     "Max": [
+      156,
+      116,
+      58
+     ],
+     "Spawners": [
+      {
+       "Params": "EndGame_Finite_Room3_Spawner1",
+       "At": [
+        144,
+        96,
+        44
+       ],
+       "Crystal": null,
+       "Squads": [
+        {
+         "Weight": 1,
+         "Members": [
+          "Arctic_Human_Rogue_3",
+          "Arctic_Human_Fighter_3"
+         ]
+        },
+        {
+         "Weight": 2,
+         "Members": [
+          "Arctic_Human_Fighter_3",
+          "Arctic_Human_Fighter_3"
+         ]
+        }
+       ]
+      },
+      {
+       "Params": "EndGame_Finite_Room3_Spawner1",
+       "At": [
+        144,
+        96,
+        52
+       ],
+       "Crystal": null,
+       "Squads": [
+        {
+         "Weight": 1,
+         "Members": [
+          "Arctic_Human_Rogue_3",
+          "Arctic_Human_Fighter_3"
+         ]
+        },
+        {
+         "Weight": 2,
+         "Members": [
+          "Arctic_Human_Fighter_3",
+          "Arctic_Human_Fighter_3"
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "Name": "Landmark_2",
+     "Min": [
+      133,
+      96,
+      68
+     ],
+     "Max": [
+      156,
+      114,
+      100
+     ],
+     "Spawners": [
+      {
+       "Params": "EndGame_Finite_Room2_Spawner1",
+       "At": [
+        144,
+        96,
+        77
+       ],
+       "Crystal": null,
+       "Squads": [
+        {
+         "Weight": 1,
+         "Members": [
+          "Arctic_Human_Beastmaster_3",
+          "Arctic_Human_Warbeast_3",
+          "Arctic_Human_Champion_3",
+          "Arctic_Human_Champion_3"
+         ]
+        }
+       ]
+      },
+      {
+       "Params": "EndGame_Finite_Room2_Spawner2",
+       "At": [
+        144,
+        97,
+        85
+       ],
+       "Crystal": null,
+       "Squads": [
+        {
+         "Weight": 1,
+         "Members": [
+          "Arctic_Human_Beastmaster_3",
+          "Arctic_Human_Warbeast_3",
+          "Arctic_Human_Champion_3",
+          "Arctic_Human_Champion_3"
+         ]
+        }
+       ]
+      },
+      {
+       "Params": "EndGame_Finite_Room2_Spawner3",
+       "At": [
+        144,
+        98,
+        94
+       ],
+       "Crystal": null,
+       "Squads": [
+        {
+         "Weight": 1,
+         "Members": [
+          "Arctic_Human_Beastmaster_BOSS_4",
+          "Arctic_Human_Beast_4",
+          "Arctic_Human_Champion_4",
+          "Arctic_Human_Champion_4",
+          "Arctic_Human_Archer_4"
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "Name": "Landmark_7",
+     "Min": [
+      133,
+      96,
+      110
+     ],
+     "Max": [
+      156,
+      120,
+      134
+     ],
+     "Spawners": [
+      {
+       "Params": "EndGame_Finite_Spawner_3",
+       "At": [
+        144,
+        97,
+        122
+       ],
+       "Crystal": null,
+       "Squads": [
+        {
+         "Weight": 1,
+         "Members": [
+          "Arctic_Human_Champion_3",
+          "Arctic_Human_Rogue_3",
+          "Arctic_Human_Rogue_3",
+          "Arctic_Human_Beast_3"
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "Name": "Landmark_Boss",
+     "Min": [
+      133,
+      96,
+      144
+     ],
+     "Max": [
+      156,
+      118,
+      192
+     ],
+     "Spawners": [
+      {
+       "Params": "EndGame_Finite_RoomBoss_Spawner4",
+       "At": [
+        144,
+        96,
+        153
+       ],
+       "Crystal": null,
+       "Squads": [
+        {
+         "Weight": 1,
+         "Members": [
+          "Arctic_Yeti_Brute_BOSS_4"
+         ]
+        }
+       ]
+      },
+      {
+       "Params": "EndGame_Finite_RoomBoss_Spawner3_Archers",
+       "At": [
+        135,
+        100,
+        174
+       ],
+       "Crystal": null,
+       "Squads": [
+        {
+         "Weight": 10,
+         "Members": [
+          "Rawbone_Archer_3"
+         ]
+        }
+       ]
+      },
+      {
+       "Params": "EndGame_Finite_RoomBoss_Spawner3_Archers",
+       "At": [
+        153,
+        100,
+        174
+       ],
+       "Crystal": null,
+       "Squads": [
+        {
+         "Weight": 10,
+         "Members": [
+          "Rawbone_Archer_3"
+         ]
+        }
+       ]
+      },
+      {
+       "Params": "EndGame_Finite_RoomBoss_Spawner2",
+       "At": [
+        138,
+        96,
+        169
+       ],
+       "Crystal": "Spawner_PortalRift_Rawbones",
+       "Squads": [
+        {
+         "Weight": 10,
+         "Members": [
+          "Rawbone_Bombardier_3",
+          "Rawbone_Rogue_3",
+          "Rawbone_Rogue_3"
+         ]
+        },
+        {
+         "Weight": 5,
+         "Members": [
+          "Rawbone_Champion_3",
+          "Rawbone_Rogue_3",
+          "Rawbone_Rogue_3",
+          "Rawbone_Archer_3"
+         ]
+        },
+        {
+         "Weight": 10,
+         "Members": [
+          "Rawbone_Defender_3",
+          "Rawbone_Defender_3",
+          "Rawbone_Pikeman_3",
+          "Rawbone_Pikeman_3"
+         ]
+        },
+        {
+         "Weight": 1,
+         "Members": [
+          "Rawbone_Fighter_3"
+         ]
+        }
+       ]
+      },
+      {
+       "Params": "EndGame_Finite_RoomBoss_Spawner2",
+       "At": [
+        150,
+        96,
+        182
+       ],
+       "Crystal": "Spawner_PortalRift_Rawbones",
+       "Squads": [
+        {
+         "Weight": 10,
+         "Members": [
+          "Rawbone_Bombardier_3",
+          "Rawbone_Rogue_3",
+          "Rawbone_Rogue_3"
+         ]
+        },
+        {
+         "Weight": 5,
+         "Members": [
+          "Rawbone_Champion_3",
+          "Rawbone_Rogue_3",
+          "Rawbone_Rogue_3",
+          "Rawbone_Archer_3"
+         ]
+        },
+        {
+         "Weight": 10,
+         "Members": [
+          "Rawbone_Defender_3",
+          "Rawbone_Defender_3",
+          "Rawbone_Pikeman_3",
+          "Rawbone_Pikeman_3"
+         ]
+        },
+        {
+         "Weight": 1,
+         "Members": [
+          "Rawbone_Fighter_3"
+         ]
+        }
+       ]
+      },
+      {
+       "Params": "EndGame_Finite_RoomBoss_Spawner1_Boss",
+       "At": [
+        144,
+        96,
+        185
+       ],
+       "Crystal": null,
+       "Squads": [
+        {
+         "Weight": 1,
+         "Members": [
+          "Rawbone_Summoner_BOSS_4",
+          "Rawbone_Blademaster_BOSS_3",
+          "Rawbone_Brute_BOSS_3"
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "Finish": {
+    "Min": [
+     133,
+     96,
+     202
+    ],
+    "Max": [
+     156,
+     114,
+     220
+    ]
+   }
+  }
+ ]
+}

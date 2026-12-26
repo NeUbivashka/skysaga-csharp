@@ -1,13 +1,12 @@
 namespace SkySaga.Game.Packets;
 
-public class GroupOpenInstanceForMatchmakingNewPlayers : ISerializablePacket
+public static class GroupOpenInstanceForMatchmakingNewPlayers
 {
-    public BitStream Serialize()
+    public static bool Handle(PlayerConnection connection)
     {
-        var bitStream = new BitStream();
+        var isOpen = connection.WorldManager.Match is EndGameMatch dungeon && dungeon.OpenToOthers(connection);
 
-        bitStream.WritePacketId(PacketId.GroupOpenInstanceForMatchmakingNewPlayers);
-
-        return bitStream;
+        connection.PlayerConnectionManager.BroadcastToAll(new InstanceOpenForMatchmakingNewPlayersState { IsOpen = isOpen });
+        return true;
     }
 }

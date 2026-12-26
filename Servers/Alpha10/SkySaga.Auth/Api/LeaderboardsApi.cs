@@ -107,7 +107,7 @@ public static class LeaderboardsApi
             return null;
 
         var entries = db.LeaderboardEntries.AsNoTracking().Where(e => e.LeaderboardId == id);
-        var ordered = board.Kind == LeaderboardKind.Race ? entries.OrderBy(e => e.Score) : entries.OrderByDescending(e => e.Score);
+        var ordered = board.Kind != LeaderboardKind.PvP ? entries.OrderBy(e => e.Score) : entries.OrderByDescending(e => e.Score);
 
         return await ordered.ThenBy(e => e.ScoredAt).ThenBy(e => e.CharacterId)
             .Select(e => new Row(e.CharacterId, db.Characters.Where(c => c.Id == e.CharacterId).Select(c => c.Name).Single(), e.Score))

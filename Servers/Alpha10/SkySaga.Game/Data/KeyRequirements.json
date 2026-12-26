@@ -1,0 +1,80 @@
+{
+ "Requirements": {
+  "Chest_Big_Titan_Key": {
+   "Scope": "PerPlayerOnceOnly",
+   "Items": [
+    {
+     "Item": "Realm_Travelling_Object",
+     "Material": null,
+     "Count": 1,
+     "Consumed": true
+    }
+   ]
+  },
+  "Consumed_Meat_Any": {
+   "Scope": "PerPlayerOnceOnly",
+   "Items": [
+    {
+     "Item": "Animal_Meat_Raw",
+     "Material": null,
+     "Count": 2,
+     "Consumed": true
+    }
+   ]
+  },
+  "Consumed_Meat_Beetle_and_Wolf": {
+   "Scope": "PerPlayerOnceOnly",
+   "Items": [
+    {
+     "Item": "Animal_Meat_Raw",
+     "Material": "Beetle_Meat",
+     "Count": 1,
+     "Consumed": true
+    },
+    {
+     "Item": "Animal_Meat_Raw",
+     "Material": "Wolf_Meat",
+     "Count": 1,
+     "Consumed": true
+    }
+   ]
+  },
+  "Consumed_Meat_Tiger": {
+   "Scope": "GlobalOnceOnly",
+   "Items": [
+    {
+     "Item": "Animal_Meat_Raw",
+     "Material": "Tiger_Meat",
+     "Count": 1,
+     "Consumed": true
+    }
+   ]
+  },
+  "EndGame_End_Chest": {
+   "Scope": "PerPlayerOnceOnly",
+   "Items": [
+    {
+     "Item": "Key_EndGame",
+     "Material": null,
+     "Count": 3,
+     "Consumed": true
+    }
+   ]
+  },
+  "Possessed_Meat_Any": {
+   "Scope": "PerPlayerRepeated",
+   "Items": [
+    {
+     "Item": "Animal_Meat_Raw",
+     "Material": null,
+     "Count": 1,
+     "Consumed": false
+    }
+   ]
+  }
+ },
+ "Entities": {
+  "Chest_Big_Titan": "Chest_Big_Titan_Key",
+  "Chest_EndGame": "EndGame_End_Chest"
+ }
+}

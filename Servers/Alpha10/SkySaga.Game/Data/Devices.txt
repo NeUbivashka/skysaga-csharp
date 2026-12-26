@@ -76,6 +76,7 @@ Chair_Tudor_Tall Chair_Tudor_Tall 0 0 0 0 0 0,0,0;0,1,0
 Chest_Blacksmith_Major Chest_Blacksmith_Major -1 0 0 0 0 -1,0,0;0,0,0
 Chest_Blacksmith_Minor Chest_Blacksmith_Minor 0 0 0 0 0 0,0,0
 Chest_Christmas_Minor Chest_Christmas_Minor 0 0 0 0 0 0,0,0
+Chest_EndGame Chest_EndGame -2 1 0 0 0 -2,0,0;-1,0,0;0,0,0;1,0,0
 Chest_Generic_Major Chest_Generic_Major -1 0 0 0 0 -1,0,0;0,0,0
 Chest_Generic_Minor Chest_Generic_Minor 0 0 0 0 0 0,0,0
 Chest_Golden Chest_Golden -1 0 0 0 0 -1,0,0;0,0,0
@@ -158,6 +159,7 @@ Door_Metal_Gate_Double Door_Metal_Gate_Double -2 2 0 0 0 -2,0,0;-2,1,0;-2,2,0;-1
 Door_Metal_Gate_Single Door_Metal_Gate_Single -1 0 0 0 0 -1,0,0;-1,1,0;-1,2,0;0,0,0;0,1,0;0,2,0
 Door_Single_A Door_Single_A -1 0 0 0 0 -1,0,0;-1,1,0;-1,2,0;0,0,0;0,1,0;0,2,0
 Door_Stone_Double_5x8 Door_Stone_Double_5x8 -2 2 0 0 0 -2,0,0;-2,1,0;-2,2,0;-2,3,0;-2,4,0;-2,5,0;-2,6,0;-2,7,0;-1,0,0;-1,1,0;-1,2,0;-1,3,0;-1,4,0;-1,5,0;-1,6,0;-1,7,0;0,0,0;0,1,0;0,2,0;0,3,0;0,4,0;0,5,0;0,6,0;0,7,0;1,0,0;1,1,0;1,2,0;1,3,0;1,4,0;1,5,0;1,6,0;1,7,0;2,0,0;2,1,0;2,2,0;2,3,0;2,4,0;2,5,0;2,6,0;2,7,0
+Door_Stone_Double_5x8_Checkpoint Door_Stone_Double_5x8_Checkpoint -2 2 0 0 0 -2,0,0;-2,1,0;-2,2,0;-2,3,0;-2,4,0;-2,5,0;-2,6,0;-2,7,0;-1,0,0;-1,1,0;-1,2,0;-1,3,0;-1,4,0;-1,5,0;-1,6,0;-1,7,0;0,0,0;0,1,0;0,2,0;0,3,0;0,4,0;0,5,0;0,6,0;0,7,0;1,0,0;1,1,0;1,2,0;1,3,0;1,4,0;1,5,0;1,6,0;1,7,0;2,0,0;2,1,0;2,2,0;2,3,0;2,4,0;2,5,0;2,6,0;2,7,0
 Door_Stone_Double_A Door_Stone_Double_A -2 2 0 0 0 -2,0,0;-2,1,0;-2,2,0;-2,3,0;-1,0,0;-1,1,0;-1,2,0;-1,3,0;0,0,0;0,1,0;0,2,0;0,3,0;1,0,0;1,1,0;1,2,0;1,3,0;2,0,0;2,1,0;2,2,0;2,3,0
 Door_Stone_Single_A Door_Stone_Single_A -1 0 0 0 0 -1,0,0;-1,1,0;-1,2,0;0,0,0;0,1,0;0,2,0
 Door_Tudor_Double Door_Tudor_Double -2 2 0 0 0 -2,0,0;-2,1,0;-2,2,0;-2,3,0;-1,0,0;-1,1,0;-1,2,0;-1,3,0;0,0,0;0,1,0;0,2,0;0,3,0;1,0,0;1,1,0;1,2,0;1,3,0;2,0,0;2,1,0;2,2,0;2,3,0
@@ -559,6 +561,8 @@ Social_Weapon_Daggers Social_Weapon_Daggers 0 0 0 0 0 0,0,0
 Social_Weapon_Halberds Social_Weapon_Halberds -1 0 0 0 0 -1,0,0;-1,1,0;0,0,0;0,1,0
 Social_Weapon_Sheilds Social_Weapon_Sheilds -1 1 0 0 0 -1,0,0;0,0,0;1,0,0
 Social_Weapon_Swords Social_Weapon_Swords 0 0 0 0 0 0,0,0;0,1,0
+Spawner_PortalRift Spawner_PortalRift -1 0 0 -1 0 -1,0,-1;-1,0,0;-1,1,-1;-1,1,0;0,0,-1;0,0,0;0,1,-1;0,1,0
+Spawner_PortalRift_Rawbones Spawner_PortalRift_Rawbones -1 0 0 -1 0 -1,0,-1;-1,0,0;-1,1,-1;-1,1,0;0,0,-1;0,0,0;0,1,-1;0,1,0
 SpiderWeb_A SpiderWeb_A 0 0 0 0 0 0,0,0
 SpiderWeb_B SpiderWeb_B -1 0 0 -1 0 -1,0,-1;-1,1,0;0,1,-1
 SpiderWeb_C SpiderWeb_C 0 0 0 0 0 0,0,0

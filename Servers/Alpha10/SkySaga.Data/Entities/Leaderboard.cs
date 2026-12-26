@@ -3,7 +3,8 @@ namespace SkySaga.Data.Entities;
 public enum LeaderboardKind
 {
     Race,
-    PvP
+    PvP,
+    EndGame
 }
 
 public class Leaderboard

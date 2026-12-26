@@ -23,7 +23,8 @@ BANNER, BANNER_X, BANNER_Z = "Social_Freestanding_Banner_BuildOff_3x9x1", (-5, 5
 TOOL = "Tool_Explorer_Generic_Pickaxe_2/Metal_Black/Wood_Black"
 CHALLENGE_ITEM = "Flag_A"
 GRASS, SOIL, ROCK, FLOOR, BORDER = "Grass_Green", "Dirt", "Rock_Grey", "Stone_White", "Stone_Orange"
-PLAYABLE = {"BuildOff", "TDM", "CTF"}
+PLAYABLE = {"BuildOff", "TDM", "CTF", "EndGame_Forest", "EndGame_Desert", "EndGame_Jungle", "EndGame_Arctic"}
+MASTERIES = {"EndGame_Forest": "Forest", "EndGame_Desert": "Desert", "EndGame_Jungle": "Jungle", "EndGame_Arctic": "Arctic"}
 
 
 def shore(x, z):
@@ -120,6 +121,7 @@ def write_queues(geo):
         "GroupPlay": q["GroupPlayEnabled"],
         "MinimumGroup": q.get("MinimumGroupPlaySize", q["MinPlayerCount"]),
         "Playable": q["Name"] in PLAYABLE,
+        **({"Condition": f"Condition_QC_{MASTERIES[q['Name']]}Mastery_Complete"} if q["Name"] in MASTERIES else {}),
     } for q in geo["GameQueueEncatchments"]]
     with open(QUEUES_OUT, "w", encoding="utf-8", newline="\n") as f:
         json.dump(queues, f, indent=1)

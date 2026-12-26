@@ -43,15 +43,15 @@ table ArcticMastery_Step10_Return_Rewards_Table
   list ArcticMastery_Step10a_Return_Rewards_List 1 100 -
   list ArcticMastery_Step10b_Return_Rewards_List 1 100 -
 table Armour_Part_BiomeSpecific_LootTable
-  list Desert_Armour_Part_LootList 1 100 Desert
-  list Forest_Armour_Part_LootList 1 100 Forest
-  list Jungle_Armour_Part_LootList 1 100 Jungle
-  list Arctic_Armour_Part_LootList 1 100 Mountain
+  list Desert_Armour_Part_LootList 1 100 biome=Desert
+  list Forest_Armour_Part_LootList 1 100 biome=Forest
+  list Jungle_Armour_Part_LootList 1 100 biome=Jungle
+  list Arctic_Armour_Part_LootList 1 100 biome=Mountain
 table Armour_Part_Recipe_Biome_Specific
-  list Arctic_Armour_Parts_Recipe_LootList 1 100 Mountain
-  list Forest_Armour_Parts_Recipe_LootList 1 100 Forest
-  list Jungle_Armour_Parts_Recipe_LootList 1 100 Jungle
-  list Desert_Armour_Parts_Recipe_LootList 1 100 Desert
+  list Arctic_Armour_Parts_Recipe_LootList 1 100 biome=Mountain
+  list Forest_Armour_Parts_Recipe_LootList 1 100 biome=Forest
+  list Jungle_Armour_Parts_Recipe_LootList 1 100 biome=Jungle
+  list Desert_Armour_Parts_Recipe_LootList 1 100 biome=Desert
 table Arrow_loot
   list ArrowLoot 5 100 -
 table Arrow_Loottable
@@ -60,127 +60,127 @@ table Arrow_Loottable
 table Bamboo_LootTable
   list Bamboo_Loot 2 100 -
 table Base_Bear_LootTable
-  list BaseDesertCat_LootList 1 80 -
-  list BaseDesertCat_LootList 1 10 -
+  list BaseDesertCat_LootList 1 80 world=!EndGame
+  list BaseDesertCat_LootList 1 10 world=!EndGame
 table Base_BigCat_LootTable
-  list BaseDesertCat_LootList 2 80 -
-  list BaseDesertCat_LootList 2 10 -
+  list BaseDesertCat_LootList 2 80 world=!EndGame
+  list BaseDesertCat_LootList 2 10 world=!EndGame
 table Base_Cat_LootTable
-  list BaseCat_LootList 1 80 -
-  list BaseCat_LootList 1 10 -
+  list BaseCat_LootList 1 80 world=!EndGame
+  list BaseCat_LootList 1 10 world=!EndGame
 table Base_Chicken_LootTable
-  list MeatLoot 1 60 -
-  list FeatherLoot 1 60 -
+  list MeatLoot 1 60 world=!EndGame
+  list FeatherLoot 1 60 world=!EndGame
 table Base_Colossaur_LootTable
-  list AnimalHornLoot 1 60 -
+  list AnimalHornLoot 1 60 world=!EndGame
 table Base_DesertCat_LootTable
-  list BaseDesertCat_LootList 1 80 -
-  list BaseDesertCat_LootList 1 10 -
+  list BaseDesertCat_LootList 1 80 world=!EndGame
+  list BaseDesertCat_LootList 1 10 world=!EndGame
 table base_explodingcreature_loottable
-  list BaseExplodingCreature_LootList 1 80 -
-  list Gunpowder_Lootlist 1 80 -
+  list BaseExplodingCreature_LootList 1 80 world=!EndGame
+  list Gunpowder_Lootlist 1 80 world=!EndGame
 table Base_ExplodingFrog_LootTable
-  list BaseExplodingFrog_LootList 1 80 -
-  list BaseExplodingFrog_LootList 1 80 -
+  list BaseExplodingFrog_LootList 1 80 world=!EndGame
+  list BaseExplodingFrog_LootList 1 80 world=!EndGame
 table Base_Fennec_LootTable
-  list MeatLoot 1 80 -
-  list Pelt_Loot_entity 1 20 -
+  list MeatLoot 1 80 world=!EndGame
+  list Pelt_Loot_entity 1 20 world=!EndGame
 table Base_FiringCactus_LootTable
-  list CactusPulp_LootList 1 60 -
+  list CactusPulp_LootList 1 60 world=!EndGame
 table Base_IceCritter_LootTable
-  list LootChest_Gunpowder 1 50 -
-  list LootChest_Knots 130 50 -
-  list LootChest_Knots 10 100 -
+  list LootChest_Gunpowder 1 50 world=!EndGame
+  list LootChest_Knots 130 50 world=!EndGame
+  list LootChest_Knots 10 100 world=!EndGame
 table Base_MineCritter_LootTable
-  list NPC_MineCritter 1 100 -
-  list LootChest_Gunpowder 1 50 -
-  list LootChest_Knots 130 50 -
-  list LootChest_Knots 10 100 -
+  list NPC_MineCritter 1 100 world=!EndGame
+  list LootChest_Gunpowder 1 50 world=!EndGame
+  list LootChest_Knots 130 50 world=!EndGame
+  list LootChest_Knots 10 100 world=!EndGame
 table Base_Penguin_LootTable
-  list MeatLoot 1 60 -
-  list FeatherLoot 1 60 -
+  list MeatLoot 1 60 world=!EndGame
+  list FeatherLoot 1 60 world=!EndGame
 table Base_Pig_LootTable
-  list MeatLoot 1 60 -
+  list MeatLoot 1 60 world=!EndGame
 table Base_Rabbit_LootTable
-  list MeatLoot 1 60 -
+  list MeatLoot 1 60 world=!EndGame
 table Base_Raptor_LootTable
-  list FeatherLoot 1 60 -
+  list FeatherLoot 1 60 world=!EndGame
 table Base_Rawbone_LootTable
-  list BoneFragmentRawboneLoot 1 80 -
-  list BoneFragmentRawboneLoot 1 10 -
+  list BoneFragmentRawboneLoot 1 80 adventure=!EndGame_Adventure_Forest;world=!EndGame
+  list BoneFragmentRawboneLoot 1 10 adventure=!EndGame_Adventure_Forest;world=!EndGame
 table Base_Scarab_LootTable
-  list MeatLoot 1 80 -
-  list MeatLoot 1 10 -
+  list MeatLoot 1 80 world=!EndGame
+  list MeatLoot 1 10 world=!EndGame
 table Base_Sheep_LootTable
-  list BaseSheep_LootList 1 80 -
+  list BaseSheep_LootList 1 80 world=!EndGame
 table Base_Skitterling_LootTable
-  list MeatLoot 1 40 -
+  list MeatLoot 1 40 world=!EndGame
 table Base_SpittingPlant_LootTable
-  list Vine_Loot 1 80 -
-  list Vine_Loot 1 10 -
+  list Vine_Loot 1 80 world=!EndGame
+  list Vine_Loot 1 10 world=!EndGame
 table Base_Wolf_LootTable
-  list BaseWolf_LootList 1 80 -
-  list BaseWolf_LootList 1 10 -
+  list BaseWolf_LootList 1 80 world=!EndGame
+  list BaseWolf_LootList 1 10 world=!EndGame
 table Base_Yeti_LootTable
-  list Pelt_Loot_entity 1 80 -
-  list Pelt_Loot_entity 1 10 -
+  list Pelt_Loot_entity 1 80 world=!EndGame
+  list Pelt_Loot_entity 1 10 world=!EndGame
 table Beehive_LootTable
   list WaxLoot 5 100 -
 table BiomeDrop_LootTable
-  list BiomeDrop_Easy_LootList 1 10 -
-  list BiomeDrop_Med_LootList 1 10 -
-  list BiomeDrop_Hard_LootList 1 10 -
+  list BiomeDrop_Easy_LootList 1 10 difficulty=Easy
+  list BiomeDrop_Med_LootList 1 10 difficulty=Medium
+  list BiomeDrop_Hard_LootList 1 10 difficulty=Hard
 table Biome_Tier_Specific_Gear_LootTable
-  list Gear_Desert_Uncommon_Loot 1 100 Desert
-  list Gear_Desert_Rare_Loot 1 100 Desert
-  list Gear_Forest_Uncommon_Loot 1 100 Forest
-  list Gear_Forest_Rare_Loot 1 100 Forest
-  list Gear_Jungle_Uncommon_Loot 1 100 Jungle
-  list Gear_Jungle_Rare_Loot 1 100 Jungle
-  list Gear_Arctic_Uncommon_Loot 1 100 Mountain
-  list Gear_Arctic_Rare_Loot 1 100 Mountain
+  list Gear_Desert_Uncommon_Loot 1 100 biome=Desert;difficulty=Medium
+  list Gear_Desert_Rare_Loot 1 100 biome=Desert;difficulty=Hard
+  list Gear_Forest_Uncommon_Loot 1 100 biome=Forest;difficulty=Medium
+  list Gear_Forest_Rare_Loot 1 100 biome=Forest;difficulty=Hard
+  list Gear_Jungle_Uncommon_Loot 1 100 biome=Jungle;difficulty=Medium
+  list Gear_Jungle_Rare_Loot 1 100 biome=Jungle;difficulty=Hard
+  list Gear_Arctic_Uncommon_Loot 1 100 biome=Mountain;difficulty=Medium
+  list Gear_Arctic_Rare_Loot 1 100 biome=Mountain;difficulty=Hard
 table Biped_Archer_Gear_BiomeSpecific
-  list Weapon_AllRealms_Bow_LootList 1 1 -
-  list ArmourParts_AllRealms_Light_LootList 1 1 -
-  list ArrowLoot 1 100 -
-  list ArrowLoot 1 50 -
+  list Weapon_AllRealms_Bow_LootList 1 1 world=!EndGame
+  list ArmourParts_AllRealms_Light_LootList 1 1 world=!EndGame
+  list ArrowLoot 1 100 world=!EndGame
+  list ArrowLoot 1 50 world=!EndGame
 table Biped_Beastmaster_Gear_BiomeSpecific
-  list Weapon_AllRealms_Bow_LootList 1 5 -
-  list ArmourParts_AllRealms_Light_LootList 1 5 -
-  list ArrowLoot 1 100 -
-  list ArrowLoot 1 50 -
+  list Weapon_AllRealms_Bow_LootList 1 5 world=!EndGame
+  list ArmourParts_AllRealms_Light_LootList 1 5 world=!EndGame
+  list ArrowLoot 1 100 world=!EndGame
+  list ArrowLoot 1 50 world=!EndGame
 table Biped_Blademaster_Gear_BiomeSpecific
-  list Weapon_AllRealms_Sword_LootList 1 5 -
-  list Weapon_AllRealms_Sword_LootList 1 5 -
-  list ArmourParts_AllRealms_Medium_LootList 1 5 -
+  list Weapon_AllRealms_Sword_LootList 1 5 world=!EndGame
+  list Weapon_AllRealms_Sword_LootList 1 5 world=!EndGame
+  list ArmourParts_AllRealms_Medium_LootList 1 5 world=!EndGame
 table Biped_Brute_Gear_BiomeSpecific
-  list Weapon_AllRealms_2HandedHeavy_LootList 1 5 -
-  list ArmourParts_AllRealms_Heavy_LootList 1 5 -
+  list Weapon_AllRealms_2HandedHeavy_LootList 1 5 world=!EndGame
+  list ArmourParts_AllRealms_Heavy_LootList 1 5 world=!EndGame
 table Biped_Champion_Gear_BiomeSpecific
-  list Weapon_AllRealms_2HandedHeavy_LootList 1 2 -
-  list ArmourParts_AllRealms_Medium_LootList 1 2 -
+  list Weapon_AllRealms_2HandedHeavy_LootList 1 2 world=!EndGame
+  list ArmourParts_AllRealms_Medium_LootList 1 2 world=!EndGame
 table Biped_Defender_Gear_BiomeSpecific
-  list Weapon_AllRealms_Mace_LootList 1 1 -
-  list Weapon_AllRealms_Shield_LootList 1 2 -
-  list ArmourParts_AllRealms_Medium_LootList 1 2 -
+  list Weapon_AllRealms_Mace_LootList 1 1 world=!EndGame
+  list Weapon_AllRealms_Shield_LootList 1 2 world=!EndGame
+  list ArmourParts_AllRealms_Medium_LootList 1 2 world=!EndGame
 table Biped_Fighter_Gear_BiomeSpecific
-  list Weapon_AllRealms_Sword_LootList 1 1 -
-  list ArmourParts_AllRealms_Medium_LootList 1 1 -
+  list Weapon_AllRealms_Sword_LootList 1 1 world=!EndGame
+  list ArmourParts_AllRealms_Medium_LootList 1 1 world=!EndGame
 table Biped_Guardian_Gear_BiomeSpecific
-  list Weapon_AllRealms_Mace_LootList 1 5 -
-  list Weapon_AllRealms_Shield_LootList 1 5 -
-  list ArmourParts_AllRealms_Heavy_LootList 1 5 -
+  list Weapon_AllRealms_Mace_LootList 1 5 world=!EndGame
+  list Weapon_AllRealms_Shield_LootList 1 5 world=!EndGame
+  list ArmourParts_AllRealms_Heavy_LootList 1 5 world=!EndGame
 table Biped_Hunter_Gear_BiomeSpecific
-  list Weapon_AllRealms_Bow_LootList 1 2 -
-  list ArmourParts_AllRealms_Light_LootList 1 2 -
-  list ArrowLoot 1 100 -
-  list ArrowLoot 1 50 -
+  list Weapon_AllRealms_Bow_LootList 1 2 world=!EndGame
+  list ArmourParts_AllRealms_Light_LootList 1 2 world=!EndGame
+  list ArrowLoot 1 100 world=!EndGame
+  list ArrowLoot 1 50 world=!EndGame
 table Biped_Pikeman_Gear_BiomeSpecific
-  list Weapon_AllRealms_Spear_LootList 1 2 -
-  list ArmourParts_AllRealms_Medium_LootList 1 2 -
+  list Weapon_AllRealms_Spear_LootList 1 2 world=!EndGame
+  list ArmourParts_AllRealms_Medium_LootList 1 2 world=!EndGame
 table Biped_Rogue_Gear_BiomeSpecific
-  list Weapon_AllRealms_Dagger_LootList 1 2 -
-  list ArmourParts_AllRealms_Light_LootList 1 2 -
+  list Weapon_AllRealms_Dagger_LootList 1 2 world=!EndGame
+  list ArmourParts_AllRealms_Light_LootList 1 2 world=!EndGame
 table Bone_LootTable
   list BoneFragmentLoot 2 100 -
 table BonusRandom_LootTable
@@ -214,10 +214,10 @@ table ChestMinorLootPvP_LootTable
   list PvPLoot1 1 100 -
   list PvPLoot2 1 100 -
 table Chest_Blacksmith_Minor_LootTable
-  list MetalOreLoot 10 100 -
-  list MetalBoltLoot 5 80 -
-  list MetalPlateLoot 5 80 -
-  list LambMeatLoot 1 80 -
+  list MetalOreLoot 10 100 difficulty=Easy
+  list MetalBoltLoot 5 80 difficulty=Medium,Hard
+  list MetalPlateLoot 5 80 difficulty=Medium,Hard
+  list LambMeatLoot 1 80 difficulty=Easy
 table Chest_FTUE_MetalPlates_LootTable
   list Chest_HomeIsle_FTUE_LootList_Plates 1 100 -
   list Chest_HomeIsle_FTUE_LootList_Knots 1 100 -
@@ -778,51 +778,51 @@ table FTUECraft_Handcraft_Table
 table FTUE_GetBow_Reward_LootTable
   list Recipe_Arrows_LootList 1 100 -
 table FurnitureRecipe_LootTable
-  list MysteryBox_FurnitureTier1Arctic_Recipes_LootList 1 8 Mountain
-  list MysteryBox_FurnitureTier2Arctic_Recipes_LootList 1 4 Mountain
-  list MysteryBox_FurnitureTier3Arctic_Recipes_LootList 1 1 Mountain
-  list MysteryBox_FurnitureTier1Arctic_Recipes_LootList 1 6 Mountain
-  list MysteryBox_FurnitureTier2Arctic_Recipes_LootList 1 3 Mountain
-  list MysteryBox_FurnitureTier3Arctic_Recipes_LootList 1 1 Mountain
-  list MysteryBox_FurnitureTier1Arctic_Recipes_LootList 1 4 Mountain
-  list MysteryBox_FurnitureTier2Arctic_Recipes_LootList 1 2 Mountain
-  list MysteryBox_FurnitureTier3Arctic_Recipes_LootList 1 1 Mountain
-  list MysteryBox_FurnitureTier1Desert_Recipes_LootList 1 8 Desert
-  list MysteryBox_FurnitureTier2Desert_Recipes_LootList 1 4 Desert
-  list MysteryBox_FurnitureTier3Desert_Recipes_LootList 1 1 Desert
-  list MysteryBox_FurnitureTier1Desert_Recipes_LootList 1 6 Desert
-  list MysteryBox_FurnitureTier2Desert_Recipes_LootList 1 3 Desert
-  list MysteryBox_FurnitureTier3Desert_Recipes_LootList 1 1 Desert
-  list MysteryBox_FurnitureTier1Desert_Recipes_LootList 1 4 Desert
-  list MysteryBox_FurnitureTier2Desert_Recipes_LootList 1 2 Desert
-  list MysteryBox_FurnitureTier3Desert_Recipes_LootList 1 1 Desert
-  list MysteryBox_FurnitureTier1Forest_Recipes_LootList 1 8 Forest
-  list MysteryBox_FurnitureTier2Forest_Recipes_LootList 1 4 Forest
-  list MysteryBox_FurnitureTier3Forest_Recipes_LootList 1 1 Forest
-  list MysteryBox_FurnitureTier1Forest_Recipes_LootList 1 6 Forest
-  list MysteryBox_FurnitureTier2Forest_Recipes_LootList 1 3 Forest
-  list MysteryBox_FurnitureTier3Forest_Recipes_LootList 1 1 Forest
-  list MysteryBox_FurnitureTier1Forest_Recipes_LootList 1 4 Forest
-  list MysteryBox_FurnitureTier2Forest_Recipes_LootList 1 2 Forest
-  list MysteryBox_FurnitureTier3Forest_Recipes_LootList 1 1 Forest
-  list MysteryBox_FurnitureTier1Jungle_Recipes_LootList 1 8 Jungle
-  list MysteryBox_FurnitureTier2Jungle_Recipes_LootList 1 4 Jungle
-  list MysteryBox_FurnitureTier3Jungle_Recipes_LootList 1 1 Jungle
-  list MysteryBox_FurnitureTier1Jungle_Recipes_LootList 1 6 Jungle
-  list MysteryBox_FurnitureTier2Jungle_Recipes_LootList 1 3 Jungle
-  list MysteryBox_FurnitureTier3Jungle_Recipes_LootList 1 1 Jungle
-  list MysteryBox_FurnitureTier1Jungle_Recipes_LootList 1 4 Jungle
-  list MysteryBox_FurnitureTier2Jungle_Recipes_LootList 1 2 Jungle
-  list MysteryBox_FurnitureTier3Jungle_Recipes_LootList 1 1 Jungle
+  list MysteryBox_FurnitureTier1Arctic_Recipes_LootList 1 8 biome=Mountain;difficulty=Easy
+  list MysteryBox_FurnitureTier2Arctic_Recipes_LootList 1 4 biome=Mountain;difficulty=Easy
+  list MysteryBox_FurnitureTier3Arctic_Recipes_LootList 1 1 biome=Mountain;difficulty=Easy
+  list MysteryBox_FurnitureTier1Arctic_Recipes_LootList 1 6 biome=Mountain;difficulty=Medium
+  list MysteryBox_FurnitureTier2Arctic_Recipes_LootList 1 3 biome=Mountain;difficulty=Medium
+  list MysteryBox_FurnitureTier3Arctic_Recipes_LootList 1 1 biome=Mountain;difficulty=Medium
+  list MysteryBox_FurnitureTier1Arctic_Recipes_LootList 1 4 biome=Mountain;difficulty=Hard
+  list MysteryBox_FurnitureTier2Arctic_Recipes_LootList 1 2 biome=Mountain;difficulty=Hard
+  list MysteryBox_FurnitureTier3Arctic_Recipes_LootList 1 1 biome=Mountain;difficulty=Hard
+  list MysteryBox_FurnitureTier1Desert_Recipes_LootList 1 8 biome=Desert;difficulty=Easy
+  list MysteryBox_FurnitureTier2Desert_Recipes_LootList 1 4 biome=Desert;difficulty=Easy
+  list MysteryBox_FurnitureTier3Desert_Recipes_LootList 1 1 biome=Desert;difficulty=Easy
+  list MysteryBox_FurnitureTier1Desert_Recipes_LootList 1 6 biome=Desert;difficulty=Medium
+  list MysteryBox_FurnitureTier2Desert_Recipes_LootList 1 3 biome=Desert;difficulty=Medium
+  list MysteryBox_FurnitureTier3Desert_Recipes_LootList 1 1 biome=Desert;difficulty=Medium
+  list MysteryBox_FurnitureTier1Desert_Recipes_LootList 1 4 biome=Desert;difficulty=Hard
+  list MysteryBox_FurnitureTier2Desert_Recipes_LootList 1 2 biome=Desert;difficulty=Hard
+  list MysteryBox_FurnitureTier3Desert_Recipes_LootList 1 1 biome=Desert;difficulty=Hard
+  list MysteryBox_FurnitureTier1Forest_Recipes_LootList 1 8 biome=Forest;difficulty=Easy
+  list MysteryBox_FurnitureTier2Forest_Recipes_LootList 1 4 biome=Forest;difficulty=Easy
+  list MysteryBox_FurnitureTier3Forest_Recipes_LootList 1 1 biome=Forest;difficulty=Easy
+  list MysteryBox_FurnitureTier1Forest_Recipes_LootList 1 6 biome=Forest;difficulty=Medium
+  list MysteryBox_FurnitureTier2Forest_Recipes_LootList 1 3 biome=Forest;difficulty=Medium
+  list MysteryBox_FurnitureTier3Forest_Recipes_LootList 1 1 biome=Forest;difficulty=Medium
+  list MysteryBox_FurnitureTier1Forest_Recipes_LootList 1 4 biome=Forest;difficulty=Hard
+  list MysteryBox_FurnitureTier2Forest_Recipes_LootList 1 2 biome=Forest;difficulty=Hard
+  list MysteryBox_FurnitureTier3Forest_Recipes_LootList 1 1 biome=Forest;difficulty=Hard
+  list MysteryBox_FurnitureTier1Jungle_Recipes_LootList 1 8 biome=Jungle;difficulty=Easy
+  list MysteryBox_FurnitureTier2Jungle_Recipes_LootList 1 4 biome=Jungle;difficulty=Easy
+  list MysteryBox_FurnitureTier3Jungle_Recipes_LootList 1 1 biome=Jungle;difficulty=Easy
+  list MysteryBox_FurnitureTier1Jungle_Recipes_LootList 1 6 biome=Jungle;difficulty=Medium
+  list MysteryBox_FurnitureTier2Jungle_Recipes_LootList 1 3 biome=Jungle;difficulty=Medium
+  list MysteryBox_FurnitureTier3Jungle_Recipes_LootList 1 1 biome=Jungle;difficulty=Medium
+  list MysteryBox_FurnitureTier1Jungle_Recipes_LootList 1 4 biome=Jungle;difficulty=Hard
+  list MysteryBox_FurnitureTier2Jungle_Recipes_LootList 1 2 biome=Jungle;difficulty=Hard
+  list MysteryBox_FurnitureTier3Jungle_Recipes_LootList 1 1 biome=Jungle;difficulty=Hard
 table FurnitureRecipe_MysteryBox_LootTable
   list FurnitureRecipe_MysteryBox_LootList 1 100 -
 table Gear_BiomeSpecific
   table Weapon_Biome_Specific_LootTable 1 1 -
   table Armour_Part_BiomeSpecific_LootTable 1 2 -
 table Goat_LootTable
-  list AnimalHornLoot 1 50 -
-  list AnimalHornLoot 1 10 -
-  list MeatLoot 1 60 -
+  list AnimalHornLoot 1 50 world=!EndGame
+  list AnimalHornLoot 1 10 world=!EndGame
+  list MeatLoot 1 60 world=!EndGame
 table Grass_LootTable
 table GuildGroup_Reward_LootTable
   list GuildGroupRewards_LootList 1 100 -
@@ -849,14 +849,14 @@ table HomeIslandEngagement_LootTable
 table Ice_LootTable
   list IceLoot 1 100 -
 table Inspiration_Chest
-  list Inspiration_Chest_Arctic_Uncommon 20 100 Mountain
-  list Inspiration_Chest_Arctic_Rare 5 100 Mountain
-  list Inspiration_Chest_Desert_Uncommon 20 100 Desert
-  list Inspiration_Chest_Desert_Rare 5 100 Desert
-  list Inspiration_Chest_Forest_Uncommon 20 100 Forest
-  list Inspiration_Chest_Forest_Rare 5 100 Forest
-  list Inspiration_Chest_Jungle_Uncommon 20 100 Jungle
-  list Inspiration_Chest_Jungle_Rare 5 100 Jungle
+  list Inspiration_Chest_Arctic_Uncommon 20 100 biome=Mountain
+  list Inspiration_Chest_Arctic_Rare 5 100 biome=Mountain
+  list Inspiration_Chest_Desert_Uncommon 20 100 biome=Desert
+  list Inspiration_Chest_Desert_Rare 5 100 biome=Desert
+  list Inspiration_Chest_Forest_Uncommon 20 100 biome=Forest
+  list Inspiration_Chest_Forest_Rare 5 100 biome=Forest
+  list Inspiration_Chest_Jungle_Uncommon 20 100 biome=Jungle
+  list Inspiration_Chest_Jungle_Rare 5 100 biome=Jungle
 table Inspiration_Chest_Castle_Table
   list Inspiration_Chest_Castle 1 100 -
 table Inspiration_Chest_Church_Table
@@ -1195,56 +1195,56 @@ table Knots_50_Table
 table Log_Pile_LootTable
   list Wood_Loot 1 100 -
 table LootChest_Adventure
-  list Biome_Food_LootList 2 50 -
-  list Basic_Raw_Resource_LootList 4 100 -
-  list Basic_Raw_Component_Equivalent_LootList 2 80 -
-  list Catalyst_Weapon_Metal_LootList 1 25 -
-  list CoinLoot 280 50 -
-  list CoinLoot 420 50 -
-  list CoinLoot 700 50 -
-  list Mystery_Box_In_Chests 1 20 -
-  list Desert_Weapon_LootList 1 8 Desert
-  list Forest_Weapon_LootList 1 8 Forest
-  list Jungle_Weapon_LootList 1 8 Jungle
-  list Arctic_Weapon_LootList 1 8 Mountain
-  list Desert_Armour_Part_LootList 1 16 Desert
-  list Forest_Armour_Part_LootList 1 16 Forest
-  list Jungle_Armour_Part_LootList 1 16 Jungle
-  list Arctic_Armour_Part_LootList 1 16 Mountain
-  list CrystalLoot_FTUE 9 100 -
+  list Biome_Food_LootList 2 50 adventure=!EndGame_Adventure_Desert,EndGame_Adventure_Forest,EndGame_Adventure_Jungle,EndGame_Adventure_Mountain
+  list Basic_Raw_Resource_LootList 4 100 adventure=!EndGame_Adventure_Desert,EndGame_Adventure_Forest,EndGame_Adventure_Jungle,EndGame_Adventure_Mountain
+  list Basic_Raw_Component_Equivalent_LootList 2 80 adventure=!FTUE_Adventure,EndGame_Adventure_Desert,EndGame_Adventure_Forest,EndGame_Adventure_Jungle,EndGame_Adventure_Mountain
+  list Catalyst_Weapon_Metal_LootList 1 25 adventure=!FTUE_Adventure
+  list CoinLoot 280 50 difficulty=Easy,Medium,Hard
+  list CoinLoot 420 50 difficulty=Medium,Hard
+  list CoinLoot 700 50 difficulty=Hard
+  list Mystery_Box_In_Chests 1 20 adventure=!FTUE_Adventure
+  list Desert_Weapon_LootList 1 8 biome=Desert;adventure=!FTUE_Adventure
+  list Forest_Weapon_LootList 1 8 biome=Forest;adventure=!FTUE_Adventure
+  list Jungle_Weapon_LootList 1 8 biome=Jungle;adventure=!FTUE_Adventure
+  list Arctic_Weapon_LootList 1 8 biome=Mountain;adventure=!FTUE_Adventure
+  list Desert_Armour_Part_LootList 1 16 biome=Desert;adventure=!FTUE_Adventure
+  list Forest_Armour_Part_LootList 1 16 biome=Forest;adventure=!FTUE_Adventure
+  list Jungle_Armour_Part_LootList 1 16 biome=Jungle;adventure=!FTUE_Adventure
+  list Arctic_Armour_Part_LootList 1 16 biome=Mountain;adventure=!FTUE_Adventure
+  list CrystalLoot_FTUE 9 100 adventure=FTUE_Adventure
   list CoinLoot 1 100 -
-  list CoinLoot 350 100 -
-  list weaponised_metal_component_MasterTier_LootList 2 100 -
-  list Catalyst_Single 2 100 -
-  list Quest_MarkBraveryLoot 1 100 Forest
-  list Quest_Jungle_Jewel_Loot 1 100 Jungle
-  list Quest_MarkHonourLoot 1 100 Mountain
-  list Quest_MarkTriumphLoot 1 100 Desert
-  list Marks_or_Recipe_LootList 1 10 -
+  list CoinLoot 350 100 adventure=EndGame_Adventure_Mountain,EndGame_Adventure_Jungle,EndGame_Adventure_Forest,EndGame_Adventure_Desert
+  list weaponised_metal_component_MasterTier_LootList 2 100 adventure=EndGame_Adventure_Desert,EndGame_Adventure_Forest,EndGame_Adventure_Jungle,EndGame_Adventure_Mountain
+  list Catalyst_Single 2 100 adventure=EndGame_Adventure_Desert,EndGame_Adventure_Forest,EndGame_Adventure_Jungle,EndGame_Adventure_Mountain
+  list Quest_MarkBraveryLoot 1 100 biome=Forest;adventure=EndGame_Adventure_Desert,EndGame_Adventure_Forest,EndGame_Adventure_Jungle,EndGame_Adventure_Mountain
+  list Quest_Jungle_Jewel_Loot 1 100 biome=Jungle;adventure=EndGame_Adventure_Desert,EndGame_Adventure_Forest,EndGame_Adventure_Jungle,EndGame_Adventure_Mountain
+  list Quest_MarkHonourLoot 1 100 biome=Mountain;adventure=EndGame_Adventure_Desert,EndGame_Adventure_Forest,EndGame_Adventure_Jungle,EndGame_Adventure_Mountain
+  list Quest_MarkTriumphLoot 1 100 biome=Desert;adventure=EndGame_Adventure_Desert,EndGame_Adventure_Forest,EndGame_Adventure_Jungle,EndGame_Adventure_Mountain
+  list Marks_or_Recipe_LootList 1 10 adventure=!FTUE_Adventure
   list LootList_MysteryBox_FurnitureCurrentRegion_Recipes 1 20 -
 table LootChest_Big
-  list Basic_Raw_Component_Equivalent_LootList 3 80 -
-  list Catalyst_Weapon_Metal_LootList 1 40 -
-  list CoinLoot 60 50 -
-  list CoinLoot 90 50 -
-  list CoinLoot 150 50 -
-  list LootChest_Gunpowder 10 25 -
-  list Marks_or_Recipe_LootList 1 6 -
-  list Desert_Weapon_LootList 1 4 Desert
-  list Forest_Weapon_LootList 1 4 Forest
-  list Jungle_Weapon_LootList 1 4 Jungle
-  list Arctic_Weapon_LootList 1 4 Mountain
-  list Desert_Armour_Part_LootList 1 8 Desert
-  list Forest_Armour_Part_LootList 1 8 Forest
-  list Jungle_Armour_Part_LootList 1 8 Jungle
-  list Arctic_Armour_Part_LootList 1 8 Mountain
-  list CrystalLoot_FTUE 9 100 -
+  list Basic_Raw_Component_Equivalent_LootList 3 80 adventure=!FTUE_Adventure,EndGame_Adventure_Desert,EndGame_Adventure_Forest,EndGame_Adventure_Jungle,EndGame_Adventure_Mountain,Player_Bonus_World_Adventure
+  list Catalyst_Weapon_Metal_LootList 1 40 adventure=!FTUE_Adventure,EndGame_Adventure_Desert,EndGame_Adventure_Forest,EndGame_Adventure_Jungle,EndGame_Adventure_Mountain
+  list CoinLoot 60 50 difficulty=Easy,Medium,Hard
+  list CoinLoot 90 50 difficulty=Medium,Hard
+  list CoinLoot 150 50 difficulty=Hard
+  list LootChest_Gunpowder 10 25 adventure=!FTUE_Adventure;difficulty=Medium,Hard
+  list Marks_or_Recipe_LootList 1 6 adventure=!FTUE_Adventure,EndGame_Adventure_Mountain,EndGame_Adventure_Jungle,EndGame_Adventure_Forest,EndGame_Adventure_Desert;difficulty=Medium,Hard
+  list Desert_Weapon_LootList 1 4 biome=Desert;adventure=!FTUE_Adventure,EndGame_Adventure_Desert,EndGame_Adventure_Forest,EndGame_Adventure_Jungle,EndGame_Adventure_Mountain
+  list Forest_Weapon_LootList 1 4 biome=Forest;adventure=!FTUE_Adventure,EndGame_Adventure_Desert,EndGame_Adventure_Forest,EndGame_Adventure_Jungle,EndGame_Adventure_Mountain
+  list Jungle_Weapon_LootList 1 4 biome=Jungle;adventure=!FTUE_Adventure,EndGame_Adventure_Desert,EndGame_Adventure_Forest,EndGame_Adventure_Jungle,EndGame_Adventure_Mountain
+  list Arctic_Weapon_LootList 1 4 biome=Mountain;adventure=!FTUE_Adventure,EndGame_Adventure_Desert,EndGame_Adventure_Mountain,EndGame_Adventure_Jungle,EndGame_Adventure_Forest
+  list Desert_Armour_Part_LootList 1 8 biome=Desert;adventure=!FTUE_Adventure
+  list Forest_Armour_Part_LootList 1 8 biome=Forest;adventure=!FTUE_Adventure
+  list Jungle_Armour_Part_LootList 1 8 biome=Jungle;adventure=!FTUE_Adventure
+  list Arctic_Armour_Part_LootList 1 8 biome=Mountain;adventure=!FTUE_Adventure
+  list CrystalLoot_FTUE 9 100 adventure=FTUE_Adventure
   list CoinLoot 1 100 -
-  list BiomeDrop_Hard_LootList 1 100 -
-  list BiomeDrop_LootList 1 100 -
-  table Quest_Items_Boss_LootTable 1 100 -
-  list Realm_Travellin_Object_LootList 1 100 -
-  list MetalVoxel_RandomColour_Loot 1 100 -
+  list BiomeDrop_Hard_LootList 1 100 adventure=!Player_Bonus_World_Adventure
+  list BiomeDrop_LootList 1 100 adventure=EndGame_Adventure_Mountain,EndGame_Adventure_Jungle,EndGame_Adventure_Forest,EndGame_Adventure_Desert
+  table Quest_Items_Boss_LootTable 1 100 adventure=EndGame_Adventure_Desert,EndGame_Adventure_Forest,EndGame_Adventure_Jungle,EndGame_Adventure_Mountain,Player_Bonus_World_Adventure
+  list Realm_Travellin_Object_LootList 1 100 adventure=Player_Bonus_World_Adventure
+  list MetalVoxel_RandomColour_Loot 1 100 adventure=Player_Bonus_World_Adventure
   list LootList_MysteryBox_FurnitureCurrentRegion_Recipes 1 10 -
 table LootChest_Blueprints_Misc1
   list LootChest_Blueprint_Misc1_List 1 100 -
@@ -1277,19 +1277,19 @@ table LootChest_BuilderPvP_White
 table LootChest_BuilderPvP_Yellow
   list LootChest_Blueprint_Yellow_List 1 100 -
 table LootChest_Golden
-  table Quest_Items_Boss_LootTable 1 50 -
-  list LootChest_Knots 50 50 -
-  list LootChest_Knots 75 50 -
-  list LootChest_Knots 100 50 -
-  list Marks_or_Recipe_LootList 1 10 -
-  list Desert_Weapon_LootList 1 3 Desert
-  list Forest_Weapon_LootList 1 3 Forest
-  list Jungle_Weapon_LootList 1 3 Jungle
-  list Arctic_Weapon_LootList 1 3 Mountain
-  list Desert_Armour_Part_LootList 1 5 Desert
-  list Forest_Armour_Part_LootList 1 5 Forest
-  list Jungle_Armour_Part_LootList 1 5 Jungle
-  list Arctic_Armour_Part_LootList 1 5 Mountain
+  table Quest_Items_Boss_LootTable 1 50 adventure=!FTUE_Adventure;difficulty=Medium,Hard
+  list LootChest_Knots 50 50 difficulty=Easy,Medium,Hard
+  list LootChest_Knots 75 50 difficulty=Medium,Hard
+  list LootChest_Knots 100 50 difficulty=Hard
+  list Marks_or_Recipe_LootList 1 10 adventure=!FTUE_Adventure;difficulty=Medium,Hard
+  list Desert_Weapon_LootList 1 3 biome=Desert;adventure=!FTUE_Adventure
+  list Forest_Weapon_LootList 1 3 biome=Forest;adventure=!FTUE_Adventure
+  list Jungle_Weapon_LootList 1 3 biome=Jungle;adventure=!FTUE_Adventure
+  list Arctic_Weapon_LootList 1 3 biome=Mountain;adventure=!FTUE_Adventure
+  list Desert_Armour_Part_LootList 1 5 biome=Desert;adventure=!FTUE_Adventure
+  list Forest_Armour_Part_LootList 1 5 biome=Forest;adventure=!FTUE_Adventure
+  list Jungle_Armour_Part_LootList 1 5 biome=Jungle;adventure=!FTUE_Adventure
+  list Arctic_Armour_Part_LootList 1 5 biome=Mountain;adventure=!FTUE_Adventure
   list CoinLoot 50 100 -
   table MysteryBox_Emotes_Epic_Table 1 5 -
   list ArrowLoot 15 80 -
@@ -1328,34 +1328,34 @@ table LootChest_LumoStone_ConstructionCrate_White
 table LootChest_LumoStone_ConstructionCrate_Yellow
   list LootChest_LumoStone_Yellow_List 1 100 -
 table LootChest_Major_Cotton
-  list Basic_Raw_Cotton_LootList 6 100 -
-  list CrystalLoot_FTUE 3 100 -
+  list Basic_Raw_Cotton_LootList 6 100 adventure=!FTUE_Adventure
+  list CrystalLoot_FTUE 3 100 adventure=FTUE_Adventure
   table LootTable_MysteryBox_FurnitureCurrentRegion_Recipes 1 10 -
 table LootChest_Major_Gunpowder
-  list Gunpowder_Lootlist 8 100 -
+  list Gunpowder_Lootlist 8 100 adventure=!FTUE_Adventure
   list LootList_MysteryBox_FurnitureCurrentRegion_Recipes 1 10 -
 table LootChest_Major_Knots
-  list CoinLoot 72 100 -
-  list CoinLoot 120 100 -
-  list CoinLoot 360 100 -
-  list CoinLoot 720 100 -
+  list CoinLoot 72 100 difficulty=Easy
+  list CoinLoot 120 100 difficulty=Medium
+  list CoinLoot 360 100 difficulty=Hard
+  list CoinLoot 720 100 adventure=EndGame_Adventure_Desert,EndGame_Adventure_Forest,EndGame_Adventure_Jungle,EndGame_Adventure_Mountain
   list LootList_MysteryBox_FurnitureCurrentRegion_Recipes 1 10 -
 table LootChest_Major_Metal
-  list Basic_Raw_Metal_LootList 6 100 -
-  list CrystalLoot_FTUE 3 100 -
+  list Basic_Raw_Metal_LootList 6 100 adventure=!FTUE_Adventure
+  list CrystalLoot_FTUE 3 100 adventure=FTUE_Adventure
   list Catalyst_Weapon_Metal_LootList 2 25 -
   list LootList_MysteryBox_FurnitureCurrentRegion_Recipes 1 10 -
 table LootChest_Major_Pelt
-  list Basic_Raw_Pelt_LootList 6 100 -
-  list CrystalLoot_FTUE 3 100 -
+  list Basic_Raw_Pelt_LootList 6 100 adventure=!FTUE_Adventure
+  list CrystalLoot_FTUE 3 100 adventure=FTUE_Adventure
   list LootList_MysteryBox_FurnitureCurrentRegion_Recipes 1 10 -
 table LootChest_Major_Sand
-  list Basic_Raw_Sand_LootList 6 100 -
-  list CrystalLoot_FTUE 3 100 -
+  list Basic_Raw_Sand_LootList 6 100 adventure=!FTUE_Adventure
+  list CrystalLoot_FTUE 3 100 adventure=FTUE_Adventure
   list LootList_MysteryBox_FurnitureCurrentRegion_Recipes 1 10 -
 table LootChest_Major_Stone
-  list Basic_Raw_Stone_LootList 6 100 -
-  list CrystalLoot_FTUE 3 100 -
+  list Basic_Raw_Stone_LootList 6 100 adventure=!FTUE_Adventure
+  list CrystalLoot_FTUE 3 100 adventure=FTUE_Adventure
   list LootList_MysteryBox_FurnitureCurrentRegion_Recipes 1 10 -
 table LootChest_Major_Titan_Arrow
   table Arrow_loot 12 100 -
@@ -1374,42 +1374,42 @@ table LootChest_Major_Titan_Food
   list MeatLoot_For_Chests 5 100 -
   list LootList_MysteryBox_FurnitureCurrentRegion_Recipes 1 10 -
 table LootChest_Major_Wax
-  list Basic_Raw_Wax_LootList 6 100 -
-  list CrystalLoot_FTUE 3 100 -
+  list Basic_Raw_Wax_LootList 6 100 adventure=!FTUE_Adventure
+  list CrystalLoot_FTUE 3 100 adventure=FTUE_Adventure
   list LootList_MysteryBox_FurnitureCurrentRegion_Recipes 1 10 -
 table LootChest_Major_Wood
-  list Basic_Raw_Wood_LootList 6 100 -
-  list CrystalLoot_FTUE 3 100 -
+  list Basic_Raw_Wood_LootList 6 100 adventure=!FTUE_Adventure
+  list CrystalLoot_FTUE 3 100 adventure=FTUE_Adventure
   list LootList_MysteryBox_FurnitureCurrentRegion_Recipes 1 10 -
 table LootChest_Minor_Cotton
-  list Basic_Raw_Cotton_LootList 4 100 -
-  list CrystalLoot_FTUE 3 100 -
+  list Basic_Raw_Cotton_LootList 4 100 adventure=!FTUE_Adventure
+  list CrystalLoot_FTUE 3 100 adventure=FTUE_Adventure
   list LootList_MysteryBox_FurnitureCurrentRegion_Recipes 1 10 -
 table LootChest_Minor_Gunpowder
-  list Gunpowder_Lootlist 5 100 -
+  list Gunpowder_Lootlist 5 100 adventure=!FTUE_Adventure
   list LootList_MysteryBox_FurnitureCurrentRegion_Recipes 1 10 -
 table LootChest_Minor_Knots
-  list CoinLoot 36 100 -
-  list CoinLoot 60 100 -
-  list CoinLoot 180 100 -
-  list CoinLoot 360 100 -
+  list CoinLoot 36 100 difficulty=Easy
+  list CoinLoot 60 100 difficulty=Medium
+  list CoinLoot 180 100 difficulty=Hard
+  list CoinLoot 360 100 adventure=EndGame_Adventure_Desert,EndGame_Adventure_Forest,EndGame_Adventure_Jungle,EndGame_Adventure_Mountain
   list LootList_MysteryBox_FurnitureCurrentRegion_Recipes 1 10 -
 table LootChest_Minor_Metal
-  list Basic_Raw_Metal_LootList 4 100 -
-  list CrystalLoot_FTUE 3 100 -
+  list Basic_Raw_Metal_LootList 4 100 adventure=!FTUE_Adventure
+  list CrystalLoot_FTUE 3 100 adventure=FTUE_Adventure
   list Catalyst_Weapon_Metal_LootList 1 25 -
   table LootTable_MysteryBox_FurnitureCurrentRegion_Recipes 1 10 -
 table LootChest_Minor_Pelt
-  list Basic_Raw_Pelt_LootList 4 100 -
-  list CrystalLoot_FTUE 3 100 -
+  list Basic_Raw_Pelt_LootList 4 100 adventure=!FTUE_Adventure
+  list CrystalLoot_FTUE 3 100 adventure=FTUE_Adventure
   table LootTable_MysteryBox_FurnitureCurrentRegion_Recipes 1 10 -
 table LootChest_Minor_Sand
-  list Basic_Raw_Sand_LootList 4 100 -
-  list CrystalLoot_FTUE 3 100 -
+  list Basic_Raw_Sand_LootList 4 100 adventure=!FTUE_Adventure
+  list CrystalLoot_FTUE 3 100 adventure=FTUE_Adventure
   list LootList_MysteryBox_FurnitureCurrentRegion_Recipes 1 10 -
 table LootChest_Minor_Stone
-  list Basic_Raw_Stone_LootList 4 100 -
-  list CrystalLoot_FTUE 3 100 -
+  list Basic_Raw_Stone_LootList 4 100 adventure=!FTUE_Adventure
+  list CrystalLoot_FTUE 3 100 adventure=FTUE_Adventure
   list LootList_MysteryBox_FurnitureCurrentRegion_Recipes 1 10 -
 table LootChest_Minor_Titan_Arrow
   table Arrow_loot 5 100 -
@@ -1428,12 +1428,12 @@ table LootChest_Minor_Titan_Food
   list MeatLoot_For_Chests 2 100 -
   list LootList_MysteryBox_FurnitureCurrentRegion_Recipes 1 10 -
 table LootChest_Minor_Wax
-  list Basic_Raw_Wax_LootList 4 100 -
-  list CrystalLoot_FTUE 3 100 -
+  list Basic_Raw_Wax_LootList 4 100 adventure=!FTUE_Adventure
+  list CrystalLoot_FTUE 3 100 adventure=FTUE_Adventure
   table LootTable_MysteryBox_FurnitureCurrentRegion_Recipes 1 10 -
 table LootChest_Minor_Wood
-  list Basic_Raw_Wood_LootList 4 100 -
-  list CrystalLoot_FTUE 3 100 -
+  list Basic_Raw_Wood_LootList 4 100 adventure=!FTUE_Adventure
+  list CrystalLoot_FTUE 3 100 adventure=FTUE_Adventure
   table LootTable_MysteryBox_FurnitureCurrentRegion_Recipes 1 10 -
 table Lootchest_Retention_End_LootTable
   list LootChest_Knots 1250 100 -
@@ -1447,15 +1447,15 @@ table LootChest_SoleSurvivor_LightKit
 table LootChest_SoleSurvivor_MediumKit
   list SoleSurvivor_MediumKit_LootList 1 100 -
 table LootQuest
-  list Quest_HeartFlamesLoot 1 1 Forest
-  list Quest_JungleLoot 1 1 Jungle
+  list Quest_HeartFlamesLoot 1 1 biome=Forest
+  list Quest_JungleLoot 1 1 biome=Jungle
   list Quest_MarkBraveryLoot 1 1 -
   list Quest_MarkGloryLoot 1 1 -
   list Quest_MarkHonourLoot 1 1 -
   list Quest_MarkTriumphLoot 1 1 -
-  list Quest_NorthLoot 1 1 Mountain
+  list Quest_NorthLoot 1 1 biome=Mountain
   list Quest_QueensLoot 1 1 -
-  list Quest_SecretDunesLoot 1 1 Desert
+  list Quest_SecretDunesLoot 1 1 biome=Desert
 table LootTable_MysteryBox_FurnitureAllRegionals_Recipes
   list LootList_MysteryBox_FurnitureAllRegionals_Recipes 1 100 -
 table LootTable_MysteryBox_FurnitureCurrentRegion_Recipes
@@ -1464,62 +1464,62 @@ table LootTable_QuestReward_Explorer_Daily
   list Realm_Travellin_Object_LootList 1 100 -
 table Loot_Adventure_Primary_1
   list Basic_Raw_Resource_LootList 4 100 -
-  list Catalyst_Weapon_Any_LootList 1 100 -
-  list CoinLoot 280 50 -
-  list CoinLoot 420 50 -
-  list CoinLoot 700 50 -
-  list Mystery_Box_In_Chests 1 20 -
-  list Desert_Weapon_LootList 1 8 Desert
-  list Forest_Weapon_LootList 1 8 Forest
-  list Jungle_Weapon_LootList 1 8 Jungle
-  list Arctic_Weapon_LootList 1 8 Mountain
-  list Desert_Armour_Part_LootList 1 16 Desert
-  list Forest_Armour_Part_LootList 1 16 Forest
-  list Jungle_Armour_Part_LootList 1 16 Jungle
-  list Arctic_Armour_Part_LootList 1 16 Mountain
+  list Catalyst_Weapon_Any_LootList 1 100 adventure=!FTUE_Adventure
+  list CoinLoot 280 50 difficulty=Easy,Medium,Hard
+  list CoinLoot 420 50 difficulty=Medium,Hard
+  list CoinLoot 700 50 difficulty=Hard
+  list Mystery_Box_In_Chests 1 20 adventure=!FTUE_Adventure
+  list Desert_Weapon_LootList 1 8 biome=Desert;adventure=!FTUE_Adventure
+  list Forest_Weapon_LootList 1 8 biome=Forest;adventure=!FTUE_Adventure
+  list Jungle_Weapon_LootList 1 8 biome=Jungle;adventure=!FTUE_Adventure
+  list Arctic_Weapon_LootList 1 8 biome=Mountain;adventure=!FTUE_Adventure
+  list Desert_Armour_Part_LootList 1 16 biome=Desert;adventure=!FTUE_Adventure
+  list Forest_Armour_Part_LootList 1 16 biome=Forest;adventure=!FTUE_Adventure
+  list Jungle_Armour_Part_LootList 1 16 biome=Jungle;adventure=!FTUE_Adventure
+  list Arctic_Armour_Part_LootList 1 16 biome=Mountain;adventure=!FTUE_Adventure
   list CoinLoot 1 100 -
 table Loot_Adventure_Primary_2
   list Basic_Raw_Resource_LootList 4 100 -
-  list Catalyst_Weapon_Any_LootList 1 100 -
-  list CoinLoot 280 50 -
-  list CoinLoot 420 50 -
-  list CoinLoot 700 50 -
-  list Mystery_Box_In_Chests 1 20 -
-  list Desert_Weapon_LootList 1 8 Desert
-  list Forest_Weapon_LootList 1 8 Forest
-  list Jungle_Weapon_LootList 1 8 Jungle
-  list Arctic_Weapon_LootList 1 8 Mountain
-  list Desert_Armour_Part_LootList 1 16 Desert
-  list Forest_Armour_Part_LootList 1 16 Forest
-  list Jungle_Armour_Part_LootList 1 16 Jungle
-  list Arctic_Armour_Part_LootList 1 16 Mountain
+  list Catalyst_Weapon_Any_LootList 1 100 adventure=!FTUE_Adventure
+  list CoinLoot 280 50 difficulty=Easy,Medium,Hard
+  list CoinLoot 420 50 difficulty=Medium,Hard
+  list CoinLoot 700 50 difficulty=Hard
+  list Mystery_Box_In_Chests 1 20 adventure=!FTUE_Adventure
+  list Desert_Weapon_LootList 1 8 biome=Desert;adventure=!FTUE_Adventure
+  list Forest_Weapon_LootList 1 8 biome=Forest;adventure=!FTUE_Adventure
+  list Jungle_Weapon_LootList 1 8 biome=Jungle;adventure=!FTUE_Adventure
+  list Arctic_Weapon_LootList 1 8 biome=Mountain;adventure=!FTUE_Adventure
+  list Desert_Armour_Part_LootList 1 16 biome=Desert;adventure=!FTUE_Adventure
+  list Forest_Armour_Part_LootList 1 16 biome=Forest;adventure=!FTUE_Adventure
+  list Jungle_Armour_Part_LootList 1 16 biome=Jungle;adventure=!FTUE_Adventure
+  list Arctic_Armour_Part_LootList 1 16 biome=Mountain;adventure=!FTUE_Adventure
   list CoinLoot 1 100 -
 table Loot_Adventure_Primary_3
   list Basic_Raw_Resource_LootList 4 100 -
-  list Catalyst_Weapon_Any_LootList 1 100 -
-  list CoinLoot 280 50 -
-  list CoinLoot 420 50 -
-  list CoinLoot 700 50 -
-  list Mystery_Box_In_Chests 1 20 -
-  list Desert_Weapon_LootList 1 8 Desert
-  list Forest_Weapon_LootList 1 8 Forest
-  list Jungle_Weapon_LootList 1 8 Jungle
-  list Arctic_Weapon_LootList 1 8 Mountain
-  list Desert_Armour_Part_LootList 1 16 Desert
-  list Forest_Armour_Part_LootList 1 16 Forest
-  list Jungle_Armour_Part_LootList 1 16 Jungle
-  list Arctic_Armour_Part_LootList 1 16 Mountain
+  list Catalyst_Weapon_Any_LootList 1 100 adventure=!FTUE_Adventure
+  list CoinLoot 280 50 difficulty=Easy,Medium,Hard
+  list CoinLoot 420 50 difficulty=Medium,Hard
+  list CoinLoot 700 50 difficulty=Hard
+  list Mystery_Box_In_Chests 1 20 adventure=!FTUE_Adventure
+  list Desert_Weapon_LootList 1 8 biome=Desert;adventure=!FTUE_Adventure
+  list Forest_Weapon_LootList 1 8 biome=Forest;adventure=!FTUE_Adventure
+  list Jungle_Weapon_LootList 1 8 biome=Jungle;adventure=!FTUE_Adventure
+  list Arctic_Weapon_LootList 1 8 biome=Mountain;adventure=!FTUE_Adventure
+  list Desert_Armour_Part_LootList 1 16 biome=Desert;adventure=!FTUE_Adventure
+  list Forest_Armour_Part_LootList 1 16 biome=Forest;adventure=!FTUE_Adventure
+  list Jungle_Armour_Part_LootList 1 16 biome=Jungle;adventure=!FTUE_Adventure
+  list Arctic_Armour_Part_LootList 1 16 biome=Mountain;adventure=!FTUE_Adventure
   list CoinLoot 1 100 -
 table Loot_Chest_MasterTier
   list BiomeDrop_LootList 1 100 -
-  list Master_Gear_Piece_Arctic_Loot_List 1 100 Mountain
-  list Master_Gear_Piece_Desert_Loot_List 1 100 Desert
-  list Master_Gear_Piece_Forest_Loot_List 1 100 Forest
-  list Master_Gear_Piece_Jungle_Loot_List 1 100 Jungle
-  table MysteryBox_Arctic_Master_LootTable 1 100 Mountain
-  table MysteryBox_Desert_Master_LootTable 1 100 Desert
-  table MysteryBox_Forest_Master_LootTable 1 100 Forest
-  table MysteryBox_Jungle_Master_LootTable 1 100 Jungle
+  list Master_Gear_Piece_Arctic_Loot_List 1 100 biome=Mountain
+  list Master_Gear_Piece_Desert_Loot_List 1 100 biome=Desert
+  list Master_Gear_Piece_Forest_Loot_List 1 100 biome=Forest
+  list Master_Gear_Piece_Jungle_Loot_List 1 100 biome=Jungle
+  table MysteryBox_Arctic_Master_LootTable 1 100 biome=Mountain
+  table MysteryBox_Desert_Master_LootTable 1 100 biome=Desert
+  table MysteryBox_Forest_Master_LootTable 1 100 biome=Forest
+  table MysteryBox_Jungle_Master_LootTable 1 100 biome=Jungle
   list MetalOreLoot_RandomColour 3 100 -
   list CoinLoot 200 100 -
   list weaponised_metal_component_MasterTier_LootList 1 100 -
@@ -1687,10 +1687,10 @@ table MysteryBox_Unique_Garments_D_LootTable
 table MysteryBox_Wood_LootTable
   list MysteryBox_Wood_LootList 1 100 -
 table NPC_AdventureQuestNPCs_LootTable
-  list Regional_Furniture_Current_Arctic_Region_Recipe_LootList 1 100 Mountain
-  list Regional_Furniture_Current_Desert_Region_Recipe_LootList 1 100 Desert
-  list Regional_Furniture_Current_Forest_Region_Recipe_LootList 1 100 Forest
-  list Regional_Furniture_Current_Jungle_Region_Recipe_LootList 1 100 Jungle
+  list Regional_Furniture_Current_Arctic_Region_Recipe_LootList 1 100 biome=Mountain
+  list Regional_Furniture_Current_Desert_Region_Recipe_LootList 1 100 biome=Desert
+  list Regional_Furniture_Current_Forest_Region_Recipe_LootList 1 100 biome=Forest
+  list Regional_Furniture_Current_Jungle_Region_Recipe_LootList 1 100 biome=Jungle
 table NPC_AdventureQuestNPCs_subLootTable
   list MysteryBox_FurnitureAllRegionals_Recipes_LootList 1 100 -
 table NPC_TreasureGoblin_Hit_LootTable
@@ -1700,7 +1700,7 @@ table NPC_TreasureGoblin_LootTable
   list LootChest_Knots 130 100 -
   list LootLevel_ExplorerLargePack 1 50 -
   list LootChest_MetalOre_Big 1 50 -
-  table LootQuest 1 100 -
+  table LootQuest 1 100 difficulty=Medium,Hard
   table Gear_BiomeSpecific 1 100 -
   list Mystery_Box_In_Chests 1 100 -
   list Biome_Tier_Specific_Gear_MysteryBox 1 50 -
@@ -1718,63 +1718,63 @@ table OreSeam_Keystone_LootTable
 table OreSeam_Metal_LootTable
   list Ore_Metal_Loot 1 100 -
 table Perk_Boss_Beast_LootTable
-  list BiomeDrop_LootList 1 30 -
-  list CoinLoot 80 100 -
-  list Quest_Desert_Jewel_HARD_Loot 1 100 Desert
-  list Quest_Desert_Jewel_Loot 1 100 Desert
-  list Quest_Forest_Jewel_HARD_Loot 1 100 Forest
-  list Quest_Forest_Jewel_Loot 1 100 Forest
-  list Quest_Jungle_Jewel_HARD_Loot 1 100 Jungle
-  list Quest_Jungle_Jewel_Loot 1 100 Jungle
-  list Quest_Arctic_Jewel_HARD_Loot 1 100 Mountain
-  list Quest_Arctic_Jewel_Loot 1 100 Mountain
-  list Biome_Tier_Specific_Gear_MysteryBox 1 100 -
-  list KeystoneComponentLoot 1 50 -
+  list BiomeDrop_LootList 1 30 world=!EndGame
+  list CoinLoot 80 100 world=!EndGame
+  list Quest_Desert_Jewel_HARD_Loot 1 100 biome=Desert;difficulty=Hard;world=!EndGame
+  list Quest_Desert_Jewel_Loot 1 100 biome=Desert;difficulty=Medium;world=!EndGame
+  list Quest_Forest_Jewel_HARD_Loot 1 100 biome=Forest;difficulty=Hard;world=!EndGame
+  list Quest_Forest_Jewel_Loot 1 100 biome=Forest;difficulty=Medium;world=!EndGame
+  list Quest_Jungle_Jewel_HARD_Loot 1 100 biome=Jungle;difficulty=Hard;world=!EndGame
+  list Quest_Jungle_Jewel_Loot 1 100 biome=Jungle;difficulty=Medium;world=!EndGame
+  list Quest_Arctic_Jewel_HARD_Loot 1 100 biome=Mountain;difficulty=Hard;world=!EndGame
+  list Quest_Arctic_Jewel_Loot 1 100 biome=Mountain;difficulty=Medium;world=!EndGame
+  list Biome_Tier_Specific_Gear_MysteryBox 1 100 world=!EndGame
+  list KeystoneComponentLoot 1 50 world=!EndGame
 table Perk_Boss_LootTable
-  list BiomeDrop_LootList 1 30 -
-  list CoinLoot 80 100 -
-  list Quest_Desert_Jewel_HARD_Loot 1 100 Desert
-  list Quest_Desert_Jewel_Loot 1 100 Desert
-  list Quest_Forest_Jewel_HARD_Loot 1 100 Forest
-  list Quest_Forest_Jewel_Loot 1 100 Forest
-  list Quest_Jungle_Jewel_HARD_Loot 1 100 Jungle
-  list Quest_Jungle_Jewel_Loot 1 100 Jungle
-  list Quest_Arctic_Jewel_HARD_Loot 1 100 Mountain
-  list Quest_Arctic_Jewel_Loot 1 100 Mountain
-  list Biome_Tier_Specific_Gear_MysteryBox 1 100 -
-  list KeystoneComponentLoot 1 50 -
-  list Mystery_Box_In_Chests 1 20 -
+  list BiomeDrop_LootList 1 30 world=!EndGame
+  list CoinLoot 80 100 world=!EndGame
+  list Quest_Desert_Jewel_HARD_Loot 1 100 biome=Desert;difficulty=Hard;world=!EndGame
+  list Quest_Desert_Jewel_Loot 1 100 biome=Desert;difficulty=Medium;world=!EndGame
+  list Quest_Forest_Jewel_HARD_Loot 1 100 biome=Forest;difficulty=Hard;world=!EndGame
+  list Quest_Forest_Jewel_Loot 1 100 biome=Forest;difficulty=Medium;world=!EndGame
+  list Quest_Jungle_Jewel_HARD_Loot 1 100 biome=Jungle;difficulty=Hard;world=!EndGame
+  list Quest_Jungle_Jewel_Loot 1 100 biome=Jungle;difficulty=Medium;world=!EndGame
+  list Quest_Arctic_Jewel_HARD_Loot 1 100 biome=Mountain;difficulty=Hard;world=!EndGame
+  list Quest_Arctic_Jewel_Loot 1 100 biome=Mountain;difficulty=Medium;world=!EndGame
+  list Biome_Tier_Specific_Gear_MysteryBox 1 100 world=!EndGame
+  list KeystoneComponentLoot 1 50 world=!EndGame
+  list Mystery_Box_In_Chests 1 20 difficulty=Medium,Hard;world=!EndGame
 table Perk_Lvl_0_LootTable
-  list BiomeDrop_LootList 1 10 -
-  list CoinLoot 10 100 -
-  list MaterialDrop_LootList 1 15 -
+  list BiomeDrop_LootList 1 10 world=!EndGame
+  list CoinLoot 10 100 world=!EndGame
+  list MaterialDrop_LootList 1 15 world=!EndGame
 table Perk_Lvl_1_Beast_LootTable
-  list BiomeDrop_LootList 1 10 -
+  list BiomeDrop_LootList 1 10 world=!EndGame
 table Perk_Lvl_1_LootTable
-  list BiomeDrop_LootList 1 10 -
-  list CoinLoot 15 100 -
-  list MaterialDrop_LootList 1 15 -
+  list BiomeDrop_LootList 1 10 world=!EndGame
+  list CoinLoot 15 100 world=!EndGame
+  list MaterialDrop_LootList 1 15 world=!EndGame
 table Perk_Lvl_2_Beast_LootTable
-  list BiomeDrop_LootList 1 15 -
-  list KeystoneComponentLoot 1 25 -
+  list BiomeDrop_LootList 1 15 world=!EndGame
+  list KeystoneComponentLoot 1 25 difficulty=Medium,Hard;world=!EndGame
 table Perk_Lvl_2_LootTable
-  list BiomeDrop_LootList 1 15 -
-  list CoinLoot 30 100 -
-  list KeystoneComponentLoot 1 10 -
-  list MaterialDrop_LootList 1 15 -
+  list BiomeDrop_LootList 1 15 world=!EndGame
+  list CoinLoot 30 100 world=!EndGame
+  list KeystoneComponentLoot 1 10 difficulty=Medium,Hard;world=!EndGame
+  list MaterialDrop_LootList 1 15 world=!EndGame
 table Perk_Lvl_3_Beast_LootTable
-  list BiomeDrop_LootList 1 20 -
-  list KeystoneComponentLoot 1 30 -
+  list BiomeDrop_LootList 1 20 world=!EndGame
+  list KeystoneComponentLoot 1 30 difficulty=Medium,Hard;world=!EndGame
 table Perk_Lvl_3_LootTable
-  list BiomeDrop_LootList 1 20 -
-  list CoinLoot 40 100 -
-  list KeystoneComponentLoot 1 15 -
-  list MaterialDrop_LootList 1 15 -
+  list BiomeDrop_LootList 1 20 world=!EndGame
+  list CoinLoot 40 100 world=!EndGame
+  list KeystoneComponentLoot 1 15 difficulty=Medium,Hard;world=!EndGame
+  list MaterialDrop_LootList 1 15 world=!EndGame
 table Perk_Lvl_4_LootTable
-  list BiomeDrop_LootList 1 20 -
-  list CoinLoot 50 100 -
-  list KeystoneComponentLoot 1 15 -
-  list MaterialDrop_LootList 1 15 -
+  list BiomeDrop_LootList 1 20 world=!EndGame
+  list CoinLoot 50 100 world=!EndGame
+  list KeystoneComponentLoot 1 15 difficulty=Medium,Hard;world=!EndGame
+  list MaterialDrop_LootList 1 15 world=!EndGame
 table PlayerSigil_Contribute
   list CQ_CO_PlayerSigil_Contribute 1 100 -
 table PlayerSigil_Win
@@ -1854,33 +1854,33 @@ table Quest_Adventure_end_LootTable
   list CoinLoot 120 100 -
   list Biome_Food_LootList 2 50 -
   list Basic_Raw_Resource_LootList 4 100 -
-  list Basic_Raw_Component_Equivalent_LootList 2 80 -
-  list CoinLoot 280 50 -
-  list CoinLoot 420 50 -
-  list CoinLoot 700 50 -
-  list Catalyst_Weapon_Metal_LootList 1 25 -
-  list Mystery_Box_In_Chests 1 20 -
-  list Mystery_Box_Furniture_Recipe 1 20 -
-  list Desert_Weapon_LootList 1 8 Desert
-  list Forest_Weapon_LootList 1 8 Forest
-  list Jungle_Weapon_LootList 1 8 Jungle
-  list Arctic_Weapon_LootList 1 8 Mountain
-  list Desert_Armour_Part_LootList 1 16 Desert
-  list Forest_Armour_Part_LootList 1 16 Forest
-  list Jungle_Armour_Part_LootList 1 16 Jungle
-  list Arctic_Armour_Part_LootList 1 16 Mountain
-  list CrystalLoot_FTUE 9 100 -
+  list Basic_Raw_Component_Equivalent_LootList 2 80 adventure=!FTUE_Adventure
+  list CoinLoot 280 50 difficulty=Easy,Medium,Hard
+  list CoinLoot 420 50 difficulty=Medium,Hard
+  list CoinLoot 700 50 difficulty=Hard
+  list Catalyst_Weapon_Metal_LootList 1 25 adventure=!FTUE_Adventure
+  list Mystery_Box_In_Chests 1 20 adventure=!FTUE_Adventure
+  list Mystery_Box_Furniture_Recipe 1 20 adventure=!FTUE_Adventure;difficulty=Medium,Hard
+  list Desert_Weapon_LootList 1 8 biome=Desert;adventure=!FTUE_Adventure
+  list Forest_Weapon_LootList 1 8 biome=Forest;adventure=!FTUE_Adventure
+  list Jungle_Weapon_LootList 1 8 biome=Jungle;adventure=!FTUE_Adventure
+  list Arctic_Weapon_LootList 1 8 biome=Mountain;adventure=!FTUE_Adventure
+  list Desert_Armour_Part_LootList 1 16 biome=Desert;adventure=!FTUE_Adventure
+  list Forest_Armour_Part_LootList 1 16 biome=Forest;adventure=!FTUE_Adventure
+  list Jungle_Armour_Part_LootList 1 16 biome=Jungle;adventure=!FTUE_Adventure
+  list Arctic_Armour_Part_LootList 1 16 biome=Mountain;adventure=!FTUE_Adventure
+  list CrystalLoot_FTUE 9 100 adventure=FTUE_Adventure
   list CoinLoot 1 100 -
 table Quest_Items_Boss_LootTable
-  list Quest_Arctic_Jewel_HARD_Loot 1 100 Mountain
-  list Quest_Arctic_Jewel_Loot 1 100 Mountain
-  list Quest_Desert_Jewel_HARD_Loot 1 100 Desert
-  list Quest_Desert_Jewel_Loot 1 100 Desert
-  list Quest_Forest_Jewel_HARD_Loot 1 100 Forest
-  list Quest_Forest_Jewel_Loot 1 100 Forest
-  list Quest_Jungle_Jewel_HARD_Loot 1 100 Jungle
-  list Quest_Jungle_Jewel_Loot 1 100 Jungle
-  list Biome_Tier_Specific_Gear_MysteryBox 1 100 -
+  list Quest_Arctic_Jewel_HARD_Loot 1 100 biome=Mountain;difficulty=Hard
+  list Quest_Arctic_Jewel_Loot 1 100 biome=Mountain;difficulty=Medium
+  list Quest_Desert_Jewel_HARD_Loot 1 100 biome=Desert;difficulty=Hard
+  list Quest_Desert_Jewel_Loot 1 100 biome=Desert;difficulty=Medium
+  list Quest_Forest_Jewel_HARD_Loot 1 100 biome=Forest;difficulty=Hard
+  list Quest_Forest_Jewel_Loot 1 100 biome=Forest;difficulty=Medium
+  list Quest_Jungle_Jewel_HARD_Loot 1 100 biome=Jungle;difficulty=Hard
+  list Quest_Jungle_Jewel_Loot 1 100 biome=Jungle;difficulty=Medium
+  list Biome_Tier_Specific_Gear_MysteryBox 1 100 world=!EndGame
 table Quest_Item_Unique_Treasure_Amber_1_LootTable
   list Quest_Item_Unique_Treasure_Amber_1_LootList 1 100 -
 table Quest_Item_Unique_Treasure_Amber_2_LootTable
@@ -1892,25 +1892,25 @@ table Quest_Item_Unique_Treasure_Amber_4_LootTable
 table Quest_Item_Unique_Treasure_Amber_5_LootTable
   list Quest_Item_Unique_Treasure_Amber_5_LootList 1 100 -
 table Rawbone_Archer_Gear_BiomeSpecific
-  list Weapon_AllRealms_Bow_LootList 1 1 -
-  list ArrowLoot 1 100 -
-  list ArrowLoot 1 50 -
+  list Weapon_AllRealms_Bow_LootList 1 1 world=!EndGame
+  list ArrowLoot 1 100 world=!EndGame
+  list ArrowLoot 1 50 world=!EndGame
 table Rawbone_Blademaster_Gear_BiomeSpecific
-  list Weapon_AllRealms_Sword_LootList 1 5 -
-  list Weapon_AllRealms_Sword_LootList 1 5 -
+  list Weapon_AllRealms_Sword_LootList 1 5 world=!EndGame
+  list Weapon_AllRealms_Sword_LootList 1 5 world=!EndGame
 table Rawbone_Brute_Gear_BiomeSpecific
-  list Weapon_AllRealms_2HandedHeavy_LootList 1 5 -
+  list Weapon_AllRealms_2HandedHeavy_LootList 1 5 world=!EndGame
 table Rawbone_Champion_Gear_BiomeSpecific
-  list Weapon_AllRealms_2HandedHeavy_LootList 1 2 -
+  list Weapon_AllRealms_2HandedHeavy_LootList 1 2 world=!EndGame
 table Rawbone_Defender_Gear_BiomeSpecific
-  list Weapon_AllRealms_Mace_LootList 1 1 -
-  list Weapon_AllRealms_Shield_LootList 1 2 -
+  list Weapon_AllRealms_Mace_LootList 1 1 world=!EndGame
+  list Weapon_AllRealms_Shield_LootList 1 2 world=!EndGame
 table Rawbone_Fighter_Gear_BiomeSpecific
-  list Weapon_AllRealms_Sword_LootList 1 1 -
+  list Weapon_AllRealms_Sword_LootList 1 1 world=!EndGame
 table Rawbone_Pikeman_Gear_BiomeSpecific
-  list Weapon_AllRealms_Spear_LootList 1 2 -
+  list Weapon_AllRealms_Spear_LootList 1 2 world=!EndGame
 table Rawbone_Rogue_Gear_BiomeSpecific
-  list Weapon_AllRealms_Dagger_LootList 1 1 -
+  list Weapon_AllRealms_Dagger_LootList 1 1 world=!EndGame
 table River_Lily_Flower_LootTable
 table River_Lily_Pad_LootTable
 table River_Reeds_LootTable
@@ -2040,16 +2040,16 @@ table Voxel_Water_LootTable
 table Voxel_Wood_LootTable
   list Voxel_Wood_Loot 1 100 -
 table Weapon_Biome_Specific_LootTable
-  list Desert_Weapon_LootList 1 100 Desert
-  list Forest_Weapon_LootList 1 100 Forest
-  list Jungle_Weapon_LootList 1 100 Jungle
-  list Arctic_Weapon_LootList 1 100 Mountain
+  list Desert_Weapon_LootList 1 100 biome=Desert
+  list Forest_Weapon_LootList 1 100 biome=Forest
+  list Jungle_Weapon_LootList 1 100 biome=Jungle
+  list Arctic_Weapon_LootList 1 100 biome=Mountain
 table Wheat_LootTable
   list Thatch_Loot 1 100 -
 table _TestLootTable
   list _TestLootList 1 100 -
 list AdventureQuestNPCs_KeystoneFragments_Loot pick
-  item Keystone_Fragment 5 1 Forest Forest - - -
+  item Keystone_Fragment 5 1 biome=Forest Forest - - -
 list AdventureQuest_Easy_Reward_LootList pick
   item Coins 100 1 - - - - -
 list AdventureQuest_Hard_Reward_LootList pick
@@ -2141,232 +2141,232 @@ list Arctic_Armour_Parts_Recipe_LootList pick
   item Recipe_Teacher 1 1 - - - - - teach Build_Armour_Arctic_Exile_Light_3_Legs_Basic
   item Recipe_Teacher 1 1 - - - - - teach Build_Armour_Arctic_Exile_Light_3_Torso_Basic
 list Arctic_Armour_Part_LootList pick
-  item Armour_Arctic_Exile_Medium_1_Arms 1 6 - - - - -
-  item Armour_Arctic_Exile_Medium_1_Head 1 4 - - - - -
-  item Armour_Arctic_Exile_Medium_1_Legs 1 6 - - - - -
-  item Armour_Arctic_Exile_Medium_1_Torso 1 2 - - - - -
-  item Armour_Arctic_Exile_Heavy_2_Arms 1 3 - - - - -
-  item Armour_Arctic_Exile_Heavy_2_Head 1 2 - - - - -
-  item Armour_Arctic_Exile_Heavy_2_Legs 1 3 - - - - -
-  item Armour_Arctic_Exile_Heavy_2_Torso 1 1 - - - - -
-  item Armour_Arctic_Exile_Medium_2_Arms 1 6 - - - - -
-  item Armour_Arctic_Exile_Medium_2_Head 1 4 - - - - -
-  item Armour_Arctic_Exile_Medium_2_Legs 1 6 - - - - -
-  item Armour_Arctic_Exile_Medium_2_Torso 1 2 - - - - -
-  item Armour_Arctic_Exile_Light_2_Arms 1 3 - - - - -
-  item Armour_Arctic_Exile_Light_2_Head 1 2 - - - - -
-  item Armour_Arctic_Exile_Light_2_Legs 1 3 - - - - -
-  item Armour_Arctic_Exile_Light_2_Torso 1 1 - - - - -
-  item Armour_Arctic_Exile_Heavy_3_Arms 1 3 - - - - -
-  item Armour_Arctic_Exile_Heavy_3_Head 1 2 - - - - -
-  item Armour_Arctic_Exile_Heavy_3_Legs 1 3 - - - - -
-  item Armour_Arctic_Exile_Heavy_3_Torso 1 1 - - - - -
-  item Armour_Arctic_Exile_Medium_3_Arms 1 6 - - - - -
-  item Armour_Arctic_Exile_Medium_3_Head 1 4 - - - - -
-  item Armour_Arctic_Exile_Medium_3_Legs 1 6 - - - - -
-  item Armour_Arctic_Exile_Medium_3_Torso 1 2 - - - - -
-  item Armour_Arctic_Exile_Light_3_Arms 1 3 - - - - -
-  item Armour_Arctic_Exile_Light_3_Head 1 2 - - - - -
-  item Armour_Arctic_Exile_Light_3_Legs 1 3 - - - - -
-  item Armour_Arctic_Exile_Light_3_Torso 1 1 - - - - -
-  item Armour_Arctic_Exile_Heavy_1_Arms 1 3 - - - - -
-  item Armour_Arctic_Exile_Heavy_1_Head 1 2 - - - - -
-  item Armour_Arctic_Exile_Heavy_1_Legs 1 3 - - - - -
-  item Armour_Arctic_Exile_Heavy_1_Torso 1 1 - - - - -
-  item Armour_Arctic_Exile_Light_1_Arms 1 3 - - - - -
-  item Armour_Arctic_Exile_Light_1_Head 1 2 - - - - -
-  item Armour_Arctic_Exile_Light_1_Legs 1 3 - - - - -
-  item Armour_Arctic_Exile_Light_1_Torso 1 1 - - - - -
+  item Armour_Arctic_Exile_Medium_1_Arms 1 6 difficulty=Easy - - - -
+  item Armour_Arctic_Exile_Medium_1_Head 1 4 difficulty=Easy - - - -
+  item Armour_Arctic_Exile_Medium_1_Legs 1 6 difficulty=Easy - - - -
+  item Armour_Arctic_Exile_Medium_1_Torso 1 2 difficulty=Easy - - - -
+  item Armour_Arctic_Exile_Heavy_2_Arms 1 3 difficulty=Medium - - - -
+  item Armour_Arctic_Exile_Heavy_2_Head 1 2 difficulty=Medium - - - -
+  item Armour_Arctic_Exile_Heavy_2_Legs 1 3 difficulty=Medium - - - -
+  item Armour_Arctic_Exile_Heavy_2_Torso 1 1 difficulty=Medium - - - -
+  item Armour_Arctic_Exile_Medium_2_Arms 1 6 difficulty=Medium - - - -
+  item Armour_Arctic_Exile_Medium_2_Head 1 4 difficulty=Medium - - - -
+  item Armour_Arctic_Exile_Medium_2_Legs 1 6 difficulty=Medium - - - -
+  item Armour_Arctic_Exile_Medium_2_Torso 1 2 difficulty=Medium - - - -
+  item Armour_Arctic_Exile_Light_2_Arms 1 3 difficulty=Medium - - - -
+  item Armour_Arctic_Exile_Light_2_Head 1 2 difficulty=Medium - - - -
+  item Armour_Arctic_Exile_Light_2_Legs 1 3 difficulty=Medium - - - -
+  item Armour_Arctic_Exile_Light_2_Torso 1 1 difficulty=Medium - - - -
+  item Armour_Arctic_Exile_Heavy_3_Arms 1 3 difficulty=Hard - - - -
+  item Armour_Arctic_Exile_Heavy_3_Head 1 2 difficulty=Hard - - - -
+  item Armour_Arctic_Exile_Heavy_3_Legs 1 3 difficulty=Hard - - - -
+  item Armour_Arctic_Exile_Heavy_3_Torso 1 1 difficulty=Hard - - - -
+  item Armour_Arctic_Exile_Medium_3_Arms 1 6 difficulty=Hard - - - -
+  item Armour_Arctic_Exile_Medium_3_Head 1 4 difficulty=Hard - - - -
+  item Armour_Arctic_Exile_Medium_3_Legs 1 6 difficulty=Hard - - - -
+  item Armour_Arctic_Exile_Medium_3_Torso 1 2 difficulty=Hard - - - -
+  item Armour_Arctic_Exile_Light_3_Arms 1 3 difficulty=Hard - - - -
+  item Armour_Arctic_Exile_Light_3_Head 1 2 difficulty=Hard - - - -
+  item Armour_Arctic_Exile_Light_3_Legs 1 3 difficulty=Hard - - - -
+  item Armour_Arctic_Exile_Light_3_Torso 1 1 difficulty=Hard - - - -
+  item Armour_Arctic_Exile_Heavy_1_Arms 1 3 difficulty=Easy - - - -
+  item Armour_Arctic_Exile_Heavy_1_Head 1 2 difficulty=Easy - - - -
+  item Armour_Arctic_Exile_Heavy_1_Legs 1 3 difficulty=Easy - - - -
+  item Armour_Arctic_Exile_Heavy_1_Torso 1 1 difficulty=Easy - - - -
+  item Armour_Arctic_Exile_Light_1_Arms 1 3 difficulty=Easy - - - -
+  item Armour_Arctic_Exile_Light_1_Head 1 2 difficulty=Easy - - - -
+  item Armour_Arctic_Exile_Light_1_Legs 1 3 difficulty=Easy - - - -
+  item Armour_Arctic_Exile_Light_1_Torso 1 1 difficulty=Easy - - - -
 list Arctic_Weapon_LootList pick
-  item Weapon_Arctic_Exile_2HandedAxe_1 1 1 - - - - -
-  item Weapon_Arctic_Exile_2HandedAxe_2 1 1 - - - - -
-  item Weapon_Arctic_Exile_2HandedAxe_3 1 1 - - - - -
-  item Weapon_Arctic_Exile_Axe_1 1 1 - - - - -
-  item Weapon_Arctic_Exile_Axe_2 1 1 - - - - -
-  item Weapon_Arctic_Exile_Axe_3 1 1 - - - - -
-  item Weapon_Arctic_Exile_Bow_1 1 1 - - - - -
-  item Weapon_Arctic_Exile_Bow_2 1 1 - - - - -
-  item Weapon_Arctic_Exile_Bow_3 1 1 - - - - -
-  item Weapon_Arctic_Exile_Dagger_1 1 1 - - - - -
-  item Weapon_Arctic_Exile_Dagger_2 1 1 - - - - -
-  item Weapon_Arctic_Exile_Dagger_3 1 1 - - - - -
-  item Weapon_Arctic_Exile_Shield_1 1 1 - - - - -
-  item Weapon_Arctic_Exile_Shield_2 1 1 - - - - -
-  item Weapon_Arctic_Exile_Shield_3 1 1 - - - - -
-  item Weapon_Arctic_Exile_Spear_1 1 1 - - - - -
-  item Weapon_Arctic_Exile_Spear_2 1 1 - - - - -
-  item Weapon_Arctic_Exile_Spear_3 1 1 - - - - -
-  item Weapon_Arctic_Exile_Sword_1 1 1 - - - - -
-  item Weapon_Arctic_Exile_Sword_2 1 1 - - - - -
-  item Weapon_Arctic_Exile_Sword_3 1 1 - - - - -
-  item Weapon_Arctic_Exile_2HandedAxe_0 1 9 - - - - -
-  item Weapon_Arctic_Exile_2HandedAxe_1 1 9 - - - - -
-  item Weapon_Arctic_Exile_2HandedAxe_2 1 9 - - - - -
-  item Weapon_Arctic_Exile_Axe_0 1 9 - - - - -
-  item Weapon_Arctic_Exile_Axe_1 1 9 - - - - -
-  item Weapon_Arctic_Exile_Axe_2 1 9 - - - - -
-  item Weapon_Arctic_Exile_Bow_0 1 9 - - - - -
-  item Weapon_Arctic_Exile_Bow_1 1 9 - - - - -
-  item Weapon_Arctic_Exile_Bow_2 1 9 - - - - -
-  item Weapon_Arctic_Exile_Dagger_0 1 9 - - - - -
-  item Weapon_Arctic_Exile_Dagger_1 1 9 - - - - -
-  item Weapon_Arctic_Exile_Dagger_2 1 9 - - - - -
-  item Weapon_Arctic_Exile_Shield_0 1 9 - - - - -
-  item Weapon_Arctic_Exile_Shield_1 1 9 - - - - -
-  item Weapon_Arctic_Exile_Shield_2 1 9 - - - - -
-  item Weapon_Arctic_Exile_Spear_0 1 9 - - - - -
-  item Weapon_Arctic_Exile_Spear_1 1 9 - - - - -
-  item Weapon_Arctic_Exile_Spear_2 1 9 - - - - -
-  item Weapon_Arctic_Exile_Sword_0 1 9 - - - - -
-  item Weapon_Arctic_Exile_Sword_1 1 9 - - - - -
-  item Weapon_Arctic_Exile_Sword_2 1 9 - - - - -
+  item Weapon_Arctic_Exile_2HandedAxe_1 1 1 difficulty=Easy - - - -
+  item Weapon_Arctic_Exile_2HandedAxe_2 1 1 difficulty=Medium - - - -
+  item Weapon_Arctic_Exile_2HandedAxe_3 1 1 difficulty=Hard - - - -
+  item Weapon_Arctic_Exile_Axe_1 1 1 difficulty=Easy - - - -
+  item Weapon_Arctic_Exile_Axe_2 1 1 difficulty=Medium - - - -
+  item Weapon_Arctic_Exile_Axe_3 1 1 difficulty=Hard - - - -
+  item Weapon_Arctic_Exile_Bow_1 1 1 difficulty=Easy - - - -
+  item Weapon_Arctic_Exile_Bow_2 1 1 difficulty=Medium - - - -
+  item Weapon_Arctic_Exile_Bow_3 1 1 difficulty=Hard - - - -
+  item Weapon_Arctic_Exile_Dagger_1 1 1 difficulty=Easy - - - -
+  item Weapon_Arctic_Exile_Dagger_2 1 1 difficulty=Medium - - - -
+  item Weapon_Arctic_Exile_Dagger_3 1 1 difficulty=Hard - - - -
+  item Weapon_Arctic_Exile_Shield_1 1 1 difficulty=Easy - - - -
+  item Weapon_Arctic_Exile_Shield_2 1 1 difficulty=Medium - - - -
+  item Weapon_Arctic_Exile_Shield_3 1 1 difficulty=Hard - - - -
+  item Weapon_Arctic_Exile_Spear_1 1 1 difficulty=Easy - - - -
+  item Weapon_Arctic_Exile_Spear_2 1 1 difficulty=Medium - - - -
+  item Weapon_Arctic_Exile_Spear_3 1 1 difficulty=Hard - - - -
+  item Weapon_Arctic_Exile_Sword_1 1 1 difficulty=Easy - - - -
+  item Weapon_Arctic_Exile_Sword_2 1 1 difficulty=Medium - - - -
+  item Weapon_Arctic_Exile_Sword_3 1 1 difficulty=Hard - - - -
+  item Weapon_Arctic_Exile_2HandedAxe_0 1 9 difficulty=Easy - - - -
+  item Weapon_Arctic_Exile_2HandedAxe_1 1 9 difficulty=Medium - - - -
+  item Weapon_Arctic_Exile_2HandedAxe_2 1 9 difficulty=Hard - - - -
+  item Weapon_Arctic_Exile_Axe_0 1 9 difficulty=Easy - - - -
+  item Weapon_Arctic_Exile_Axe_1 1 9 difficulty=Medium - - - -
+  item Weapon_Arctic_Exile_Axe_2 1 9 difficulty=Hard - - - -
+  item Weapon_Arctic_Exile_Bow_0 1 9 difficulty=Easy - - - -
+  item Weapon_Arctic_Exile_Bow_1 1 9 difficulty=Medium - - - -
+  item Weapon_Arctic_Exile_Bow_2 1 9 difficulty=Hard - - - -
+  item Weapon_Arctic_Exile_Dagger_0 1 9 difficulty=Easy - - - -
+  item Weapon_Arctic_Exile_Dagger_1 1 9 difficulty=Medium - - - -
+  item Weapon_Arctic_Exile_Dagger_2 1 9 difficulty=Hard - - - -
+  item Weapon_Arctic_Exile_Shield_0 1 9 difficulty=Easy - - - -
+  item Weapon_Arctic_Exile_Shield_1 1 9 difficulty=Medium - - - -
+  item Weapon_Arctic_Exile_Shield_2 1 9 difficulty=Hard - - - -
+  item Weapon_Arctic_Exile_Spear_0 1 9 difficulty=Easy - - - -
+  item Weapon_Arctic_Exile_Spear_1 1 9 difficulty=Medium - - - -
+  item Weapon_Arctic_Exile_Spear_2 1 9 difficulty=Hard - - - -
+  item Weapon_Arctic_Exile_Sword_0 1 9 difficulty=Easy - - - -
+  item Weapon_Arctic_Exile_Sword_1 1 9 difficulty=Medium - - - -
+  item Weapon_Arctic_Exile_Sword_2 1 9 difficulty=Hard - - - -
 list ArmourParts_AllRealms_Heavy_LootList pick
-  item Armour_Arctic_Exile_Heavy_2_Arms 1 3 Mountain - - - -
-  item Armour_Arctic_Exile_Heavy_2_Head 1 2 Mountain - - - -
-  item Armour_Arctic_Exile_Heavy_2_Legs 1 3 Mountain - - - -
-  item Armour_Arctic_Exile_Heavy_2_Torso 1 1 Mountain - - - -
-  item Armour_Arctic_Exile_Heavy_3_Arms 1 3 Mountain - - - -
-  item Armour_Arctic_Exile_Heavy_3_Head 1 2 Mountain - - - -
-  item Armour_Arctic_Exile_Heavy_3_Legs 1 3 Mountain - - - -
-  item Armour_Arctic_Exile_Heavy_3_Torso 1 1 Mountain - - - -
-  item Armour_Arctic_Exile_Heavy_1_Arms 1 3 Mountain - - - -
-  item Armour_Arctic_Exile_Heavy_1_Head 1 2 Mountain - - - -
-  item Armour_Arctic_Exile_Heavy_1_Legs 1 3 Mountain - - - -
-  item Armour_Arctic_Exile_Heavy_1_Torso 1 1 Mountain - - - -
-  item Armour_Desert_Outcast_Heavy_2_Arms 1 3 Desert - - - -
-  item Armour_Desert_Outcast_Heavy_2_Head 1 2 Desert - - - -
-  item Armour_Desert_Outcast_Heavy_2_Legs 1 3 Desert - - - -
-  item Armour_Desert_Outcast_Heavy_2_Torso 1 1 Desert - - - -
-  item Armour_Desert_Outcast_Heavy_3_Arms 1 3 Desert - - - -
-  item Armour_Desert_Outcast_Heavy_3_Head 1 2 Desert - - - -
-  item Armour_Desert_Outcast_Heavy_3_Legs 1 3 Desert - - - -
-  item Armour_Desert_Outcast_Heavy_3_Torso 1 1 Desert - - - -
-  item Armour_Desert_Outcast_Heavy_1_Arms 1 3 Desert - - - -
-  item Armour_Desert_Outcast_Heavy_1_Head 1 2 Desert - - - -
-  item Armour_Desert_Outcast_Heavy_1_Legs 1 3 Desert - - - -
-  item Armour_Desert_Outcast_Heavy_1_Torso 1 1 Desert - - - -
-  item Armour_Forest_Royalist_Heavy_2_Arms 1 3 Forest - - - -
-  item Armour_Forest_Royalist_Heavy_2_Head 1 2 Forest - - - -
-  item Armour_Forest_Royalist_Heavy_2_Legs 1 3 Forest - - - -
-  item Armour_Forest_Royalist_Heavy_2_Torso 1 1 Forest - - - -
-  item Armour_Forest_Royalist_Heavy_3_Arms 1 3 Forest - - - -
-  item Armour_Forest_Royalist_Heavy_3_Head 1 2 Forest - - - -
-  item Armour_Forest_Royalist_Heavy_3_Legs 1 3 Forest - - - -
-  item Armour_Forest_Royalist_Heavy_3_Torso 1 1 Forest - - - -
-  item Armour_Forest_Royalist_Heavy_1_Arms 1 3 Forest - - - -
-  item Armour_Forest_Royalist_Heavy_1_Head 1 2 Forest - - - -
-  item Armour_Forest_Royalist_Heavy_1_Legs 1 3 Forest - - - -
-  item Armour_Forest_Royalist_Heavy_1_Torso 1 1 Forest - - - -
-  item Armour_Jungle_Warlord_Heavy_2_Arms 1 3 Jungle - - - -
-  item Armour_Jungle_Warlord_Heavy_2_Head 1 2 Jungle - - - -
-  item Armour_Jungle_Warlord_Heavy_2_Legs 1 3 Jungle - - - -
-  item Armour_Jungle_Warlord_Heavy_2_Torso 1 1 Jungle - - - -
-  item Armour_Jungle_Warlord_Heavy_3_Arms 1 3 Jungle - - - -
-  item Armour_Jungle_Warlord_Heavy_3_Head 1 2 Jungle - - - -
-  item Armour_Jungle_Warlord_Heavy_3_Legs 1 3 Jungle - - - -
-  item Armour_Jungle_Warlord_Heavy_3_Torso 1 1 Jungle - - - -
-  item Armour_Jungle_Warlord_Heavy_1_Arms 1 3 Jungle - - - -
-  item Armour_Jungle_Warlord_Heavy_1_Head 1 2 Jungle - - - -
-  item Armour_Jungle_Warlord_Heavy_1_Legs 1 3 Jungle - - - -
-  item Armour_Jungle_Warlord_Heavy_1_Torso 1 1 Jungle - - - -
+  item Armour_Arctic_Exile_Heavy_2_Arms 1 3 biome=Mountain;difficulty=Medium - - - -
+  item Armour_Arctic_Exile_Heavy_2_Head 1 2 biome=Mountain;difficulty=Medium - - - -
+  item Armour_Arctic_Exile_Heavy_2_Legs 1 3 biome=Mountain;difficulty=Medium - - - -
+  item Armour_Arctic_Exile_Heavy_2_Torso 1 1 biome=Mountain;difficulty=Medium - - - -
+  item Armour_Arctic_Exile_Heavy_3_Arms 1 3 biome=Mountain;difficulty=Hard - - - -
+  item Armour_Arctic_Exile_Heavy_3_Head 1 2 biome=Mountain;difficulty=Hard - - - -
+  item Armour_Arctic_Exile_Heavy_3_Legs 1 3 biome=Mountain;difficulty=Hard - - - -
+  item Armour_Arctic_Exile_Heavy_3_Torso 1 1 biome=Mountain;difficulty=Hard - - - -
+  item Armour_Arctic_Exile_Heavy_1_Arms 1 3 biome=Mountain;difficulty=Easy - - - -
+  item Armour_Arctic_Exile_Heavy_1_Head 1 2 biome=Mountain;difficulty=Easy - - - -
+  item Armour_Arctic_Exile_Heavy_1_Legs 1 3 biome=Mountain;difficulty=Easy - - - -
+  item Armour_Arctic_Exile_Heavy_1_Torso 1 1 biome=Mountain;difficulty=Easy - - - -
+  item Armour_Desert_Outcast_Heavy_2_Arms 1 3 biome=Desert;difficulty=Medium - - - -
+  item Armour_Desert_Outcast_Heavy_2_Head 1 2 biome=Desert;difficulty=Medium - - - -
+  item Armour_Desert_Outcast_Heavy_2_Legs 1 3 biome=Desert;difficulty=Medium - - - -
+  item Armour_Desert_Outcast_Heavy_2_Torso 1 1 biome=Desert;difficulty=Medium - - - -
+  item Armour_Desert_Outcast_Heavy_3_Arms 1 3 biome=Desert;difficulty=Hard - - - -
+  item Armour_Desert_Outcast_Heavy_3_Head 1 2 biome=Desert;difficulty=Hard - - - -
+  item Armour_Desert_Outcast_Heavy_3_Legs 1 3 biome=Desert;difficulty=Hard - - - -
+  item Armour_Desert_Outcast_Heavy_3_Torso 1 1 biome=Desert;difficulty=Hard - - - -
+  item Armour_Desert_Outcast_Heavy_1_Arms 1 3 biome=Desert;difficulty=Easy - - - -
+  item Armour_Desert_Outcast_Heavy_1_Head 1 2 biome=Desert;difficulty=Easy - - - -
+  item Armour_Desert_Outcast_Heavy_1_Legs 1 3 biome=Desert;difficulty=Easy - - - -
+  item Armour_Desert_Outcast_Heavy_1_Torso 1 1 biome=Desert;difficulty=Easy - - - -
+  item Armour_Forest_Royalist_Heavy_2_Arms 1 3 biome=Forest;difficulty=Medium - - - -
+  item Armour_Forest_Royalist_Heavy_2_Head 1 2 biome=Forest;difficulty=Medium - - - -
+  item Armour_Forest_Royalist_Heavy_2_Legs 1 3 biome=Forest;difficulty=Medium - - - -
+  item Armour_Forest_Royalist_Heavy_2_Torso 1 1 biome=Forest;difficulty=Medium - - - -
+  item Armour_Forest_Royalist_Heavy_3_Arms 1 3 biome=Forest;difficulty=Hard - - - -
+  item Armour_Forest_Royalist_Heavy_3_Head 1 2 biome=Forest;difficulty=Hard - - - -
+  item Armour_Forest_Royalist_Heavy_3_Legs 1 3 biome=Forest;difficulty=Hard - - - -
+  item Armour_Forest_Royalist_Heavy_3_Torso 1 1 biome=Forest;difficulty=Hard - - - -
+  item Armour_Forest_Royalist_Heavy_1_Arms 1 3 biome=Forest;difficulty=Easy - - - -
+  item Armour_Forest_Royalist_Heavy_1_Head 1 2 biome=Forest;difficulty=Easy - - - -
+  item Armour_Forest_Royalist_Heavy_1_Legs 1 3 biome=Forest;difficulty=Easy - - - -
+  item Armour_Forest_Royalist_Heavy_1_Torso 1 1 biome=Forest;difficulty=Easy - - - -
+  item Armour_Jungle_Warlord_Heavy_2_Arms 1 3 biome=Jungle;difficulty=Medium - - - -
+  item Armour_Jungle_Warlord_Heavy_2_Head 1 2 biome=Jungle;difficulty=Medium - - - -
+  item Armour_Jungle_Warlord_Heavy_2_Legs 1 3 biome=Jungle;difficulty=Medium - - - -
+  item Armour_Jungle_Warlord_Heavy_2_Torso 1 1 biome=Jungle;difficulty=Medium - - - -
+  item Armour_Jungle_Warlord_Heavy_3_Arms 1 3 biome=Jungle;difficulty=Hard - - - -
+  item Armour_Jungle_Warlord_Heavy_3_Head 1 2 biome=Jungle;difficulty=Hard - - - -
+  item Armour_Jungle_Warlord_Heavy_3_Legs 1 3 biome=Jungle;difficulty=Hard - - - -
+  item Armour_Jungle_Warlord_Heavy_3_Torso 1 1 biome=Jungle;difficulty=Hard - - - -
+  item Armour_Jungle_Warlord_Heavy_1_Arms 1 3 biome=Jungle;difficulty=Easy - - - -
+  item Armour_Jungle_Warlord_Heavy_1_Head 1 2 biome=Jungle;difficulty=Easy - - - -
+  item Armour_Jungle_Warlord_Heavy_1_Legs 1 3 biome=Jungle;difficulty=Easy - - - -
+  item Armour_Jungle_Warlord_Heavy_1_Torso 1 1 biome=Jungle;difficulty=Easy - - - -
 list ArmourParts_AllRealms_Light_LootList pick
-  item Armour_Arctic_Exile_Light_2_Arms 1 3 Mountain - - - -
-  item Armour_Arctic_Exile_Light_2_Head 1 2 Mountain - - - -
-  item Armour_Arctic_Exile_Light_2_Legs 1 3 Mountain - - - -
-  item Armour_Arctic_Exile_Light_2_Torso 1 1 Mountain - - - -
-  item Armour_Arctic_Exile_Light_3_Arms 1 3 Mountain - - - -
-  item Armour_Arctic_Exile_Light_3_Head 1 2 Mountain - - - -
-  item Armour_Arctic_Exile_Light_3_Legs 1 3 Mountain - - - -
-  item Armour_Arctic_Exile_Light_3_Torso 1 1 Mountain - - - -
-  item Armour_Arctic_Exile_Light_1_Arms 1 3 Mountain - - - -
-  item Armour_Arctic_Exile_Light_1_Head 1 2 Mountain - - - -
-  item Armour_Arctic_Exile_Light_1_Legs 1 3 Mountain - - - -
-  item Armour_Arctic_Exile_Light_1_Torso 1 1 Mountain - - - -
-  item Armour_Desert_Outcast_Light_2_Arms 1 3 Desert - - - -
-  item Armour_Desert_Outcast_Light_2_Head 1 2 Desert - - - -
-  item Armour_Desert_Outcast_Light_2_Legs 1 3 Desert - - - -
-  item Armour_Desert_Outcast_Light_2_Torso 1 1 Desert - - - -
-  item Armour_Desert_Outcast_Light_3_Arms 1 3 Desert - - - -
-  item Armour_Desert_Outcast_Light_3_Head 1 2 Desert - - - -
-  item Armour_Desert_Outcast_Light_3_Legs 1 3 Desert - - - -
-  item Armour_Desert_Outcast_Light_3_Torso 1 1 Desert - - - -
-  item Armour_Desert_Outcast_Light_1_Arms 1 3 Desert - - - -
-  item Armour_Desert_Outcast_Light_1_Head 1 2 Desert - - - -
-  item Armour_Desert_Outcast_Light_1_Legs 1 3 Desert - - - -
-  item Armour_Desert_Outcast_Light_1_Torso 1 1 Desert - - - -
-  item Armour_Forest_Royalist_Light_2_Arms 1 3 Forest - - - -
-  item Armour_Forest_Royalist_Light_2_Head 1 2 Forest - - - -
-  item Armour_Forest_Royalist_Light_2_Legs 1 3 Forest - - - -
-  item Armour_Forest_Royalist_Light_2_Torso 1 1 Forest - - - -
-  item Armour_Forest_Royalist_Light_3_Arms 1 3 Forest - - - -
-  item Armour_Forest_Royalist_Light_3_Head 1 2 Forest - - - -
-  item Armour_Forest_Royalist_Light_3_Legs 1 3 Forest - - - -
-  item Armour_Forest_Royalist_Light_3_Torso 1 1 Forest - - - -
-  item Armour_Forest_Royalist_Light_1_Arms 1 3 Forest - - - -
-  item Armour_Forest_Royalist_Light_1_Head 1 2 Forest - - - -
-  item Armour_Forest_Royalist_Light_1_Legs 1 3 Forest - - - -
-  item Armour_Forest_Royalist_Light_1_Torso 1 1 Forest - - - -
-  item Armour_Jungle_Warlord_Light_2_Arms 1 3 Jungle - - - -
-  item Armour_Jungle_Warlord_Light_2_Head 1 2 Jungle - - - -
-  item Armour_Jungle_Warlord_Light_2_Legs 1 3 Jungle - - - -
-  item Armour_Jungle_Warlord_Light_2_Torso 1 1 Jungle - - - -
-  item Armour_Jungle_Warlord_Light_3_Arms 1 3 Jungle - - - -
-  item Armour_Jungle_Warlord_Light_3_Head 1 2 Jungle - - - -
-  item Armour_Jungle_Warlord_Light_3_Legs 1 3 Jungle - - - -
-  item Armour_Jungle_Warlord_Light_3_Torso 1 1 Jungle - - - -
-  item Armour_Jungle_Warlord_Light_1_Arms 1 3 Jungle - - - -
-  item Armour_Jungle_Warlord_Light_1_Head 1 2 Jungle - - - -
-  item Armour_Jungle_Warlord_Light_1_Legs 1 3 Jungle - - - -
-  item Armour_Jungle_Warlord_Light_1_Torso 1 1 Jungle - - - -
+  item Armour_Arctic_Exile_Light_2_Arms 1 3 biome=Mountain;difficulty=Medium - - - -
+  item Armour_Arctic_Exile_Light_2_Head 1 2 biome=Mountain;difficulty=Medium - - - -
+  item Armour_Arctic_Exile_Light_2_Legs 1 3 biome=Mountain;difficulty=Medium - - - -
+  item Armour_Arctic_Exile_Light_2_Torso 1 1 biome=Mountain;difficulty=Medium - - - -
+  item Armour_Arctic_Exile_Light_3_Arms 1 3 biome=Mountain;difficulty=Hard - - - -
+  item Armour_Arctic_Exile_Light_3_Head 1 2 biome=Mountain;difficulty=Hard - - - -
+  item Armour_Arctic_Exile_Light_3_Legs 1 3 biome=Mountain;difficulty=Hard - - - -
+  item Armour_Arctic_Exile_Light_3_Torso 1 1 biome=Mountain;difficulty=Hard - - - -
+  item Armour_Arctic_Exile_Light_1_Arms 1 3 biome=Mountain;difficulty=Easy - - - -
+  item Armour_Arctic_Exile_Light_1_Head 1 2 biome=Mountain;difficulty=Easy - - - -
+  item Armour_Arctic_Exile_Light_1_Legs 1 3 biome=Mountain;difficulty=Easy - - - -
+  item Armour_Arctic_Exile_Light_1_Torso 1 1 biome=Mountain;difficulty=Easy - - - -
+  item Armour_Desert_Outcast_Light_2_Arms 1 3 biome=Desert;difficulty=Medium - - - -
+  item Armour_Desert_Outcast_Light_2_Head 1 2 biome=Desert;difficulty=Medium - - - -
+  item Armour_Desert_Outcast_Light_2_Legs 1 3 biome=Desert;difficulty=Medium - - - -
+  item Armour_Desert_Outcast_Light_2_Torso 1 1 biome=Desert;difficulty=Medium - - - -
+  item Armour_Desert_Outcast_Light_3_Arms 1 3 biome=Desert;difficulty=Hard - - - -
+  item Armour_Desert_Outcast_Light_3_Head 1 2 biome=Desert;difficulty=Hard - - - -
+  item Armour_Desert_Outcast_Light_3_Legs 1 3 biome=Desert;difficulty=Hard - - - -
+  item Armour_Desert_Outcast_Light_3_Torso 1 1 biome=Desert;difficulty=Hard - - - -
+  item Armour_Desert_Outcast_Light_1_Arms 1 3 biome=Desert;difficulty=Easy - - - -
+  item Armour_Desert_Outcast_Light_1_Head 1 2 biome=Desert;difficulty=Easy - - - -
+  item Armour_Desert_Outcast_Light_1_Legs 1 3 biome=Desert;difficulty=Easy - - - -
+  item Armour_Desert_Outcast_Light_1_Torso 1 1 biome=Desert;difficulty=Easy - - - -
+  item Armour_Forest_Royalist_Light_2_Arms 1 3 biome=Forest;difficulty=Medium - - - -
+  item Armour_Forest_Royalist_Light_2_Head 1 2 biome=Forest;difficulty=Medium - - - -
+  item Armour_Forest_Royalist_Light_2_Legs 1 3 biome=Forest;difficulty=Medium - - - -
+  item Armour_Forest_Royalist_Light_2_Torso 1 1 biome=Forest;difficulty=Medium - - - -
+  item Armour_Forest_Royalist_Light_3_Arms 1 3 biome=Forest;difficulty=Hard - - - -
+  item Armour_Forest_Royalist_Light_3_Head 1 2 biome=Forest;difficulty=Hard - - - -
+  item Armour_Forest_Royalist_Light_3_Legs 1 3 biome=Forest;difficulty=Hard - - - -
+  item Armour_Forest_Royalist_Light_3_Torso 1 1 biome=Forest;difficulty=Hard - - - -
+  item Armour_Forest_Royalist_Light_1_Arms 1 3 biome=Forest;difficulty=Easy - - - -
+  item Armour_Forest_Royalist_Light_1_Head 1 2 biome=Forest;difficulty=Easy - - - -
+  item Armour_Forest_Royalist_Light_1_Legs 1 3 biome=Forest;difficulty=Easy - - - -
+  item Armour_Forest_Royalist_Light_1_Torso 1 1 biome=Forest;difficulty=Easy - - - -
+  item Armour_Jungle_Warlord_Light_2_Arms 1 3 biome=Jungle;difficulty=Medium - - - -
+  item Armour_Jungle_Warlord_Light_2_Head 1 2 biome=Jungle;difficulty=Medium - - - -
+  item Armour_Jungle_Warlord_Light_2_Legs 1 3 biome=Jungle;difficulty=Medium - - - -
+  item Armour_Jungle_Warlord_Light_2_Torso 1 1 biome=Jungle;difficulty=Medium - - - -
+  item Armour_Jungle_Warlord_Light_3_Arms 1 3 biome=Jungle;difficulty=Hard - - - -
+  item Armour_Jungle_Warlord_Light_3_Head 1 2 biome=Jungle;difficulty=Hard - - - -
+  item Armour_Jungle_Warlord_Light_3_Legs 1 3 biome=Jungle;difficulty=Hard - - - -
+  item Armour_Jungle_Warlord_Light_3_Torso 1 1 biome=Jungle;difficulty=Hard - - - -
+  item Armour_Jungle_Warlord_Light_1_Arms 1 3 biome=Jungle;difficulty=Easy - - - -
+  item Armour_Jungle_Warlord_Light_1_Head 1 2 biome=Jungle;difficulty=Easy - - - -
+  item Armour_Jungle_Warlord_Light_1_Legs 1 3 biome=Jungle;difficulty=Easy - - - -
+  item Armour_Jungle_Warlord_Light_1_Torso 1 1 biome=Jungle;difficulty=Easy - - - -
 list ArmourParts_AllRealms_Medium_LootList pick
-  item Armour_Arctic_Exile_Medium_2_Arms 1 3 Mountain - - - -
-  item Armour_Arctic_Exile_Medium_2_Head 1 2 Mountain - - - -
-  item Armour_Arctic_Exile_Medium_2_Legs 1 3 Mountain - - - -
-  item Armour_Arctic_Exile_Medium_2_Torso 1 1 Mountain - - - -
-  item Armour_Arctic_Exile_Medium_3_Arms 1 3 Mountain - - - -
-  item Armour_Arctic_Exile_Medium_3_Head 1 2 Mountain - - - -
-  item Armour_Arctic_Exile_Medium_3_Legs 1 3 Mountain - - - -
-  item Armour_Arctic_Exile_Medium_3_Torso 1 1 Mountain - - - -
-  item Armour_Arctic_Exile_Medium_1_Arms 1 3 Mountain - - - -
-  item Armour_Arctic_Exile_Medium_1_Head 1 2 Mountain - - - -
-  item Armour_Arctic_Exile_Medium_1_Legs 1 3 Mountain - - - -
-  item Armour_Arctic_Exile_Medium_1_Torso 1 1 Mountain - - - -
-  item Armour_Desert_Outcast_Medium_2_Arms 1 3 Desert - - - -
-  item Armour_Desert_Outcast_Medium_2_Head 1 2 Desert - - - -
-  item Armour_Desert_Outcast_Medium_2_Legs 1 3 Desert - - - -
-  item Armour_Desert_Outcast_Medium_2_Torso 1 1 Desert - - - -
-  item Armour_Desert_Outcast_Medium_3_Arms 1 3 Desert - - - -
-  item Armour_Desert_Outcast_Medium_3_Head 1 2 Desert - - - -
-  item Armour_Desert_Outcast_Medium_3_Legs 1 3 Desert - - - -
-  item Armour_Desert_Outcast_Medium_3_Torso 1 1 Desert - - - -
-  item Armour_Desert_Outcast_Medium_1_Arms 1 3 Desert - - - -
-  item Armour_Desert_Outcast_Medium_1_Head 1 2 Desert - - - -
-  item Armour_Desert_Outcast_Medium_1_Legs 1 3 Desert - - - -
-  item Armour_Desert_Outcast_Medium_1_Torso 1 1 Desert - - - -
-  item Armour_Forest_Royalist_Medium_2_Arms 1 3 Forest - - - -
-  item Armour_Forest_Royalist_Medium_2_Head 1 2 Forest - - - -
-  item Armour_Forest_Royalist_Medium_2_Legs 1 3 Forest - - - -
-  item Armour_Forest_Royalist_Medium_2_Torso 1 1 Forest - - - -
-  item Armour_Forest_Royalist_Medium_3_Arms 1 3 Forest - - - -
-  item Armour_Forest_Royalist_Medium_3_Head 1 2 Forest - - - -
-  item Armour_Forest_Royalist_Medium_3_Legs 1 3 Forest - - - -
-  item Armour_Forest_Royalist_Medium_3_Torso 1 1 Forest - - - -
-  item Armour_Forest_Royalist_Medium_1_Arms 1 3 Forest - - - -
-  item Armour_Forest_Royalist_Medium_1_Head 1 2 Forest - - - -
-  item Armour_Forest_Royalist_Medium_1_Legs 1 3 Forest - - - -
-  item Armour_Forest_Royalist_Medium_1_Torso 1 1 Forest - - - -
-  item Armour_Jungle_Warlord_Medium_2_Arms 1 3 Jungle - - - -
-  item Armour_Jungle_Warlord_Medium_2_Head 1 2 Jungle - - - -
-  item Armour_Jungle_Warlord_Medium_2_Legs 1 3 Jungle - - - -
-  item Armour_Jungle_Warlord_Medium_2_Torso 1 1 Jungle - - - -
-  item Armour_Jungle_Warlord_Medium_3_Arms 1 3 Jungle - - - -
-  item Armour_Jungle_Warlord_Medium_3_Head 1 2 Jungle - - - -
-  item Armour_Jungle_Warlord_Medium_3_Legs 1 3 Jungle - - - -
-  item Armour_Jungle_Warlord_Medium_3_Torso 1 1 Jungle - - - -
-  item Armour_Jungle_Warlord_Medium_1_Arms 1 3 Jungle - - - -
-  item Armour_Jungle_Warlord_Medium_1_Head 1 2 Jungle - - - -
-  item Armour_Jungle_Warlord_Medium_1_Legs 1 3 Jungle - - - -
-  item Armour_Jungle_Warlord_Medium_1_Torso 1 1 Jungle - - - -
+  item Armour_Arctic_Exile_Medium_2_Arms 1 3 biome=Mountain;difficulty=Medium - - - -
+  item Armour_Arctic_Exile_Medium_2_Head 1 2 biome=Mountain;difficulty=Medium - - - -
+  item Armour_Arctic_Exile_Medium_2_Legs 1 3 biome=Mountain;difficulty=Medium - - - -
+  item Armour_Arctic_Exile_Medium_2_Torso 1 1 biome=Mountain;difficulty=Medium - - - -
+  item Armour_Arctic_Exile_Medium_3_Arms 1 3 biome=Mountain;difficulty=Hard - - - -
+  item Armour_Arctic_Exile_Medium_3_Head 1 2 biome=Mountain;difficulty=Hard - - - -
+  item Armour_Arctic_Exile_Medium_3_Legs 1 3 biome=Mountain;difficulty=Hard - - - -
+  item Armour_Arctic_Exile_Medium_3_Torso 1 1 biome=Mountain;difficulty=Hard - - - -
+  item Armour_Arctic_Exile_Medium_1_Arms 1 3 biome=Mountain;difficulty=Easy - - - -
+  item Armour_Arctic_Exile_Medium_1_Head 1 2 biome=Mountain;difficulty=Easy - - - -
+  item Armour_Arctic_Exile_Medium_1_Legs 1 3 biome=Mountain;difficulty=Easy - - - -
+  item Armour_Arctic_Exile_Medium_1_Torso 1 1 biome=Mountain;difficulty=Easy - - - -
+  item Armour_Desert_Outcast_Medium_2_Arms 1 3 biome=Desert;difficulty=Medium - - - -
+  item Armour_Desert_Outcast_Medium_2_Head 1 2 biome=Desert;difficulty=Medium - - - -
+  item Armour_Desert_Outcast_Medium_2_Legs 1 3 biome=Desert;difficulty=Medium - - - -
+  item Armour_Desert_Outcast_Medium_2_Torso 1 1 biome=Desert;difficulty=Medium - - - -
+  item Armour_Desert_Outcast_Medium_3_Arms 1 3 biome=Desert;difficulty=Hard - - - -
+  item Armour_Desert_Outcast_Medium_3_Head 1 2 biome=Desert;difficulty=Hard - - - -
+  item Armour_Desert_Outcast_Medium_3_Legs 1 3 biome=Desert;difficulty=Hard - - - -
+  item Armour_Desert_Outcast_Medium_3_Torso 1 1 biome=Desert;difficulty=Hard - - - -
+  item Armour_Desert_Outcast_Medium_1_Arms 1 3 biome=Desert;difficulty=Easy - - - -
+  item Armour_Desert_Outcast_Medium_1_Head 1 2 biome=Desert;difficulty=Easy - - - -
+  item Armour_Desert_Outcast_Medium_1_Legs 1 3 biome=Desert;difficulty=Easy - - - -
+  item Armour_Desert_Outcast_Medium_1_Torso 1 1 biome=Desert;difficulty=Easy - - - -
+  item Armour_Forest_Royalist_Medium_2_Arms 1 3 biome=Forest;difficulty=Medium - - - -
+  item Armour_Forest_Royalist_Medium_2_Head 1 2 biome=Forest;difficulty=Medium - - - -
+  item Armour_Forest_Royalist_Medium_2_Legs 1 3 biome=Forest;difficulty=Medium - - - -
+  item Armour_Forest_Royalist_Medium_2_Torso 1 1 biome=Forest;difficulty=Medium - - - -
+  item Armour_Forest_Royalist_Medium_3_Arms 1 3 biome=Forest;difficulty=Hard - - - -
+  item Armour_Forest_Royalist_Medium_3_Head 1 2 biome=Forest;difficulty=Hard - - - -
+  item Armour_Forest_Royalist_Medium_3_Legs 1 3 biome=Forest;difficulty=Hard - - - -
+  item Armour_Forest_Royalist_Medium_3_Torso 1 1 biome=Forest;difficulty=Hard - - - -
+  item Armour_Forest_Royalist_Medium_1_Arms 1 3 biome=Forest;difficulty=Easy - - - -
+  item Armour_Forest_Royalist_Medium_1_Head 1 2 biome=Forest;difficulty=Easy - - - -
+  item Armour_Forest_Royalist_Medium_1_Legs 1 3 biome=Forest;difficulty=Easy - - - -
+  item Armour_Forest_Royalist_Medium_1_Torso 1 1 biome=Forest;difficulty=Easy - - - -
+  item Armour_Jungle_Warlord_Medium_2_Arms 1 3 biome=Jungle;difficulty=Medium - - - -
+  item Armour_Jungle_Warlord_Medium_2_Head 1 2 biome=Jungle;difficulty=Medium - - - -
+  item Armour_Jungle_Warlord_Medium_2_Legs 1 3 biome=Jungle;difficulty=Medium - - - -
+  item Armour_Jungle_Warlord_Medium_2_Torso 1 1 biome=Jungle;difficulty=Medium - - - -
+  item Armour_Jungle_Warlord_Medium_3_Arms 1 3 biome=Jungle;difficulty=Hard - - - -
+  item Armour_Jungle_Warlord_Medium_3_Head 1 2 biome=Jungle;difficulty=Hard - - - -
+  item Armour_Jungle_Warlord_Medium_3_Legs 1 3 biome=Jungle;difficulty=Hard - - - -
+  item Armour_Jungle_Warlord_Medium_3_Torso 1 1 biome=Jungle;difficulty=Hard - - - -
+  item Armour_Jungle_Warlord_Medium_1_Arms 1 3 biome=Jungle;difficulty=Easy - - - -
+  item Armour_Jungle_Warlord_Medium_1_Head 1 2 biome=Jungle;difficulty=Easy - - - -
+  item Armour_Jungle_Warlord_Medium_1_Legs 1 3 biome=Jungle;difficulty=Easy - - - -
+  item Armour_Jungle_Warlord_Medium_1_Torso 1 1 biome=Jungle;difficulty=Easy - - - -
 list ArrowLoot pick
   item Arrow 1 1 - - - - -
 list Bamboo_Loot pick
@@ -2446,67 +2446,67 @@ list Basic_Raw_Wood_LootList pick
   item Wooden_Log 4 40 - - - - -
   item Wooden_Log 20 1 - - - - -
 list BiomeDrop_Easy_LootList pick
-  item BiomeDrop_Forest_A 1 1 Forest - - - -
-  item BiomeDrop_Arctic_A 1 1 Mountain - - - -
-  item BiomeDrop_Desert_A 1 1 Desert - - - -
-  item BiomeDrop_Jungle_A 1 1 Jungle - - - -
+  item BiomeDrop_Forest_A 1 1 biome=Forest;difficulty=Easy - - - -
+  item BiomeDrop_Arctic_A 1 1 biome=Mountain;difficulty=Easy - - - -
+  item BiomeDrop_Desert_A 1 1 biome=Desert;difficulty=Easy - - - -
+  item BiomeDrop_Jungle_A 1 1 biome=Jungle;difficulty=Easy - - - -
 list BiomeDrop_Hard_LootList pick
-  item BiomeDrop_Forest_C 1 1 Forest - - - -
-  item BiomeDrop_Arctic_C 1 1 Mountain - - - -
-  item BiomeDrop_Desert_C 1 1 Desert - - - -
-  item BiomeDrop_Jungle_C 1 1 Jungle - - - -
+  item BiomeDrop_Forest_C 1 1 biome=Forest;difficulty=Hard - - - -
+  item BiomeDrop_Arctic_C 1 1 biome=Mountain;difficulty=Hard - - - -
+  item BiomeDrop_Desert_C 1 1 biome=Desert;difficulty=Hard - - - -
+  item BiomeDrop_Jungle_C 1 1 biome=Jungle;difficulty=Hard - - - -
 list BiomeDrop_LootList pick
-  item BiomeDrop_Desert_A 1 1 Desert - - - -
-  item BiomeDrop_Desert_B 1 5 Desert - - - -
-  item BiomeDrop_Desert_C 1 5 Desert - - - -
-  item BiomeDrop_Desert_D 1 20 Desert - - - -
-  item BiomeDrop_Forest_A 1 1 Forest - - - -
-  item BiomeDrop_Forest_B 1 5 Forest - - - -
-  item BiomeDrop_Forest_C 1 5 Forest - - - -
-  item BiomeDrop_Forest_D 1 20 Forest - - - -
-  item BiomeDrop_Jungle_A 1 1 Jungle - - - -
-  item BiomeDrop_Jungle_B 1 5 Jungle - - - -
-  item BiomeDrop_Jungle_C 1 5 Jungle - - - -
-  item BiomeDrop_Jungle_D 1 20 Jungle - - - -
-  item BiomeDrop_Arctic_A 1 1 Mountain - - - -
-  item BiomeDrop_Arctic_B 1 5 Mountain - - - -
-  item BiomeDrop_Arctic_C 1 5 Mountain - - - -
-  item BiomeDrop_Arctic_D 1 20 Mountain - - - -
+  item BiomeDrop_Desert_A 1 1 biome=Desert;difficulty=Easy,Medium - - - -
+  item BiomeDrop_Desert_B 1 5 biome=Desert;adventure=!EndGame_Adventure_Desert,EndGame_Adventure_Forest,EndGame_Adventure_Jungle,EndGame_Adventure_Mountain;difficulty=Medium,Hard - - - -
+  item BiomeDrop_Desert_C 1 5 biome=Desert;adventure=!EndGame_Adventure_Forest,EndGame_Adventure_Jungle,EndGame_Adventure_Mountain,EndGame_Adventure_Desert;difficulty=Hard - - - -
+  item BiomeDrop_Desert_D 1 20 biome=Desert;adventure=EndGame_Adventure_Desert - - - -
+  item BiomeDrop_Forest_A 1 1 biome=Forest;difficulty=Easy,Medium - - - -
+  item BiomeDrop_Forest_B 1 5 biome=Forest;adventure=!EndGame_Adventure_Desert,EndGame_Adventure_Forest,EndGame_Adventure_Jungle,EndGame_Adventure_Mountain;difficulty=Medium,Hard - - - -
+  item BiomeDrop_Forest_C 1 5 biome=Forest;adventure=!EndGame_Adventure_Desert,EndGame_Adventure_Forest,EndGame_Adventure_Jungle,EndGame_Adventure_Mountain;difficulty=Hard - - - -
+  item BiomeDrop_Forest_D 1 20 biome=Forest;adventure=EndGame_Adventure_Forest - - - -
+  item BiomeDrop_Jungle_A 1 1 biome=Jungle;difficulty=Easy,Medium - - - -
+  item BiomeDrop_Jungle_B 1 5 biome=Jungle;adventure=!EndGame_Adventure_Desert,EndGame_Adventure_Forest,EndGame_Adventure_Jungle,EndGame_Adventure_Mountain;difficulty=Medium,Hard - - - -
+  item BiomeDrop_Jungle_C 1 5 biome=Jungle;adventure=!EndGame_Adventure_Desert,EndGame_Adventure_Forest,EndGame_Adventure_Jungle,EndGame_Adventure_Mountain;difficulty=Hard - - - -
+  item BiomeDrop_Jungle_D 1 20 biome=Jungle;adventure=EndGame_Adventure_Jungle - - - -
+  item BiomeDrop_Arctic_A 1 1 biome=Mountain;difficulty=Easy,Medium - - - -
+  item BiomeDrop_Arctic_B 1 5 biome=Mountain;adventure=!EndGame_Adventure_Desert,EndGame_Adventure_Forest,EndGame_Adventure_Jungle,EndGame_Adventure_Mountain;difficulty=Medium,Hard - - - -
+  item BiomeDrop_Arctic_C 1 5 biome=Mountain;adventure=!EndGame_Adventure_Desert,EndGame_Adventure_Forest,EndGame_Adventure_Jungle,EndGame_Adventure_Mountain;difficulty=Hard - - - -
+  item BiomeDrop_Arctic_D 1 20 biome=Mountain;adventure=EndGame_Adventure_Mountain - - - -
 list BiomeDrop_Med_LootList pick
-  item BiomeDrop_Forest_B 1 1 Forest - - - -
-  item BiomeDrop_Arctic_B 1 1 Mountain - - - -
-  item BiomeDrop_Desert_B 1 1 Desert - - - -
-  item BiomeDrop_Jungle_B 1 1 Jungle - - - -
-  item BiomeDrop_Arctic_C 1 1 Mountain - - - -
-  item BiomeDrop_Desert_C 1 1 Desert - - - -
-  item BiomeDrop_Jungle_C 1 1 Jungle - - - -
-  item BiomeDrop_Forest_C 1 1 Forest - - - -
+  item BiomeDrop_Forest_B 1 1 biome=Forest;difficulty=Medium - - - -
+  item BiomeDrop_Arctic_B 1 1 biome=Mountain;difficulty=Medium - - - -
+  item BiomeDrop_Desert_B 1 1 biome=Desert;difficulty=Medium - - - -
+  item BiomeDrop_Jungle_B 1 1 biome=Jungle;difficulty=Medium - - - -
+  item BiomeDrop_Arctic_C 1 1 biome=Mountain;difficulty=Medium - - - -
+  item BiomeDrop_Desert_C 1 1 biome=Desert;difficulty=Medium - - - -
+  item BiomeDrop_Jungle_C 1 1 biome=Jungle;difficulty=Medium - - - -
+  item BiomeDrop_Forest_C 1 1 biome=Forest;difficulty=Medium - - - -
 list Biome_Food_LootList pick
-  item Mushroom 1 24 Mountain - - - -
-  item Cactus_Pulp 1 24 Desert - - - -
-  item Dates 1 24 Desert - - - -
-  item Apple 1 24 Forest - - - -
-  item Jungle_Fruit 1 24 Jungle - - - -
-  item Pumpkin 1 24 Forest - - - -
-  item Mushroom 12 1 Mountain - - - -
-  item Cactus_Pulp 12 1 Desert - - - -
-  item Dates 12 1 Desert - - - -
-  item Apple 12 1 Forest - - - -
-  item Jungle_Fruit 12 1 Jungle - - - -
-  item Pumpkin 12 1 Forest - - - -
+  item Mushroom 1 24 biome=Mountain - - - -
+  item Cactus_Pulp 1 24 biome=Desert - - - -
+  item Dates 1 24 biome=Desert - - - -
+  item Apple 1 24 biome=Forest - - - -
+  item Jungle_Fruit 1 24 biome=Jungle - - - -
+  item Pumpkin 1 24 biome=Forest - - - -
+  item Mushroom 12 1 biome=Mountain - - - -
+  item Cactus_Pulp 12 1 biome=Desert - - - -
+  item Dates 12 1 biome=Desert - - - -
+  item Apple 12 1 biome=Forest - - - -
+  item Jungle_Fruit 12 1 biome=Jungle - - - -
+  item Pumpkin 12 1 biome=Forest - - - -
 list Biome_Tier_Specific_Gear_MysteryBox pick
-  item MysteryBox_Desert_2_Items 1 1 Desert - - - - teach MysteryBox_Desert_2_Items_Spec
-  item MysteryBox_Desert_3_Items 1 1 Desert - - - - teach MysteryBox_Desert_3_Items_Spec
-  item MysteryBox_Forest_2_Items 1 1 Forest - - - - teach MysteryBox_Forest_2_Items_Spec
-  item MysteryBox_Forest_3_Items 1 1 Forest - - - - teach MysteryBox_Forest_3_Items_Spec
-  item MysteryBox_Jungle_2_Items 1 1 Jungle - - - - teach MysteryBox_Jungle_2_Items_Spec
-  item MysteryBox_Jungle_3_Items 1 1 Jungle - - - - teach MysteryBox_Jungle_3_Items_Spec
-  item MysteryBox_Arctic_2_Items 1 1 Mountain - - - - teach MysteryBox_Arctic_2_Items_Spec
-  item MysteryBox_Arctic_3_Items 1 1 Mountain - - - - teach MysteryBox_Arctic_3_Items_Spec
-  item MysteryBox_Arctic_1_Items 1 1 Mountain - - - - teach MysteryBox_Arctic_1_Items_Spec
-  item MysteryBox_Desert_1_Items 1 1 Desert - - - - teach MysteryBox_Desert_1_Items_Spec
-  item MysteryBox_Forest_1_Items 1 1 Forest - - - - teach MysteryBox_Forest_1_Items_Spec
-  item MysteryBox_Jungle_1_Items 1 1 Jungle - - - - teach MysteryBox_Jungle_1_Items_Spec
+  item MysteryBox_Desert_2_Items 1 1 biome=Desert;difficulty=Medium - - - - teach MysteryBox_Desert_2_Items_Spec
+  item MysteryBox_Desert_3_Items 1 1 biome=Desert;difficulty=Hard - - - - teach MysteryBox_Desert_3_Items_Spec
+  item MysteryBox_Forest_2_Items 1 1 biome=Forest;difficulty=Medium - - - - teach MysteryBox_Forest_2_Items_Spec
+  item MysteryBox_Forest_3_Items 1 1 biome=Forest;difficulty=Hard - - - - teach MysteryBox_Forest_3_Items_Spec
+  item MysteryBox_Jungle_2_Items 1 1 biome=Jungle;difficulty=Medium - - - - teach MysteryBox_Jungle_2_Items_Spec
+  item MysteryBox_Jungle_3_Items 1 1 biome=Jungle;difficulty=Hard - - - - teach MysteryBox_Jungle_3_Items_Spec
+  item MysteryBox_Arctic_2_Items 1 1 biome=Mountain;difficulty=Medium - - - - teach MysteryBox_Arctic_2_Items_Spec
+  item MysteryBox_Arctic_3_Items 1 1 biome=Mountain;difficulty=Hard - - - - teach MysteryBox_Arctic_3_Items_Spec
+  item MysteryBox_Arctic_1_Items 1 1 biome=Mountain;difficulty=Easy - - - - teach MysteryBox_Arctic_1_Items_Spec
+  item MysteryBox_Desert_1_Items 1 1 biome=Desert;difficulty=Easy - - - - teach MysteryBox_Desert_1_Items_Spec
+  item MysteryBox_Forest_1_Items 1 1 biome=Forest;difficulty=Easy - - - - teach MysteryBox_Forest_1_Items_Spec
+  item MysteryBox_Jungle_1_Items 1 1 biome=Jungle;difficulty=Easy - - - - teach MysteryBox_Jungle_1_Items_Spec
 list BlueprintStudioScroll_LootList pick
   item BlueprintStudioCreator 1 1 - - - - - teach MapSpec_BlueprintStudio
 list BombLoot pick
@@ -2516,7 +2516,7 @@ list BoneFragmentLoot pick
 list BoneFragmentRawboneLoot pick
   item Bone_Fragment 1 1 - - - - -
 list Bug_Egg_LootList pick
-  item Bug_Egg_SpawnerLoot 1 20 Forest,Desert - - - -
+  item Bug_Egg_SpawnerLoot 1 20 biome=Forest,Desert - - - -
   item Animal_Meat_Raw 1 16 - Beetle_Meat - - -
   item Animal_Meat 1 3 - Beetle_Meat - - -
   item Catalyst_Metal_Weapon 1 1 - - - - -
@@ -2630,16 +2630,16 @@ list CactusPulp_LootList pick
 list Catalyst_Single pick
   item Catalyst_Metal_Weapon 1 1 - - - - -
 list Catalyst_Weapon_Any_LootList pick
-  item Catalyst_Metal_Weapon 2 1 - - - - -
-  item Catalyst_Metal_Weapon 4 1 - - - - -
-  item Catalyst_Metal_Weapon 6 1 - - - - -
+  item Catalyst_Metal_Weapon 2 1 difficulty=Easy - - - -
+  item Catalyst_Metal_Weapon 4 1 difficulty=Medium - - - -
+  item Catalyst_Metal_Weapon 6 1 difficulty=Hard - - - -
 list Catalyst_Weapon_Metal_LootList all
-  item Catalyst_Metal_Weapon 2 1 - - - - -
-  item Metal_Ore 4 1 - - - - -
-  item Catalyst_Metal_Weapon 4 1 - - - - -
-  item Metal_Ore 8 1 - - - - -
-  item Catalyst_Metal_Weapon 6 1 - - - - -
-  item Metal_Ore 12 1 - - - - -
+  item Catalyst_Metal_Weapon 2 1 difficulty=Easy - - - -
+  item Metal_Ore 4 1 difficulty=Easy - - - -
+  item Catalyst_Metal_Weapon 4 1 difficulty=Medium - - - -
+  item Metal_Ore 8 1 difficulty=Medium - - - -
+  item Catalyst_Metal_Weapon 6 1 difficulty=Hard - - - -
+  item Metal_Ore 12 1 difficulty=Hard - - - -
 list Chest_HomeIsle_FTUE_LootList_Knots pick
   item Coins 40 1 - - - - -
 list Chest_HomeIsle_FTUE_LootList_Planks pick
@@ -2862,85 +2862,85 @@ list Desert_Armour_Parts_Recipe_LootList pick
   item Recipe_Teacher 1 1 - - - - - teach Build_Armour_Desert_Outcast_Light_3_Legs_Basic
   item Recipe_Teacher 1 1 - - - - - teach Build_Armour_Desert_Outcast_Light_3_Torso_Basic
 list Desert_Armour_Part_LootList pick
-  item Armour_Desert_Outcast_Medium_1_Arms 1 6 - - - - -
-  item Armour_Desert_Outcast_Medium_1_Head 1 4 - - - - -
-  item Armour_Desert_Outcast_Medium_1_Legs 1 6 - - - - -
-  item Armour_Desert_Outcast_Medium_1_Torso 1 2 - - - - -
-  item Armour_Desert_Outcast_Heavy_2_Arms 1 3 - - - - -
-  item Armour_Desert_Outcast_Heavy_2_Head 1 2 - - - - -
-  item Armour_Desert_Outcast_Heavy_2_Legs 1 3 - - - - -
-  item Armour_Desert_Outcast_Heavy_2_Torso 1 1 - - - - -
-  item Armour_Desert_Outcast_Medium_2_Arms 1 6 - - - - -
-  item Armour_Desert_Outcast_Medium_2_Head 1 4 - - - - -
-  item Armour_Desert_Outcast_Medium_2_Legs 1 6 - - - - -
-  item Armour_Desert_Outcast_Medium_2_Torso 1 2 - - - - -
-  item Armour_Desert_Outcast_Light_2_Arms 1 3 - - - - -
-  item Armour_Desert_Outcast_Light_2_Head 1 2 - - - - -
-  item Armour_Desert_Outcast_Light_2_Legs 1 3 - - - - -
-  item Armour_Desert_Outcast_Light_2_Torso 1 1 - - - - -
-  item Armour_Desert_Outcast_Heavy_3_Arms 1 3 - - - - -
-  item Armour_Desert_Outcast_Heavy_3_Head 1 2 - - - - -
-  item Armour_Desert_Outcast_Heavy_3_Legs 1 3 - - - - -
-  item Armour_Desert_Outcast_Heavy_3_Torso 1 1 - - - - -
-  item Armour_Desert_Outcast_Medium_3_Arms 1 6 - - - - -
-  item Armour_Desert_Outcast_Medium_3_Head 1 4 - - - - -
-  item Armour_Desert_Outcast_Medium_3_Legs 1 6 - - - - -
-  item Armour_Desert_Outcast_Medium_3_Torso 1 2 - - - - -
-  item Armour_Desert_Outcast_Light_3_Arms 1 3 - - - - -
-  item Armour_Desert_Outcast_Light_3_Head 1 2 - - - - -
-  item Armour_Desert_Outcast_Light_3_Legs 1 3 - - - - -
-  item Armour_Desert_Outcast_Light_3_Torso 1 1 - - - - -
-  item Armour_Desert_Outcast_Heavy_1_Arms 1 3 - - - - -
-  item Armour_Desert_Outcast_Heavy_1_Head 1 2 - - - - -
-  item Armour_Desert_Outcast_Heavy_1_Legs 1 3 - - - - -
-  item Armour_Desert_Outcast_Heavy_1_Torso 1 1 - - - - -
-  item Armour_Desert_Outcast_Light_1_Arms 1 3 - - - - -
-  item Armour_Desert_Outcast_Light_1_Head 1 2 - - - - -
-  item Armour_Desert_Outcast_Light_1_Legs 1 3 - - - - -
-  item Armour_Desert_Outcast_Light_1_Torso 1 1 - - - - -
+  item Armour_Desert_Outcast_Medium_1_Arms 1 6 difficulty=Easy - - - -
+  item Armour_Desert_Outcast_Medium_1_Head 1 4 difficulty=Easy - - - -
+  item Armour_Desert_Outcast_Medium_1_Legs 1 6 difficulty=Easy - - - -
+  item Armour_Desert_Outcast_Medium_1_Torso 1 2 difficulty=Easy - - - -
+  item Armour_Desert_Outcast_Heavy_2_Arms 1 3 difficulty=Medium - - - -
+  item Armour_Desert_Outcast_Heavy_2_Head 1 2 difficulty=Medium - - - -
+  item Armour_Desert_Outcast_Heavy_2_Legs 1 3 difficulty=Medium - - - -
+  item Armour_Desert_Outcast_Heavy_2_Torso 1 1 difficulty=Medium - - - -
+  item Armour_Desert_Outcast_Medium_2_Arms 1 6 difficulty=Medium - - - -
+  item Armour_Desert_Outcast_Medium_2_Head 1 4 difficulty=Medium - - - -
+  item Armour_Desert_Outcast_Medium_2_Legs 1 6 difficulty=Medium - - - -
+  item Armour_Desert_Outcast_Medium_2_Torso 1 2 difficulty=Medium - - - -
+  item Armour_Desert_Outcast_Light_2_Arms 1 3 difficulty=Medium - - - -
+  item Armour_Desert_Outcast_Light_2_Head 1 2 difficulty=Medium - - - -
+  item Armour_Desert_Outcast_Light_2_Legs 1 3 difficulty=Medium - - - -
+  item Armour_Desert_Outcast_Light_2_Torso 1 1 difficulty=Medium - - - -
+  item Armour_Desert_Outcast_Heavy_3_Arms 1 3 difficulty=Hard - - - -
+  item Armour_Desert_Outcast_Heavy_3_Head 1 2 difficulty=Hard - - - -
+  item Armour_Desert_Outcast_Heavy_3_Legs 1 3 difficulty=Hard - - - -
+  item Armour_Desert_Outcast_Heavy_3_Torso 1 1 difficulty=Hard - - - -
+  item Armour_Desert_Outcast_Medium_3_Arms 1 6 difficulty=Hard - - - -
+  item Armour_Desert_Outcast_Medium_3_Head 1 4 difficulty=Hard - - - -
+  item Armour_Desert_Outcast_Medium_3_Legs 1 6 difficulty=Hard - - - -
+  item Armour_Desert_Outcast_Medium_3_Torso 1 2 difficulty=Hard - - - -
+  item Armour_Desert_Outcast_Light_3_Arms 1 3 difficulty=Hard - - - -
+  item Armour_Desert_Outcast_Light_3_Head 1 2 difficulty=Hard - - - -
+  item Armour_Desert_Outcast_Light_3_Legs 1 3 difficulty=Hard - - - -
+  item Armour_Desert_Outcast_Light_3_Torso 1 1 difficulty=Hard - - - -
+  item Armour_Desert_Outcast_Heavy_1_Arms 1 3 difficulty=Easy - - - -
+  item Armour_Desert_Outcast_Heavy_1_Head 1 2 difficulty=Easy - - - -
+  item Armour_Desert_Outcast_Heavy_1_Legs 1 3 difficulty=Easy - - - -
+  item Armour_Desert_Outcast_Heavy_1_Torso 1 1 difficulty=Easy - - - -
+  item Armour_Desert_Outcast_Light_1_Arms 1 3 difficulty=Easy - - - -
+  item Armour_Desert_Outcast_Light_1_Head 1 2 difficulty=Easy - - - -
+  item Armour_Desert_Outcast_Light_1_Legs 1 3 difficulty=Easy - - - -
+  item Armour_Desert_Outcast_Light_1_Torso 1 1 difficulty=Easy - - - -
 list Desert_Weapon_LootList pick
-  item Weapon_Desert_Outcast_2HandedMace_1 1 1 - - - - -
-  item Weapon_Desert_Outcast_2HandedMace_2 1 1 - - - - -
-  item Weapon_Desert_Outcast_2HandedMace_3 1 1 - - - - -
-  item Weapon_Desert_Outcast_Mace_1 1 1 - - - - -
-  item Weapon_Desert_Outcast_Mace_2 1 1 - - - - -
-  item Weapon_Desert_Outcast_Mace_3 1 1 - - - - -
-  item Weapon_Desert_Outcast_Bow_1 1 1 - - - - -
-  item Weapon_Desert_Outcast_Bow_2 1 1 - - - - -
-  item Weapon_Desert_Outcast_Bow_3 1 1 - - - - -
-  item Weapon_Desert_Outcast_Dagger_1 1 1 - - - - -
-  item Weapon_Desert_Outcast_Dagger_2 1 1 - - - - -
-  item Weapon_Desert_Outcast_Dagger_3 1 1 - - - - -
-  item Weapon_Desert_Outcast_Shield_1 1 1 - - - - -
-  item Weapon_Desert_Outcast_Shield_2 1 1 - - - - -
-  item Weapon_Desert_Outcast_Shield_3 1 1 - - - - -
-  item Weapon_Desert_Outcast_Spear_1 1 1 - - - - -
-  item Weapon_Desert_Outcast_Spear_2 1 1 - - - - -
-  item Weapon_Desert_Outcast_Spear_3 1 1 - - - - -
-  item Weapon_Desert_Outcast_Sword_1 1 1 - - - - -
-  item Weapon_Desert_Outcast_Sword_2 1 1 - - - - -
-  item Weapon_Desert_Outcast_Sword_3 1 1 - - - - -
-  item Weapon_Desert_Outcast_2HandedMace_0 1 9 - - - - -
-  item Weapon_Desert_Outcast_2HandedMace_1 1 9 - - - - -
-  item Weapon_Desert_Outcast_2HandedMace_2 1 9 - - - - -
-  item Weapon_Desert_Outcast_Mace_0 1 9 - - - - -
-  item Weapon_Desert_Outcast_Mace_1 1 9 - - - - -
-  item Weapon_Desert_Outcast_Mace_2 1 9 - - - - -
-  item Weapon_Desert_Outcast_Bow_0 1 9 - - - - -
-  item Weapon_Desert_Outcast_Bow_1 1 9 - - - - -
-  item Weapon_Desert_Outcast_Bow_2 1 9 - - - - -
-  item Weapon_Desert_Outcast_Dagger_0 1 9 - - - - -
-  item Weapon_Desert_Outcast_Dagger_1 1 9 - - - - -
-  item Weapon_Desert_Outcast_Dagger_2 1 9 - - - - -
-  item Weapon_Desert_Outcast_Shield_0 1 9 - - - - -
-  item Weapon_Desert_Outcast_Shield_1 1 9 - - - - -
-  item Weapon_Desert_Outcast_Shield_2 1 9 - - - - -
-  item Weapon_Desert_Outcast_Spear_0 1 9 - - - - -
-  item Weapon_Desert_Outcast_Spear_1 1 9 - - - - -
-  item Weapon_Desert_Outcast_Spear_2 1 9 - - - - -
-  item Weapon_Desert_Outcast_Sword_0 1 9 - - - - -
-  item Weapon_Desert_Outcast_Sword_1 1 9 - - - - -
-  item Weapon_Desert_Outcast_Sword_2 1 9 - - - - -
+  item Weapon_Desert_Outcast_2HandedMace_1 1 1 difficulty=Easy - - - -
+  item Weapon_Desert_Outcast_2HandedMace_2 1 1 difficulty=Medium - - - -
+  item Weapon_Desert_Outcast_2HandedMace_3 1 1 difficulty=Hard - - - -
+  item Weapon_Desert_Outcast_Mace_1 1 1 difficulty=Easy - - - -
+  item Weapon_Desert_Outcast_Mace_2 1 1 difficulty=Medium - - - -
+  item Weapon_Desert_Outcast_Mace_3 1 1 difficulty=Hard - - - -
+  item Weapon_Desert_Outcast_Bow_1 1 1 difficulty=Easy - - - -
+  item Weapon_Desert_Outcast_Bow_2 1 1 difficulty=Medium - - - -
+  item Weapon_Desert_Outcast_Bow_3 1 1 difficulty=Hard - - - -
+  item Weapon_Desert_Outcast_Dagger_1 1 1 difficulty=Easy - - - -
+  item Weapon_Desert_Outcast_Dagger_2 1 1 difficulty=Medium - - - -
+  item Weapon_Desert_Outcast_Dagger_3 1 1 difficulty=Hard - - - -
+  item Weapon_Desert_Outcast_Shield_1 1 1 difficulty=Easy - - - -
+  item Weapon_Desert_Outcast_Shield_2 1 1 difficulty=Medium - - - -
+  item Weapon_Desert_Outcast_Shield_3 1 1 difficulty=Hard - - - -
+  item Weapon_Desert_Outcast_Spear_1 1 1 difficulty=Easy - - - -
+  item Weapon_Desert_Outcast_Spear_2 1 1 difficulty=Medium - - - -
+  item Weapon_Desert_Outcast_Spear_3 1 1 difficulty=Hard - - - -
+  item Weapon_Desert_Outcast_Sword_1 1 1 difficulty=Easy - - - -
+  item Weapon_Desert_Outcast_Sword_2 1 1 difficulty=Medium - - - -
+  item Weapon_Desert_Outcast_Sword_3 1 1 difficulty=Hard - - - -
+  item Weapon_Desert_Outcast_2HandedMace_0 1 9 difficulty=Easy - - - -
+  item Weapon_Desert_Outcast_2HandedMace_1 1 9 difficulty=Medium - - - -
+  item Weapon_Desert_Outcast_2HandedMace_2 1 9 difficulty=Hard - - - -
+  item Weapon_Desert_Outcast_Mace_0 1 9 difficulty=Easy - - - -
+  item Weapon_Desert_Outcast_Mace_1 1 9 difficulty=Medium - - - -
+  item Weapon_Desert_Outcast_Mace_2 1 9 difficulty=Hard - - - -
+  item Weapon_Desert_Outcast_Bow_0 1 9 difficulty=Easy - - - -
+  item Weapon_Desert_Outcast_Bow_1 1 9 difficulty=Medium - - - -
+  item Weapon_Desert_Outcast_Bow_2 1 9 difficulty=Hard - - - -
+  item Weapon_Desert_Outcast_Dagger_0 1 9 difficulty=Easy - - - -
+  item Weapon_Desert_Outcast_Dagger_1 1 9 difficulty=Medium - - - -
+  item Weapon_Desert_Outcast_Dagger_2 1 9 difficulty=Hard - - - -
+  item Weapon_Desert_Outcast_Shield_0 1 9 difficulty=Easy - - - -
+  item Weapon_Desert_Outcast_Shield_1 1 9 difficulty=Medium - - - -
+  item Weapon_Desert_Outcast_Shield_2 1 9 difficulty=Hard - - - -
+  item Weapon_Desert_Outcast_Spear_0 1 9 difficulty=Easy - - - -
+  item Weapon_Desert_Outcast_Spear_1 1 9 difficulty=Medium - - - -
+  item Weapon_Desert_Outcast_Spear_2 1 9 difficulty=Hard - - - -
+  item Weapon_Desert_Outcast_Sword_0 1 9 difficulty=Easy - - - -
+  item Weapon_Desert_Outcast_Sword_1 1 9 difficulty=Medium - - - -
+  item Weapon_Desert_Outcast_Sword_2 1 9 difficulty=Hard - - - -
 list Early_Engagement_Reward_LootList pick
   item MysteryBox_Early_Engagement_Reward 1 1 - - - - - teach MysteryBox_Early_Engagement_Reward_Spec
 list Emotes_LootList pick
@@ -2979,7 +2979,7 @@ list FeatherLoot pick
 list Food_Apple_Loot pick
   item Apple 1 1 - @entity - - -
 list Food_CactusLoot pick
-  item Cactus_Pulp 1 1 Desert @entity - - -
+  item Cactus_Pulp 1 1 biome=Desert @entity - - -
 list Food_Dates_Loot pick
   item Dates 1 1 - @entity - - -
 list Food_Jungle_Fruit_Loot pick
@@ -3068,87 +3068,87 @@ list Forest_Armour_Parts_Recipe_LootList pick
   item Recipe_Teacher 1 1 - - - - - teach Build_Armour_Forest_Royalist_Light_3_Legs_Basic
   item Recipe_Teacher 1 1 - - - - - teach Build_Armour_Forest_Royalist_Light_3_Torso_Basic
 list Forest_Armour_Part_LootList pick
-  item Armour_Forest_Royalist_Medium_1_Arms 1 6 - - - - -
-  item Armour_Forest_Royalist_Medium_1_Head 1 4 - - - - -
-  item Armour_Forest_Royalist_Medium_1_Legs 1 6 - - - - -
-  item Armour_Forest_Royalist_Medium_1_Torso 1 2 - - - - -
-  item Armour_Forest_Royalist_Heavy_2_Arms 1 3 - - - - -
-  item Armour_Forest_Royalist_Heavy_2_Head 1 2 - - - - -
-  item Armour_Forest_Royalist_Heavy_2_Legs 1 3 - - - - -
-  item Armour_Forest_Royalist_Heavy_2_Torso 1 1 - - - - -
-  item Armour_Forest_Royalist_Medium_2_Arms 1 6 - - - - -
-  item Armour_Forest_Royalist_Medium_2_Head 1 4 - - - - -
-  item Armour_Forest_Royalist_Medium_2_Legs 1 6 - - - - -
-  item Armour_Forest_Royalist_Medium_2_Torso 1 2 - - - - -
-  item Armour_Forest_Royalist_Light_2_Arms 1 3 - - - - -
-  item Armour_Forest_Royalist_Light_2_Head 1 2 - - - - -
-  item Armour_Forest_Royalist_Light_2_Legs 1 3 - - - - -
-  item Armour_Forest_Royalist_Light_2_Torso 1 1 - - - - -
-  item Armour_Forest_Royalist_Heavy_3_Arms 1 3 - - - - -
-  item Armour_Forest_Royalist_Heavy_3_Head 1 2 - - - - -
-  item Armour_Forest_Royalist_Heavy_3_Legs 1 3 - - - - -
-  item Armour_Forest_Royalist_Heavy_3_Torso 1 1 - - - - -
-  item Armour_Forest_Royalist_Medium_3_Arms 1 6 - - - - -
-  item Armour_Forest_Royalist_Medium_3_Head 1 4 - - - - -
-  item Armour_Forest_Royalist_Medium_3_Legs 1 6 - - - - -
-  item Armour_Forest_Royalist_Medium_3_Torso 1 2 - - - - -
-  item Armour_Forest_Royalist_Light_3_Arms 1 3 - - - - -
-  item Armour_Forest_Royalist_Light_3_Head 1 2 - - - - -
-  item Armour_Forest_Royalist_Light_3_Legs 1 3 - - - - -
-  item Armour_Forest_Royalist_Light_3_Torso 1 1 - - - - -
-  item Armour_Forest_Royalist_Heavy_1_Arms 1 3 - - - - @entity
-  item Armour_Forest_Royalist_Heavy_1_Head 1 2 - - - - -
-  item Armour_Forest_Royalist_Heavy_1_Legs 1 3 - - - - -
-  item Armour_Forest_Royalist_Heavy_1_Torso 1 1 - - - - -
-  item Armour_Forest_Royalist_Light_1_Arms 1 3 - - - - -
-  item Armour_Forest_Royalist_Light_1_Head 1 2 - - - - -
-  item Armour_Forest_Royalist_Light_1_Legs 1 3 - - - - -
-  item Armour_Forest_Royalist_Light_1_Torso 1 1 - - - - -
+  item Armour_Forest_Royalist_Medium_1_Arms 1 6 difficulty=Easy - - - -
+  item Armour_Forest_Royalist_Medium_1_Head 1 4 difficulty=Easy - - - -
+  item Armour_Forest_Royalist_Medium_1_Legs 1 6 difficulty=Easy - - - -
+  item Armour_Forest_Royalist_Medium_1_Torso 1 2 difficulty=Easy - - - -
+  item Armour_Forest_Royalist_Heavy_2_Arms 1 3 difficulty=Medium - - - -
+  item Armour_Forest_Royalist_Heavy_2_Head 1 2 difficulty=Medium - - - -
+  item Armour_Forest_Royalist_Heavy_2_Legs 1 3 difficulty=Medium - - - -
+  item Armour_Forest_Royalist_Heavy_2_Torso 1 1 difficulty=Medium - - - -
+  item Armour_Forest_Royalist_Medium_2_Arms 1 6 difficulty=Medium - - - -
+  item Armour_Forest_Royalist_Medium_2_Head 1 4 difficulty=Medium - - - -
+  item Armour_Forest_Royalist_Medium_2_Legs 1 6 difficulty=Medium - - - -
+  item Armour_Forest_Royalist_Medium_2_Torso 1 2 difficulty=Medium - - - -
+  item Armour_Forest_Royalist_Light_2_Arms 1 3 difficulty=Medium - - - -
+  item Armour_Forest_Royalist_Light_2_Head 1 2 difficulty=Medium - - - -
+  item Armour_Forest_Royalist_Light_2_Legs 1 3 difficulty=Medium - - - -
+  item Armour_Forest_Royalist_Light_2_Torso 1 1 difficulty=Medium - - - -
+  item Armour_Forest_Royalist_Heavy_3_Arms 1 3 difficulty=Hard - - - -
+  item Armour_Forest_Royalist_Heavy_3_Head 1 2 difficulty=Hard - - - -
+  item Armour_Forest_Royalist_Heavy_3_Legs 1 3 difficulty=Hard - - - -
+  item Armour_Forest_Royalist_Heavy_3_Torso 1 1 difficulty=Hard - - - -
+  item Armour_Forest_Royalist_Medium_3_Arms 1 6 difficulty=Hard - - - -
+  item Armour_Forest_Royalist_Medium_3_Head 1 4 difficulty=Hard - - - -
+  item Armour_Forest_Royalist_Medium_3_Legs 1 6 difficulty=Hard - - - -
+  item Armour_Forest_Royalist_Medium_3_Torso 1 2 difficulty=Hard - - - -
+  item Armour_Forest_Royalist_Light_3_Arms 1 3 difficulty=Hard - - - -
+  item Armour_Forest_Royalist_Light_3_Head 1 2 difficulty=Hard - - - -
+  item Armour_Forest_Royalist_Light_3_Legs 1 3 difficulty=Hard - - - -
+  item Armour_Forest_Royalist_Light_3_Torso 1 1 difficulty=Hard - - - -
+  item Armour_Forest_Royalist_Heavy_1_Arms 1 3 difficulty=Easy - - - @entity
+  item Armour_Forest_Royalist_Heavy_1_Head 1 2 difficulty=Easy - - - -
+  item Armour_Forest_Royalist_Heavy_1_Legs 1 3 difficulty=Easy - - - -
+  item Armour_Forest_Royalist_Heavy_1_Torso 1 1 difficulty=Easy - - - -
+  item Armour_Forest_Royalist_Light_1_Arms 1 3 difficulty=Easy - - - -
+  item Armour_Forest_Royalist_Light_1_Head 1 2 difficulty=Easy - - - -
+  item Armour_Forest_Royalist_Light_1_Legs 1 3 difficulty=Easy - - - -
+  item Armour_Forest_Royalist_Light_1_Torso 1 1 difficulty=Easy - - - -
 list Forest_KeystoneFragments_lootlist pick
   item Keystone_Fragment 5 1 - Forest - - -
 list Forest_Weapon_LootList pick
-  item Weapon_Forest_Royalist_2HandedHammer_1 1 1 - - - - -
-  item Weapon_Forest_Royalist_2HandedHammer_2 1 1 - - - - -
-  item Weapon_Forest_Royalist_2HandedHammer_3 1 1 - - - - -
-  item Weapon_Forest_Royalist_Mace_1 1 1 - - - - -
-  item Weapon_Forest_Royalist_Mace_2 1 1 - - - - -
-  item Weapon_Forest_Royalist_Mace_3 1 1 - - - - -
-  item Weapon_Forest_Royalist_Bow_1 1 1 - - - - -
-  item Weapon_Forest_Royalist_Bow_2 1 1 - - - - -
-  item Weapon_Forest_Royalist_Bow_3 1 1 - - - - -
-  item Weapon_Forest_Royalist_Dagger_1 1 1 - - - - -
-  item Weapon_Forest_Royalist_Dagger_2 1 1 - - - - -
-  item Weapon_Forest_Royalist_Dagger_3 1 1 - - - - -
-  item Weapon_Forest_Royalist_Shield_1 1 1 - - - - -
-  item Weapon_Forest_Royalist_Shield_2 1 1 - - - - -
-  item Weapon_Forest_Royalist_Shield_3 1 1 - - - - -
-  item Weapon_Forest_Royalist_Spear_1 1 1 - - - - -
-  item Weapon_Forest_Royalist_Spear_2 1 1 - - - - -
-  item Weapon_Forest_Royalist_Spear_3 1 1 - - - - -
-  item Weapon_Forest_Royalist_Sword_1 1 1 - - - - -
-  item Weapon_Forest_Royalist_Sword_2 1 1 - - - - -
-  item Weapon_Forest_Royalist_Sword_3 1 1 - - - - -
-  item Weapon_Forest_Royalist_2HandedHammer_0 1 9 - - - - -
-  item Weapon_Forest_Royalist_2HandedHammer_1 1 9 - - - - -
-  item Weapon_Forest_Royalist_2HandedHammer_2 1 9 - - - - -
-  item Weapon_Forest_Royalist_Mace_0 1 9 - - - - -
-  item Weapon_Forest_Royalist_Mace_1 1 9 - - - - -
-  item Weapon_Forest_Royalist_Mace_2 1 9 - - - - -
-  item Weapon_Forest_Royalist_Bow_0 1 9 - - - - -
-  item Weapon_Forest_Royalist_Bow_1 1 9 - - - - -
-  item Weapon_Forest_Royalist_Bow_2 1 9 - - - - -
-  item Weapon_Forest_Royalist_Dagger_0 1 9 - - - - -
-  item Weapon_Forest_Royalist_Dagger_1 1 9 - - - - -
-  item Weapon_Forest_Royalist_Dagger_2 1 9 - - - - -
-  item Weapon_Forest_Royalist_Shield_0 1 9 - - - - -
-  item Weapon_Forest_Royalist_Shield_1 1 9 - - - - -
-  item Weapon_Forest_Royalist_Shield_2 1 9 - - - - -
-  item Weapon_Forest_Royalist_Spear_0 1 9 - - - - -
-  item Weapon_Forest_Royalist_Spear_1 1 9 - - - - -
-  item Weapon_Forest_Royalist_Spear_2 1 9 - - - - -
-  item Weapon_Forest_Royalist_Sword_0 1 9 - - - - -
-  item Weapon_Forest_Royalist_Sword_1 1 9 - - - - -
-  item Weapon_Forest_Royalist_Sword_2 1 9 - - - - -
+  item Weapon_Forest_Royalist_2HandedHammer_1 1 1 difficulty=Easy - - - -
+  item Weapon_Forest_Royalist_2HandedHammer_2 1 1 difficulty=Medium - - - -
+  item Weapon_Forest_Royalist_2HandedHammer_3 1 1 difficulty=Hard - - - -
+  item Weapon_Forest_Royalist_Mace_1 1 1 difficulty=Easy - - - -
+  item Weapon_Forest_Royalist_Mace_2 1 1 difficulty=Medium - - - -
+  item Weapon_Forest_Royalist_Mace_3 1 1 difficulty=Hard - - - -
+  item Weapon_Forest_Royalist_Bow_1 1 1 difficulty=Easy - - - -
+  item Weapon_Forest_Royalist_Bow_2 1 1 difficulty=Medium - - - -
+  item Weapon_Forest_Royalist_Bow_3 1 1 difficulty=Hard - - - -
+  item Weapon_Forest_Royalist_Dagger_1 1 1 difficulty=Easy - - - -
+  item Weapon_Forest_Royalist_Dagger_2 1 1 difficulty=Medium - - - -
+  item Weapon_Forest_Royalist_Dagger_3 1 1 difficulty=Hard - - - -
+  item Weapon_Forest_Royalist_Shield_1 1 1 difficulty=Easy - - - -
+  item Weapon_Forest_Royalist_Shield_2 1 1 difficulty=Medium - - - -
+  item Weapon_Forest_Royalist_Shield_3 1 1 difficulty=Hard - - - -
+  item Weapon_Forest_Royalist_Spear_1 1 1 difficulty=Easy - - - -
+  item Weapon_Forest_Royalist_Spear_2 1 1 difficulty=Medium - - - -
+  item Weapon_Forest_Royalist_Spear_3 1 1 difficulty=Hard - - - -
+  item Weapon_Forest_Royalist_Sword_1 1 1 difficulty=Easy - - - -
+  item Weapon_Forest_Royalist_Sword_2 1 1 difficulty=Medium - - - -
+  item Weapon_Forest_Royalist_Sword_3 1 1 difficulty=Hard - - - -
+  item Weapon_Forest_Royalist_2HandedHammer_0 1 9 difficulty=Easy - - - -
+  item Weapon_Forest_Royalist_2HandedHammer_1 1 9 difficulty=Medium - - - -
+  item Weapon_Forest_Royalist_2HandedHammer_2 1 9 difficulty=Hard - - - -
+  item Weapon_Forest_Royalist_Mace_0 1 9 difficulty=Easy - - - -
+  item Weapon_Forest_Royalist_Mace_1 1 9 difficulty=Medium - - - -
+  item Weapon_Forest_Royalist_Mace_2 1 9 difficulty=Hard - - - -
+  item Weapon_Forest_Royalist_Bow_0 1 9 difficulty=Easy - - - -
+  item Weapon_Forest_Royalist_Bow_1 1 9 difficulty=Medium - - - -
+  item Weapon_Forest_Royalist_Bow_2 1 9 difficulty=Hard - - - -
+  item Weapon_Forest_Royalist_Dagger_0 1 9 difficulty=Easy - - - -
+  item Weapon_Forest_Royalist_Dagger_1 1 9 difficulty=Medium - - - -
+  item Weapon_Forest_Royalist_Dagger_2 1 9 difficulty=Hard - - - -
+  item Weapon_Forest_Royalist_Shield_0 1 9 difficulty=Easy - - - -
+  item Weapon_Forest_Royalist_Shield_1 1 9 difficulty=Medium - - - -
+  item Weapon_Forest_Royalist_Shield_2 1 9 difficulty=Hard - - - -
+  item Weapon_Forest_Royalist_Spear_0 1 9 difficulty=Easy - - - -
+  item Weapon_Forest_Royalist_Spear_1 1 9 difficulty=Medium - - - -
+  item Weapon_Forest_Royalist_Spear_2 1 9 difficulty=Hard - - - -
+  item Weapon_Forest_Royalist_Sword_0 1 9 difficulty=Easy - - - -
+  item Weapon_Forest_Royalist_Sword_1 1 9 difficulty=Medium - - - -
+  item Weapon_Forest_Royalist_Sword_2 1 9 difficulty=Hard - - - -
 list FTUEAdventure_FurnitureRecipe_List all
   item Recipe_Teacher 1 1 - - - - - teach Build_Bed_Rustic_A_Basic
 list FTUEAdventure_Keystones_List pick
@@ -3185,42 +3185,42 @@ list FTUECraft_Handcraft_Ingredients_List all
 list FTUECraft_Handcraft_Recipe_List all
   item Recipe_Teacher 1 1 - - - - - teach Build_Chest_Generic_Minor_Basic
 list FurnitureRecipe_MysteryBox_LootList pick
-  item MysteryBox_FurnitureTier1Arctic_Recipes 1 8 Mountain - - - - teach MysteryBox_FurnitureTier1Arctic_Recipes_Spec
-  item MysteryBox_FurnitureTier2Arctic_Recipes 1 4 Mountain - - - - teach MysteryBox_FurnitureTier2Arctic_Recipes_Spec
-  item MysteryBox_FurnitureTier3Arctic_Recipes 1 1 Mountain - - - - teach MysteryBox_FurnitureTier3Arctic_Recipes_Spec
-  item MysteryBox_FurnitureTier1Desert_Recipes 1 8 Desert - - - - teach MysteryBox_FurnitureTier1Desert_Recipes_Spec
-  item MysteryBox_FurnitureTier2Desert_Recipes 1 4 Desert - - - - teach MysteryBox_FurnitureTier2Desert_Recipes_Spec
-  item MysteryBox_FurnitureTier3Desert_Recipes 1 1 Desert - - - - teach MysteryBox_FurnitureTier3Desert_Recipes_Spec
-  item MysteryBox_FurnitureTier1Forest_Recipes 1 8 Forest - - - - teach MysteryBox_FurnitureTier1Forest_Recipes_Spec
-  item MysteryBox_FurnitureTier2Forest_Recipes 1 4 Forest - - - - teach MysteryBox_FurnitureTier2Forest_Recipes_Spec
-  item MysteryBox_FurnitureTier3Forest_Recipes 1 1 Forest - - - - teach MysteryBox_FurnitureTier3Forest_Recipes_Spec
-  item MysteryBox_FurnitureTier1Jungle_Recipes 1 8 Jungle - - - - teach MysteryBox_FurnitureTier1Jungle_Recipes_Spec
-  item MysteryBox_FurnitureTier2Jungle_Recipes 1 4 Jungle - - - - teach MysteryBox_FurnitureTier2Jungle_Recipes_Spec
-  item MysteryBox_FurnitureTier3Jungle_Recipes 1 1 Jungle - - - - teach MysteryBox_FurnitureTier3Jungle_Recipes_Spec
-  item MysteryBox_FurnitureTier1Arctic_Recipes 1 6 Mountain - - - - teach MysteryBox_FurnitureTier1Arctic_Recipes_Spec
-  item MysteryBox_FurnitureTier2Arctic_Recipes 1 3 Mountain - - - - teach MysteryBox_FurnitureTier2Arctic_Recipes_Spec
-  item MysteryBox_FurnitureTier3Arctic_Recipes 1 1 Mountain - - - - teach MysteryBox_FurnitureTier3Arctic_Recipes_Spec
-  item MysteryBox_FurnitureTier1Desert_Recipes 1 6 Desert - - - - teach MysteryBox_FurnitureTier1Desert_Recipes_Spec
-  item MysteryBox_FurnitureTier2Desert_Recipes 1 3 Desert - - - - teach MysteryBox_FurnitureTier2Desert_Recipes_Spec
-  item MysteryBox_FurnitureTier3Desert_Recipes 1 1 Desert - - - - teach MysteryBox_FurnitureTier3Desert_Recipes_Spec
-  item MysteryBox_FurnitureTier1Forest_Recipes 1 6 Forest - - - - teach MysteryBox_FurnitureTier1Forest_Recipes_Spec
-  item MysteryBox_FurnitureTier2Forest_Recipes 1 3 Forest - - - - teach MysteryBox_FurnitureTier2Forest_Recipes_Spec
-  item MysteryBox_FurnitureTier3Forest_Recipes 1 1 Forest - - - - teach MysteryBox_FurnitureTier3Forest_Recipes_Spec
-  item MysteryBox_FurnitureTier1Jungle_Recipes 1 6 Jungle - - - - teach MysteryBox_FurnitureTier1Jungle_Recipes_Spec
-  item MysteryBox_FurnitureTier2Jungle_Recipes 1 3 Jungle - - - - teach MysteryBox_FurnitureTier2Jungle_Recipes_Spec
-  item MysteryBox_FurnitureTier3Jungle_Recipes 1 1 Jungle - - - - teach MysteryBox_FurnitureTier3Jungle_Recipes_Spec
-  item MysteryBox_FurnitureTier1Arctic_Recipes 1 4 Mountain - - - - teach MysteryBox_FurnitureTier1Arctic_Recipes_Spec
-  item MysteryBox_FurnitureTier2Arctic_Recipes 1 2 Mountain - - - - teach MysteryBox_FurnitureTier2Arctic_Recipes_Spec
-  item MysteryBox_FurnitureTier3Arctic_Recipes 1 1 Mountain - - - - teach MysteryBox_FurnitureTier3Arctic_Recipes_Spec
-  item MysteryBox_FurnitureTier1Desert_Recipes 1 4 Desert - - - - teach MysteryBox_FurnitureTier1Desert_Recipes_Spec
-  item MysteryBox_FurnitureTier2Desert_Recipes 1 2 Desert - - - - teach MysteryBox_FurnitureTier2Desert_Recipes_Spec
-  item MysteryBox_FurnitureTier3Desert_Recipes 1 1 Desert - - - - teach MysteryBox_FurnitureTier3Desert_Recipes_Spec
-  item MysteryBox_FurnitureTier1Forest_Recipes 1 4 Forest - - - - teach MysteryBox_FurnitureTier1Forest_Recipes_Spec
-  item MysteryBox_FurnitureTier2Forest_Recipes 1 2 Forest - - - - teach MysteryBox_FurnitureTier2Forest_Recipes_Spec
-  item MysteryBox_FurnitureTier3Forest_Recipes 1 1 Forest - - - - teach MysteryBox_FurnitureTier3Forest_Recipes_Spec
-  item MysteryBox_FurnitureTier1Jungle_Recipes 1 4 Jungle - - - - teach MysteryBox_FurnitureTier1Jungle_Recipes_Spec
-  item MysteryBox_FurnitureTier2Jungle_Recipes 1 2 Jungle - - - - teach MysteryBox_FurnitureTier2Jungle_Recipes_Spec
-  item MysteryBox_FurnitureTier3Jungle_Recipes 1 1 Jungle - - - - teach MysteryBox_FurnitureTier3Jungle_Recipes_Spec
+  item MysteryBox_FurnitureTier1Arctic_Recipes 1 8 biome=Mountain;difficulty=Easy - - - - teach MysteryBox_FurnitureTier1Arctic_Recipes_Spec
+  item MysteryBox_FurnitureTier2Arctic_Recipes 1 4 biome=Mountain;difficulty=Easy - - - - teach MysteryBox_FurnitureTier2Arctic_Recipes_Spec
+  item MysteryBox_FurnitureTier3Arctic_Recipes 1 1 biome=Mountain;difficulty=Easy - - - - teach MysteryBox_FurnitureTier3Arctic_Recipes_Spec
+  item MysteryBox_FurnitureTier1Desert_Recipes 1 8 biome=Desert;difficulty=Easy - - - - teach MysteryBox_FurnitureTier1Desert_Recipes_Spec
+  item MysteryBox_FurnitureTier2Desert_Recipes 1 4 biome=Desert;difficulty=Easy - - - - teach MysteryBox_FurnitureTier2Desert_Recipes_Spec
+  item MysteryBox_FurnitureTier3Desert_Recipes 1 1 biome=Desert;difficulty=Easy - - - - teach MysteryBox_FurnitureTier3Desert_Recipes_Spec
+  item MysteryBox_FurnitureTier1Forest_Recipes 1 8 biome=Forest;difficulty=Easy - - - - teach MysteryBox_FurnitureTier1Forest_Recipes_Spec
+  item MysteryBox_FurnitureTier2Forest_Recipes 1 4 biome=Forest;difficulty=Easy - - - - teach MysteryBox_FurnitureTier2Forest_Recipes_Spec
+  item MysteryBox_FurnitureTier3Forest_Recipes 1 1 biome=Forest;difficulty=Easy - - - - teach MysteryBox_FurnitureTier3Forest_Recipes_Spec
+  item MysteryBox_FurnitureTier1Jungle_Recipes 1 8 biome=Jungle;difficulty=Easy - - - - teach MysteryBox_FurnitureTier1Jungle_Recipes_Spec
+  item MysteryBox_FurnitureTier2Jungle_Recipes 1 4 biome=Jungle;difficulty=Easy - - - - teach MysteryBox_FurnitureTier2Jungle_Recipes_Spec
+  item MysteryBox_FurnitureTier3Jungle_Recipes 1 1 biome=Jungle;difficulty=Easy - - - - teach MysteryBox_FurnitureTier3Jungle_Recipes_Spec
+  item MysteryBox_FurnitureTier1Arctic_Recipes 1 6 biome=Mountain;difficulty=Medium - - - - teach MysteryBox_FurnitureTier1Arctic_Recipes_Spec
+  item MysteryBox_FurnitureTier2Arctic_Recipes 1 3 biome=Mountain;difficulty=Medium - - - - teach MysteryBox_FurnitureTier2Arctic_Recipes_Spec
+  item MysteryBox_FurnitureTier3Arctic_Recipes 1 1 biome=Mountain;difficulty=Medium - - - - teach MysteryBox_FurnitureTier3Arctic_Recipes_Spec
+  item MysteryBox_FurnitureTier1Desert_Recipes 1 6 biome=Desert;difficulty=Medium - - - - teach MysteryBox_FurnitureTier1Desert_Recipes_Spec
+  item MysteryBox_FurnitureTier2Desert_Recipes 1 3 biome=Desert;difficulty=Medium - - - - teach MysteryBox_FurnitureTier2Desert_Recipes_Spec
+  item MysteryBox_FurnitureTier3Desert_Recipes 1 1 biome=Desert;difficulty=Medium - - - - teach MysteryBox_FurnitureTier3Desert_Recipes_Spec
+  item MysteryBox_FurnitureTier1Forest_Recipes 1 6 biome=Forest;difficulty=Medium - - - - teach MysteryBox_FurnitureTier1Forest_Recipes_Spec
+  item MysteryBox_FurnitureTier2Forest_Recipes 1 3 biome=Forest;difficulty=Medium - - - - teach MysteryBox_FurnitureTier2Forest_Recipes_Spec
+  item MysteryBox_FurnitureTier3Forest_Recipes 1 1 biome=Forest;difficulty=Medium - - - - teach MysteryBox_FurnitureTier3Forest_Recipes_Spec
+  item MysteryBox_FurnitureTier1Jungle_Recipes 1 6 biome=Jungle;difficulty=Medium - - - - teach MysteryBox_FurnitureTier1Jungle_Recipes_Spec
+  item MysteryBox_FurnitureTier2Jungle_Recipes 1 3 biome=Jungle;difficulty=Medium - - - - teach MysteryBox_FurnitureTier2Jungle_Recipes_Spec
+  item MysteryBox_FurnitureTier3Jungle_Recipes 1 1 biome=Jungle;difficulty=Medium - - - - teach MysteryBox_FurnitureTier3Jungle_Recipes_Spec
+  item MysteryBox_FurnitureTier1Arctic_Recipes 1 4 biome=Mountain;difficulty=Hard - - - - teach MysteryBox_FurnitureTier1Arctic_Recipes_Spec
+  item MysteryBox_FurnitureTier2Arctic_Recipes 1 2 biome=Mountain;difficulty=Hard - - - - teach MysteryBox_FurnitureTier2Arctic_Recipes_Spec
+  item MysteryBox_FurnitureTier3Arctic_Recipes 1 1 biome=Mountain;difficulty=Hard - - - - teach MysteryBox_FurnitureTier3Arctic_Recipes_Spec
+  item MysteryBox_FurnitureTier1Desert_Recipes 1 4 biome=Desert;difficulty=Hard - - - - teach MysteryBox_FurnitureTier1Desert_Recipes_Spec
+  item MysteryBox_FurnitureTier2Desert_Recipes 1 2 biome=Desert;difficulty=Hard - - - - teach MysteryBox_FurnitureTier2Desert_Recipes_Spec
+  item MysteryBox_FurnitureTier3Desert_Recipes 1 1 biome=Desert;difficulty=Hard - - - - teach MysteryBox_FurnitureTier3Desert_Recipes_Spec
+  item MysteryBox_FurnitureTier1Forest_Recipes 1 4 biome=Forest;difficulty=Hard - - - - teach MysteryBox_FurnitureTier1Forest_Recipes_Spec
+  item MysteryBox_FurnitureTier2Forest_Recipes 1 2 biome=Forest;difficulty=Hard - - - - teach MysteryBox_FurnitureTier2Forest_Recipes_Spec
+  item MysteryBox_FurnitureTier3Forest_Recipes 1 1 biome=Forest;difficulty=Hard - - - - teach MysteryBox_FurnitureTier3Forest_Recipes_Spec
+  item MysteryBox_FurnitureTier1Jungle_Recipes 1 4 biome=Jungle;difficulty=Hard - - - - teach MysteryBox_FurnitureTier1Jungle_Recipes_Spec
+  item MysteryBox_FurnitureTier2Jungle_Recipes 1 2 biome=Jungle;difficulty=Hard - - - - teach MysteryBox_FurnitureTier2Jungle_Recipes_Spec
+  item MysteryBox_FurnitureTier3Jungle_Recipes 1 1 biome=Jungle;difficulty=Hard - - - - teach MysteryBox_FurnitureTier3Jungle_Recipes_Spec
 list Gear_Arctic_Common_Loot pick
   item Armour_Arctic_Exile_Heavy_1_Arms 1 1 - - - - -
   item Armour_Arctic_Exile_Heavy_1_Head 1 1 - - - - -
@@ -3545,28 +3545,28 @@ list GladiatorCurrencyLoot pick
   item GladiatorCurrency 1 100 - - - - -
 list GuildGroupRewards_LootList pick
   item Coins 25 32 - - - - -
-  item BiomeDrop_Arctic_A 1 1 Mountain - - - -
-  item BiomeDrop_Arctic_B 1 1 Mountain - - - -
-  item BiomeDrop_Arctic_C 1 1 Mountain - - - -
-  item BiomeDrop_Arctic_D 1 1 Mountain - - - -
-  item BiomeDrop_Desert_A 1 1 Desert - - - -
-  item BiomeDrop_Desert_B 1 1 Desert - - - -
-  item BiomeDrop_Desert_C 1 1 Desert - - - -
-  item BiomeDrop_Desert_D 1 1 Desert - - - -
-  item BiomeDrop_Forest_A 1 1 Forest - - - -
-  item BiomeDrop_Forest_B 1 1 Forest - - - -
-  item BiomeDrop_Forest_C 1 1 Forest - - - -
-  item BiomeDrop_Forest_D 1 1 Forest - - - -
-  item BiomeDrop_Jungle_A 1 1 Jungle - - - -
-  item BiomeDrop_Jungle_B 1 1 Jungle - - - -
-  item BiomeDrop_Jungle_C 1 1 Jungle - - - -
-  item BiomeDrop_Jungle_D 1 1 Jungle - - - -
+  item BiomeDrop_Arctic_A 1 1 biome=Mountain;difficulty=Easy - - - -
+  item BiomeDrop_Arctic_B 1 1 biome=Mountain;difficulty=Medium - - - -
+  item BiomeDrop_Arctic_C 1 1 biome=Mountain;difficulty=Hard - - - -
+  item BiomeDrop_Arctic_D 1 1 biome=Mountain;adventure=EndGame_Adventure_Mountain - - - -
+  item BiomeDrop_Desert_A 1 1 biome=Desert;difficulty=Easy - - - -
+  item BiomeDrop_Desert_B 1 1 biome=Desert;difficulty=Medium - - - -
+  item BiomeDrop_Desert_C 1 1 biome=Desert;difficulty=Hard - - - -
+  item BiomeDrop_Desert_D 1 1 biome=Desert;adventure=EndGame_Adventure_Desert - - - -
+  item BiomeDrop_Forest_A 1 1 biome=Forest;difficulty=Easy - - - -
+  item BiomeDrop_Forest_B 1 1 biome=Forest;difficulty=Medium - - - -
+  item BiomeDrop_Forest_C 1 1 biome=Forest;difficulty=Hard - - - -
+  item BiomeDrop_Forest_D 1 1 biome=Forest;adventure=EndGame_Adventure_Forest - - - -
+  item BiomeDrop_Jungle_A 1 1 biome=Jungle;difficulty=Easy - - - -
+  item BiomeDrop_Jungle_B 1 1 biome=Jungle;difficulty=Medium - - - -
+  item BiomeDrop_Jungle_C 1 1 biome=Jungle;difficulty=Hard - - - -
+  item BiomeDrop_Jungle_D 1 1 biome=Jungle;adventure=EndGame_Adventure_Jungle - - - -
   item Catalyst_Metal_Weapon 1 16 - - - - -
   item Realm_Travelling_Object 1 16 - - - - -
-  item Keystone_Fragment 1 8 Forest Forest - - -
-  item Keystone_Fragment 1 8 Desert Desert - - -
-  item Keystone_Fragment 1 8 Jungle Jungle - - -
-  item Keystone_Fragment 1 8 Mountain Mountain - - -
+  item Keystone_Fragment 1 8 biome=Forest Forest - - -
+  item Keystone_Fragment 1 8 biome=Desert Desert - - -
+  item Keystone_Fragment 1 8 biome=Jungle Jungle - - -
+  item Keystone_Fragment 1 8 biome=Mountain Mountain - - -
 list Gunpowder_Lootlist pick
   item Gunpowder 1 1 - - - - -
 list Halloween_2016_Pumpkin_Heads_Mystery_Box_List pick
@@ -4308,94 +4308,94 @@ list Jungle_Armour_Parts_Recipe_LootList pick
   item Recipe_Teacher 1 1 - - - - - teach Build_Armour_Jungle_Warlord_Light_3_Legs_Basic
   item Recipe_Teacher 1 1 - - - - - teach Build_Armour_Jungle_Warlord_Light_3_Torso_Basic
 list Jungle_Armour_Part_LootList pick
-  item Armour_Jungle_Warlord_Medium_1_Arms 1 6 - - - - -
-  item Armour_Jungle_Warlord_Medium_1_Head 1 4 - - - - -
-  item Armour_Jungle_Warlord_Medium_1_Legs 1 6 - - - - -
-  item Armour_Jungle_Warlord_Medium_1_Torso 1 2 - - - - -
-  item Armour_Jungle_Warlord_Heavy_2_Arms 1 3 - - - - -
-  item Armour_Jungle_Warlord_Heavy_2_Head 1 2 - - - - -
-  item Armour_Jungle_Warlord_Heavy_2_Legs 1 3 - - - - -
-  item Armour_Jungle_Warlord_Heavy_2_Torso 1 1 - - - - -
-  item Armour_Jungle_Warlord_Medium_2_Arms 1 6 - - - - -
-  item Armour_Jungle_Warlord_Medium_2_Head 1 4 - - - - -
-  item Armour_Jungle_Warlord_Medium_2_Legs 1 6 - - - - -
-  item Armour_Jungle_Warlord_Medium_2_Torso 1 2 - - - - -
-  item Armour_Jungle_Warlord_Light_2_Arms 1 3 - - - - -
-  item Armour_Jungle_Warlord_Light_2_Head 1 2 - - - - -
-  item Armour_Jungle_Warlord_Light_2_Legs 1 3 - - - - -
-  item Armour_Jungle_Warlord_Light_2_Torso 1 1 - - - - -
-  item Armour_Jungle_Warlord_Heavy_3_Arms 1 3 - - - - -
-  item Armour_Jungle_Warlord_Heavy_3_Head 1 2 - - - - -
-  item Armour_Jungle_Warlord_Heavy_3_Legs 1 3 - - - - -
-  item Armour_Jungle_Warlord_Heavy_3_Torso 1 1 - - - - -
-  item Armour_Jungle_Warlord_Medium_3_Arms 1 6 - - - - -
-  item Armour_Jungle_Warlord_Medium_3_Head 1 4 - - - - -
-  item Armour_Jungle_Warlord_Medium_3_Legs 1 6 - - - - -
-  item Armour_Jungle_Warlord_Medium_3_Torso 1 2 - - - - -
-  item Armour_Jungle_Warlord_Light_3_Arms 1 3 - - - - -
-  item Armour_Jungle_Warlord_Light_3_Head 1 2 - - - - -
-  item Armour_Jungle_Warlord_Light_3_Legs 1 3 - - - - -
-  item Armour_Jungle_Warlord_Light_3_Torso 1 1 - - - - -
-  item Armour_Jungle_Warlord_Heavy_1_Arms 1 3 - - - - -
-  item Armour_Jungle_Warlord_Heavy_1_Head 1 2 - - - - -
-  item Armour_Jungle_Warlord_Heavy_1_Legs 1 3 - - - - -
-  item Armour_Jungle_Warlord_Heavy_1_Torso 1 1 - - - - -
-  item Armour_Jungle_Warlord_Light_1_Arms 1 3 - - - - -
-  item Armour_Jungle_Warlord_Light_1_Head 1 2 - - - - -
-  item Armour_Jungle_Warlord_Light_1_Legs 1 3 - - - - -
-  item Armour_Jungle_Warlord_Light_1_Torso 1 1 - - - - -
+  item Armour_Jungle_Warlord_Medium_1_Arms 1 6 difficulty=Easy - - - -
+  item Armour_Jungle_Warlord_Medium_1_Head 1 4 difficulty=Easy - - - -
+  item Armour_Jungle_Warlord_Medium_1_Legs 1 6 difficulty=Easy - - - -
+  item Armour_Jungle_Warlord_Medium_1_Torso 1 2 difficulty=Easy - - - -
+  item Armour_Jungle_Warlord_Heavy_2_Arms 1 3 difficulty=Medium - - - -
+  item Armour_Jungle_Warlord_Heavy_2_Head 1 2 difficulty=Medium - - - -
+  item Armour_Jungle_Warlord_Heavy_2_Legs 1 3 difficulty=Medium - - - -
+  item Armour_Jungle_Warlord_Heavy_2_Torso 1 1 difficulty=Medium - - - -
+  item Armour_Jungle_Warlord_Medium_2_Arms 1 6 difficulty=Medium - - - -
+  item Armour_Jungle_Warlord_Medium_2_Head 1 4 difficulty=Medium - - - -
+  item Armour_Jungle_Warlord_Medium_2_Legs 1 6 difficulty=Medium - - - -
+  item Armour_Jungle_Warlord_Medium_2_Torso 1 2 difficulty=Medium - - - -
+  item Armour_Jungle_Warlord_Light_2_Arms 1 3 difficulty=Medium - - - -
+  item Armour_Jungle_Warlord_Light_2_Head 1 2 difficulty=Medium - - - -
+  item Armour_Jungle_Warlord_Light_2_Legs 1 3 difficulty=Medium - - - -
+  item Armour_Jungle_Warlord_Light_2_Torso 1 1 difficulty=Medium - - - -
+  item Armour_Jungle_Warlord_Heavy_3_Arms 1 3 difficulty=Hard - - - -
+  item Armour_Jungle_Warlord_Heavy_3_Head 1 2 difficulty=Hard - - - -
+  item Armour_Jungle_Warlord_Heavy_3_Legs 1 3 difficulty=Hard - - - -
+  item Armour_Jungle_Warlord_Heavy_3_Torso 1 1 difficulty=Hard - - - -
+  item Armour_Jungle_Warlord_Medium_3_Arms 1 6 difficulty=Hard - - - -
+  item Armour_Jungle_Warlord_Medium_3_Head 1 4 difficulty=Hard - - - -
+  item Armour_Jungle_Warlord_Medium_3_Legs 1 6 difficulty=Hard - - - -
+  item Armour_Jungle_Warlord_Medium_3_Torso 1 2 difficulty=Hard - - - -
+  item Armour_Jungle_Warlord_Light_3_Arms 1 3 difficulty=Hard - - - -
+  item Armour_Jungle_Warlord_Light_3_Head 1 2 difficulty=Hard - - - -
+  item Armour_Jungle_Warlord_Light_3_Legs 1 3 difficulty=Hard - - - -
+  item Armour_Jungle_Warlord_Light_3_Torso 1 1 difficulty=Hard - - - -
+  item Armour_Jungle_Warlord_Heavy_1_Arms 1 3 difficulty=Easy - - - -
+  item Armour_Jungle_Warlord_Heavy_1_Head 1 2 difficulty=Easy - - - -
+  item Armour_Jungle_Warlord_Heavy_1_Legs 1 3 difficulty=Easy - - - -
+  item Armour_Jungle_Warlord_Heavy_1_Torso 1 1 difficulty=Easy - - - -
+  item Armour_Jungle_Warlord_Light_1_Arms 1 3 difficulty=Easy - - - -
+  item Armour_Jungle_Warlord_Light_1_Head 1 2 difficulty=Easy - - - -
+  item Armour_Jungle_Warlord_Light_1_Legs 1 3 difficulty=Easy - - - -
+  item Armour_Jungle_Warlord_Light_1_Torso 1 1 difficulty=Easy - - - -
 list Jungle_Weapon_LootList pick
-  item Weapon_Jungle_Warlord_2HandedClub_1 1 1 - - - - -
-  item Weapon_Jungle_Warlord_2HandedClub_2 1 1 - - - - -
-  item Weapon_Jungle_Warlord_2HandedClub_3 1 1 - - - - -
-  item Weapon_Jungle_Warlord_Mace_1 1 1 - - - - -
-  item Weapon_Jungle_Warlord_Mace_2 1 1 - - - - -
-  item Weapon_Jungle_Warlord_Mace_3 1 1 - - - - -
-  item Weapon_Jungle_Warlord_Bow_1 1 1 - - - - -
-  item Weapon_Jungle_Warlord_Bow_2 1 1 - - - - -
-  item Weapon_Jungle_Warlord_Bow_3 1 1 - - - - -
-  item Weapon_Jungle_Warlord_Dagger_1 1 1 - - - - -
-  item Weapon_Jungle_Warlord_Dagger_2 1 1 - - - - -
-  item Weapon_Jungle_Warlord_Dagger_3 1 1 - - - - -
-  item Weapon_Jungle_Warlord_Shield_1 1 1 - - - - -
-  item Weapon_Jungle_Warlord_Shield_2 1 1 - - - - -
-  item Weapon_Jungle_Warlord_Shield_3 1 1 - - - - -
-  item Weapon_Jungle_Warlord_Spear_1 1 1 - - - - -
-  item Weapon_Jungle_Warlord_Spear_2 1 1 - - - - -
-  item Weapon_Jungle_Warlord_Spear_3 1 1 - - - - -
-  item Weapon_Jungle_Warlord_Sword_1 1 1 - - - - -
-  item Weapon_Jungle_Warlord_Sword_2 1 1 - - - - -
-  item Weapon_Jungle_Warlord_Sword_3 1 1 - - - - -
-  item Weapon_Jungle_Warlord_2HandedClub_0 1 9 - - - - -
-  item Weapon_Jungle_Warlord_2HandedClub_1 1 9 - - - - -
-  item Weapon_Jungle_Warlord_2HandedClub_2 1 9 - - - - -
-  item Weapon_Jungle_Warlord_Mace_0 1 9 - - - - -
-  item Weapon_Jungle_Warlord_Mace_1 1 9 - - - - -
-  item Weapon_Jungle_Warlord_Mace_2 1 9 - - - - -
-  item Weapon_Jungle_Warlord_Bow_0 1 9 - - - - -
-  item Weapon_Jungle_Warlord_Bow_1 1 9 - - - - -
-  item Weapon_Jungle_Warlord_Bow_2 1 9 - - - - -
-  item Weapon_Jungle_Warlord_Dagger_0 1 9 - - - - -
-  item Weapon_Jungle_Warlord_Dagger_1 1 9 - - - - -
-  item Weapon_Jungle_Warlord_Dagger_2 1 9 - - - - -
-  item Weapon_Jungle_Warlord_Shield_0 1 9 - - - - -
-  item Weapon_Jungle_Warlord_Shield_1 1 9 - - - - -
-  item Weapon_Jungle_Warlord_Shield_2 1 9 - - - - -
-  item Weapon_Jungle_Warlord_Spear_0 1 9 - - - - -
-  item Weapon_Jungle_Warlord_Spear_1 1 9 - - - - -
-  item Weapon_Jungle_Warlord_Spear_2 1 9 - - - - -
-  item Weapon_Jungle_Warlord_Sword_0 1 9 - - - - -
-  item Weapon_Jungle_Warlord_Sword_1 1 9 - - - - -
-  item Weapon_Jungle_Warlord_Sword_2 1 9 - - - - -
+  item Weapon_Jungle_Warlord_2HandedClub_1 1 1 difficulty=Easy - - - -
+  item Weapon_Jungle_Warlord_2HandedClub_2 1 1 difficulty=Medium - - - -
+  item Weapon_Jungle_Warlord_2HandedClub_3 1 1 difficulty=Hard - - - -
+  item Weapon_Jungle_Warlord_Mace_1 1 1 difficulty=Easy - - - -
+  item Weapon_Jungle_Warlord_Mace_2 1 1 difficulty=Medium - - - -
+  item Weapon_Jungle_Warlord_Mace_3 1 1 difficulty=Hard - - - -
+  item Weapon_Jungle_Warlord_Bow_1 1 1 difficulty=Easy - - - -
+  item Weapon_Jungle_Warlord_Bow_2 1 1 difficulty=Medium - - - -
+  item Weapon_Jungle_Warlord_Bow_3 1 1 difficulty=Hard - - - -
+  item Weapon_Jungle_Warlord_Dagger_1 1 1 difficulty=Easy - - - -
+  item Weapon_Jungle_Warlord_Dagger_2 1 1 difficulty=Medium - - - -
+  item Weapon_Jungle_Warlord_Dagger_3 1 1 difficulty=Hard - - - -
+  item Weapon_Jungle_Warlord_Shield_1 1 1 difficulty=Easy - - - -
+  item Weapon_Jungle_Warlord_Shield_2 1 1 difficulty=Medium - - - -
+  item Weapon_Jungle_Warlord_Shield_3 1 1 difficulty=Hard - - - -
+  item Weapon_Jungle_Warlord_Spear_1 1 1 difficulty=Easy - - - -
+  item Weapon_Jungle_Warlord_Spear_2 1 1 difficulty=Medium - - - -
+  item Weapon_Jungle_Warlord_Spear_3 1 1 difficulty=Hard - - - -
+  item Weapon_Jungle_Warlord_Sword_1 1 1 difficulty=Easy - - - -
+  item Weapon_Jungle_Warlord_Sword_2 1 1 difficulty=Medium - - - -
+  item Weapon_Jungle_Warlord_Sword_3 1 1 difficulty=Hard - - - -
+  item Weapon_Jungle_Warlord_2HandedClub_0 1 9 difficulty=Easy - - - -
+  item Weapon_Jungle_Warlord_2HandedClub_1 1 9 difficulty=Medium - - - -
+  item Weapon_Jungle_Warlord_2HandedClub_2 1 9 difficulty=Hard - - - -
+  item Weapon_Jungle_Warlord_Mace_0 1 9 difficulty=Easy - - - -
+  item Weapon_Jungle_Warlord_Mace_1 1 9 difficulty=Medium - - - -
+  item Weapon_Jungle_Warlord_Mace_2 1 9 difficulty=Hard - - - -
+  item Weapon_Jungle_Warlord_Bow_0 1 9 difficulty=Easy - - - -
+  item Weapon_Jungle_Warlord_Bow_1 1 9 difficulty=Medium - - - -
+  item Weapon_Jungle_Warlord_Bow_2 1 9 difficulty=Hard - - - -
+  item Weapon_Jungle_Warlord_Dagger_0 1 9 difficulty=Easy - - - -
+  item Weapon_Jungle_Warlord_Dagger_1 1 9 difficulty=Medium - - - -
+  item Weapon_Jungle_Warlord_Dagger_2 1 9 difficulty=Hard - - - -
+  item Weapon_Jungle_Warlord_Shield_0 1 9 difficulty=Easy - - - -
+  item Weapon_Jungle_Warlord_Shield_1 1 9 difficulty=Medium - - - -
+  item Weapon_Jungle_Warlord_Shield_2 1 9 difficulty=Hard - - - -
+  item Weapon_Jungle_Warlord_Spear_0 1 9 difficulty=Easy - - - -
+  item Weapon_Jungle_Warlord_Spear_1 1 9 difficulty=Medium - - - -
+  item Weapon_Jungle_Warlord_Spear_2 1 9 difficulty=Hard - - - -
+  item Weapon_Jungle_Warlord_Sword_0 1 9 difficulty=Easy - - - -
+  item Weapon_Jungle_Warlord_Sword_1 1 9 difficulty=Medium - - - -
+  item Weapon_Jungle_Warlord_Sword_2 1 9 difficulty=Hard - - - -
 list KeystoneComponentLoot pick
-  item Keystone_Component_1 1 1 - - - - -
+  item Keystone_Component_1 1 1 difficulty=Medium,Hard - - - -
 list KeystoneFragmentCrateLoot pick
   item Keystone_Fragment 1 1 - - - - -
 list KeystoneFragmentLoot pick
-  item Keystone_Fragment 1 1 Forest Forest - - -
-  item Keystone_Fragment 1 1 Mountain Mountain - - -
-  item Keystone_Fragment 1 1 Desert Desert - - -
-  item Keystone_Fragment 1 1 Jungle Jungle - - -
+  item Keystone_Fragment 1 1 biome=Forest Forest - - -
+  item Keystone_Fragment 1 1 biome=Mountain Mountain - - -
+  item Keystone_Fragment 1 1 biome=Desert Desert - - -
+  item Keystone_Fragment 1 1 biome=Jungle Jungle - - -
 list Keystone_Jungle_Hard_Loot pick
   item Keystone_Hard_Jungle 1 1 - Jungle - - -
 list Keystone_Jungle_Medium_Loot pick
@@ -5421,9 +5421,9 @@ list LootChest_LumoStone_Yellow_List all
   item LogicNetwork_Mob_Spawner_Forest_Wolf_Fighter 99 1 - Wood_Brown Metal_Yellow Metal_Brown -
   item LogicNetwork_Exploding_Barrel 99 1 - Wood_Brown Metal_Yellow Metal_Grey Fabric_Brown
 list LootChest_MetalOre_Big pick
-  item Metal_Ore 10 100 - - - - -
-  item Metal_Ore 20 100 - - - - -
-  item Metal_Ore 20 100 - - - - -
+  item Metal_Ore 10 100 difficulty=Easy - - - -
+  item Metal_Ore 20 100 difficulty=Medium - - - -
+  item Metal_Ore 20 100 difficulty=Hard - - - -
 list LootLevel_CrafterMetalPick_Lvl1 pick
   item Tool_Explorer_Generic_Pickaxe_2 1 1 - Metal_Grey Wood_Brown - -
 list LootLevel_CrafterPack pick
@@ -5445,10 +5445,10 @@ list LootLevel_ExplorerLargePack pick
 list LootList_MysteryBox_FurnitureAllRegionals_Recipes pick
   item MysteryBox_FurnitureAllRegionals_Recipes 1 1 - - - - - teach MysteryBox_FurnitureAllRegionals_Recipes_Spec
 list LootList_MysteryBox_FurnitureCurrentRegion_Recipes pick
-  item MysteryBox_FurnitureAllTiersArctic_Recipes 1 1 Mountain - - - - teach MysteryBox_FurnitureAllTiersArctic_Recipes_Spec
-  item MysteryBox_FurnitureAllTiersDesert_Recipes 1 1 Desert - - - - teach MysteryBox_FurnitureAllTiersDesert_Recipes_Spec
-  item MysteryBox_FurnitureAllTiersForest_Recipes 1 1 Forest - - - - teach MysteryBox_FurnitureAllTiersForest_Recipes_Spec
-  item MysteryBox_FurnitureAllTiersJungle_Recipes 1 1 Jungle - - - - teach MysteryBox_FurnitureAllTiersJungle_Recipes_Spec
+  item MysteryBox_FurnitureAllTiersArctic_Recipes 1 1 biome=Mountain - - - - teach MysteryBox_FurnitureAllTiersArctic_Recipes_Spec
+  item MysteryBox_FurnitureAllTiersDesert_Recipes 1 1 biome=Desert - - - - teach MysteryBox_FurnitureAllTiersDesert_Recipes_Spec
+  item MysteryBox_FurnitureAllTiersForest_Recipes 1 1 biome=Forest - - - - teach MysteryBox_FurnitureAllTiersForest_Recipes_Spec
+  item MysteryBox_FurnitureAllTiersJungle_Recipes 1 1 biome=Jungle - - - - teach MysteryBox_FurnitureAllTiersJungle_Recipes_Spec
 list LootRecipes_ScenicProps_Desert pick
   item Recipe_Teacher 1 1 - - - - - teach Build_Light_Oil_Lamp_A_Basic
   item Recipe_Teacher 1 1 - - - - - teach Build_Light_Oil_Lamp_Tall_A_Basic
@@ -5691,42 +5691,42 @@ list Marks_or_Recipe_LootList pick
   item CrafterCurrency 10 60 - - - - -
   item CrafterCurrency 20 20 - - - - -
   item MysteryBox_Settler_Gear_1 1 10 - - - - - teach MysteryBox_Settler_Gear_1_Spec
-  item MysteryBox_FurnitureTier1Arctic_Recipes 1 8 Mountain - - - - teach MysteryBox_FurnitureTier1Arctic_Recipes_Spec
-  item MysteryBox_FurnitureTier2Arctic_Recipes 1 4 Mountain - - - - teach MysteryBox_FurnitureTier2Arctic_Recipes_Spec
-  item MysteryBox_FurnitureTier3Arctic_Recipes 1 1 Mountain - - - - teach MysteryBox_FurnitureTier3Arctic_Recipes_Spec
-  item MysteryBox_FurnitureTier1Desert_Recipes 1 8 Desert - - - - teach MysteryBox_FurnitureTier1Desert_Recipes_Spec
-  item MysteryBox_FurnitureTier2Desert_Recipes 1 4 Desert - - - - teach MysteryBox_FurnitureTier2Desert_Recipes_Spec
-  item MysteryBox_FurnitureTier3Desert_Recipes 1 1 Desert - - - - teach MysteryBox_FurnitureTier3Desert_Recipes_Spec
-  item MysteryBox_FurnitureTier1Forest_Recipes 1 8 Forest - - - - teach MysteryBox_FurnitureTier1Forest_Recipes_Spec
-  item MysteryBox_FurnitureTier2Forest_Recipes 1 4 Forest - - - - teach MysteryBox_FurnitureTier2Forest_Recipes_Spec
-  item MysteryBox_FurnitureTier3Forest_Recipes 1 1 Forest - - - - teach MysteryBox_FurnitureTier3Forest_Recipes_Spec
-  item MysteryBox_FurnitureTier1Jungle_Recipes 1 8 Jungle - - - - teach MysteryBox_FurnitureTier1Jungle_Recipes_Spec
-  item MysteryBox_FurnitureTier2Jungle_Recipes 1 4 Jungle - - - - teach MysteryBox_FurnitureTier2Jungle_Recipes_Spec
-  item MysteryBox_FurnitureTier3Jungle_Recipes 1 1 Jungle - - - - teach MysteryBox_FurnitureTier3Jungle_Recipes_Spec
-  item MysteryBox_FurnitureTier1Arctic_Recipes 1 12 Mountain - - - - teach MysteryBox_FurnitureTier1Arctic_Recipes_Spec
-  item MysteryBox_FurnitureTier2Arctic_Recipes 1 6 Mountain - - - - teach MysteryBox_FurnitureTier2Arctic_Recipes_Spec
-  item MysteryBox_FurnitureTier3Arctic_Recipes 1 2 Mountain - - - - teach MysteryBox_FurnitureTier3Arctic_Recipes_Spec
-  item MysteryBox_FurnitureTier1Desert_Recipes 1 12 Desert - - - - teach MysteryBox_FurnitureTier1Desert_Recipes_Spec
-  item MysteryBox_FurnitureTier2Desert_Recipes 1 6 Desert - - - - teach MysteryBox_FurnitureTier2Desert_Recipes_Spec
-  item MysteryBox_FurnitureTier3Desert_Recipes 1 2 Desert - - - - teach MysteryBox_FurnitureTier3Desert_Recipes_Spec
-  item MysteryBox_FurnitureTier1Forest_Recipes 1 12 Forest - - - - teach MysteryBox_FurnitureTier1Forest_Recipes_Spec
-  item MysteryBox_FurnitureTier2Forest_Recipes 1 6 Forest - - - - teach MysteryBox_FurnitureTier2Forest_Recipes_Spec
-  item MysteryBox_FurnitureTier3Forest_Recipes 1 2 Forest - - - - teach MysteryBox_FurnitureTier3Forest_Recipes_Spec
-  item MysteryBox_FurnitureTier1Jungle_Recipes 1 12 Jungle - - - - teach MysteryBox_FurnitureTier1Jungle_Recipes_Spec
-  item MysteryBox_FurnitureTier2Jungle_Recipes 1 6 Jungle - - - - teach MysteryBox_FurnitureTier2Jungle_Recipes_Spec
-  item MysteryBox_FurnitureTier3Jungle_Recipes 1 2 Jungle - - - - teach MysteryBox_FurnitureTier3Jungle_Recipes_Spec
-  item MysteryBox_FurnitureTier1Arctic_Recipes 1 16 Mountain - - - - teach MysteryBox_FurnitureTier1Arctic_Recipes_Spec
-  item MysteryBox_FurnitureTier2Arctic_Recipes 1 8 Mountain - - - - teach MysteryBox_FurnitureTier2Arctic_Recipes_Spec
-  item MysteryBox_FurnitureTier3Arctic_Recipes 1 4 Mountain - - - - teach MysteryBox_FurnitureTier3Arctic_Recipes_Spec
-  item MysteryBox_FurnitureTier1Desert_Recipes 1 16 Desert - - - - teach MysteryBox_FurnitureTier1Desert_Recipes_Spec
-  item MysteryBox_FurnitureTier2Desert_Recipes 1 8 Desert - - - - teach MysteryBox_FurnitureTier2Desert_Recipes_Spec
-  item MysteryBox_FurnitureTier3Desert_Recipes 1 4 Desert - - - - teach MysteryBox_FurnitureTier3Desert_Recipes_Spec
-  item MysteryBox_FurnitureTier1Forest_Recipes 1 16 Forest - - - - teach MysteryBox_FurnitureTier1Forest_Recipes_Spec
-  item MysteryBox_FurnitureTier2Forest_Recipes 1 8 Forest - - - - teach MysteryBox_FurnitureTier2Forest_Recipes_Spec
-  item MysteryBox_FurnitureTier3Forest_Recipes 1 4 Forest - - - - teach MysteryBox_FurnitureTier3Forest_Recipes_Spec
-  item MysteryBox_FurnitureTier1Jungle_Recipes 1 16 Jungle - - - - teach MysteryBox_FurnitureTier1Jungle_Recipes_Spec
-  item MysteryBox_FurnitureTier2Jungle_Recipes 1 8 Jungle - - - - teach MysteryBox_FurnitureTier2Jungle_Recipes_Spec
-  item MysteryBox_FurnitureTier3Jungle_Recipes 1 4 Jungle - - - - teach MysteryBox_FurnitureTier3Jungle_Recipes_Spec
+  item MysteryBox_FurnitureTier1Arctic_Recipes 1 8 biome=Mountain;difficulty=Easy - - - - teach MysteryBox_FurnitureTier1Arctic_Recipes_Spec
+  item MysteryBox_FurnitureTier2Arctic_Recipes 1 4 biome=Mountain;difficulty=Easy - - - - teach MysteryBox_FurnitureTier2Arctic_Recipes_Spec
+  item MysteryBox_FurnitureTier3Arctic_Recipes 1 1 biome=Mountain;difficulty=Easy - - - - teach MysteryBox_FurnitureTier3Arctic_Recipes_Spec
+  item MysteryBox_FurnitureTier1Desert_Recipes 1 8 biome=Desert;difficulty=Easy - - - - teach MysteryBox_FurnitureTier1Desert_Recipes_Spec
+  item MysteryBox_FurnitureTier2Desert_Recipes 1 4 biome=Desert;difficulty=Easy - - - - teach MysteryBox_FurnitureTier2Desert_Recipes_Spec
+  item MysteryBox_FurnitureTier3Desert_Recipes 1 1 biome=Desert;difficulty=Easy - - - - teach MysteryBox_FurnitureTier3Desert_Recipes_Spec
+  item MysteryBox_FurnitureTier1Forest_Recipes 1 8 biome=Forest;difficulty=Easy - - - - teach MysteryBox_FurnitureTier1Forest_Recipes_Spec
+  item MysteryBox_FurnitureTier2Forest_Recipes 1 4 biome=Forest;difficulty=Easy - - - - teach MysteryBox_FurnitureTier2Forest_Recipes_Spec
+  item MysteryBox_FurnitureTier3Forest_Recipes 1 1 biome=Forest;difficulty=Easy - - - - teach MysteryBox_FurnitureTier3Forest_Recipes_Spec
+  item MysteryBox_FurnitureTier1Jungle_Recipes 1 8 biome=Jungle;difficulty=Easy - - - - teach MysteryBox_FurnitureTier1Jungle_Recipes_Spec
+  item MysteryBox_FurnitureTier2Jungle_Recipes 1 4 biome=Jungle;difficulty=Easy - - - - teach MysteryBox_FurnitureTier2Jungle_Recipes_Spec
+  item MysteryBox_FurnitureTier3Jungle_Recipes 1 1 biome=Jungle;difficulty=Easy - - - - teach MysteryBox_FurnitureTier3Jungle_Recipes_Spec
+  item MysteryBox_FurnitureTier1Arctic_Recipes 1 12 biome=Mountain;difficulty=Medium - - - - teach MysteryBox_FurnitureTier1Arctic_Recipes_Spec
+  item MysteryBox_FurnitureTier2Arctic_Recipes 1 6 biome=Mountain;difficulty=Medium - - - - teach MysteryBox_FurnitureTier2Arctic_Recipes_Spec
+  item MysteryBox_FurnitureTier3Arctic_Recipes 1 2 biome=Mountain;difficulty=Medium - - - - teach MysteryBox_FurnitureTier3Arctic_Recipes_Spec
+  item MysteryBox_FurnitureTier1Desert_Recipes 1 12 biome=Desert;difficulty=Medium - - - - teach MysteryBox_FurnitureTier1Desert_Recipes_Spec
+  item MysteryBox_FurnitureTier2Desert_Recipes 1 6 biome=Desert;difficulty=Medium - - - - teach MysteryBox_FurnitureTier2Desert_Recipes_Spec
+  item MysteryBox_FurnitureTier3Desert_Recipes 1 2 biome=Desert;difficulty=Medium - - - - teach MysteryBox_FurnitureTier3Desert_Recipes_Spec
+  item MysteryBox_FurnitureTier1Forest_Recipes 1 12 biome=Forest;difficulty=Medium - - - - teach MysteryBox_FurnitureTier1Forest_Recipes_Spec
+  item MysteryBox_FurnitureTier2Forest_Recipes 1 6 biome=Forest;difficulty=Medium - - - - teach MysteryBox_FurnitureTier2Forest_Recipes_Spec
+  item MysteryBox_FurnitureTier3Forest_Recipes 1 2 biome=Forest;difficulty=Medium - - - - teach MysteryBox_FurnitureTier3Forest_Recipes_Spec
+  item MysteryBox_FurnitureTier1Jungle_Recipes 1 12 biome=Jungle;difficulty=Medium - - - - teach MysteryBox_FurnitureTier1Jungle_Recipes_Spec
+  item MysteryBox_FurnitureTier2Jungle_Recipes 1 6 biome=Jungle;difficulty=Medium - - - - teach MysteryBox_FurnitureTier2Jungle_Recipes_Spec
+  item MysteryBox_FurnitureTier3Jungle_Recipes 1 2 biome=Jungle;difficulty=Medium - - - - teach MysteryBox_FurnitureTier3Jungle_Recipes_Spec
+  item MysteryBox_FurnitureTier1Arctic_Recipes 1 16 biome=Mountain;difficulty=Hard - - - - teach MysteryBox_FurnitureTier1Arctic_Recipes_Spec
+  item MysteryBox_FurnitureTier2Arctic_Recipes 1 8 biome=Mountain;difficulty=Hard - - - - teach MysteryBox_FurnitureTier2Arctic_Recipes_Spec
+  item MysteryBox_FurnitureTier3Arctic_Recipes 1 4 biome=Mountain;difficulty=Hard - - - - teach MysteryBox_FurnitureTier3Arctic_Recipes_Spec
+  item MysteryBox_FurnitureTier1Desert_Recipes 1 16 biome=Desert;difficulty=Hard - - - - teach MysteryBox_FurnitureTier1Desert_Recipes_Spec
+  item MysteryBox_FurnitureTier2Desert_Recipes 1 8 biome=Desert;difficulty=Hard - - - - teach MysteryBox_FurnitureTier2Desert_Recipes_Spec
+  item MysteryBox_FurnitureTier3Desert_Recipes 1 4 biome=Desert;difficulty=Hard - - - - teach MysteryBox_FurnitureTier3Desert_Recipes_Spec
+  item MysteryBox_FurnitureTier1Forest_Recipes 1 16 biome=Forest;difficulty=Hard - - - - teach MysteryBox_FurnitureTier1Forest_Recipes_Spec
+  item MysteryBox_FurnitureTier2Forest_Recipes 1 8 biome=Forest;difficulty=Hard - - - - teach MysteryBox_FurnitureTier2Forest_Recipes_Spec
+  item MysteryBox_FurnitureTier3Forest_Recipes 1 4 biome=Forest;difficulty=Hard - - - - teach MysteryBox_FurnitureTier3Forest_Recipes_Spec
+  item MysteryBox_FurnitureTier1Jungle_Recipes 1 16 biome=Jungle;difficulty=Hard - - - - teach MysteryBox_FurnitureTier1Jungle_Recipes_Spec
+  item MysteryBox_FurnitureTier2Jungle_Recipes 1 8 biome=Jungle;difficulty=Hard - - - - teach MysteryBox_FurnitureTier2Jungle_Recipes_Spec
+  item MysteryBox_FurnitureTier3Jungle_Recipes 1 4 biome=Jungle;difficulty=Hard - - - - teach MysteryBox_FurnitureTier3Jungle_Recipes_Spec
 list Master_Gear_Piece_Arctic_Loot_List pick
   item Armour_Arctic_Exile_Heavy_4_Arms 1 1 - - - - -
   item Armour_Arctic_Exile_Heavy_4_Head 1 1 - - - - -
@@ -5826,8 +5826,8 @@ list Master_Timed_MysteryBox_Jungle_Gear pick
 list Master_Timed_MysteryBox_Jungle_Recipes pick
   item MysteryBox_Jungle_4_Recipes 1 1 - - - - - teach MysteryBox_Jungle_4_Recipes_Spec
 list MaterialDrop_LootList pick
-  item Pelt 1 2 - - - - -
-  item Pelt 2 1 - - - - -
+  item Pelt 1 2 adventure=!FTUE_The_Old_City - - - -
+  item Pelt 2 1 adventure=!FTUE_The_Old_City - - - -
 list MeatLoot pick
   item Animal_Meat_Raw 1 1 - @entity - - -
 list MeatLoot_For_Chests pick
@@ -9932,27 +9932,27 @@ list Mystery_Box_Furniture_Recipe pick
   item MysteryBox_Settler_Core_10 1 1 - - - - - teach MysteryBox_Settler_Core_10_Spec
   item MysteryBox_Settler_Gear_1 1 5 - - - - - teach MysteryBox_Settler_Gear_1_Spec
 list Mystery_Box_In_Chests pick
-  item MysteryBox_Arctic_2_Recipes 1 1 Mountain - - - - teach MysteryBox_Arctic_2_Recipes_Spec
-  item MysteryBox_Arctic_3_Recipes 1 1 Mountain - - - - teach MysteryBox_Arctic_3_Recipes_Spec
-  item MysteryBox_Desert_2_Recipes 1 1 Desert - - - - teach MysteryBox_Desert_2_Recipes_Spec
-  item MysteryBox_Desert_3_Recipes 1 1 Desert - - - - teach MysteryBox_Desert_3_Recipes_Spec
-  item MysteryBox_Forest_2_Recipes 1 1 Forest - - - - teach MysteryBox_Forest_2_Recipes_Spec
-  item MysteryBox_Forest_3_Recipes 1 1 Forest - - - - teach MysteryBox_Forest_3_Recipes_Spec
-  item MysteryBox_Jungle_2_Recipes 1 1 Jungle - - - - teach MysteryBox_Jungle_2_Recipes_Spec
-  item MysteryBox_Jungle_3_Recipes 1 1 Jungle - - - - teach MysteryBox_Jungle_3_Recipes_Spec
-  item MysteryBox_Arctic_1_Recipes 1 1 Mountain - - - - teach MysteryBox_Arctic_1_Recipes_Spec
-  item MysteryBox_Desert_1_Recipes 1 1 Desert - - - - teach MysteryBox_Desert_1_Recipes_Spec
-  item MysteryBox_Forest_1_Recipes 1 1 Forest - - - - teach MysteryBox_Forest_1_Recipes_Spec
-  item MysteryBox_Jungle_1_Recipes 1 1 Jungle - - - - teach MysteryBox_Jungle_1_Recipes_Spec
+  item MysteryBox_Arctic_2_Recipes 1 1 biome=Mountain;difficulty=Medium - - - - teach MysteryBox_Arctic_2_Recipes_Spec
+  item MysteryBox_Arctic_3_Recipes 1 1 biome=Mountain;difficulty=Hard - - - - teach MysteryBox_Arctic_3_Recipes_Spec
+  item MysteryBox_Desert_2_Recipes 1 1 biome=Desert;difficulty=Medium - - - - teach MysteryBox_Desert_2_Recipes_Spec
+  item MysteryBox_Desert_3_Recipes 1 1 biome=Desert;difficulty=Hard - - - - teach MysteryBox_Desert_3_Recipes_Spec
+  item MysteryBox_Forest_2_Recipes 1 1 biome=Forest;difficulty=Medium - - - - teach MysteryBox_Forest_2_Recipes_Spec
+  item MysteryBox_Forest_3_Recipes 1 1 biome=Forest;difficulty=Hard - - - - teach MysteryBox_Forest_3_Recipes_Spec
+  item MysteryBox_Jungle_2_Recipes 1 1 biome=Jungle;difficulty=Medium - - - - teach MysteryBox_Jungle_2_Recipes_Spec
+  item MysteryBox_Jungle_3_Recipes 1 1 biome=Jungle;difficulty=Hard - - - - teach MysteryBox_Jungle_3_Recipes_Spec
+  item MysteryBox_Arctic_1_Recipes 1 1 biome=Mountain;difficulty=Easy - - - - teach MysteryBox_Arctic_1_Recipes_Spec
+  item MysteryBox_Desert_1_Recipes 1 1 biome=Desert;difficulty=Easy - - - - teach MysteryBox_Desert_1_Recipes_Spec
+  item MysteryBox_Forest_1_Recipes 1 1 biome=Forest;difficulty=Easy - - - - teach MysteryBox_Forest_1_Recipes_Spec
+  item MysteryBox_Jungle_1_Recipes 1 1 biome=Jungle;difficulty=Easy - - - - teach MysteryBox_Jungle_1_Recipes_Spec
 list NPC_MineCritter pick
-  item Keystone_Fragment 6 5 Forest Forest - - -
-  item Keystone_Fragment 9 1 Forest Forest - - -
-  item Keystone_Fragment 6 5 Mountain Mountain - - -
-  item Keystone_Fragment 9 1 Mountain Mountain - - -
-  item Keystone_Fragment 6 5 Desert Desert - - -
-  item Keystone_Fragment 9 1 Desert Desert - - -
-  item Keystone_Fragment 6 5 Jungle Jungle - - -
-  item Keystone_Fragment 9 1 Jungle Jungle - - -
+  item Keystone_Fragment 6 5 biome=Forest Forest - - -
+  item Keystone_Fragment 9 1 biome=Forest Forest - - -
+  item Keystone_Fragment 6 5 biome=Mountain Mountain - - -
+  item Keystone_Fragment 9 1 biome=Mountain Mountain - - -
+  item Keystone_Fragment 6 5 biome=Desert Desert - - -
+  item Keystone_Fragment 9 1 biome=Desert Desert - - -
+  item Keystone_Fragment 6 5 biome=Jungle Jungle - - -
+  item Keystone_Fragment 9 1 biome=Jungle Jungle - - -
 list OldCity_Explorer_Reward_LootList pick
   item Tool_Explorer_Generic_Pickaxe_1 1 1 - Stone_Grey Wood_Brown - - boosted Tool_Explorer_Generic_Pickaxe_2 1 Metal_Grey Wood_Brown - -
 list OldCity_HardCurrency_List pick
@@ -10036,17 +10036,17 @@ list QC_RaceTutorial_CAT10_01_List_C pick
 list QC_RaceTutorial_CAT10_01_List_D pick
   item Recipe_Teacher 1 1 - - - - - teach Build_Leaderboard_Basic
 list Quest_Arctic_Jewel_HARD_Loot pick
-  item Quest_JewelNorth 1 1 Mountain - - - -
+  item Quest_JewelNorth 1 1 biome=Mountain;difficulty=Hard - - - -
 list Quest_Arctic_Jewel_Loot pick
-  item Quest_MarkHonour 1 1 Mountain - - - -
+  item Quest_MarkHonour 1 1 biome=Mountain;difficulty=Medium - - - -
 list Quest_Desert_Jewel_HARD_Loot pick
-  item Quest_SecretDunes 1 1 Desert - - - -
+  item Quest_SecretDunes 1 1 biome=Desert;difficulty=Hard - - - -
 list Quest_Desert_Jewel_Loot pick
-  item Quest_MarkTriumph 1 1 Desert - - - -
+  item Quest_MarkTriumph 1 1 biome=Desert;difficulty=Medium - - - -
 list Quest_Forest_Jewel_HARD_Loot pick
-  item Quest_HeartFlames 1 1 Forest - - - -
+  item Quest_HeartFlames 1 1 biome=Forest;difficulty=Hard - - - -
 list Quest_Forest_Jewel_Loot pick
-  item Quest_MarkBravery 1 1 Forest - - - -
+  item Quest_MarkBravery 1 1 biome=Forest;difficulty=Medium - - - -
 list Quest_HeartFlamesLoot pick
   item Quest_HeartFlames 1 1 - Stone_Black Jewel_Lime - -
 list Quest_Item_Unique_Treasure_Amber_1_LootList pick
@@ -10062,13 +10062,13 @@ list Quest_Item_Unique_Treasure_Amber_5_LootList pick
 list Quest_JungleLoot pick
   item Quest_Jungle 1 1 - Wax_Lime Wax_Green Fabric_Brown Fabric_Brown
 list Quest_Jungle_Jewel_HARD_Loot pick
-  item Quest_SecretDunes 1 1 Jungle - - - -
+  item Quest_SecretDunes 1 1 biome=Jungle;difficulty=Hard - - - -
 list Quest_Jungle_Jewel_Loot pick
-  item Quest_Jungle 1 1 Jungle - - - -
+  item Quest_Jungle 1 1 biome=Jungle;difficulty=Medium - - - -
 list Quest_MarkBraveryLoot pick
   item Quest_MarkBravery 1 1 - Metal_Purple - - -
 list Quest_MarkGloryLoot pick
-  item Quest_MarkGlory 1 1 - Metal_White - - -
+  item Quest_MarkGlory 1 1 difficulty=Hard Metal_White - - -
 list Quest_MarkHonourLoot pick
   item Quest_MarkHonour 1 1 - Metal_Black - - -
 list Quest_MarkTriumphLoot pick
@@ -10945,180 +10945,180 @@ list weaponised_metal_component_MasterTier_LootList pick
   item Metal_Ore 4 1 - Metal_White - - -
   item Metal_Ore 4 1 - Metal_Yellow - - -
 list Weapon_AllRealms_2HandedHeavy_LootList pick
-  item Weapon_Arctic_Exile_2HandedAxe_1 1 1 Mountain - - - -
-  item Weapon_Arctic_Exile_2HandedAxe_2 1 1 Mountain - - - -
-  item Weapon_Arctic_Exile_2HandedAxe_3 1 1 Mountain - - - -
-  item Weapon_Arctic_Exile_2HandedAxe_0 1 9 Mountain - - - -
-  item Weapon_Arctic_Exile_2HandedAxe_1 1 9 Mountain - - - -
-  item Weapon_Arctic_Exile_2HandedAxe_2 1 9 Mountain - - - -
-  item Weapon_Desert_Outcast_2HandedMace_1 1 1 Desert - - - -
-  item Weapon_Desert_Outcast_2HandedMace_2 1 1 Desert - - - -
-  item Weapon_Desert_Outcast_2HandedMace_3 1 1 Desert - - - -
-  item Weapon_Desert_Outcast_2HandedMace_0 1 9 Desert - - - -
-  item Weapon_Desert_Outcast_2HandedMace_1 1 9 Desert - - - -
-  item Weapon_Desert_Outcast_2HandedMace_2 1 9 Desert - - - -
-  item Weapon_Forest_Royalist_2HandedHammer_1 1 1 Forest - - - -
-  item Weapon_Forest_Royalist_2HandedHammer_2 1 1 Forest - - - -
-  item Weapon_Forest_Royalist_2HandedHammer_3 1 1 Forest - - - -
-  item Weapon_Forest_Royalist_2HandedHammer_0 1 9 Forest - - - -
-  item Weapon_Forest_Royalist_2HandedHammer_1 1 9 Forest - - - -
-  item Weapon_Forest_Royalist_2HandedHammer_2 1 9 Forest - - - -
-  item Weapon_Jungle_Warlord_2HandedClub_1 1 1 Jungle - - - -
-  item Weapon_Jungle_Warlord_2HandedClub_2 1 1 Jungle - - - -
-  item Weapon_Jungle_Warlord_2HandedClub_3 1 1 Jungle - - - -
-  item Weapon_Jungle_Warlord_2HandedClub_0 1 9 Jungle - - - -
-  item Weapon_Jungle_Warlord_2HandedClub_1 1 9 Jungle - - - -
-  item Weapon_Jungle_Warlord_2HandedClub_2 1 9 Jungle - - - -
+  item Weapon_Arctic_Exile_2HandedAxe_1 1 1 biome=Mountain;difficulty=Easy - - - -
+  item Weapon_Arctic_Exile_2HandedAxe_2 1 1 biome=Mountain;difficulty=Medium - - - -
+  item Weapon_Arctic_Exile_2HandedAxe_3 1 1 biome=Mountain;difficulty=Hard - - - -
+  item Weapon_Arctic_Exile_2HandedAxe_0 1 9 biome=Mountain;difficulty=Easy - - - -
+  item Weapon_Arctic_Exile_2HandedAxe_1 1 9 biome=Mountain;difficulty=Medium - - - -
+  item Weapon_Arctic_Exile_2HandedAxe_2 1 9 biome=Mountain;difficulty=Hard - - - -
+  item Weapon_Desert_Outcast_2HandedMace_1 1 1 biome=Desert;difficulty=Easy - - - -
+  item Weapon_Desert_Outcast_2HandedMace_2 1 1 biome=Desert;difficulty=Medium - - - -
+  item Weapon_Desert_Outcast_2HandedMace_3 1 1 biome=Desert;difficulty=Hard - - - -
+  item Weapon_Desert_Outcast_2HandedMace_0 1 9 biome=Desert;difficulty=Easy - - - -
+  item Weapon_Desert_Outcast_2HandedMace_1 1 9 biome=Desert;difficulty=Medium - - - -
+  item Weapon_Desert_Outcast_2HandedMace_2 1 9 biome=Desert;difficulty=Hard - - - -
+  item Weapon_Forest_Royalist_2HandedHammer_1 1 1 biome=Forest;difficulty=Easy - - - -
+  item Weapon_Forest_Royalist_2HandedHammer_2 1 1 biome=Forest;difficulty=Medium - - - -
+  item Weapon_Forest_Royalist_2HandedHammer_3 1 1 biome=Forest;difficulty=Hard - - - -
+  item Weapon_Forest_Royalist_2HandedHammer_0 1 9 biome=Forest;difficulty=Easy - - - -
+  item Weapon_Forest_Royalist_2HandedHammer_1 1 9 biome=Forest;difficulty=Medium - - - -
+  item Weapon_Forest_Royalist_2HandedHammer_2 1 9 biome=Forest;difficulty=Hard - - - -
+  item Weapon_Jungle_Warlord_2HandedClub_1 1 1 biome=Jungle;difficulty=Easy - - - -
+  item Weapon_Jungle_Warlord_2HandedClub_2 1 1 biome=Jungle;difficulty=Medium - - - -
+  item Weapon_Jungle_Warlord_2HandedClub_3 1 1 biome=Jungle;difficulty=Hard - - - -
+  item Weapon_Jungle_Warlord_2HandedClub_0 1 9 biome=Jungle;difficulty=Easy - - - -
+  item Weapon_Jungle_Warlord_2HandedClub_1 1 9 biome=Jungle;difficulty=Medium - - - -
+  item Weapon_Jungle_Warlord_2HandedClub_2 1 9 biome=Jungle;difficulty=Hard - - - -
 list Weapon_AllRealms_Bow_LootList pick
-  item Weapon_Arctic_Exile_Bow_1 1 1 Mountain - - - -
-  item Weapon_Arctic_Exile_Bow_2 1 1 Mountain - - - -
-  item Weapon_Arctic_Exile_Bow_3 1 1 Mountain - - - -
-  item Weapon_Arctic_Exile_Bow_0 1 9 Mountain - - - -
-  item Weapon_Arctic_Exile_Bow_1 1 9 Mountain - - - -
-  item Weapon_Arctic_Exile_Bow_2 1 9 Mountain - - - -
-  item Weapon_Desert_Outcast_Bow_1 1 1 Desert - - - -
-  item Weapon_Desert_Outcast_Bow_2 1 1 Desert - - - -
-  item Weapon_Desert_Outcast_Bow_3 1 1 Desert - - - -
-  item Weapon_Desert_Outcast_Bow_0 1 9 Desert - - - -
-  item Weapon_Desert_Outcast_Bow_1 1 9 Desert - - - -
-  item Weapon_Desert_Outcast_Bow_2 1 9 Desert - - - -
-  item Weapon_Forest_Royalist_Bow_1 1 1 Forest - - - -
-  item Weapon_Forest_Royalist_Bow_2 1 1 Forest - - - -
-  item Weapon_Forest_Royalist_Bow_3 1 1 Forest - - - -
-  item Weapon_Forest_Royalist_Bow_0 1 9 Forest - - - -
-  item Weapon_Forest_Royalist_Bow_1 1 9 Forest - - - -
-  item Weapon_Forest_Royalist_Bow_2 1 9 Forest - - - -
-  item Weapon_Jungle_Warlord_Bow_1 1 1 Jungle - - - -
-  item Weapon_Jungle_Warlord_Bow_2 1 1 Jungle - - - -
-  item Weapon_Jungle_Warlord_Bow_3 1 1 Jungle - - - -
-  item Weapon_Jungle_Warlord_Bow_0 1 9 Jungle - - - -
-  item Weapon_Jungle_Warlord_Bow_1 1 9 Jungle - - - -
-  item Weapon_Jungle_Warlord_Bow_2 1 9 Jungle - - - -
+  item Weapon_Arctic_Exile_Bow_1 1 1 biome=Mountain;difficulty=Easy - - - -
+  item Weapon_Arctic_Exile_Bow_2 1 1 biome=Mountain;difficulty=Medium - - - -
+  item Weapon_Arctic_Exile_Bow_3 1 1 biome=Mountain;difficulty=Hard - - - -
+  item Weapon_Arctic_Exile_Bow_0 1 9 biome=Mountain;difficulty=Easy - - - -
+  item Weapon_Arctic_Exile_Bow_1 1 9 biome=Mountain;difficulty=Medium - - - -
+  item Weapon_Arctic_Exile_Bow_2 1 9 biome=Mountain;difficulty=Hard - - - -
+  item Weapon_Desert_Outcast_Bow_1 1 1 biome=Desert;difficulty=Easy - - - -
+  item Weapon_Desert_Outcast_Bow_2 1 1 biome=Desert;difficulty=Medium - - - -
+  item Weapon_Desert_Outcast_Bow_3 1 1 biome=Desert;difficulty=Hard - - - -
+  item Weapon_Desert_Outcast_Bow_0 1 9 biome=Desert;difficulty=Easy - - - -
+  item Weapon_Desert_Outcast_Bow_1 1 9 biome=Desert;difficulty=Medium - - - -
+  item Weapon_Desert_Outcast_Bow_2 1 9 biome=Desert;difficulty=Hard - - - -
+  item Weapon_Forest_Royalist_Bow_1 1 1 biome=Forest;difficulty=Easy - - - -
+  item Weapon_Forest_Royalist_Bow_2 1 1 biome=Forest;difficulty=Medium - - - -
+  item Weapon_Forest_Royalist_Bow_3 1 1 biome=Forest;difficulty=Hard - - - -
+  item Weapon_Forest_Royalist_Bow_0 1 9 biome=Forest;difficulty=Easy - - - -
+  item Weapon_Forest_Royalist_Bow_1 1 9 biome=Forest;difficulty=Medium - - - -
+  item Weapon_Forest_Royalist_Bow_2 1 9 biome=Forest;difficulty=Hard - - - -
+  item Weapon_Jungle_Warlord_Bow_1 1 1 biome=Jungle;difficulty=Easy - - - -
+  item Weapon_Jungle_Warlord_Bow_2 1 1 biome=Jungle;difficulty=Medium - - - -
+  item Weapon_Jungle_Warlord_Bow_3 1 1 biome=Jungle;difficulty=Hard - - - -
+  item Weapon_Jungle_Warlord_Bow_0 1 9 biome=Jungle;difficulty=Easy - - - -
+  item Weapon_Jungle_Warlord_Bow_1 1 9 biome=Jungle;difficulty=Medium - - - -
+  item Weapon_Jungle_Warlord_Bow_2 1 9 biome=Jungle;difficulty=Hard - - - -
 list Weapon_AllRealms_Dagger_LootList pick
-  item Weapon_Arctic_Exile_Dagger_1 1 1 Mountain - - - -
-  item Weapon_Arctic_Exile_Dagger_2 1 1 Mountain - - - -
-  item Weapon_Arctic_Exile_Dagger_3 1 1 Mountain - - - -
-  item Weapon_Arctic_Exile_Dagger_0 1 9 Mountain - - - -
-  item Weapon_Arctic_Exile_Dagger_1 1 9 Mountain - - - -
-  item Weapon_Arctic_Exile_Dagger_2 1 9 Mountain - - - -
-  item Weapon_Desert_Outcast_Dagger_1 1 1 Desert - - - -
-  item Weapon_Desert_Outcast_Dagger_2 1 1 Desert - - - -
-  item Weapon_Desert_Outcast_Dagger_3 1 1 Desert - - - -
-  item Weapon_Desert_Outcast_Dagger_0 1 9 Desert - - - -
-  item Weapon_Desert_Outcast_Dagger_1 1 9 Desert - - - -
-  item Weapon_Desert_Outcast_Dagger_2 1 9 Desert - - - -
-  item Weapon_Forest_Royalist_Dagger_1 1 1 Forest - - - -
-  item Weapon_Forest_Royalist_Dagger_2 1 1 Forest - - - -
-  item Weapon_Forest_Royalist_Dagger_3 1 1 Forest - - - -
-  item Weapon_Forest_Royalist_Dagger_0 1 9 Forest - - - -
-  item Weapon_Forest_Royalist_Dagger_1 1 9 Forest - - - -
-  item Weapon_Forest_Royalist_Dagger_2 1 9 Forest - - - -
-  item Weapon_Jungle_Warlord_Dagger_1 1 1 Jungle - - - -
-  item Weapon_Jungle_Warlord_Dagger_2 1 1 Jungle - - - -
-  item Weapon_Jungle_Warlord_Dagger_3 1 1 Jungle - - - -
-  item Weapon_Jungle_Warlord_Dagger_0 1 9 Jungle - - - -
-  item Weapon_Jungle_Warlord_Dagger_1 1 9 Jungle - - - -
-  item Weapon_Jungle_Warlord_Dagger_2 1 9 Jungle - - - -
+  item Weapon_Arctic_Exile_Dagger_1 1 1 biome=Mountain;difficulty=Easy - - - -
+  item Weapon_Arctic_Exile_Dagger_2 1 1 biome=Mountain;difficulty=Medium - - - -
+  item Weapon_Arctic_Exile_Dagger_3 1 1 biome=Mountain;difficulty=Hard - - - -
+  item Weapon_Arctic_Exile_Dagger_0 1 9 biome=Mountain;difficulty=Easy - - - -
+  item Weapon_Arctic_Exile_Dagger_1 1 9 biome=Mountain;difficulty=Medium - - - -
+  item Weapon_Arctic_Exile_Dagger_2 1 9 biome=Mountain;difficulty=Hard - - - -
+  item Weapon_Desert_Outcast_Dagger_1 1 1 biome=Desert;difficulty=Easy - - - -
+  item Weapon_Desert_Outcast_Dagger_2 1 1 biome=Desert;difficulty=Medium - - - -
+  item Weapon_Desert_Outcast_Dagger_3 1 1 biome=Desert;difficulty=Hard - - - -
+  item Weapon_Desert_Outcast_Dagger_0 1 9 biome=Desert;difficulty=Easy - - - -
+  item Weapon_Desert_Outcast_Dagger_1 1 9 biome=Desert;difficulty=Medium - - - -
+  item Weapon_Desert_Outcast_Dagger_2 1 9 biome=Desert;difficulty=Hard - - - -
+  item Weapon_Forest_Royalist_Dagger_1 1 1 biome=Forest;difficulty=Easy - - - -
+  item Weapon_Forest_Royalist_Dagger_2 1 1 biome=Forest;difficulty=Medium - - - -
+  item Weapon_Forest_Royalist_Dagger_3 1 1 biome=Forest;difficulty=Hard - - - -
+  item Weapon_Forest_Royalist_Dagger_0 1 9 biome=Forest;difficulty=Easy - - - -
+  item Weapon_Forest_Royalist_Dagger_1 1 9 biome=Forest;difficulty=Medium - - - -
+  item Weapon_Forest_Royalist_Dagger_2 1 9 biome=Forest;difficulty=Hard - - - -
+  item Weapon_Jungle_Warlord_Dagger_1 1 1 biome=Jungle;difficulty=Easy - - - -
+  item Weapon_Jungle_Warlord_Dagger_2 1 1 biome=Jungle;difficulty=Medium - - - -
+  item Weapon_Jungle_Warlord_Dagger_3 1 1 biome=Jungle;difficulty=Hard - - - -
+  item Weapon_Jungle_Warlord_Dagger_0 1 9 biome=Jungle;difficulty=Easy - - - -
+  item Weapon_Jungle_Warlord_Dagger_1 1 9 biome=Jungle;difficulty=Medium - - - -
+  item Weapon_Jungle_Warlord_Dagger_2 1 9 biome=Jungle;difficulty=Hard - - - -
 list Weapon_AllRealms_Mace_LootList pick
-  item Weapon_Arctic_Exile_Axe_1 1 1 Mountain - - - -
-  item Weapon_Arctic_Exile_Axe_2 1 1 Mountain - - - -
-  item Weapon_Arctic_Exile_Axe_3 1 1 Mountain - - - -
-  item Weapon_Arctic_Exile_Axe_0 1 9 Mountain - - - -
-  item Weapon_Arctic_Exile_Axe_1 1 9 Mountain - - - -
-  item Weapon_Arctic_Exile_Axe_2 1 9 Mountain - - - -
-  item Weapon_Desert_Outcast_Mace_1 1 1 Desert - - - -
-  item Weapon_Desert_Outcast_Mace_2 1 1 Desert - - - -
-  item Weapon_Desert_Outcast_Mace_3 1 1 Desert - - - -
-  item Weapon_Desert_Outcast_Mace_0 1 9 Desert - - - -
-  item Weapon_Desert_Outcast_Mace_1 1 9 Desert - - - -
-  item Weapon_Desert_Outcast_Mace_2 1 9 Desert - - - -
-  item Weapon_Forest_Royalist_Mace_1 1 1 Forest - - - -
-  item Weapon_Forest_Royalist_Mace_2 1 1 Forest - - - -
-  item Weapon_Forest_Royalist_Mace_3 1 1 Forest - - - -
-  item Weapon_Forest_Royalist_Mace_0 1 9 Forest - - - -
-  item Weapon_Forest_Royalist_Mace_1 1 9 Forest - - - -
-  item Weapon_Forest_Royalist_Mace_2 1 9 Forest - - - -
-  item Weapon_Jungle_Warlord_Mace_1 1 1 Jungle - - - -
-  item Weapon_Jungle_Warlord_Mace_2 1 1 Jungle - - - -
-  item Weapon_Jungle_Warlord_Mace_3 1 1 Jungle - - - -
-  item Weapon_Jungle_Warlord_Mace_0 1 9 Jungle - - - -
-  item Weapon_Jungle_Warlord_Mace_1 1 9 Jungle - - - -
-  item Weapon_Jungle_Warlord_Mace_2 1 9 Jungle - - - -
+  item Weapon_Arctic_Exile_Axe_1 1 1 biome=Mountain;difficulty=Easy - - - -
+  item Weapon_Arctic_Exile_Axe_2 1 1 biome=Mountain;difficulty=Medium - - - -
+  item Weapon_Arctic_Exile_Axe_3 1 1 biome=Mountain;difficulty=Hard - - - -
+  item Weapon_Arctic_Exile_Axe_0 1 9 biome=Mountain;difficulty=Easy - - - -
+  item Weapon_Arctic_Exile_Axe_1 1 9 biome=Mountain;difficulty=Medium - - - -
+  item Weapon_Arctic_Exile_Axe_2 1 9 biome=Mountain;difficulty=Hard - - - -
+  item Weapon_Desert_Outcast_Mace_1 1 1 biome=Desert;difficulty=Easy - - - -
+  item Weapon_Desert_Outcast_Mace_2 1 1 biome=Desert;difficulty=Medium - - - -
+  item Weapon_Desert_Outcast_Mace_3 1 1 biome=Desert;difficulty=Hard - - - -
+  item Weapon_Desert_Outcast_Mace_0 1 9 biome=Desert;difficulty=Easy - - - -
+  item Weapon_Desert_Outcast_Mace_1 1 9 biome=Desert;difficulty=Medium - - - -
+  item Weapon_Desert_Outcast_Mace_2 1 9 biome=Desert;difficulty=Hard - - - -
+  item Weapon_Forest_Royalist_Mace_1 1 1 biome=Forest;difficulty=Easy - - - -
+  item Weapon_Forest_Royalist_Mace_2 1 1 biome=Forest;difficulty=Medium - - - -
+  item Weapon_Forest_Royalist_Mace_3 1 1 biome=Forest;difficulty=Hard - - - -
+  item Weapon_Forest_Royalist_Mace_0 1 9 biome=Forest;difficulty=Easy - - - -
+  item Weapon_Forest_Royalist_Mace_1 1 9 biome=Forest;difficulty=Medium - - - -
+  item Weapon_Forest_Royalist_Mace_2 1 9 biome=Forest;difficulty=Hard - - - -
+  item Weapon_Jungle_Warlord_Mace_1 1 1 biome=Jungle;difficulty=Easy - - - -
+  item Weapon_Jungle_Warlord_Mace_2 1 1 biome=Jungle;difficulty=Medium - - - -
+  item Weapon_Jungle_Warlord_Mace_3 1 1 biome=Jungle;difficulty=Hard - - - -
+  item Weapon_Jungle_Warlord_Mace_0 1 9 biome=Jungle;difficulty=Easy - - - -
+  item Weapon_Jungle_Warlord_Mace_1 1 9 biome=Jungle;difficulty=Medium - - - -
+  item Weapon_Jungle_Warlord_Mace_2 1 9 biome=Jungle;difficulty=Hard - - - -
 list Weapon_AllRealms_Shield_LootList pick
-  item Weapon_Arctic_Exile_Shield_1 1 1 Mountain - - - -
-  item Weapon_Arctic_Exile_Shield_2 1 1 Mountain - - - -
-  item Weapon_Arctic_Exile_Shield_3 1 1 Mountain - - - -
-  item Weapon_Arctic_Exile_Shield_0 1 9 Mountain - - - -
-  item Weapon_Arctic_Exile_Shield_1 1 9 Mountain - - - -
-  item Weapon_Arctic_Exile_Shield_2 1 9 Mountain - - - -
-  item Weapon_Desert_Outcast_Shield_1 1 1 Desert - - - -
-  item Weapon_Desert_Outcast_Shield_2 1 1 Desert - - - -
-  item Weapon_Desert_Outcast_Shield_3 1 1 Desert - - - -
-  item Weapon_Desert_Outcast_Shield_0 1 9 Desert - - - -
-  item Weapon_Desert_Outcast_Shield_1 1 9 Desert - - - -
-  item Weapon_Desert_Outcast_Shield_2 1 9 Desert - - - -
-  item Weapon_Forest_Royalist_Shield_1 1 1 Forest - - - -
-  item Weapon_Forest_Royalist_Shield_2 1 1 Forest - - - -
-  item Weapon_Forest_Royalist_Shield_3 1 1 Forest - - - -
-  item Weapon_Forest_Royalist_Shield_0 1 9 Forest - - - -
-  item Weapon_Forest_Royalist_Shield_1 1 9 Forest - - - -
-  item Weapon_Forest_Royalist_Shield_2 1 9 Forest - - - -
-  item Weapon_Jungle_Warlord_Shield_1 1 1 Jungle - - - -
-  item Weapon_Jungle_Warlord_Shield_2 1 1 Jungle - - - -
-  item Weapon_Jungle_Warlord_Shield_3 1 1 Jungle - - - -
-  item Weapon_Jungle_Warlord_Shield_0 1 9 Jungle - - - -
-  item Weapon_Jungle_Warlord_Shield_1 1 9 Jungle - - - -
-  item Weapon_Jungle_Warlord_Shield_2 1 9 Jungle - - - -
+  item Weapon_Arctic_Exile_Shield_1 1 1 biome=Mountain;difficulty=Easy - - - -
+  item Weapon_Arctic_Exile_Shield_2 1 1 biome=Mountain;difficulty=Medium - - - -
+  item Weapon_Arctic_Exile_Shield_3 1 1 biome=Mountain;difficulty=Hard - - - -
+  item Weapon_Arctic_Exile_Shield_0 1 9 biome=Mountain;difficulty=Easy - - - -
+  item Weapon_Arctic_Exile_Shield_1 1 9 biome=Mountain;difficulty=Medium - - - -
+  item Weapon_Arctic_Exile_Shield_2 1 9 biome=Mountain;difficulty=Hard - - - -
+  item Weapon_Desert_Outcast_Shield_1 1 1 biome=Desert;difficulty=Easy - - - -
+  item Weapon_Desert_Outcast_Shield_2 1 1 biome=Desert;difficulty=Medium - - - -
+  item Weapon_Desert_Outcast_Shield_3 1 1 biome=Desert;difficulty=Hard - - - -
+  item Weapon_Desert_Outcast_Shield_0 1 9 biome=Desert;difficulty=Easy - - - -
+  item Weapon_Desert_Outcast_Shield_1 1 9 biome=Desert;difficulty=Medium - - - -
+  item Weapon_Desert_Outcast_Shield_2 1 9 biome=Desert;difficulty=Hard - - - -
+  item Weapon_Forest_Royalist_Shield_1 1 1 biome=Forest;difficulty=Easy - - - -
+  item Weapon_Forest_Royalist_Shield_2 1 1 biome=Forest;difficulty=Medium - - - -
+  item Weapon_Forest_Royalist_Shield_3 1 1 biome=Forest;difficulty=Hard - - - -
+  item Weapon_Forest_Royalist_Shield_0 1 9 biome=Forest;difficulty=Easy - - - -
+  item Weapon_Forest_Royalist_Shield_1 1 9 biome=Forest;difficulty=Medium - - - -
+  item Weapon_Forest_Royalist_Shield_2 1 9 biome=Forest;difficulty=Hard - - - -
+  item Weapon_Jungle_Warlord_Shield_1 1 1 biome=Jungle;difficulty=Easy - - - -
+  item Weapon_Jungle_Warlord_Shield_2 1 1 biome=Jungle;difficulty=Medium - - - -
+  item Weapon_Jungle_Warlord_Shield_3 1 1 biome=Jungle;difficulty=Hard - - - -
+  item Weapon_Jungle_Warlord_Shield_0 1 9 biome=Jungle;difficulty=Easy - - - -
+  item Weapon_Jungle_Warlord_Shield_1 1 9 biome=Jungle;difficulty=Medium - - - -
+  item Weapon_Jungle_Warlord_Shield_2 1 9 biome=Jungle;difficulty=Hard - - - -
 list Weapon_AllRealms_Spear_LootList pick
-  item Weapon_Arctic_Exile_Spear_1 1 1 Mountain - - - -
-  item Weapon_Arctic_Exile_Spear_2 1 1 Mountain - - - -
-  item Weapon_Arctic_Exile_Spear_3 1 1 Mountain - - - -
-  item Weapon_Arctic_Exile_Spear_0 1 9 Mountain - - - -
-  item Weapon_Arctic_Exile_Spear_1 1 9 Mountain - - - -
-  item Weapon_Arctic_Exile_Spear_2 1 9 Mountain - - - -
-  item Weapon_Desert_Outcast_Spear_1 1 1 Desert - - - -
-  item Weapon_Desert_Outcast_Spear_2 1 1 Desert - - - -
-  item Weapon_Desert_Outcast_Spear_3 1 1 Desert - - - -
-  item Weapon_Desert_Outcast_Spear_0 1 9 Desert - - - -
-  item Weapon_Desert_Outcast_Spear_1 1 9 Desert - - - -
-  item Weapon_Desert_Outcast_Spear_2 1 9 Desert - - - -
-  item Weapon_Forest_Royalist_Spear_1 1 1 Forest - - - -
-  item Weapon_Forest_Royalist_Spear_2 1 1 Forest - - - -
-  item Weapon_Forest_Royalist_Spear_3 1 1 Forest - - - -
-  item Weapon_Forest_Royalist_Spear_0 1 9 Forest - - - -
-  item Weapon_Forest_Royalist_Spear_1 1 9 Forest - - - -
-  item Weapon_Forest_Royalist_Spear_2 1 9 Forest - - - -
-  item Weapon_Jungle_Warlord_Spear_1 1 1 Jungle - - - -
-  item Weapon_Jungle_Warlord_Spear_2 1 1 Jungle - - - -
-  item Weapon_Jungle_Warlord_Spear_3 1 1 Jungle - - - -
-  item Weapon_Jungle_Warlord_Spear_0 1 9 Jungle - - - -
-  item Weapon_Jungle_Warlord_Spear_1 1 9 Jungle - - - -
-  item Weapon_Jungle_Warlord_Spear_2 1 9 Jungle - - - -
+  item Weapon_Arctic_Exile_Spear_1 1 1 biome=Mountain;difficulty=Easy - - - -
+  item Weapon_Arctic_Exile_Spear_2 1 1 biome=Mountain;difficulty=Medium - - - -
+  item Weapon_Arctic_Exile_Spear_3 1 1 biome=Mountain;difficulty=Hard - - - -
+  item Weapon_Arctic_Exile_Spear_0 1 9 biome=Mountain;difficulty=Easy - - - -
+  item Weapon_Arctic_Exile_Spear_1 1 9 biome=Mountain;difficulty=Medium - - - -
+  item Weapon_Arctic_Exile_Spear_2 1 9 biome=Mountain;difficulty=Hard - - - -
+  item Weapon_Desert_Outcast_Spear_1 1 1 biome=Desert;difficulty=Easy - - - -
+  item Weapon_Desert_Outcast_Spear_2 1 1 biome=Desert;difficulty=Medium - - - -
+  item Weapon_Desert_Outcast_Spear_3 1 1 biome=Desert;difficulty=Hard - - - -
+  item Weapon_Desert_Outcast_Spear_0 1 9 biome=Desert;difficulty=Easy - - - -
+  item Weapon_Desert_Outcast_Spear_1 1 9 biome=Desert;difficulty=Medium - - - -
+  item Weapon_Desert_Outcast_Spear_2 1 9 biome=Desert;difficulty=Hard - - - -
+  item Weapon_Forest_Royalist_Spear_1 1 1 biome=Forest;difficulty=Easy - - - -
+  item Weapon_Forest_Royalist_Spear_2 1 1 biome=Forest;difficulty=Medium - - - -
+  item Weapon_Forest_Royalist_Spear_3 1 1 biome=Forest;difficulty=Hard - - - -
+  item Weapon_Forest_Royalist_Spear_0 1 9 biome=Forest;difficulty=Easy - - - -
+  item Weapon_Forest_Royalist_Spear_1 1 9 biome=Forest;difficulty=Medium - - - -
+  item Weapon_Forest_Royalist_Spear_2 1 9 biome=Forest;difficulty=Hard - - - -
+  item Weapon_Jungle_Warlord_Spear_1 1 1 biome=Jungle;difficulty=Easy - - - -
+  item Weapon_Jungle_Warlord_Spear_2 1 1 biome=Jungle;difficulty=Medium - - - -
+  item Weapon_Jungle_Warlord_Spear_3 1 1 biome=Jungle;difficulty=Hard - - - -
+  item Weapon_Jungle_Warlord_Spear_0 1 9 biome=Jungle;difficulty=Easy - - - -
+  item Weapon_Jungle_Warlord_Spear_1 1 9 biome=Jungle;difficulty=Medium - - - -
+  item Weapon_Jungle_Warlord_Spear_2 1 9 biome=Jungle;difficulty=Hard - - - -
 list Weapon_AllRealms_Sword_LootList pick
-  item Weapon_Arctic_Exile_Sword_1 1 1 Mountain - - - -
-  item Weapon_Arctic_Exile_Sword_2 1 1 Mountain - - - -
-  item Weapon_Arctic_Exile_Sword_3 1 1 Mountain - - - -
-  item Weapon_Arctic_Exile_Sword_0 1 9 Mountain - - - -
-  item Weapon_Arctic_Exile_Sword_1 1 9 Mountain - - - -
-  item Weapon_Arctic_Exile_Sword_2 1 9 Mountain - - - -
-  item Weapon_Desert_Outcast_Sword_1 1 1 Desert - - - -
-  item Weapon_Desert_Outcast_Sword_2 1 1 Desert - - - -
-  item Weapon_Desert_Outcast_Sword_3 1 1 Desert - - - -
-  item Weapon_Desert_Outcast_Sword_0 1 9 Desert - - - -
-  item Weapon_Desert_Outcast_Sword_1 1 9 Desert - - - -
-  item Weapon_Desert_Outcast_Sword_2 1 9 Desert - - - -
-  item Weapon_Forest_Royalist_Sword_1 1 1 Forest - - - -
-  item Weapon_Forest_Royalist_Sword_2 1 1 Forest - - - -
-  item Weapon_Forest_Royalist_Sword_3 1 1 Forest - - - -
-  item Weapon_Forest_Royalist_Sword_0 1 9 Forest - - - -
-  item Weapon_Forest_Royalist_Sword_1 1 9 Forest - - - -
-  item Weapon_Forest_Royalist_Sword_2 1 9 Forest - - - -
-  item Weapon_Jungle_Warlord_Sword_1 1 1 Jungle - - - -
-  item Weapon_Jungle_Warlord_Sword_2 1 1 Jungle - - - -
-  item Weapon_Jungle_Warlord_Sword_3 1 1 Jungle - - - -
-  item Weapon_Jungle_Warlord_Sword_0 1 9 Jungle - - - -
-  item Weapon_Jungle_Warlord_Sword_1 1 9 Jungle - - - -
-  item Weapon_Jungle_Warlord_Sword_2 1 9 Jungle - - - -
+  item Weapon_Arctic_Exile_Sword_1 1 1 biome=Mountain;difficulty=Easy - - - -
+  item Weapon_Arctic_Exile_Sword_2 1 1 biome=Mountain;difficulty=Medium - - - -
+  item Weapon_Arctic_Exile_Sword_3 1 1 biome=Mountain;difficulty=Hard - - - -
+  item Weapon_Arctic_Exile_Sword_0 1 9 biome=Mountain;difficulty=Easy - - - -
+  item Weapon_Arctic_Exile_Sword_1 1 9 biome=Mountain;difficulty=Medium - - - -
+  item Weapon_Arctic_Exile_Sword_2 1 9 biome=Mountain;difficulty=Hard - - - -
+  item Weapon_Desert_Outcast_Sword_1 1 1 biome=Desert;difficulty=Easy - - - -
+  item Weapon_Desert_Outcast_Sword_2 1 1 biome=Desert;difficulty=Medium - - - -
+  item Weapon_Desert_Outcast_Sword_3 1 1 biome=Desert;difficulty=Hard - - - -
+  item Weapon_Desert_Outcast_Sword_0 1 9 biome=Desert;difficulty=Easy - - - -
+  item Weapon_Desert_Outcast_Sword_1 1 9 biome=Desert;difficulty=Medium - - - -
+  item Weapon_Desert_Outcast_Sword_2 1 9 biome=Desert;difficulty=Hard - - - -
+  item Weapon_Forest_Royalist_Sword_1 1 1 biome=Forest;difficulty=Easy - - - -
+  item Weapon_Forest_Royalist_Sword_2 1 1 biome=Forest;difficulty=Medium - - - -
+  item Weapon_Forest_Royalist_Sword_3 1 1 biome=Forest;difficulty=Hard - - - -
+  item Weapon_Forest_Royalist_Sword_0 1 9 biome=Forest;difficulty=Easy - - - -
+  item Weapon_Forest_Royalist_Sword_1 1 9 biome=Forest;difficulty=Medium - - - -
+  item Weapon_Forest_Royalist_Sword_2 1 9 biome=Forest;difficulty=Hard - - - -
+  item Weapon_Jungle_Warlord_Sword_1 1 1 biome=Jungle;difficulty=Easy - - - -
+  item Weapon_Jungle_Warlord_Sword_2 1 1 biome=Jungle;difficulty=Medium - - - -
+  item Weapon_Jungle_Warlord_Sword_3 1 1 biome=Jungle;difficulty=Hard - - - -
+  item Weapon_Jungle_Warlord_Sword_0 1 9 biome=Jungle;difficulty=Easy - - - -
+  item Weapon_Jungle_Warlord_Sword_1 1 9 biome=Jungle;difficulty=Medium - - - -
+  item Weapon_Jungle_Warlord_Sword_2 1 9 biome=Jungle;difficulty=Hard - - - -
 list Wood_Loot pick
   item Wooden_Log 1 1 - @entity - - -
 list Wood_NaturalLoot pick

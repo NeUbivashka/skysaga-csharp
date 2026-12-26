@@ -35,7 +35,7 @@ public static class JobChallengeProgress
     private static readonly HashSet<string> SupportedActions = new([Kill, Equip, Harvest, Possess, IslandVisits, IslandLikes, FindChest, DiscoverLandmark, KnowRecipe, MakeAFriend,
         "TakePhoto", "EnterBiome", "CompleteAdventure", "CompleteNarrative", "CompleteQuest", "CompleteRace", "PvPKill", "PvPMatchOrRoundEnd", "PvPWin", "KillAssist",
         "PVPFlagCaptured", "PVPLastKill", "BuildOff", "Repair", "SellItem", "BuyItem", "ConsumeItem", "Craft", "Place", "LearnRecipe", "EarnOrSpendCoins",
-        "LogicNetworkCreateConnection", "InteractWithEntity", CompleteAllQuests, "Emote", Attack], StringComparer.OrdinalIgnoreCase);
+        "LogicNetworkCreateConnection", "InteractWithEntity", CompleteAllQuests, "Emote", Attack, CompleteDungeon], StringComparer.OrdinalIgnoreCase);
 
     private static readonly HashSet<string> PlaceBoundActions = new([Kill, Harvest, FindChest, DiscoverLandmark, "TakePhoto", "EnterBiome", "CompleteAdventure", CompleteAllQuests, Attack], StringComparer.OrdinalIgnoreCase);
 
@@ -451,6 +451,11 @@ public static class JobChallengeProgress
         if (JobChallengeTable.TryGet("Grinder_PVPCaptureFlag", out var grinder))
             JobExperience.Award(connection, (uint)grinder.GrinderXp, grinder.Index);
     }
+
+    private const string CompleteDungeon = "CompleteEndGameAdventure";
+
+    public static void DungeonCompleted(PlayerConnection connection)
+        => Advance(connection, CompleteDungeon, challenge => IsForThisWorld(connection, challenge), 1);
 
     public static void LastKill(PlayerConnection connection, string of)
         => Advance(connection, "PVPLastKill", challenge => Text(challenge.Params, "MustBeLastKillOf") == of, 1);
@@ -878,7 +883,10 @@ public static class JobChallengeProgress
         jobRank.ActiveJobChallengeList = [.. jobRank.ActiveJobChallengeList.Where(active => !active.Name.Equals(challenge.Name, StringComparison.OrdinalIgnoreCase))];
 
         if (!jobRank.CompletedJobChallengeList.Contains(challenge.Name, StringComparer.OrdinalIgnoreCase))
+        {
             jobRank.CompletedJobChallengeList = [.. jobRank.CompletedJobChallengeList, challenge.Name];
+            connection.Server.Queues.Refresh(connection);
+        }
 
         if (connection.PlayerEntity.TryGetComponent<ClientTodoListComponent>(out var todoList))
             todoList.TodoTaskList = [.. todoList.TodoTaskList.Where(task => !task.JobChallenge.Equals(challenge.Name, StringComparison.OrdinalIgnoreCase))];

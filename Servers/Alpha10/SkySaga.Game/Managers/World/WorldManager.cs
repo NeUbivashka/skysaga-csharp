@@ -296,7 +296,7 @@ public sealed class WorldManager : IWorldManager, IDisposable
             composition.PaletteCrc =
                 uint.TryParse(Environment.GetEnvironmentVariable("SKYSAGA_PALETTE"), out var palette)
                     ? palette : Definition.Spec.Palette;
-            composition.TerrainType = TerrainType.Sky;
+            composition.TerrainType = MapSettings.TerrainTypeOf(Definition.Spec);
             composition.MinWalkableYPosition = 0;
 
             if (worldComposition.TryGetComponent<ClientAdventureQuestsComponent>(out var quests))
@@ -351,7 +351,8 @@ public sealed class WorldManager : IWorldManager, IDisposable
     public bool IsProtectedDevice(Entity entity)
     {
         lock (_devicesLock)
-            return IsPublishedDevice(entity) || LootChests.IsLootChest(entity) || Info.HasTemporaryInventory && !_deviceEntities.ContainsKey(entity.Id);
+            return IsPublishedDevice(entity) || LootChests.IsLootChest(entity) || Info.IsStudio && !_deviceEntities.ContainsKey(entity.Id)
+                || Info.IsMatch && !_deviceEntities.ContainsKey(entity.Id) && !entity.TryGetComponent<ClientEnemyAiComponent>(out _) && Match?.MayDestroy(entity) != true;
     }
 
     public List<DeviceFootprint> DeviceFootprints()
@@ -390,7 +391,7 @@ public sealed class WorldManager : IWorldManager, IDisposable
             clientTimeOfDayComponent.FixedTimeOfDay = false;
             clientTimeOfDayComponent.DayNightCycleDuration = DayNightCycleDuration;
             clientTimeOfDayComponent.RealWorldStartTime = RakNet.RakNet.GetTime();
-            clientTimeOfDayComponent.TimeStretch = Info.HasTemporaryInventory || Environment.GetEnvironmentVariable("SKYSAGA_TIME_FROZEN") == "1" ? 0 : TimeOfDayComponent.NormalStretch;
+            clientTimeOfDayComponent.TimeStretch = Info.IsStudio || Info.IsMatch || Environment.GetEnvironmentVariable("SKYSAGA_TIME_FROZEN") == "1" ? 0 : TimeOfDayComponent.NormalStretch;
 
             clientTimeOfDayComponent.TimeOfDayOffset = clientTimeOfDayComponent.StartTimeOfDay;
         }
@@ -738,7 +739,7 @@ public sealed class WorldManager : IWorldManager, IDisposable
             }
         }
 
-        if (placed is null && Info.Kind == Data.Entities.WorldKind.Adventure && entity.TryGetComponent<TransformComponent>(out var origin))
+        if (placed is null && Info.IsAdventure && entity.TryGetComponent<TransformComponent>(out var origin))
             placed = new PlacedDevice(Util.ComputeCrc32(entity.Name), (int)MathF.Floor(origin.Position.X), (int)MathF.Floor(origin.Position.Y),
                 (int)MathF.Floor(origin.Position.Z), null, [.. ResourcePickups.MaterialsOf(entity)]);
 
@@ -1279,7 +1280,7 @@ public sealed class WorldManager : IWorldManager, IDisposable
                 continue;
             }
 
-            if (Info.Kind == Data.Entities.WorldKind.Adventure && spec.Items is null && LootChests.TableOf(spec.Name) is not null)
+            if (Info.IsAdventure && spec.Items is null && LootChests.TableOf(spec.Name) is not null)
                 LootChests.Setup(creature[^1]);
 
             _mapCreatureSpawns[creature[^1].Id] = (position, spec.Yaw, spec.SpawnParams);
@@ -1375,7 +1376,7 @@ public sealed class WorldManager : IWorldManager, IDisposable
             return [];
         }
 
-        if (Info.Kind == Data.Entities.WorldKind.Adventure && entity.TryGetComponent<ClientPickupComponent>(out var pickup))
+        if (Info.IsAdventure && entity.TryGetComponent<ClientPickupComponent>(out var pickup))
             pickup.CanBePickedUp = false;
 
         if (entity.TryGetComponent<SmoothedTransformComponent>(out var smoothedTransform))

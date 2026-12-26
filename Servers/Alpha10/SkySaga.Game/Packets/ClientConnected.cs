@@ -57,7 +57,7 @@ public static class ClientConnected
 
             GameModeEntityId = world.Manager.Match?.EntityId ?? 0,
 
-            IsOpenedToMatchmakingForMorePlayers = false
+            IsOpenedToMatchmakingForMorePlayers = world.Manager.Match is EndGameMatch { IsOpenToOthers: true }
         };
 
         var serverInfoStream = serverInfo.Serialize();

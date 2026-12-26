@@ -16,17 +16,28 @@ public sealed record WorldInfo(
     MapSpec? Spec = null,
     Guid? OwnerGuildId = null,
     Guid? PublishedOf = null,
-    IReadOnlyList<Guid>? Participants = null)
+    IReadOnlyList<Guid>? Participants = null,
+    Guid? GroupId = null)
 {
+    public void Admit(IEnumerable<Guid> characters)
+    {
+        if (Participants is List<Guid> participants)
+            participants.AddRange(characters.Except(participants).ToList());
+    }
+
     public bool IsIsland => Kind is WorldKind.Island or WorldKind.GuildIsland;
 
     public bool IsCopy => PublishedOf is not null;
 
     public bool IsStudio => Kind == WorldKind.BlueprintStudio;
 
-    public bool IsMatch => Kind is WorldKind.BuildOff or WorldKind.TeamDeathmatch or WorldKind.CaptureTheFlag;
+    public bool IsMatch => Kind is WorldKind.BuildOff or WorldKind.TeamDeathmatch or WorldKind.CaptureTheFlag or WorldKind.EndGame;
 
-    public bool HasTemporaryInventory => IsStudio || IsMatch;
+    public bool IsDungeon => Kind == WorldKind.EndGame;
+
+    public bool IsAdventure => Kind is WorldKind.Adventure or WorldKind.EndGame;
+
+    public bool HasTemporaryInventory => IsStudio || IsMatch && !IsDungeon;
 
     public bool HasFreeCrafting => IsStudio || Kind == WorldKind.BuildOff;
 
@@ -49,6 +60,7 @@ public sealed record WorldInfo(
         WorldKind.BuildOff => GameMode.BuildOff,
         WorldKind.TeamDeathmatch => GameMode.TDM,
         WorldKind.CaptureTheFlag => GameMode.CTF,
+        WorldKind.EndGame => GameMode.EndGame,
         _ => GameMode.Adventure
     };
 
@@ -59,7 +71,7 @@ public sealed record WorldInfo(
         WorldKind.Adventure => OwnerCharacterId == characterId
             || OwnerCharacterId is { } owner && SkySaga.Game.Database.GroupStore.AreGrouped(owner, characterId),
         WorldKind.BlueprintStudio => OwnerCharacterId == characterId || SkySaga.Game.Database.WorldStore.FriendsCanBuild(this, characterId),
-        WorldKind.BuildOff or WorldKind.TeamDeathmatch or WorldKind.CaptureTheFlag => Participants is not null && Participants.Contains(characterId),
+        WorldKind.BuildOff or WorldKind.TeamDeathmatch or WorldKind.CaptureTheFlag or WorldKind.EndGame => Participants is not null && Participants.Contains(characterId),
         _ => OwnerCharacterId == characterId
     });
 

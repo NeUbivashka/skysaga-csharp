@@ -11,7 +11,8 @@ public enum WorldKind
     BlueprintStudio,
     BuildOff,
     TeamDeathmatch,
-    CaptureTheFlag
+    CaptureTheFlag,
+    EndGame
 }
 
 public enum WorldAccess

@@ -54,7 +54,7 @@ public static class WorldMapLoader
 
         var spec = world.Spec ?? MapSpec.For(world.Kind, world.Seed);
 
-        if (world.Kind == SkySaga.Data.Entities.WorldKind.Adventure || world.HasTemporaryInventory)
+        if (world.IsAdventure || world.HasTemporaryInventory)
             MapSettings.Apply(spec, data);
 
         if (TerrainGenerator.Applies(world, spec))
@@ -134,7 +134,8 @@ public static class WorldMapLoader
 
             Spec = spec,
             GameMode = (uint)world.GameMode,
-            GameQueueCRC = world.IsMatch ? Util.ComputeCrc32(world.GameMode.ToString()) : null,
+            GameQueueCRC = world.IsMatch ? Util.ComputeCrc32(EndGameTable.ForTemplate(world.Template)?.Queue ?? world.GameMode.ToString()) : null,
+            GroupLock = world.GroupId,
             AdventureType = "Adventure",
 
             MapFileName = "TestMap"

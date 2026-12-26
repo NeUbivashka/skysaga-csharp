@@ -130,7 +130,7 @@ public static class ResourcePickups
 
     private static void SpawnTreeLoot(PlayerConnection connection, IReadOnlyList<TreeDrop> cut, Vector3Int voxel)
     {
-        var biome = MapSettings.BiomeOf(connection.WorldManager.Definition.Spec);
+        var biome = MapSettings.LootPlaceOf(connection.WorldManager);
         var position = new Vector3(voxel.X + 0.5f, voxel.Y + 0.5f, voxel.Z + 0.5f);
 
         var stacks = cut
@@ -182,7 +182,7 @@ public static class ResourcePickups
             || !creature.TryGetComponent<SmoothedTransformComponent>(out var transform))
             return;
 
-        var drops = LootTable.Roll(tableName, creature.Name.Split('_')[0]);
+        var drops = LootTable.Roll(tableName, MapSettings.LootPlaceOf(connection.WorldManager, creature.Name.Split('_')[0]));
         var position = transform.Position;
         var voxel = new Vector3Int((int)MathF.Floor(position.X), (int)MathF.Floor(position.Y) + 1, (int)MathF.Floor(position.Z));
 
@@ -197,7 +197,7 @@ public static class ResourcePickups
     {
         var start = position + new Vector3(0, ChestDropHeight, 0);
         var voxel = new Vector3Int((int)MathF.Floor(start.X), (int)MathF.Floor(start.Y) + 1, (int)MathF.Floor(start.Z));
-        var stacks = (tableName is null ? [] : LootTable.Roll(tableName, MapSettings.BiomeOf(connection.WorldManager.Definition.Spec)))
+        var stacks = (tableName is null ? [] : LootTable.Roll(tableName, MapSettings.LootPlaceOf(connection.WorldManager)))
             .Select(drop => (drop.ItemCrc, drop.Count, Materials: ResolveMaterials(drop, ""), drop.TeachItem))
             .GroupBy(drop => (drop.ItemCrc, drop.TeachItem, Materials: string.Join(',', drop.Materials)))
             .SelectMany(group => group.Chunk((group.Count() + MaxChestPickupsPerItem - 1) / MaxChestPickupsPerItem)

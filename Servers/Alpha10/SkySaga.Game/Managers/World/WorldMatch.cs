@@ -18,6 +18,7 @@ public abstract class WorldMatch
     {
         WorldKind.BuildOff => BuildOffMatch.Create(world),
         WorldKind.TeamDeathmatch or WorldKind.CaptureTheFlag => TeamMatch.Create(world),
+        WorldKind.EndGame => EndGameMatch.Create(world),
         _ => null
     };
 
@@ -26,6 +27,8 @@ public abstract class WorldMatch
     public abstract bool IsBuildable(Vector3Int voxel);
 
     public abstract bool MayEdit(int entityId, Vector3Int voxel);
+
+    public virtual bool MayDestroy(Entity device) => false;
 
     public abstract int ItemLimit(uint itemCrc);
 

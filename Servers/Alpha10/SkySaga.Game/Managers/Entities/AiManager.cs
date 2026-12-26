@@ -788,6 +788,35 @@ public class AiManager
         return LiveMinions(entity.Id) < limit;
     }
 
+    public Entity? Spawn(string name, Vector3 position, string spawnParams)
+    {
+        var entities = _worldManager.SpawnCreature(name, position);
+
+        foreach (var entity in entities)
+            _playerConnectionManager.BroadcastToAll(new EntityAdd { Id = entity.Id, NameHash = Util.ComputeCrc32(entity.Name), SyncData = entity.GetSyncData(newEntity: true) });
+
+        if (entities.Count == 0 || !CreatureAiTable.TryGet(name, out var ai))
+        {
+            Console.WriteLine($"[AiManager] {name} could not be spawned at {position}.");
+            return null;
+        }
+
+        var creature = entities[^1];
+        var now = DateTime.UtcNow;
+
+        Brains[creature.Id] = new Brain
+        {
+            Home = position,
+            Spawn = CreatureAiTable.TryGetSpawnParams(spawnParams, out var spawn) ? spawn : default,
+            NextWander = now.AddSeconds(Between(ai.IdleMin, ai.IdleMax)),
+            Free = true,
+            IdleSince = now
+        };
+
+        Console.WriteLine($"[AiManager] {spawnParams} spawns {name}#{creature.Id} at {position}.");
+        return creature;
+    }
+
     private void Summon(Entity entity, TransformComponent transform, CreatureAi ai, Brain brain, Summon summon, DateTime now)
     {
         if (!CreatureAiTable.TryGetMinionSpawn(summon.SpawnParams, out var spawn)

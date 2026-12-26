@@ -14,7 +14,7 @@ public static class JobExperience
             ? GrinderXpTable.RankMultiplier(JobTable.HudJob, jobRank.JobList.Find(job => job.Job.Equals(JobTable.HudJob, StringComparison.OrdinalIgnoreCase))?.Rank ?? 1) : 1f;
 
     private static float DifficultyMultiplier(IWorldManager world)
-        => world.Info.Kind == Data.Entities.WorldKind.Adventure
+        => world.Info.IsAdventure
             ? GrinderXpTable.DifficultyMultiplier(MapSettings.AdventureOf(world.Definition.Spec), MapSettings.DifficultyOf(world.Definition.Spec)) : 1f;
 
     public static bool Grinder(PlayerConnection connection, string challengeName, uint? targetCrc = null, InventoryItemRef? itemSpec = null)

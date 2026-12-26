@@ -17,6 +17,30 @@ public static class LeaderboardStore
             return board.Id;
         });
 
+    public static Guid DungeonBoard(DungeonInfo dungeon)
+    {
+        GameDatabase.Run(async context =>
+        {
+            if (await context.Worlds.AnyAsync(w => w.Id == dungeon.Board))
+                return false;
+
+            context.Worlds.Add(new World
+            {
+                Id = dungeon.Board,
+                Kind = WorldKind.EndGame,
+                Template = dungeon.Template,
+                MapSpec = dungeon.MapSpec,
+                Name = dungeon.Template,
+                VisitAccess = WorldAccess.Owner,
+                CreatedAt = DateTimeOffset.UtcNow
+            });
+            await context.SaveChangesAsync();
+            return true;
+        });
+
+        return Board(dungeon.Board, LeaderboardKind.EndGame, published: false);
+    }
+
     public static void AddScore(Guid board, Guid characterId, int points)
         => GameDatabase.Enqueue(async context =>
         {

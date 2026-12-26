@@ -8,7 +8,9 @@ public static class AdventureQuests
     private static AdventurePlan? PlanOf(IWorldManager world)
         => world.Landmarks.All.Count == 0 ? null : AdventureQuestTable.PlanOf(MapSettings.AdventureOf(world.Definition.Spec));
 
-    public static uint? PrimaryQuest(IWorldManager world) => PlanOf(world) is { } plan ? Util.ComputeCrc32(plan.Quest) : null;
+    private static string? PrimaryQuestName(IWorldManager world) => EndGameTable.ForTemplate(world.Info.Template)?.Quest ?? PlanOf(world)?.Quest;
+
+    public static uint? PrimaryQuest(IWorldManager world) => PrimaryQuestName(world) is { } quest ? Util.ComputeCrc32(quest) : null;
 
     public static void Entered(PlayerConnection connection)
     {
@@ -29,6 +31,10 @@ public static class AdventureQuests
         if (plan is null && !QuestVendors.ArePresent(world))
         {
             RemoveQuestItems(connection);
+
+            if (world.Match is EndGameMatch { State: < EndGameState.Failed } dungeon && JobChallengeTable.TryGet(dungeon.Quest, out var objective))
+                JobChallenges.Start(connection, objective);
+
             return;
         }
 

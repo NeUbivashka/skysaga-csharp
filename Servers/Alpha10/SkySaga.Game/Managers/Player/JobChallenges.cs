@@ -220,6 +220,9 @@ public static class JobChallenges
         return true;
     }
 
+    public static bool Holds(PlayerConnection connection, string condition)
+        => connection.PlayerEntity.TryGetComponent<ClientJobRankComponent>(out var jobRank) && Holds(jobRank, condition);
+
     private static bool Holds(ClientJobRankComponent jobRank, string condition)
         => ConditionTable.Holds(condition, false,
             name => jobRank.CompletedJobChallengeList.Contains(name, StringComparer.OrdinalIgnoreCase),

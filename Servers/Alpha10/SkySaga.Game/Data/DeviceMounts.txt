@@ -75,6 +75,7 @@ Chair_Tudor_Tall free 0 2
 Chest_Blacksmith_Major free 0 1
 Chest_Blacksmith_Minor free 0 1
 Chest_Christmas_Minor free 0 1
+Chest_EndGame free 0 1
 Chest_Generic_Major free 0 1
 Chest_Generic_Minor free 0 1
 Chest_Golden free 0 1
@@ -157,6 +158,7 @@ Door_Metal_Gate_Double free 0 4
 Door_Metal_Gate_Single free 0 3
 Door_Single_A free 0 3
 Door_Stone_Double_5x8 free 0 8
+Door_Stone_Double_5x8_Checkpoint free 0 8
 Door_Stone_Double_A free 0 4
 Door_Stone_Single_A free 0 3
 Door_Tudor_Double free 0 4
@@ -551,6 +553,8 @@ Social_Weapon_Daggers free 0 1
 Social_Weapon_Halberds free 0 4
 Social_Weapon_Sheilds free 0 1
 Social_Weapon_Swords free 0 2
+Spawner_PortalRift free 0 3
+Spawner_PortalRift_Rawbones free 0 3
 SpiderWeb_A free 0 3
 SpiderWeb_B free 0 2
 SpiderWeb_C free 0 2

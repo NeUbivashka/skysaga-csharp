@@ -36,7 +36,8 @@
   "GraceSeconds": 30,
   "GroupPlay": true,
   "MinimumGroup": 3,
-  "Playable": false
+  "Playable": true,
+  "Condition": "Condition_QC_ArcticMastery_Complete"
  },
  {
   "Name": "EndGame_Desert",
@@ -49,7 +50,8 @@
   "GraceSeconds": 30,
   "GroupPlay": true,
   "MinimumGroup": 3,
-  "Playable": false
+  "Playable": true,
+  "Condition": "Condition_QC_DesertMastery_Complete"
  },
  {
   "Name": "EndGame_Forest",
@@ -62,7 +64,8 @@
   "GraceSeconds": 30,
   "GroupPlay": true,
   "MinimumGroup": 3,
-  "Playable": false
+  "Playable": true,
+  "Condition": "Condition_QC_ForestMastery_Complete"
  },
  {
   "Name": "EndGame_Jungle",
@@ -75,7 +78,8 @@
   "GraceSeconds": 30,
   "GroupPlay": true,
   "MinimumGroup": 3,
-  "Playable": false
+  "Playable": true,
+  "Condition": "Condition_QC_JungleMastery_Complete"
  },
  {
   "Name": "TDM",

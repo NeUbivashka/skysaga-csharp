@@ -12,11 +12,12 @@ public static class MapSettings
     private const int PaletteSlot = 4;
     private const int TimeOfDayPresetSlot = 8;
     private const int TimeOfDayPresetListSlot = 9;
+    private const string TerrainTypes = "TerrainTypes";
 
     private static readonly Lazy<Dictionary<(string Table, string Name), uint>> Names = new(Load);
 
     private static readonly Lazy<Dictionary<(string Table, uint Index), string>> NamesByIndex = new(()
-        => Names.Value.Where(entry => !entry.Key.Table.StartsWith("Palette", StringComparison.Ordinal)).ToDictionary(entry => (entry.Key.Table, entry.Value), entry => entry.Key.Name));
+        => Names.Value.Where(entry => !entry.Key.Table.StartsWith("Palette", StringComparison.Ordinal) && entry.Key.Table != TerrainTypes).ToDictionary(entry => (entry.Key.Table, entry.Value), entry => entry.Key.Name));
 
     private static readonly string[] Difficulties = ["Easy", "Medium", "Hard", "Noof"];
 
@@ -105,6 +106,9 @@ public static class MapSettings
     public static byte? PaletteVoxel(MapSpec spec, string slot)
         => Names.Value.TryGetValue(($"Palette{spec.Palette}", slot), out var voxel) ? (byte)voxel : null;
 
+    public static TerrainType TerrainTypeOf(MapSpec spec)
+        => AdventureOf(spec) is { } adventure && Names.Value.TryGetValue((TerrainTypes, adventure), out var terrain) ? (TerrainType)terrain : TerrainType.Sky;
+
     public static string PaletteOf(MapSpec spec)
         => NamesByIndex.Value.GetValueOrDefault(("BiomePalettes", spec.Palette)) ?? "";
 
@@ -113,6 +117,15 @@ public static class MapSettings
 
     public static string BiomeOf(MapSpec spec)
         => NamesByIndex.Value.GetValueOrDefault(("Biomes", spec.Searchable[BiomeSlot])) ?? "";
+
+    public static LootPlace LootPlaceOf(IWorldManager world, string? biome = null)
+    {
+        var spec = world.Definition.Spec;
+
+        return world.Info.IsAdventure
+            ? new(biome ?? BiomeOf(spec), AdventureOf(spec), DifficultyOf(spec), world.Info.IsDungeon ? "EndGame" : "Adventure")
+            : new(biome ?? BiomeOf(spec));
+    }
 
     public static string ToJson(MapSpec spec)
     {

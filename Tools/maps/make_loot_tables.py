@@ -5,12 +5,18 @@ from targets import BUNDLE, GAME, GEODATA
 OUT = os.path.join(GAME, "Data", "LootTables.txt")
 
 
-def biomes(entry):
-    values = entry["Filter"]["ValidBiomes"]
-    names = [v["Biome"] for v in values["Values"]]
-    if not names:
-        return "-"
-    return ("!" if values["Invert"] else "") + ",".join(names)
+FILTERS = {"ValidBiomes": ("Biome", "biome"), "ValidAdventures": ("Adventure", "adventure"),
+           "ValidDifficulties": ("Difficulty", "difficulty"), "ValidWorldTypes": ("WorldType", "world")}
+
+
+def places(entry):
+    fields = []
+    for key, (value, field) in FILTERS.items():
+        values = entry["Filter"][key]
+        names = [v[value] for v in values["Values"]]
+        if names:
+            fields.append(f"{field}={'!' if values['Invert'] else ''}{','.join(names)}")
+    return ";".join(fields) or "-"
 
 
 DEFAULT_BOOST = 2
@@ -59,14 +65,14 @@ def main():
             kind, name = ("list", ref["LootList"]) if ref["LootList"] else ("table", ref["LootTable"])
             if not name:
                 continue
-            lines.append(f"  {kind} {name} {entry['Quantity']} {entry['SpawnPercentage']:g} {biomes(entry)}")
+            lines.append(f"  {kind} {name} {entry['Quantity']} {entry['SpawnPercentage']:g} {places(entry)}")
     for loot_list in geo["LootLists"]:
         lines.append(f"list {loot_list['Name']} {'all' if loot_list['AddAllValidItems'] else 'pick'}")
         for entry in loot_list["Entries"]:
             resource = entry["ItemSpec"].get("Resource")
             if not resource:
                 continue
-            lines.append(f"  item {resource} {entry['Quantity']} {entry.get('Frequency', 1):g} {biomes(entry)} {materials(entry['ItemSpec'])}{teach(entry['ItemSpec'])}{boosted(entry)}")
+            lines.append(f"  item {resource} {entry['Quantity']} {entry.get('Frequency', 1):g} {places(entry)} {materials(entry['ItemSpec'])}{teach(entry['ItemSpec'])}{boosted(entry)}")
     for material in geo["Materials"]:
         if material.get("Category") == "Meat":
             lines.append(f"meat {material['Name']}")

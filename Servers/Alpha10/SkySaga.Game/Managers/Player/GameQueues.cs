@@ -17,13 +17,15 @@ public sealed class GameQueues(Server server)
         public DateTime SeenUtc { get; set; } = DateTime.UtcNow;
     }
 
-    private sealed class Invite(GameQueueInfo queue, int minimum, DateTime expiresUtc, IEnumerable<(Guid Character, DateTime Since)> players, bool isGroup)
+    private sealed class Invite(GameQueueInfo queue, int minimum, DateTime expiresUtc, IEnumerable<(Guid Character, DateTime Since)> players, Guid? group, WorldInstance? target)
     {
         public Guid Id { get; } = Guid.NewGuid();
-        public Guid Instance { get; } = Guid.NewGuid();
+        public Guid Instance { get; } = target?.Info.Id ?? Guid.NewGuid();
+        public WorldInstance? Target => target;
+        public Guid? Group => group;
         public GameQueueInfo Queue => queue;
         public int Minimum => minimum;
-        public bool IsGroup => isGroup;
+        public bool IsGroup => group is not null;
         public DateTime ExpiresUtc => expiresUtc;
         public ulong ExpiresAt { get; } = RakNet.RakNet.GetTime() + (ulong)queue.InviteSeconds * 1000;
         public Dictionary<Guid, DateTime> Since { get; } = players.ToDictionary(player => player.Character, player => player.Since);
@@ -69,11 +71,15 @@ public sealed class GameQueues(Server server)
         component.GameQueuesJoined = [.. _waiting.Where(entry => entry.Character == character).Select(entry => entry.Queue.Crc)];
         component.GameQueuesAvailable = [.. GameQueueTable.All.Select(queue => new AvailableGameQueue(queue.Crc,
             !queue.Playable || IsPlaying(connection) || IsInvited(character) ? GameQueueAction.Disabled
+                : !IsUnlocked(connection, queue) ? GameQueueAction.FeatureLocked
                 : GameQueueAction.Available,
             !queue.GroupPlay || !queue.Playable ? GroupPlayState.Hidden
-                : onlineGroup >= queue.MinimumGroup && !IsPlaying(connection) && !IsInvited(character) ? GroupPlayState.Enabled
+                : IsUnlocked(connection, queue) && onlineGroup >= queue.MinimumGroup && !IsPlaying(connection) && !IsInvited(character) ? GroupPlayState.Enabled
                 : GroupPlayState.Disabled))];
     }
+
+    private static bool IsUnlocked(PlayerConnection connection, GameQueueInfo queue)
+        => queue.Condition is null || JobChallenges.Holds(connection, queue.Condition);
 
     private void Refresh(IEnumerable<Guid> characters)
     {
@@ -107,7 +113,7 @@ public sealed class GameQueues(Server server)
 
     public void Join(PlayerConnection connection, GameQueueInfo queue)
     {
-        if (!connection.IsPlayerInitialized || connection.CharacterId is not { } character || !queue.Playable || IsPlaying(connection) || IsInvited(character)
+        if (!connection.IsPlayerInitialized || connection.CharacterId is not { } character || !queue.Playable || !IsUnlocked(connection, queue) || IsPlaying(connection) || IsInvited(character)
             || _waiting.Any(entry => entry.Queue == queue && entry.Character == character))
         {
             Refuse(connection);
@@ -131,13 +137,13 @@ public sealed class GameQueues(Server server)
 
     public void PlayWithGroup(PlayerConnection connection, GameQueueInfo queue)
     {
-        if (!connection.IsPlayerInitialized || connection.CharacterId is not { } leader || !queue.Playable || !queue.GroupPlay || IsPlaying(connection))
+        if (!connection.IsPlayerInitialized || connection.CharacterId is not { } leader || !queue.Playable || !queue.GroupPlay || !IsUnlocked(connection, queue) || IsPlaying(connection))
         {
             Refuse(connection);
             return;
         }
 
-        var players = OnlineGroupLedBy(leader).Where(member => !IsInvited(member)).Take(queue.Maximum).ToList();
+        var players = OnlineGroupLedBy(leader).Where(member => !IsInvited(member) && IsUnlocked(Online(member)!, queue)).Take(queue.Maximum).ToList();
 
         if (IsInvited(leader) || players.Count < queue.MinimumGroup)
         {
@@ -151,9 +157,9 @@ public sealed class GameQueues(Server server)
         Send(queue, queue.MinimumGroup, [.. players.Select(player => (player, now))], leader);
     }
 
-    private void Send(GameQueueInfo queue, int minimum, List<(Guid Character, DateTime Since)> players, Guid? leader = null)
+    private void Send(GameQueueInfo queue, int minimum, List<(Guid Character, DateTime Since)> players, Guid? leader = null, WorldInstance? target = null)
     {
-        var invite = new Invite(queue, minimum, DateTime.UtcNow.AddSeconds(queue.InviteSeconds), players, isGroup: leader is not null);
+        var invite = new Invite(queue, minimum, DateTime.UtcNow.AddSeconds(queue.InviteSeconds), players, leader is { } head ? GroupStore.View(head).Id : null, target);
 
         _invites.Add(invite);
 
@@ -224,6 +230,18 @@ public sealed class GameQueues(Server server)
                 && !IsPlaying(connection))
             .OrderBy(entry => entry.Since).ToList();
 
+        foreach (var open in server.Worlds.Loaded.Where(world => world.Manager.Match is EndGameMatch { IsOpenToOthers: true } dungeon && dungeon.Queue == queue.Name).ToList())
+        {
+            var places = queue.Maximum - (open.Info.Participants?.Count ?? 0) - _invites.Where(invite => invite.Target == open).Sum(invite => invite.Accepted + invite.Pending);
+            var guests = ready.Take(Math.Max(places, 0)).ToList();
+
+            if (guests.Count == 0)
+                continue;
+
+            Send(queue, 1, [.. guests.Select(entry => (entry.Character, entry.Since))], target: open);
+            ready.RemoveAll(guests.Contains);
+        }
+
         if (ready.Count < queue.Minimum)
             return;
 
@@ -256,13 +274,16 @@ public sealed class GameQueues(Server server)
 
         var players = invite.Answers.Where(answer => answer.Value == true && Online(answer.Key) is not null).Select(answer => answer.Key).ToList();
 
-        if (players.Count < invite.Minimum)
+        if (players.Count < invite.Minimum || invite.Target is { } target && target.Manager.Match is not EndGameMatch { IsOpenToOthers: true })
         {
             Fail(invite);
             return;
         }
 
-        var match = WorldStore.Match(invite.Instance, GameQueueTable.WorldKindOf(invite.Queue), players);
+        var match = invite.Target?.Info ?? WorldStore.Match(invite.Instance, invite.Queue, [.. players], invite.Group);
+
+        if (invite.Target is not null)
+            match.Admit(players);
 
         Refresh(invite.Answers.Keys.Except(players));
         Console.WriteLine($"[Queues] {invite.Queue.Name} invite {invite.Id} starts {match.Id} with {players.Count} players.");

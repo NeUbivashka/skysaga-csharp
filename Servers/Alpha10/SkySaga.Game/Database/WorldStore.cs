@@ -40,9 +40,16 @@ public static class WorldStore
             WorldAccess.Owner, WorldAccess.Owner, spec);
     }
 
-    public static WorldInfo Match(Guid id, WorldKind kind, IReadOnlyList<Guid> participants)
-        => new(id, kind, WorldCatalog.Template(TemplateStore.DataDirectory, kind), null, DefaultSeed, null, null,
-            WorldAccess.Owner, WorldAccess.Owner, Participants: participants);
+    public static WorldInfo Match(Guid id, GameQueueInfo queue, IReadOnlyList<Guid> participants, Guid? group)
+    {
+        var kind = GameQueueTable.WorldKindOf(queue);
+        var dungeon = EndGameTable.ForQueue(queue.Name);
+        var spec = dungeon is null ? null : MapSpecCatalog.For(TemplateStore.DataDirectory).Find(dungeon.MapSpec);
+
+        return new(id, kind, dungeon?.Template ?? WorldCatalog.Template(TemplateStore.DataDirectory, kind), null, DefaultSeed, null, null,
+            WorldAccess.Owner, WorldAccess.Owner, spec is null ? null : SkySaga.Game.Managers.World.MapSettings.SpecOf(spec, DefaultSeed),
+            Participants: participants, GroupId: dungeon is null ? null : group);
+    }
 
     public static (Guid? WorldId, bool Customised, bool FtueCompleted)? Character(Guid characterId)
     {

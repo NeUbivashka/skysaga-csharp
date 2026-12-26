@@ -118,7 +118,7 @@ public sealed class TeamMatch : WorldMatch
 
         fighter.EntityId = connection.PlayerEntity.Id;
         fighter.IsDead = false;
-        fighter.Brought = ItemCounts(connection);
+        fighter.Brought = GainedItems.Count(connection);
         Show(fighter, connection);
 
         if (connection.PlayerEntity.TryGetComponent<ClientPlayerAspectsComponent>(out var aspects))
@@ -409,7 +409,10 @@ public sealed class TeamMatch : WorldMatch
         victim.LastKilledBy = killer?.Character;
         victim.Hits.Clear();
         Show(victim, connection);
-        LoseGainedItems(victim, connection);
+
+        if (victim.Brought is { } brought)
+            GainedItems.Lose(connection, brought);
+
         Console.WriteLine($"[TeamMatch] {connection.CharacterName} dies, killer {killer?.Character.ToString() ?? "none"}, {helpers.Count} assists, score {_component.Team1Score}:{_component.Team2Score}.");
     }
 
@@ -474,29 +477,5 @@ public sealed class TeamMatch : WorldMatch
             connection.ReturnHomeDueUtc = now;
 
         Console.WriteLine($"[TeamMatch] {_world.Info.Id} is over.");
-    }
-
-    private Dictionary<uint, int> ItemCounts(PlayerConnection connection)
-        => Items(connection).GroupBy(item => item.Crc).ToDictionary(group => group.Key, group => group.Sum(item => item.Count));
-
-    private List<(int Slot, uint Crc, int Count)> Items(PlayerConnection connection)
-        => !connection.PlayerEntity.TryGetComponent<ClientInventoryComponent>(out var inventory) ? []
-            : [.. inventory.InventoryEntityList.Select((id, slot) => _world.EntityManager.TryGetEntity(id, out var entity)
-                    && entity.TryGetComponent<InventoryItemComponent>(out var item) && item.InventorySlotData.Name is { } crc ? (slot, crc, item.InventorySlotData.Count) : (slot, 0u, 0))
-                .Where(item => item.Item3 > 0)];
-
-    private void LoseGainedItems(Fighter fighter, PlayerConnection connection)
-    {
-        if (fighter.Brought is not { } brought)
-            return;
-
-        foreach (var kind in Items(connection).GroupBy(item => item.Crc))
-        {
-            var surplus = kind.Sum(item => item.Count) - brought.GetValueOrDefault(kind.Key);
-
-            foreach (var (slot, _, count) in kind.Reverse().TakeWhile(_ => surplus > 0))
-                if (InventoryItems.Take(connection, connection.PlayerEntity.Id, slot, Math.Min(surplus, count)) is { } taken)
-                    surplus -= taken.Count;
-        }
     }
 }

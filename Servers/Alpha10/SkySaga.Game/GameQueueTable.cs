@@ -14,7 +14,8 @@ public sealed record GameQueueInfo(
     double GraceSeconds,
     bool GroupPlay,
     int MinimumGroup,
-    bool Playable)
+    bool Playable,
+    string? Condition = null)
 {
     public uint Crc { get; } = Util.ComputeCrc32(Name);
 }
@@ -32,6 +33,7 @@ public static class GameQueueTable
         BuildOff => WorldKind.BuildOff,
         TeamDeathmatch => WorldKind.TeamDeathmatch,
         CaptureTheFlag => WorldKind.CaptureTheFlag,
+        _ when EndGameTable.ForQueue(queue.Name) is not null => WorldKind.EndGame,
         _ => throw new NotSupportedException($"{queue.Name} has no matches yet.")
     };
 

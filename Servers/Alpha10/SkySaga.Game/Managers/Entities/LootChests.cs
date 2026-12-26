@@ -10,6 +10,7 @@ public static class LootChests
     private static readonly Dictionary<string, string> Tables = new(StringComparer.OrdinalIgnoreCase)
     {
         ["ChestMinorLootPvP"] = "ChestMinorLootPvP_LootTable",
+        ["Chest_EndGame"] = "Loot_Chest_MasterTier",
         ["Chest_Adventure_End"] = "LootChest_Adventure",
         ["Chest_Major_Knots_Titan"] = "LootChest_Major_Knots",
         ["Chest_Minor_Knots_Titan"] = "LootChest_Minor_Knots",
@@ -47,6 +48,7 @@ public static class LootChests
 
         interaction.IsLootChest = true;
         interaction.OwnerOnly = false;
+        interaction.KeyRequirementCrc = KeyRequirementTable.LockOf(chest.Name);
         store.IsLootFountain = true;
     }
 
@@ -55,12 +57,27 @@ public static class LootChests
             && entity.TryGetComponent<ClientPerUserInventoryStoreComponent>(out var store) && store.IsLootFountain
             && TableOf(entity.Name) is not null;
 
+    private static bool PayKeys(PlayerConnection connection, ClientInteractionComponent interaction, Guid character)
+    {
+        if (interaction.KeyRequirementCrc is not { } crc || interaction.IsPaidBy(character))
+            return true;
+
+        if (KeyRequirementTable.Find(crc) is not { } requirement
+            || requirement.Items.Any(key => InventoryItems.Count(connection, key.Crc, key.Material) < key.Count))
+            return false;
+
+        foreach (var key in requirement.Items.Where(key => key.Consumed))
+            InventoryItems.Spend(connection, key.Crc, key.Count, key.Material);
+
+        interaction.PaidBy(character);
+        return true;
+    }
+
     public static void Open(PlayerConnection connection, Entity chest)
     {
         if (connection.CharacterId is not Guid character
             || !connection.WorldManager.CanInteract(chest, character)
             || !chest.TryGetComponent<ClientInteractionComponent>(out var interaction)
-            || interaction.KeyRequirementCrc is not null and not 0
             || !chest.TryGetComponent<ClientPerUserInventoryStoreComponent>(out var store)
             || store.IsEmptyFor(character)
             || !chest.TryGetComponent<TransformComponent>(out var transform)
@@ -71,7 +88,7 @@ public static class LootChests
             return;
         }
 
-        if (!JobChallengeProgress.UnlockChest(connection, chest))
+        if (!PayKeys(connection, interaction, character) || !JobChallengeProgress.UnlockChest(connection, chest))
         {
             Console.WriteLine($"[Chest] {chest.Name}#{chest.Id} is locked for player {connection.PlayerEntity.Id}");
             return;

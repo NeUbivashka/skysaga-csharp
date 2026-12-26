@@ -9,6 +9,7 @@ COSTS_OUT = os.path.join(GAME, "Data", "AdventureCosts.txt")
 NAMED_TABLES = ("Biomes", "Regions", "Adventures", "BiomePalettes", "CreatureSets", "TimeOfDayPresets", "TimeOfDayPresetLists",
                 "MapSizeCategories", "MapSizes", "TerrainGenerators", "Events", "AdventureCosts")
 
+TERRAIN_TYPES = ["Sky", "SkyBonusWorld", "Surface", "Peak", "Subterranean", "Enclosed"]
 DIFFICULTIES = ["Easy", "Medium", "Hard", "Noof"]
 
 
@@ -65,6 +66,7 @@ def main():
     print(f"{len(costs)} cost items -> {COSTS_OUT}")
 
     names = [f"{table} {e['Name']} {e['Index'] + 1}" for table in NAMED_TABLES for e in sorted(geo[table], key=lambda e: e["Index"])]
+    names += [f"TerrainTypes {a['Name']} {TERRAIN_TYPES.index(a['DefaultTerrainType'])}" for a in sorted(geo["Adventures"], key=lambda a: a["Index"])]
     voxels = {v["Name"]: v["VoxelIndex"] for v in geo["Voxels"]}
     for palette in sorted(geo["BiomePalettes"], key=lambda p: p["Index"]):
         names += [f"Palette{palette['Index'] + 1} {slot} {voxels[entry['Voxel']]}"

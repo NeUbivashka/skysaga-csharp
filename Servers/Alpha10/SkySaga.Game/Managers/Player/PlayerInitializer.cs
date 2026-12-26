@@ -195,7 +195,8 @@ public class PlayerInitializer(IWorldManager worldManager)
             completed = [.. completed.Where(name => !AdventureQuestTable.IsAdventureQuest(name))];
 
             List<ActiveJobChallenge> active = [.. (save?.ActiveChallenges ?? [])
-                .Where(entry => JobChallengeTable.TryGet(entry.Name, out _) && !IslandEngagements.IsIslandQuest(entry.Name) && !AdventureQuestTable.IsAdventureQuest(entry.Name))
+                .Where(entry => JobChallengeTable.TryGet(entry.Name, out _) && !IslandEngagements.IsIslandQuest(entry.Name) && !AdventureQuestTable.IsAdventureQuest(entry.Name)
+                    && !EndGameTable.IsObjective(entry.Name))
                 .Select(entry => JobChallengeProgress.Restore(new ActiveJobChallenge(entry.Name, entry.Progress) { Subjects = [.. entry.Subjects], ResetDeadline = entry.ResetDeadline }))];
 
             clientJobRankComponent.CompletedJobChallengeList = completed;

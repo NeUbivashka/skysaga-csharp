@@ -1,3 +1,5 @@
+using System.Linq;
+
 namespace SkySaga.Game.Managers.Player;
 
 public static class InventoryItems
@@ -41,6 +43,34 @@ public static class InventoryItems
         connection.PlayerConnectionManager.BroadcastRemovedAfterSync(item.Id);
 
         return new Taken(nameCrc, count, materials, durability, teachItem, islandId);
+    }
+
+    private static List<(int Slot, int Count)> Stacks(PlayerConnection connection, uint itemCrc, string? material)
+    {
+        if (!connection.PlayerEntity.TryGetComponent<ClientInventoryComponent>(out var inventory))
+            return [];
+
+        var materialCrc = material is null ? (uint?)null : Util.ComputeCrc32(material);
+
+        return [.. inventory.InventoryEntityList
+            .Select((id, slot) => connection.WorldManager.EntityManager.TryGetEntity(id, out var item) && item.TryGetComponent<InventoryItemComponent>(out var component)
+                && component.InventorySlotData.Name == itemCrc && (materialCrc is null || ResourcePickups.MaterialsOf(item).FirstOrDefault() == materialCrc)
+                    ? (slot, component.InventorySlotData.Count) : (slot, 0))
+            .Where(stack => stack.Item2 > 0)];
+    }
+
+    public static int Count(PlayerConnection connection, uint itemCrc, string? material = null) => Stacks(connection, itemCrc, material).Sum(stack => stack.Count);
+
+    public static void Spend(PlayerConnection connection, uint itemCrc, int count, string? material = null)
+    {
+        foreach (var (slot, available) in Stacks(connection, itemCrc, material))
+        {
+            if (count <= 0)
+                return;
+
+            Take(connection, connection.PlayerEntity.Id, slot, Math.Min(count, available));
+            count -= available;
+        }
     }
 
     public static void RemoveWhere(PlayerConnection connection, Func<uint, bool> matches)

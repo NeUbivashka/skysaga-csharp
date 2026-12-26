@@ -6,7 +6,7 @@ OUT = os.path.join(GAME, "Data", "Devices.txt")
 LOOT_OUT = os.path.join(GAME, "Data", "DeviceLoot.txt")
 MOUNTS_OUT = os.path.join(GAME, "Data", "DeviceMounts.txt")
 WALL_BACK_Z = (-0.6, 0.05)
-WORLD_ONLY = {"Mushroom_Cave_A", "Mushroom_Cave_B"}
+WORLD_ONLY = {"Mushroom_Cave_A", "Mushroom_Cave_B", "Door_Stone_Double_5x8_Checkpoint", "Spawner_PortalRift", "Spawner_PortalRift_Rawbones", "Chest_EndGame"}
 
 
 def collapse_thin_axes(occupancy, size):

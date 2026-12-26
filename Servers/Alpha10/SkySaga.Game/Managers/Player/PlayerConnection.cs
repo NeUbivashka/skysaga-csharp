@@ -250,6 +250,7 @@ public class PlayerConnection
             PacketId.BlueprintShopRevoke => BlueprintShopRevoke.Handle(this, bitStream),
             PacketId.BlueprintRequestSourceData => BlueprintRequestSourceData.Handle(this, bitStream),
             PacketId.BlueprintClaimBlueprintSalesCommission => BlueprintClaimBlueprintSalesCommission.Handle(this, bitStream),
+            PacketId.GroupOpenInstanceForMatchmakingNewPlayers => GroupOpenInstanceForMatchmakingNewPlayers.Handle(this),
             PacketId.GameQueueRequest => GameQueueRequest.Handle(this, bitStream),
             PacketId.GameQueueRespondToInvite => GameQueueRespondToInvite.Handle(this, bitStream),
             PacketId.PvPPlayerRequestJoinTeam => PvPPlayerRequestJoinTeam.Handle(this, bitStream),
