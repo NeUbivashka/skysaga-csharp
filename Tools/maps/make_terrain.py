@@ -1,6 +1,7 @@
 import json
 import os
 
+from make_adventure_maps import creature_lists, set_creatures
 from targets import GAME, GEODATA
 
 OUT = os.path.join(GAME, "Data", "Terrain.json")
@@ -16,6 +17,14 @@ def main():
     out["MaterialFrequencies"] = {
         difficulty: [entry["Frequencies"][f"Biome{i}"]["Frequency"] for i in (1, 2, 3)]
         for difficulty, entry in geo["MapGeneratorGlobalConstants"][0]["MapGeneration"]["BiomeRandomMaterialFrequencies"].items()}
+
+    sets, lists = {s["Name"]: s for s in geo["CreatureSets"]}, creature_lists()
+    out["CaveCreatures"] = {b["Name"]: [
+        {"Set": entry["Value"], "Difficulties": [d["Difficulty"] for d in entry["Difficulty"]["Values"]], "Creatures": set_creatures(sets, lists, entry["Value"])}
+        for entry in b["CreatureSets"]["ValidCreatureSetsForType"]["Cave"]["ValidCreatureSets"]] for b in geo["Biomes"]}
+    dungeons = geo["MapGeneratorGlobalConstants"][0]["MapGeneration"]["Dungeons"]
+    out["CaveRooms"] = {difficulty: entry["Value"] for difficulty, entry in dungeons["NumberOfLandmarkRooms"].items()}
+    out["RoomDistance"] = dungeons["PreferredDistanceBetweenRooms"]
 
     with open(OUT, "w", encoding="utf-8", newline="\n") as f:
         json.dump(out, f, indent=1)

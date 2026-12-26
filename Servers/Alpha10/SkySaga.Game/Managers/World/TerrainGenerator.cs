@@ -68,6 +68,7 @@ public static partial class TerrainGenerator
         map.PlaceLandmarks(AdventureQuestTable.PlanOf(MapSettings.AdventureOf(spec)), arrival);
         map.PlaceQuestVendors(arrival);
         map.PlaceFireworksFactory(arrival, worldSeed);
+        map.PlaceCaves(arrival);
         var blocks = map.Fill(chunks);
         map.BuildLandmarks(chunks);
 
@@ -379,6 +380,7 @@ public static partial class TerrainGenerator
                         continue;
 
                     FillColumn(column, x, z, height, strata, topLayers, ground);
+                    CutCaves(column, x, z);
 
                     for (var y = height; y <= _seaLevel; y++)
                         column[y] = WorldManager.WaterVoxel;
@@ -453,7 +455,9 @@ public static partial class TerrainGenerator
             yield return new WorldMapEntityData { Name = "SeaLevel", SeaLevel = _seaLevel, SeaFloorLevel = 0 };
             yield return new WorldMapEntityData { Name = "Airship", X = arrival.X, Y = arrival.Y, Z = arrival.Z };
 
-            foreach (var entity in Trees(arrival).Concat(Creatures(arrival, creatures)).Concat(Chests(arrival)).Concat(Veins()).Concat(LandmarkEntities()))
+            var placed = Trees(arrival).Concat(Creatures(arrival, creatures)).Concat(Chests(arrival)).Concat(Veins()).Concat(LandmarkEntities()).ToList();
+
+            foreach (var entity in placed.Concat(CaveEntities()).Concat(Plants(arrival, placed)))
                 yield return entity;
         }
 
@@ -475,7 +479,7 @@ public static partial class TerrainGenerator
                         .EnumerateArray().FirstOrDefault(entry => Text(entry, "Type") == kind);
 
                     if (placer.ValueKind != JsonValueKind.Object || Near(x, z, arrival.X, arrival.Z, ArrivalClearance) || Unevenness(x, z, 1) > 2
-                        || HeightAt(x, z) + 20 > _sizeY || OnSite(x, z, SiteMargin))
+                        || HeightAt(x, z) + 20 > _sizeY || OnSite(x, z, SiteMargin) || AtCave(x, z, 0))
                         continue;
 
                     if (Flag(placer, "UseSelectionNoise") && placer.TryGetProperty("SelectionNoise", out var noise)
@@ -498,7 +502,7 @@ public static partial class TerrainGenerator
             {
                 var (x, z) = (_random.Next(8, _sizeX - 8), _random.Next(8, _sizeZ - 8));
 
-                if (Near(x, z, arrival.X, arrival.Z, CreatureClearance) || OnSite(x, z, SiteMargin) || Unevenness(x, z, 3) > 2 || _packs.Any(pack => Near(x, z, pack.X, pack.Z, CreatureSpacing)))
+                if (Near(x, z, arrival.X, arrival.Z, CreatureClearance) || OnSite(x, z, SiteMargin) || AtCave(x, z, 0) || Unevenness(x, z, 3) > 2 || _packs.Any(pack => Near(x, z, pack.X, pack.Z, CreatureSpacing)))
                     continue;
 
                 _packs.Add((x, z));
@@ -519,7 +523,7 @@ public static partial class TerrainGenerator
             bool Fits(int x, int z, int spacing)
                 => x > ChestRoom && z > ChestRoom && x < _sizeX - ChestRoom && z < _sizeZ - ChestRoom
                     && HeightAt(x, z) > _seaLevel && Unevenness(x, z, 1) == 0
-                    && !Near(x, z, arrival.X, arrival.Z, ArrivalClearance) && !OnSite(x, z, 2)
+                    && !Near(x, z, arrival.X, arrival.Z, ArrivalClearance) && !OnSite(x, z, 2) && !AtCave(x, z, 0)
                     && !_trees.Any(tree => Near(x, z, tree.X, tree.Z, ChestRoom))
                     && !chests.Any(chest => Near(x, z, chest.X, chest.Z, spacing));
 
@@ -535,7 +539,7 @@ public static partial class TerrainGenerator
 
             foreach (var pack in _packs.OrderByDescending(pack => Math.Pow(pack.X - arrival.X, 2) + Math.Pow(pack.Z - arrival.Z, 2)))
             {
-                if (chests.Count > MaxMajorChests)
+                if (chests.Count > MaxMajorChests - _caves.Count)
                     break;
 
                 var spots = (from dx in Enumerable.Range(-GuardDistance, GuardDistance * 2 + 1)
@@ -564,9 +568,18 @@ public static partial class TerrainGenerator
             }
         }
 
+        private int[] MetalFrequencies()
+            => [.. Tables.Value.GetProperty("MaterialFrequencies").GetProperty(MapSettings.DifficultyOf(_spec)).EnumerateArray().Select(value => value.GetInt32())];
+
+        private static int MetalTier(int[] frequencies, Random random)
+        {
+            var roll = random.Next(frequencies.Sum());
+            return roll < frequencies[0] ? 0 : roll < frequencies[0] + frequencies[1] ? 1 : 2;
+        }
+
         private IEnumerable<WorldMapEntityData> Veins()
         {
-            var frequencies = Tables.Value.GetProperty("MaterialFrequencies").GetProperty(MapSettings.DifficultyOf(_spec)).EnumerateArray().Select(value => value.GetInt32()).ToArray();
+            var frequencies = MetalFrequencies();
             var veins = new List<(int X, int Z)>();
 
             for (var attempt = 0; attempt < VeinAttempts && veins.Count < MaxVeins; attempt++)
@@ -580,12 +593,11 @@ public static partial class TerrainGenerator
                     continue;
 
                 var y = _random.Next(exposed ? Math.Clamp(open, 8, height - 5) : 6, height - 4);
-                var roll = _random.Next(frequencies.Sum());
-                var tier = roll < frequencies[0] ? 0 : roll < frequencies[0] + frequencies[1] ? 1 : 2;
+                var tier = MetalTier(frequencies, _random);
                 veins.Add((x, z));
 
                 for (var step = 0; step < VeinLength; step++)
-                    if (HeightAt(x, z + step) - 4 > y && (!exposed || HeightAt(x - 1, z + step) <= y))
+                    if (!IsCarved(x, y, z + step) && HeightAt(x, z + step) - 4 > y && (!exposed || HeightAt(x - 1, z + step) <= y))
                         yield return new WorldMapEntityData { Name = OreEntity, X = x, Y = y, Z = z + step, Materials = [Metals[tier]] };
             }
         }

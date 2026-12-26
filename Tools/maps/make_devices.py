@@ -7,6 +7,7 @@ LOOT_OUT = os.path.join(GAME, "Data", "DeviceLoot.txt")
 MOUNTS_OUT = os.path.join(GAME, "Data", "DeviceMounts.txt")
 WALL_BACK_Z = (-0.6, 0.05)
 WORLD_ONLY = {"Mushroom_Cave_A", "Mushroom_Cave_B", "Door_Stone_Double_5x8_Checkpoint", "Spawner_PortalRift", "Spawner_PortalRift_Rawbones", "Chest_EndGame"}
+NATURE = ("Bush_Desert_", "Crop_", "Grass_Clump_", "Mushroom_Field_", "Shrub_")
 
 
 def collapse_thin_axes(occupancy, size):
@@ -60,7 +61,7 @@ def main():
     mounts = {}
     for resource in geo["Resources"]:
         if (not str(resource.get("EquippedAction", "")).startswith("Create_") and resource["Name"] not in placeable
-                and resource["Name"] not in WORLD_ONLY):
+                and resource["Name"] not in WORLD_ONLY and not resource["Name"].startswith(NATURE)):
             continue
         entity = resource["Name"]
         if entity not in entities:

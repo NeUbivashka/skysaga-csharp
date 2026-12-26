@@ -3172,5 +3172,141 @@
    5,
    1
   ]
- }
+ },
+ "CaveCreatures": {
+  "Desert": [
+   {
+    "Set": "CreatureSet_Desert_BigCats",
+    "Difficulties": [],
+    "Creatures": [
+     "Desert_BigCat_Fighter_0",
+     "Desert_BigCat_Leader_0",
+     "Desert_BigCat_Veteran_0",
+     "Desert_BigCat_Whelp_0"
+    ]
+   },
+   {
+    "Set": "CreatureSet_Desert_Scarabs",
+    "Difficulties": [],
+    "Creatures": [
+     "Desert_Scarab_Fighter_0",
+     "Desert_Scarab_Flyer_0",
+     "Desert_Scarab_Rhino_0",
+     "Desert_Scarab_Soldier_0",
+     "Desert_Scarab_Spitter_0"
+    ]
+   }
+  ],
+  "Forest": [
+   {
+    "Set": "CreatureSet_Forest_Bears",
+    "Difficulties": [],
+    "Creatures": [
+     "Forest_Bear_Fighter_0",
+     "Forest_Bear_Leader_0",
+     "Forest_Bear_Whelp_0"
+    ]
+   },
+   {
+    "Set": "CreatureSet_Forest_Skitterlings",
+    "Difficulties": [],
+    "Creatures": [
+     "Forest_Skitterling_Bomber_0",
+     "Forest_Skitterling_Fighter_0",
+     "Forest_Skitterling_Leader_0",
+     "Forest_Skitterling_Spitter_0"
+    ]
+   },
+   {
+    "Set": "CreatureSet_Forest_Wolves",
+    "Difficulties": [],
+    "Creatures": [
+     "Forest_Wolf_Fighter_0",
+     "Forest_Wolf_Leader_0",
+     "Forest_Wolf_ShadowFang_0",
+     "Forest_Wolf_Whelp_0"
+    ]
+   }
+  ],
+  "Jungle": [
+   {
+    "Set": "CreatureSet_Jungle_BigCats",
+    "Difficulties": [],
+    "Creatures": [
+     "Jungle_BigCat_Fighter_0",
+     "Jungle_BigCat_Leader_0"
+    ]
+   },
+   {
+    "Set": "CreatureSet_Jungle_Raptors",
+    "Difficulties": [],
+    "Creatures": [
+     "Jungle_Raptor_Fighter_0",
+     "Jungle_Raptor_Hunter_0",
+     "Jungle_Raptor_Leader_0",
+     "Jungle_Raptor_Spitter_0"
+    ]
+   }
+  ],
+  "Mountain": [
+   {
+    "Set": "CreatureSet_Arctic_Bears",
+    "Difficulties": [],
+    "Creatures": [
+     "Arctic_Bear_ArmouredIce_0",
+     "Arctic_Bear_Fighter_0",
+     "Arctic_Bear_Whelp_0"
+    ]
+   },
+   {
+    "Set": "CreatureSet_Arctic_BigCats",
+    "Difficulties": [],
+    "Creatures": [
+     "Arctic_BigCat_Fighter_0",
+     "Arctic_BigCat_Sabretooth_0",
+     "Arctic_BigCat_Whelp_0"
+    ]
+   },
+   {
+    "Set": "CreatureSet_Arctic_Wolves",
+    "Difficulties": [],
+    "Creatures": [
+     "Arctic_Wolf_Fighter_0",
+     "Arctic_Wolf_IceFang_0",
+     "Arctic_Wolf_Leader_0",
+     "Arctic_Wolf_Whelp_0"
+    ]
+   },
+   {
+    "Set": "CreatureSet_Arctic_Yeti",
+    "Difficulties": [
+     "Medium",
+     "Hard"
+    ],
+    "Creatures": [
+     "Arctic_Wolf_Whelp_0",
+     "Arctic_Yeti_Brute_0",
+     "Arctic_Yeti_Fighter_0",
+     "Arctic_Yeti_Runt_0"
+    ]
+   }
+  ],
+  "NPCfriend": [
+   {
+    "Set": "CreatureSet_Forest_Rabbits",
+    "Difficulties": [],
+    "Creatures": [
+     "Arctic_Rabbit",
+     "Desert_Rabbit",
+     "Forest_Rabbit"
+    ]
+   }
+  ]
+ },
+ "CaveRooms": {
+  "Easy": 1,
+  "Hard": 3,
+  "Medium": 2
+ },
+ "RoomDistance": 5
 }
