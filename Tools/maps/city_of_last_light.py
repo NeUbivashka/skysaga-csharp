@@ -549,6 +549,18 @@ def settler_front(city):
     parapet(city, 147, 155)
 
 
+def pond_wall(city):
+    """Outside of the hall above the lotus pond: blue stone with two lit lattice windows."""
+    city.box(144, 144, 50, 66, 138, 147, STONE_BLUE)
+    city.box(101, 143, 53, 66, 138, 138, STONE_BLUE)
+    for y in (58, 61):
+        lattice_window(city, 145, y, 143, 90)
+
+
+def lattice_window(city, x, y, z, yaw):
+    city.prop("Window_Shutter_B_LIT", x, y, z, yaw, materials=["Wood_Black", "Metal_Grey", "Fabric_Yellow"])
+
+
 def lantern_table(city, x, y, z):
     city.put(x, y, z, STONE_CYAN)
     city.prop("Light_Table_Jungle_Lizard", x, y + 1, z)
@@ -868,9 +880,11 @@ def gladiator_house(city):
     city.shell(203, 222, 58, 68, 130, 147, BARK)
     for x, z in ((203, 130), (203, 147), (222, 130), (222, 147), (212, 147), (203, 138)):
         city.box(x, x, 58, 68, z, z, WOOD_BLACK)
-    city.windows("x", 203, 64, 66, [132, 136, 140, 144], 1)
-    city.windows("z", 147, 64, 66, [206, 210, 214, 219], 1)
-    city.windows("x", 222, 64, 66, [131, 134, 138, 141, 144], 2)
+    for z in (132, 136, 140, 144):
+        lattice_window(city, 202, 64, z, 270)
+        lattice_window(city, 223, 64, z, 90)
+    for x in (206, 210, 214, 219):
+        lattice_window(city, x, 64, 148, 0)
     city.gable(201, 224, 69, 128, 147, WOOD, WOOD_WHITE, (4, 9, 10, 15), inset=1)
     city.box(223, 223, 72, 75, 136, 139, WOOD_BLACK)
     city.box(223, 223, 73, 74, 137, 138, GLASS_BLACK)
@@ -1366,6 +1380,23 @@ def far_trees(city, land):
             city.prop("Tree", px, top + 1, pz, treeType="PineTree", seed=px * 300 + pz)
 
 
+LANDMARKS = (("City_Social_GuildHall_Settler", 82, 136, 50, 80, 140, 184, None),
+             ("City_Social_Beam_Area", 103, 123, 50, 80, 154, 174, "City_Social_GuildHall_Settler"),
+             ("City_Social_GuildHall_Explorer_Centre", 124, 196, 50, 80, 197, 222, None),
+             ("City_Social_Wooded_Area_Monument", 146, 174, 50, 80, 226, 258, None),
+             ("City_Social_Ship_IslandVendor", 184, 212, 52, 70, 162, 182, None),
+             ("City_Social_Ship_CommunityQuest", 175, 181, 47, 56, 162, 168, None),
+             ("City_Social_Guilds", 144, 153, 48, 58, 181, 193, None))
+
+
+def landmarks(city):
+    """Named areas; the names come from GeoData, the limits are the buildings, which hall garden is the monument is a guess."""
+    for name, x0, x1, y0, y1, z0, z1, parent in LANDMARKS:
+        extra = {"landmarkParent": parent} if parent else {}
+        city.prop("Landmark_FeatureGroup", (x0 + x1) // 2, y0, (z0 + z1) // 2, landmark=name,
+                  bounds=[(x1 - x0) / 2 + 0.5, y1 - y0, (z1 - z0) / 2 + 0.5], **extra)
+
+
 def crafting_devices(city):
     """Places of the gear icons on the minimap of the videos; the one beside Pellam stands in the hall already."""
     for x, z, low, yaw in ((72, 166, 54, 90), (93, 171, 54, 270), (93, 159, 54, 270), (150, 231, 52, 0), (170, 231, 52, 0),
@@ -1407,10 +1438,12 @@ def build():
     city.moved(6, 0, guild_tower)
     tower(city)
     upper_garden(city, land)
+    pond_wall(city)
     guild_island(city)
     city.moved(-7, 0, gladiator_road)
     residents(city)
     crafting_devices(city)
+    landmarks(city)
     far_trees(city, land)
     city.entities += [
         {"name": "Player", "x": 172, "y": GROUND + 1, "z": 172, "yaw": 270},

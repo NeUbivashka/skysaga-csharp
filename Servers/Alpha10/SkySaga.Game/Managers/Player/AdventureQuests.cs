@@ -147,7 +147,7 @@ public static class AdventureQuests
 
         Console.WriteLine($"[Landmark] {connection.CharacterName} entered {landmark.Name}{(first ? " for the first time" : "")}");
 
-        if (first && component!.LandmarkType != LandmarkType.Hidden)
+        if (first && component!.LandmarkType != LandmarkType.Hidden && connection.WorldManager.Info.Kind == SkySaga.Data.Entities.WorldKind.Adventure)
             JobExperience.Discovered(connection, landmark.Entity.Id);
 
         JobChallengeProgress.LandmarkEntered(connection, landmark, first);
