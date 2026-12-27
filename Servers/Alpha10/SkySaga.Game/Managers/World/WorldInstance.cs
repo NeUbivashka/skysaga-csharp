@@ -48,6 +48,8 @@ public sealed class WorldInstance : IDisposable
 
     public void Tick()
     {
+        Manager.ReloadChangedTemplate();
+
         if (IsEmpty)
             return;
 

@@ -59,6 +59,8 @@ public class WorldMapEntityData
     public int? SeaLevel { get; set; }
     public int? SeaFloorLevel { get; set; }
     public List<string>? Materials { get; set; }
+    public List<string>? Tags { get; set; }
+    public string? Model { get; set; }
     public List<WorldMapSparsePartData>? SparseParts { get; set; }
 }
 

@@ -254,6 +254,10 @@ IVY = [("+x", 84, 88, 9, 12, 52, 57), ("+x", 84, 88, 9, 12, 36, 41), ("+x", 84, 
        ("-x", 109, 113, 9, 13, 36, 46), ("-x", 109, 113, 13, 13, 47, 52), ("-x", 83, 87, 10, 11, 42, 43)]
 IVY_PARTS = {"+x": (19, 25, 31), "-x": (20, 26, 32)}
 IVY_GAPS = 0.12
+# torn ivy on the floor beside the tree (_vI7cVO9Rc8, 692.5-693.5 s): the places are measured to about one cell, the outline is a guess
+IVY_FLOOR = [(94, 8, 55), (95, 8, 55), (94, 8, 56), (95, 8, 56), (96, 8, 56), (95, 8, 57), (96, 8, 57),
+             (89, 8, 60), (90, 8, 59), (90, 8, 60), (91, 8, 59), (91, 8, 60), (91, 8, 61), (92, 8, 60), (93, 8, 60)]
+IVY_FLOOR_PARTS = (23, 29, 35)
 CRACKED_CELLS = [(86, 9, 51), (86, 9, 48), (86, 10, 48), (86, 9, 47), (86, 9, 46),
                  (110, 9, 51), (110, 9, 50), (110, 10, 50), (110, 9, 48), (110, 9, 47), (110, 10, 47),
                  (84, 9, 50), (84, 9, 46), (84, 9, 45), (84, 10, 45), (84, 13, 50), (84, 13, 48)]
@@ -431,6 +435,12 @@ PROPS += [prop("Link_Chain", x, y, z) for x, z in ((50, 38), (47, 39)) for y in 
 PROPS += [prop("FTUE_CityGuard_Fighter", 49, 9, 40, 180), {**prop("FTUE_Rawbone_Fighter", 49, 9, 37, 0), "spawnParams": "FTUE_Single_Rawbone"},
           prop("FTUE_CityGuard_Fighter", 52, 9, 39, 180), {**prop("FTUE_Rawbone_Fighter", 52, 9, 36, 0), "spawnParams": "FTUE_Single_Rawbone"}]
 CRACKED_CELLS += [(47, 9, 45), (52, 9, 52), (52, 10, 52), (52, 11, 52), (47, 9, 55), (48, 9, 55)]
+# the wall beside the collapsed doorway (_vI7cVO9Rc8, 648 s), the stairs and the wall beside the door above them (600 s), the pier of the street (500 s)
+CRACKED_CELLS += [(104, 11, 89), (104, 12, 89), (104, 12, 90), (104, 13, 90), (104, 10, 85), (104, 11, 85), (103, 9, 87), (102, 9, 87), (102, 9, 86),
+                  (106, 13, 97), (106, 13, 98), (107, 15, 94), (107, 16, 94),
+                  (103, 12, 103), (103, 12, 104), (103, 13, 104), (103, 13, 103)]
+# the blue awning behind the sign (_vI7cVO9Rc8, 500 s)
+PROPS += [prop("Hanging_Awning_Tudor_1x2x2", 103, 18, z, 270, None, BLUE) for z in range(89, 92)]
 # purple lightning strikes the top of the fountain every 8-12 s in the shield shot, one emitter strikes about half as often
 PROPS += [prop("Effect_FTUE_Lightning", 97, 15, 42) for _ in range(2)]
 
@@ -479,6 +489,7 @@ def ivy(voxels):
                 x = next((x for x in xs if voxels.get((x, y, z), {}).get("block") == WHITE), None)
                 if x is not None and random.random() >= IVY_GAPS:
                     parts.append({"x": x, "y": y, "z": z, "part": random.choice(IVY_PARTS[side]), "facing": 0})
+    parts += [{"x": x, "y": y, "z": z, "part": random.choice(IVY_FLOOR_PARTS), "facing": 0} for x, y, z in IVY_FLOOR if (x, y, z) in voxels]
     return {"name": "SparseTreeIvy", "x": parts[0]["x"], "y": parts[0]["y"], "z": parts[0]["z"], "treeType": "Ivy",
             "materials": ["Plant_Green"], "sparseParts": parts}
 

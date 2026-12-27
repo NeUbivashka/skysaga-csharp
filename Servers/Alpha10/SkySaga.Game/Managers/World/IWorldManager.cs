@@ -27,7 +27,7 @@ public interface IWorldManager
     IEnumerable<Entity> InventoryFirst(IEnumerable<Entity> entities);
     List<Entity> SpawnCreature(string name, Vector3 position);
 
-    Entity? SpawnTree(string typeName, Vector3Int root, int seed, bool fromMap);
+    Entity? SpawnTree(string typeName, Vector3Int root, int seed, bool fromMap, IReadOnlyList<string>? materials = null);
     bool IsUnderwater(Vector3 position);
     byte GetVoxelByTouchId(uint touchId);
     Vector3Int CellOfTouchId(uint touchId);

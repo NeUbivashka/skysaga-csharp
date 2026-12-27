@@ -10,7 +10,7 @@ public sealed class WorldManager : IWorldManager, IDisposable
     private readonly Random _random = new(1337);
     private FileSystemWatcher? _mapFileWatcher;
     private System.Threading.Timer? _reloadDebounceTimer;
-    private readonly object _reloadLock = new();
+    private volatile bool _reloadPending;
 
     public WorldInfo Info { get; }
     public IMapEntityManager EntityManager { get; }
@@ -152,22 +152,26 @@ public sealed class WorldManager : IWorldManager, IDisposable
     private void OnMapFileChanged(object sender, FileSystemEventArgs e)
     {
         _reloadDebounceTimer?.Dispose();
-        _reloadDebounceTimer = new System.Threading.Timer(_ =>
+        _reloadDebounceTimer = new System.Threading.Timer(_ => _reloadPending = true, null, 400, System.Threading.Timeout.Infinite);
+    }
+
+    public void ReloadChangedTemplate()
+    {
+        if (!_reloadPending)
+            return;
+
+        _reloadPending = false;
+        Console.WriteLine($"[WorldManager] {Info.Template} changed on disk - reloading {Info.Kind} {Info.Id}...");
+
+        try
         {
-            lock (_reloadLock)
-            {
-                Console.WriteLine($"[WorldManager] {Info.Template} changed on disk - reloading {Info.Kind} {Info.Id}...");
-                try
-                {
-                    Reset();
-                    Console.WriteLine("[WorldManager] Map auto-reload complete.");
-                }
-                catch (Exception ex)
-                {
-                    Console.WriteLine($"[WorldManager] Map auto-reload failed: {ex.Message}");
-                }
-            }
-        }, null, 400, System.Threading.Timeout.Infinite);
+            Reset();
+            Console.WriteLine("[WorldManager] Map auto-reload complete.");
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"[WorldManager] Map auto-reload failed: {ex.Message}");
+        }
     }
 
     public void Dispose()
@@ -247,7 +251,7 @@ public sealed class WorldManager : IWorldManager, IDisposable
         LoadOreVeins();
 
         foreach (var tree in _mapTrees)
-            SpawnTree(tree.TreeType!, new Vector3Int(tree.X, tree.Y, tree.Z), tree.Seed ?? 0, fromMap: true);
+            SpawnTree(tree.TreeType!, new Vector3Int(tree.X, tree.Y, tree.Z), tree.Seed ?? 0, fromMap: true, tree.Materials);
 
         foreach (var entity in EntityManager.Entities.ToList())
             PlaceLinkedVoxels(entity);
@@ -1180,7 +1184,7 @@ public sealed class WorldManager : IWorldManager, IDisposable
                 ? DeviceTable.Origin(mapDevice, new Vector3Int(spec.X, spec.Y, spec.Z), spec.Yaw ?? 0f)
                 : new Vector3(spec.X + 0.5f, spec.Y, spec.Z + 0.5f);
 
-            if (string.Equals(spec.Name, "Airship", StringComparison.OrdinalIgnoreCase))
+            if (string.Equals(spec.Name, "Airship", StringComparison.OrdinalIgnoreCase) && spec.Tags is null)
             {
                 airshipPosition = position;
                 continue;
@@ -1258,6 +1262,12 @@ public sealed class WorldManager : IWorldManager, IDisposable
 
             if (spec.Yaw is float yaw && creature.Count > 0)
                 SetYaw(creature[^1], yaw);
+
+            if (spec.Model is not null && creature.Count > 0 && creature[^1].TryGetComponent<ClientNodeComponent>(out var node))
+                node.NodeCrc = Util.ComputeCrc32(spec.Model);
+
+            if (spec.Tags is { Count: > 0 } && creature.Count > 0 && creature[^1].TryGetComponent<TagsComponent>(out var mapTags))
+                mapTags.TagList = [.. mapTags.TagList.Union(spec.Tags.Select(tag => Util.ComputeCrc32(tag)))];
 
             if (spec.Cells is { Count: > 0 } && creature.Count > 0)
                 LinkEditableCells(creature[^1], spec);
@@ -1414,7 +1424,7 @@ public sealed class WorldManager : IWorldManager, IDisposable
         return [.. loadoutItems.Select(item => item.Item).OfType<Entity>(), entity];
     }
 
-    public Entity? SpawnTree(string typeName, Vector3Int root, int seed, bool fromMap)
+    public Entity? SpawnTree(string typeName, Vector3Int root, int seed, bool fromMap, IReadOnlyList<string>? materials = null)
     {
         if (!TreeTable.TryGet(typeName, out var type))
             return null;
@@ -1458,6 +1468,9 @@ public sealed class WorldManager : IWorldManager, IDisposable
                 "Vine" => [leaves],
                 _ => [wood, leaves]
             };
+
+            if (materials is { Count: > 0 })
+                composition.MaterialList = [.. materials.Select(name => Util.ComputeCrc32(name))];
         }
 
         tree.TreeType = type.Crc;
