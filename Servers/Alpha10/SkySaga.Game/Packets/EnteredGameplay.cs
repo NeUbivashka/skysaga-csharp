@@ -24,7 +24,6 @@ public static class EnteredGameplay
 
         connection.CurrentVideoFileName = videoName;
 
-        SendIsLocal(connection);
         connection.WorldManager.SendSea(connection);
         Groups.GameplayStarted(connection);
         Guilds.GameplayStarted(connection);
@@ -54,12 +53,5 @@ public static class EnteredGameplay
             + $"{playVideoStream.GetNumberOfBitsUsed()} bits used).");
 
         return true;
-    }
-
-    private static void SendIsLocal(PlayerConnection connection)
-    {
-        var now = DateTime.UtcNow;
-        connection.IsLocalDueUtc.Enqueue(now);
-        connection.IsLocalDueUtc.Enqueue(now + TimeSpan.FromSeconds(1));
     }
 }

@@ -169,6 +169,9 @@ def selection_rows(geo):
 def respawn_delay(spawn):
     if spawn["RespawnStyle"] == "Never":
         return "never"
+    finite, number = spawn.get("FiniteParams", {}), spawn.get("NumberToSpawn", {})
+    if spawn.get("IsFinite") and finite.get("Type") == "SpawnCount" and number.get("Type") == "Value" and number["Value"] >= finite["MaxToSpawn"]:
+        return "never"
     delay = spawn["RespawnDelay"]
     return f"{delay['Value']:g}" if delay["Type"] == "Value" else f"{delay['MinMax']['Min']:g}..{delay['MinMax']['Max']:g}"
 

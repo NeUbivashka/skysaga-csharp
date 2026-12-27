@@ -4,7 +4,17 @@ public readonly record struct LinkedVoxel(Vector3Int Offset, byte VoxelType);
 
 public class ClientVoxelLinkComponent : Component
 {
-    public List<LinkedVoxel> Voxels { get; set => SetIfChanged(ref field, value); } = [];
+    private bool _hadVoxels;
+
+    public List<LinkedVoxel> Voxels
+    {
+        get;
+        set
+        {
+            _hadVoxels |= value.Count > 0;
+            SetIfChanged(ref field, value);
+        }
+    } = [];
 
     public byte? VoxelType { get; set; }
 
@@ -52,7 +62,7 @@ public class ClientVoxelLinkComponent : Component
 
     public override bool TrySync(string parameterName, BitStream bitStream)
     {
-        if (!parameterName.Equals("voxels", StringComparison.OrdinalIgnoreCase) || Voxels.Count == 0)
+        if (!parameterName.Equals("voxels", StringComparison.OrdinalIgnoreCase) || !_hadVoxels)
             return false;
 
         bitStream.WriteEscapedCount((uint)Voxels.Count, VoxelCountEscape);

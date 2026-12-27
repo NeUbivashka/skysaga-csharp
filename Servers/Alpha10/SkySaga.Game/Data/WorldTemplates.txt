@@ -1,4 +1,4 @@
-CharacterCreation TestZoo
+CharacterCreation CharacterCreation
 Ftue FtueOldCityStargazer
 Hub SocialHub
 Island TestZoo

@@ -12,7 +12,7 @@ public class TimeOfDayComponent : Component
     public const int DayLength = 0x10000;
     public const int NormalStretch = 64;
 
-    public bool IsFrozen => TimeStretch == 0;
+    public bool IsFrozen => FixedTimeOfDay;
 
     public int CurrentTime(ulong now)
     {
@@ -40,7 +40,7 @@ public class TimeOfDayComponent : Component
             return;
 
         SetTime(CurrentTime(now), now);
-        TimeStretch = frozen ? 0 : NormalStretch;
+        FixedTimeOfDay = frozen;
     }
 
     public override bool TrySync(string parameterName, BitStream bitStream)

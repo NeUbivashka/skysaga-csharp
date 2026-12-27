@@ -47,6 +47,8 @@ public class AiManager
     private const int TeleportHeadroom = 2;
     private const float TeleportGap = 3f;
     private const float PathRadius = 24f;
+    private const float LevelDrop = 1f;
+    private const float EdgeLookAhead = 0.6f;
     private const float PathNodeReached = 0.3f;
     private const float PathGoalDrift = 1.5f;
     private const float FlightAngleStep = 45f;
@@ -359,6 +361,8 @@ public class AiManager
     }
 
     private static Gait GaitOf(CreatureAi ai) => new(MathF.Max(1f, ai.JumpHeight), ai.SwimSpeed > 0);
+
+    private static Gait LevelGaitOf(CreatureAi ai) => GaitOf(ai) with { Drop = LevelDrop };
 
     public void PlayerActionEnded(Entity player)
     {
@@ -731,7 +735,7 @@ public class AiManager
         {
             if (!ready && distance < ai.NearRangeMin)
             {
-                Move(entity, transform, ai, brain, away, ai.Speed(ai.BackOff!), State(ai.BackOff!), delta);
+                Move(entity, transform, ai, brain, away, ai.Speed(ai.BackOff!), State(ai.BackOff!), delta, LevelGaitOf(ai));
 
                 if (ai.BackOffLookAtTarget)
                     Face(transform, toTarget);
@@ -834,10 +838,10 @@ public class AiManager
             }
             else
             {
-                if (ai.CircleTarget && brain.Zone == SquadZone.Near)
+                if (ai.CircleTarget && brain.Zone == SquadZone.Near && CircleDirection(transform.Position, ai, brain, toTarget) is Vector3 aside)
                 {
                     Audio(entity, brain, AudioCircle);
-                    Move(entity, transform, ai, brain, new Vector3(toTarget.Z, 0f, -toTarget.X) * brain.CircleSide, ai.WalkSpeed, StateWalk, delta);
+                    Move(entity, transform, ai, brain, aside, ai.WalkSpeed, StateWalk, delta, LevelGaitOf(ai));
                 }
                 else
                     CombatIdle(entity, transform, ai, brain, now);
@@ -869,9 +873,9 @@ public class AiManager
     private bool Sees(Vector3 from, Vector3 to)
         => GroundPath.CanSee(_worldManager.ChunkManager, from + Vector3.UnitY * EyeHeight, to + Vector3.UnitY * EyeHeight);
 
-    private void Travel(Entity entity, TransformComponent transform, CreatureAi ai, Brain brain, Vector3 destination, float within, float speed, byte state, DateTime now, float delta)
+    private void Travel(Entity entity, TransformComponent transform, CreatureAi ai, Brain brain, Vector3 destination, float within, float speed, byte state, DateTime now, float delta, Gait? gait = null)
     {
-        if (Route(transform.Position, ai, brain, destination, within, now) is not Vector3 direction)
+        if (Route(transform.Position, ai, brain, destination, within, now, gait) is not Vector3 direction)
         {
             brain.Blocked = true;
             Stop(entity);
@@ -884,11 +888,12 @@ public class AiManager
             return;
         }
 
-        Move(entity, transform, ai, brain, direction, speed, state, delta);
+        Move(entity, transform, ai, brain, direction, speed, state, delta, gait);
     }
 
-    private Vector3? Route(Vector3 position, CreatureAi ai, Brain brain, Vector3 destination, float within, DateTime now)
+    private Vector3? Route(Vector3 position, CreatureAi ai, Brain brain, Vector3 destination, float within, DateTime now, Gait? gait = null)
     {
+        var stride = gait ?? GaitOf(ai);
         var chunks = _worldManager.ChunkManager;
         var goal = SpawnFinder.GroundBelow(chunks, destination, 0f) is float ground ? destination with { Y = ground } : destination;
         var direct = Horizontal(goal - position);
@@ -897,7 +902,7 @@ public class AiManager
         if (direct.Length() > PathRadius)
             return straight;
 
-        if (GroundPath.IsWalkable(chunks, position, goal, GaitOf(ai), within))
+        if (GroundPath.IsWalkable(chunks, position, goal, stride, within))
         {
             brain.Path = null;
             return straight;
@@ -912,12 +917,27 @@ public class AiManager
                 return brain.Path is { Count: > 0 } ? Along(position, brain.Path) : Vector3.Zero;
 
             _pathSearches--;
-            brain.Path = GroundPath.Find(chunks, position, goal, GaitOf(ai), within, PathRadius);
+            brain.Path = GroundPath.Find(chunks, position, goal, stride, within, PathRadius);
             brain.PathGoal = goal;
             brain.PathUntil = now + (brain.Path is null ? PathRetry : PathLifetime);
         }
 
         return brain.Path is null ? null : Along(position, brain.Path);
+    }
+
+    private Vector3? CircleDirection(Vector3 position, CreatureAi ai, Brain brain, Vector3 toTarget)
+    {
+        for (var attempt = 0; attempt < 2; attempt++)
+        {
+            var direction = new Vector3(toTarget.Z, 0f, -toTarget.X) * brain.CircleSide;
+
+            if (GroundPath.Step(_worldManager.ChunkManager, position, position + direction * EdgeLookAhead, LevelGaitOf(ai)) is not null)
+                return direction;
+
+            brain.CircleSide = -brain.CircleSide;
+        }
+
+        return null;
     }
 
     private static Vector3 Along(Vector3 position, List<Vector3> path)
@@ -1394,7 +1414,7 @@ public class AiManager
             return;
         }
 
-        Travel(entity, transform, ai, brain, brain.WanderTarget.Value, 1f, ai.WalkSpeed, StateWalk, now, delta);
+        Travel(entity, transform, ai, brain, brain.WanderTarget.Value, 1f, ai.WalkSpeed, StateWalk, now, delta, LevelGaitOf(ai));
     }
 
     private void Wake(Entity entity, Brain brain, DateTime now)
@@ -1641,7 +1661,7 @@ public class AiManager
             : ability.HasTag(BroadcastTag) ? AudioBroadcast
             : null;
 
-    private void Move(Entity entity, TransformComponent transform, CreatureAi ai, Brain brain, Vector3 direction, float speed, byte state, float delta)
+    private void Move(Entity entity, TransformComponent transform, CreatureAi ai, Brain brain, Vector3 direction, float speed, byte state, float delta, Gait? gait = null)
     {
         if (Avoid(entity.Id, brain, transform.Position, ai, direction) is not Vector3 free)
         {
@@ -1660,7 +1680,7 @@ public class AiManager
         Face(transform, direction);
 
         var next = transform.Position + direction * speed * delta;
-        if (GroundPath.Step(_worldManager.ChunkManager, transform.Position, next, GaitOf(ai)) is not float groundY)
+        if (GroundPath.Step(_worldManager.ChunkManager, transform.Position, next, gait ?? GaitOf(ai)) is not float groundY)
         {
             brain.Blocked = true;
             Stop(entity);
@@ -1713,7 +1733,7 @@ public class AiManager
     private void Dodge(Entity entity, TransformComponent transform, CreatureAi ai, Brain brain, float delta)
     {
         var next = transform.Position + brain.DodgeDirection * ai.DodgeSpeed * delta;
-        if (GroundPath.Step(_worldManager.ChunkManager, transform.Position, next, GaitOf(ai)) is not float groundY)
+        if (GroundPath.Step(_worldManager.ChunkManager, transform.Position, next, LevelGaitOf(ai)) is not float groundY)
         {
             brain.DodgeEndsAt = DateTime.MinValue;
             Stop(entity);

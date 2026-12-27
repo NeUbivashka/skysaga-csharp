@@ -156,8 +156,8 @@ public static class RunActionListReceived
 
             SetWorldVoxel(connection.WorldManager, placeAt, (byte)placedBlock);
 
-            if (connection.WorldManager.InArea("OldCity_PuzzleBridge", placeAt))
-                JobChallengeProgress.Placed(connection, "OldCity_PuzzleBridge");
+            if (connection.WorldManager.EditableEntityAt(placeAt) is { } entityName)
+                JobChallengeProgress.Placed(connection, entityName);
 
             connection.Ai.Hear(connection.PlayerEntity, "Build");
             connection.WorldManager.VoxelDamage.TryRemove(placeAt, out _);
@@ -491,6 +491,7 @@ public static class RunActionListReceived
         var local = new Vector3Int(voxel.X % ChunkSize, voxel.Y % ChunkSize, voxel.Z % ChunkSize);
 
         world.ChunkManager.SetVoxel(chunk, local, blockType);
+        world.EditableVoxelChanged(voxel);
     }
 
     internal static bool ReadOptionalUInt32(BitStream bitStream, out uint? value)

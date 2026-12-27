@@ -1,13 +1,14 @@
 namespace SkySaga.Game.Packets;
 
-public class PlayerAcceptedFriendInvite : ISerializablePacket
+public static class PlayerAcceptedFriendInvite
 {
-    public BitStream Serialize()
+    public static bool Handle(PlayerConnection connection, BitStream bitStream)
     {
-        var bitStream = new BitStream();
+        if (!bitStream.ReadClientUuid(out var character))
+            return false;
 
-        bitStream.WritePacketId(PacketId.PlayerAcceptedFriendInvite);
+        SystemFriends.Accept(connection, character);
 
-        return bitStream;
+        return true;
     }
 }

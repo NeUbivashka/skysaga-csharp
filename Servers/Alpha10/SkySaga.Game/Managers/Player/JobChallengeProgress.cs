@@ -38,7 +38,7 @@ public static class JobChallengeProgress
     private static readonly TimeSpan FriendsCheckInterval = TimeSpan.FromSeconds(10);
     private static readonly TimeSpan PhotoLikesCheckInterval = TimeSpan.FromSeconds(10);
 
-    private static readonly HashSet<string> SupportedActions = new([Kill, Equip, Harvest, Possess, IslandVisits, IslandLikes, PhotoLikes, FindChest, DiscoverLandmark, KnowRecipe, MakeAFriend,
+    private static readonly HashSet<string> SupportedActions = new([Kill, Equip, Harvest, Possess, IslandVisits, IslandLikes, PhotoLikes, FindChest, DiscoverLandmark, KnowRecipe, MakeAFriend, "AcceptFriendRequest",
         "TakePhoto", "EnterBiome", "CompleteAdventure", "CompleteNarrative", "CompleteQuest", "CompleteRace", "PvPKill", "PvPMatchOrRoundEnd", "PvPWin", "KillAssist",
         "PVPFlagCaptured", "PVPLastKill", "BuildOff", "Repair", "SellItem", "BuyItem", "ConsumeItem", "Craft", "Place", "LearnRecipe", "EarnOrSpendCoins",
         "LogicNetworkCreateConnection", "InteractWithEntity", CompleteAllQuests, "Emote", Attack, CompleteDungeon,
@@ -429,6 +429,9 @@ public static class JobChallengeProgress
             return (uint)friends.Count(friend => !known.Subjects.Contains(friend));
         });
     }
+
+    public static void FriendRequestAccepted(PlayerConnection connection, string systemCharacter)
+        => Advance(connection, "AcceptFriendRequest", challenge => systemCharacter.Equals(SystemFriends.CharacterOf(challenge), StringComparison.OrdinalIgnoreCase), 1);
 
     public static void CheckPhotoLikes(PlayerConnection connection)
     {
@@ -951,6 +954,8 @@ public static class JobChallengeProgress
         Console.WriteLine($"[Challenge] {challenge.Name} complete, {challenge.Xp} XP");
 
         JobExperience.Award(connection, (uint)Math.Max(challenge.Xp, 0), challenge.Index);
+        Features.Refresh(connection);
+        SystemFriends.Refresh(connection);
         GiveLoot(connection, challenge);
 
         if (challenge.LearnRecipeVariant.Length > 0)

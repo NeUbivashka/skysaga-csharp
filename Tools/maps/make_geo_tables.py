@@ -74,13 +74,13 @@ def main():
         index += [f"{table} {e['Index']} {e['Name']}" for e in sorted(geo[table], key=lambda e: e["Index"])]
     write(out_dir, "GeoIndex.txt", index)
 
-    tod = [f"# GeoData.json ({BUILD}) time of day: preset name fixed hours | list name preset | "
+    tod = [f"# GeoData.json ({BUILD}) time of day: preset name fixed hours | list name preset:frequency ... | "
            "adventure name preset list cycleMinutes | biome name cycleMinutes. '-' is none."]
     tod += [f"preset {p['Name']} {int(p['TimeOfDay']['IsFixed'])} {p['TimeOfDay']['Time']}" for p in geo["TimeOfDayPresets"]]
     for lst in geo["TimeOfDayPresetLists"]:
-        entries = sorted(lst.get("Entries", []), key=lambda e: -e.get("Frequency", 0))
+        entries = [f"{e['TimeOfDayPreset']}:{e['Frequency']}" for e in lst.get("Entries", []) if e.get("Frequency", 0) > 0]
         if entries:
-            tod.append(f"list {lst['Name']} {entries[0]['TimeOfDayPreset']}")
+            tod.append(f"list {lst['Name']} {' '.join(entries)}")
     for a in geo["Adventures"]:
         t = a.get("TimeOfDay", {})
         cycle = a["DayNightCycleDuration"] if a.get("OverrideDayNightCycleDuration") else "-"

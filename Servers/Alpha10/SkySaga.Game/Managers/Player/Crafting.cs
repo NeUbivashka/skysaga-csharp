@@ -90,6 +90,9 @@ public static class Crafting
         slots.RemoveAt(slot);
         crafting.CraftingSlots = slots;
 
+        if (AutoEquipTable.OnCraft(ItemTable.IndexOf(recipe.Output)))
+            Packets.RequestEquipInventoryItem.EquipInFreeHand(connection, ItemTable.IndexOf(recipe.Output));
+
         Console.WriteLine($"[Crafting] collected {entry.ReadyQuantity} x {recipe.Output} [{string.Join(",", entry.OutputMaterials)}]");
 
         if (!connection.WorldManager.Info.HasTemporaryInventory)

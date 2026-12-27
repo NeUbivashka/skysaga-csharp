@@ -78,10 +78,29 @@ public static class ResourcePickups
     public static void SpawnAt(PlayerConnection connection, uint itemCrc, int count, Vector3 position, uint?[]? materials = null)
         => Spawn(connection, itemCrc, count, position, new Vector3Int((int)MathF.Floor(position.X), (int)MathF.Floor(position.Y) + 1, (int)MathF.Floor(position.Z)), connection.PlayerEntity.Id, materials);
 
+    public static void SpawnPlaced(PlayerConnection connection, uint itemCrc, Vector3 position, string? material)
+        => Spawn(connection, itemCrc, 1, position, new Vector3Int((int)MathF.Floor(position.X), (int)MathF.Floor(position.Y) + 1, (int)MathF.Floor(position.Z)), owner: 0,
+            material is null ? null : [Util.ComputeCrc32(material)], placed: true);
+
     public static bool RemoveDevice(PlayerConnection connection, Entity device, bool placedOnly)
     {
         if (connection.WorldManager.RemoveDevice(device, placedOnly, out var placed) is not { Count: > 0 } removed)
             return false;
+
+        if (device.TryGetComponent<ClientHealthComponent>(out var health) && health.IsDead)
+        {
+            connection.PlayerConnectionManager.BroadcastToAll(new EntitySync
+            {
+                Id = device.Id,
+                SyncData = device.GetSyncData(newEntity: false, forOthers: true)
+            });
+            connection.PlayerConnectionManager.BroadcastToAll(new KillOccurred
+            {
+                SourceEntityId = health.LastKilledById,
+                TargetEntityId = device.Id,
+                Kind = health.LastKilledByDamageReason
+            });
+        }
 
         foreach (var id in removed)
             connection.PlayerConnectionManager.BroadcastToAll(new EntityRemoved { Id = id });
@@ -277,7 +296,7 @@ public static class ResourcePickups
             .Select(token => $"Base_{token}_LootTable")
             .FirstOrDefault(LootTable.Exists);
 
-    private static void Spawn(PlayerConnection connection, uint itemCrc, int count, Vector3 start, Vector3Int groundFrom, int owner, uint?[]? materials = null, uint? durability = null, uint? teachItem = null, Guid? islandId = null, uint[]? perks = null)
+    private static void Spawn(PlayerConnection connection, uint itemCrc, int count, Vector3 start, Vector3Int groundFrom, int owner, uint?[]? materials = null, uint? durability = null, uint? teachItem = null, Guid? islandId = null, uint[]? perks = null, bool placed = false)
     {
         if (ItemTable.IndexOf(itemCrc) == 0)
             return;
@@ -295,9 +314,9 @@ public static class ResourcePickups
         }
 
         var target = new Vector3(
-            start.X + RandomOffset(),
+            start.X + (placed ? 0f : RandomOffset()),
             GroundBelow(connection, groundFrom) + RestHeight,
-            start.Z + RandomOffset());
+            start.Z + (placed ? 0f : RandomOffset()));
 
         component.InventoryItemEntity = item.Id;
         component.OwningEntity = owner != 0 && !HasRoom(connection, item, itemCrc, count) ? 0 : owner;
@@ -343,7 +362,7 @@ public static class ResourcePickups
             || !item.TryGetComponent<InventoryItemComponent>(out var itemComponent)
             || !connection.PlayerEntity.TryGetComponent<ClientInventoryComponent>(out var inventory))
         {
-            Remove(connection, pickup.Id);
+            RemoveAfterSync(connection, pickup.Id);
             return;
         }
 
@@ -352,14 +371,14 @@ public static class ResourcePickups
 
         if (slotData.Name is uint currency && InventoryItems.CollectCurrency(connection, currency, slotData.Count))
         {
-            Remove(connection, item.Id);
+            RemoveAfterSync(connection, item.Id);
             collected = true;
             Console.WriteLine($"[Pickup] {pickupId} added to the wallet");
         }
         else if (TryFindStack(entityManager, inventory, slotData.Name, MaterialsOf(item), itemComponent.TeachItemCrc, IslandPromoters.IslandOf(item), slotData.Count, out var stack))
         {
             stack.InventorySlotData = stack.InventorySlotData.WithCount(stack.InventorySlotData.Count + slotData.Count);
-            Remove(connection, item.Id);
+            RemoveAfterSync(connection, item.Id);
             collected = true;
             Console.WriteLine($"[Pickup] {pickupId} stacked, now {stack.InventorySlotData.Count}");
         }
@@ -381,7 +400,7 @@ public static class ResourcePickups
             Console.WriteLine($"[Pickup] {pickupId} placed in slot {free}");
         }
 
-        Remove(connection, pickup.Id);
+        RemoveAfterSync(connection, pickup.Id);
 
         if (collected && !connection.WorldManager.Info.HasTemporaryInventory && slotData.Name is uint itemCrc)
         {
@@ -454,6 +473,12 @@ public static class ResourcePickups
     {
         connection.WorldManager.EntityManager.RemoveEntity(entityId);
         connection.PlayerConnectionManager.BroadcastToAll(new EntityRemoved { Id = entityId });
+    }
+
+    private static void RemoveAfterSync(PlayerConnection connection, int entityId)
+    {
+        connection.WorldManager.EntityManager.RemoveEntity(entityId);
+        connection.PlayerConnectionManager.BroadcastRemovedAfterSync(entityId);
     }
 
     private static void Broadcast(PlayerConnection connection, Entity entity)

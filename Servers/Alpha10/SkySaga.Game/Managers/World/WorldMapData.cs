@@ -40,16 +40,22 @@ public class WorldMapEntityData
     public bool UnlimitedItems { get; set; }
     public string? MentalState { get; set; }
     public float? Yaw { get; set; }
+    public float? Pitch { get; set; }
     public string? SpawnParams { get; set; }
     public string? TreeType { get; set; }
     public int? Seed { get; set; }
     public string? Proximity { get; set; }
     public List<float>? Bounds { get; set; }
+    public List<List<int>>? Cells { get; set; }
+    public byte? CellBlock { get; set; }
     public string? OnlyIn { get; set; }
+    public List<string>? Spawns { get; set; }
     public string? Landmark { get; set; }
     public string? LandmarkParent { get; set; }
     public string? LandmarkOf { get; set; }
     public string? Quest { get; set; }
+    public string? Node { get; set; }
+    public List<string>? WiredFrom { get; set; }
     public int? SeaLevel { get; set; }
     public int? SeaFloorLevel { get; set; }
     public List<string>? Materials { get; set; }

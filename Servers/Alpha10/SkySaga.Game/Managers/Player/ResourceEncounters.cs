@@ -17,6 +17,9 @@ public static class ResourceEncounters
         {
             connection.Send(new NewResourceEncountered { Item = item });
             Console.WriteLine($"[ResourceEncounters] {ItemTable.NameOf(item.Kind)} is new to the player.");
+
+            if (AutoEquipTable.OnFirstCollect((ushort)item.Kind))
+                Packets.RequestEquipInventoryItem.EquipInFreeHand(connection, (ushort)item.Kind);
         }
     }
 

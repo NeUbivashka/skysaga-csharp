@@ -10,7 +10,8 @@
   "GraceSeconds": 15,
   "GroupPlay": true,
   "MinimumGroup": 3,
-  "Playable": true
+  "Playable": true,
+  "Condition": "Condition_FTUE_Unlock_Buildoff"
  },
  {
   "Name": "CTF",

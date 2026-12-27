@@ -6,6 +6,7 @@ public static class ClientReadyToPlay
     {
         Debug.WriteLine("", nameof(ClientReadyToPlay));
 
+        connection.SendIsLocal();
         connection.Send(new SetClientEntity { EntityId = connection.PlayerEntity.Id });
 
         var playerSpawned = new PlayerSpawned

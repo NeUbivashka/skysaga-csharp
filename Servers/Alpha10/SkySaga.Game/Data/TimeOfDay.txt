@@ -1,4 +1,4 @@
-# GeoData.json (36731) time of day: preset name fixed hours | list name preset | adventure name preset list cycleMinutes | biome name cycleMinutes. '-' is none.
+# GeoData.json (36731) time of day: preset name fixed hours | list name preset:frequency ... | adventure name preset list cycleMinutes | biome name cycleMinutes. '-' is none.
 preset BlueprintDay 1 12.72
 preset Dawn 0 6.96
 preset Dawn_Fixed 1 6.96
@@ -15,11 +15,11 @@ preset Night 0 3.84
 preset Night_Fixed 1 3.84
 preset Sunset 0 16.56
 preset Sunset_Fixed 1 16.56
-list Adventure_Day Dawn_Fixed
-list Adventure_Night Night_Fixed
-list BonusWorld_Day MidDay_Fixed
-list FTUE_The_Old_City FTUE_The_Old_City_Fixed
-list PVP_Day Dawn_Fixed
+list Adventure_Day Dawn_Fixed:1 MidAfternoon_Fixed:1 MidDay_Fixed:1 MidMorning_Fixed:1 Sunset_Fixed:1
+list Adventure_Night Night_Fixed:1
+list BonusWorld_Day MidDay_Fixed:1
+list FTUE_The_Old_City FTUE_The_Old_City_Fixed:1
+list PVP_Day Dawn_Fixed:1 MidAfternoon_Fixed:1 MidDay_Fixed:1 MidMorning_Fixed:1 Sunset_Fixed:1
 adventure AIBreakLOSTest MidDay_Fixed - -
 adventure AICoreCombatTest MidDay_Fixed - -
 adventure AIEndGameLandmarkRoomOneTest EndGame - -

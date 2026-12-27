@@ -112,7 +112,7 @@ public class PlayerSaveData
         public bool DisableMysteryBoxNotifications { get; set; }
         public uint DisplayTimeMode { get; set; }
         public uint QuestTrackerSort { get; set; }
-        public bool ThirdPersonCamera { get; set; } = true;
+        public bool ThirdPersonCamera { get; set; }
         public uint CameraState { get; set; }
         public bool ControlFlag { get; set; }
         public uint LastActivatedSlot { get; set; }

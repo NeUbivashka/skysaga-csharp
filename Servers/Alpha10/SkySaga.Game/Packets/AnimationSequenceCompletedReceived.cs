@@ -12,11 +12,13 @@ public static class AnimationSequenceCompletedReceived
 
         Console.WriteLine($"[AnimationSequenceCompleted] entity {entityId} sequence {wireIndex} = {sequence?.Name ?? "unknown"}");
 
-        if (sequence is null || entityId != (uint)connection.PlayerEntity.Id)
+        if (sequence is null || !connection.WorldManager.EntityManager.TryGetEntity((int)entityId, out var entity))
             return true;
 
-        FtueScript.Run(connection, sequence.Actions);
-        JobChallengeProgress.Watched(connection, sequence.Name);
+        FtueScript.Run(connection, sequence.Actions, entity);
+
+        if (entity == connection.PlayerEntity)
+            JobChallengeProgress.Watched(connection, sequence.Name);
 
         return true;
     }

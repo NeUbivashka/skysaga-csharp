@@ -51,8 +51,10 @@ public sealed class WorldManager : IWorldManager, IDisposable
     private Entity? _sea;
 
     private readonly List<WorldMapEntityData> _mapTrees = [];
+    private readonly List<(Entity Entity, string? Node, List<string> WiredFrom)> _mapNodes = [];
 
     private readonly Dictionary<int, List<Vector3Int>> _treeBlocks = [];
+    private readonly Dictionary<int, (string Name, Dictionary<Vector3Int, LinkedVoxel> Cells)> _editableEntities = [];
     private readonly List<(Vector3Int Block, string Metal)> _mapVeins = [];
     private readonly Dictionary<Vector3Int, string> _treeLoot = [];
     private readonly List<MapArea> _areas = [];
@@ -60,9 +62,8 @@ public sealed class WorldManager : IWorldManager, IDisposable
     public Landmarks Landmarks { get; } = new();
     private readonly HashSet<string> _enteredAreas = [];
     private static readonly Vector3 DefaultAreaHalf = new(3f, 4f, 3f);
-    public const string PressurePad = "LogicNetwork_Input_PressurePad_Large";
     private const string TriggerPrefix = "OldCity_Trigger_";
-    private static readonly string[] AreaEntities = [PressurePad, "PickupEntitySpawner", "OldCity_PuzzleBridge", "OldCity_PuzzleStonePile"];
+    private static readonly string[] AreaEntities = ["PickupEntitySpawner"];
 
     private readonly List<PlacedDevice> _devices = [];
     private readonly HashSet<int> _stock = [];
@@ -86,6 +87,7 @@ public sealed class WorldManager : IWorldManager, IDisposable
     private readonly Dictionary<string, (Vector3 Position, float Yaw)> _spawners = new(StringComparer.OrdinalIgnoreCase);
 
     private readonly Dictionary<string, List<int>> _spawnedBySpawner = new(StringComparer.OrdinalIgnoreCase);
+    private readonly Dictionary<int, List<string>> _markerSpawns = [];
 
     private const int LandingSearchRadius = 16;
 
@@ -241,6 +243,7 @@ public sealed class WorldManager : IWorldManager, IDisposable
                 VoxelDamage.TryRemove(voxel, out _);
 
         LoadDevices();
+        Logic.WireMap(_mapNodes);
         LoadOreVeins();
 
         foreach (var tree in _mapTrees)
@@ -249,7 +252,7 @@ public sealed class WorldManager : IWorldManager, IDisposable
         foreach (var entity in EntityManager.Entities.ToList())
             PlaceLinkedVoxels(entity);
 
-        RefreshDoorCells();
+        RefreshDevices();
         SpawnTimeOfDay();
         SpawnWorldComposition();
         SpawnIslandCustomisation();
@@ -260,7 +263,8 @@ public sealed class WorldManager : IWorldManager, IDisposable
 
     public WorldMatch? Match { get; private set; }
 
-    public bool MayEdit(int entityId, Vector3Int voxel) => BlueprintStudios.MayEdit(this, voxel) && Match?.MayEdit(entityId, voxel) != false;
+    public bool MayEdit(int entityId, Vector3Int voxel) => BlueprintStudios.MayEdit(this, voxel) && Match?.MayEdit(entityId, voxel) != false
+        && (_editableEntities.Count == 0 || _editableEntities.Values.Any(entity => entity.Cells.ContainsKey(voxel)));
 
     private void SpawnAirship(Vector3? mapPosition)
     {
@@ -377,21 +381,21 @@ public sealed class WorldManager : IWorldManager, IDisposable
         return new DeviceFootprint(placed, transform.Position, transform.YawDegrees, entity.TryGetComponent<ClientDynamicPlaceAgainstWallComponent>(out _), cell, cells);
     }
 
-    private const int StartTimeOfDay = 10 * TimeOfDayComponent.DayLength / 24;
-    private const int DayNightCycleDuration = 30 * 64;
 
     private void SpawnTimeOfDay()
     {
         if (EntityManager.TryCreateEntity("TimeOfDay", out var timeOfDay) &&
             timeOfDay.TryGetComponent<ClientTimeOfDayComponent>(out var clientTimeOfDayComponent))
         {
+            var clock = DayClock.For(Info.Kind, Definition.Spec);
+
             clientTimeOfDayComponent.StartTimeOfDay =
                 int.TryParse(Environment.GetEnvironmentVariable("SKYSAGA_TIME_OF_DAY"), out var tod) ? tod
-                    : Info.IsMatch ? TimeOfDayComponent.DayLength / 2 : StartTimeOfDay;
-            clientTimeOfDayComponent.FixedTimeOfDay = false;
-            clientTimeOfDayComponent.DayNightCycleDuration = DayNightCycleDuration;
+                    : (int)Math.Round(clock.Hours / 24 * TimeOfDayComponent.DayLength);
+            clientTimeOfDayComponent.FixedTimeOfDay = clock.IsFixed || Environment.GetEnvironmentVariable("SKYSAGA_TIME_FROZEN") == "1";
+            clientTimeOfDayComponent.DayNightCycleDuration = (int)Math.Round(clock.CycleMinutes * 64);
             clientTimeOfDayComponent.RealWorldStartTime = RakNet.RakNet.GetTime();
-            clientTimeOfDayComponent.TimeStretch = Info.IsStudio || Info.IsMatch || Environment.GetEnvironmentVariable("SKYSAGA_TIME_FROZEN") == "1" ? 0 : TimeOfDayComponent.NormalStretch;
+            clientTimeOfDayComponent.TimeStretch = TimeOfDayComponent.NormalStretch;
 
             clientTimeOfDayComponent.TimeOfDayOffset = clientTimeOfDayComponent.StartTimeOfDay;
         }
@@ -478,6 +482,12 @@ public sealed class WorldManager : IWorldManager, IDisposable
             ? [.. DoorLeaf.Cells(device, component.DoorType, open)
                 .Select(cell => ClientVoxelLinkComponent.WorldCell(transform.Position, transform.YawDegrees, cell))]
             : [];
+
+    private void RefreshDevices()
+    {
+        RefreshDoorCells();
+        JoinedModels.Refresh(EntityManager.Entities, SetYaw);
+    }
 
     private void RefreshDoorCells()
     {
@@ -628,7 +638,7 @@ public sealed class WorldManager : IWorldManager, IDisposable
             if (!DeviceTable.TryGet(placed.ItemCrc, out var device) || SpawnDevice(placed, device) is not { Count: > 0 } entities)
                 continue;
 
-            PlaceDeviceVoxels(entities);
+            PlaceDeviceVoxels(entities[^1]);
             all.AddRange(entities);
             added.Add(placed);
         }
@@ -642,26 +652,28 @@ public sealed class WorldManager : IWorldManager, IDisposable
             SaveDevices();
         }
 
-        RefreshDoorCells();
+        RefreshDevices();
         return all;
     }
 
-    private void PlaceDeviceVoxels(List<Entity> entities)
+    private void PlaceDeviceVoxels(Entity entity)
     {
-        if (entities[^1].TryGetComponent<ClientVoxelLinkComponent>(out var voxelLink)
-            && entities[^1].TryGetComponent<TransformComponent>(out var transform))
-        {
-            foreach (var (position, voxelType) in voxelLink.GetWorldVoxels(transform.Position, transform.YawDegrees))
-            {
-                var chunk = new Vector3Int(FloorDiv(position.X, ChunkSize), FloorDiv(position.Y, ChunkSize), FloorDiv(position.Z, ChunkSize));
-                var local = new Vector3Int(position.X - chunk.X * ChunkSize, position.Y - chunk.Y * ChunkSize, position.Z - chunk.Z * ChunkSize);
-
-                if (ChunkManager.GetVoxel(chunk, local) == WorldChunk.Air)
-                    ChunkManager.SetVoxelUnsaved(position, voxelType);
-            }
-        }
-
+        foreach (var (position, voxelType) in LinkedVoxelsOf(entity))
+            if (ChunkManager.GetVoxel(position) == WorldChunk.Air)
+                ChunkManager.SetVoxelUnsaved(position, voxelType);
     }
+
+    private void ClearDeviceVoxels(Entity entity)
+    {
+        foreach (var (position, voxelType) in LinkedVoxelsOf(entity))
+            if (ChunkManager.GetVoxel(position) == voxelType)
+                ChunkManager.SetVoxelUnsaved(position, WorldChunk.Air);
+    }
+
+    private static IEnumerable<(Vector3Int Position, byte VoxelType)> LinkedVoxelsOf(Entity entity)
+        => entity.TryGetComponent<ClientVoxelLinkComponent>(out var voxelLink) && entity.TryGetComponent<TransformComponent>(out var transform)
+            ? voxelLink.GetWorldVoxels(transform.Position, transform.YawDegrees)
+            : [];
 
     private readonly HashSet<int> _projectors = [];
 
@@ -706,18 +718,7 @@ public sealed class WorldManager : IWorldManager, IDisposable
 
         Logic.Remove(entity.Id);
 
-        if (entity.TryGetComponent<ClientVoxelLinkComponent>(out var voxelLink)
-            && entity.TryGetComponent<TransformComponent>(out var transform))
-        {
-            foreach (var (position, voxelType) in voxelLink.GetWorldVoxels(transform.Position, transform.YawDegrees))
-            {
-                var chunk = new Vector3Int(FloorDiv(position.X, ChunkSize), FloorDiv(position.Y, ChunkSize), FloorDiv(position.Z, ChunkSize));
-                var local = new Vector3Int(position.X - chunk.X * ChunkSize, position.Y - chunk.Y * ChunkSize, position.Z - chunk.Z * ChunkSize);
-
-                if (ChunkManager.GetVoxel(chunk, local) == voxelType)
-                    ChunkManager.SetVoxelUnsaved(position, WorldChunk.Air);
-            }
-        }
+        ClearDeviceVoxels(entity);
 
         List<int> removed = entity.TryGetComponent<ClientInventoryComponent>(out var inventory)
             ? [.. inventory.InventoryEntityList.Where(id => id != 0)]
@@ -750,7 +751,7 @@ public sealed class WorldManager : IWorldManager, IDisposable
         }
 
         EntityManager.RemoveEntity(entity.Id);
-        RefreshDoorCells();
+        RefreshDevices();
         removed.Add(entity.Id);
         return removed;
     }
@@ -1104,6 +1105,9 @@ public sealed class WorldManager : IWorldManager, IDisposable
         if (Match?.PointFor(character) is { } matchPoint)
             return matchPoint;
 
+        if (Info.Kind == Data.Entities.WorldKind.CharacterCreation && _playerStart is { } deck)
+            return (deck.Position, deck.Yaw);
+
         if (_playerStart is { } start && (Airship is null || Info.Kind == Data.Entities.WorldKind.Ftue))
             return (SpawnFinder.FindStandingPoint(ChunkManager, start.Position, Definition.MapSizeChunks, LandingSearchRadius)
                 ?? SpawnFinder.FindSafeSpawnPoint(ChunkManager, Definition.MapSizeChunks), start.Yaw);
@@ -1255,11 +1259,19 @@ public sealed class WorldManager : IWorldManager, IDisposable
             if (spec.Yaw is float yaw && creature.Count > 0)
                 SetYaw(creature[^1], yaw);
 
-            if (Info.Kind != Data.Entities.WorldKind.Adventure && Info.OwnerCharacterId is { } islandOwner && creature.Count > 0
-                && creature[^1].TryGetComponent<ClientOwnerComponent>(out var mapOwner)
-                && (DeviceTable.TryGetByEntity(spec.Name, out _)
-                    || creature[^1].TryGetComponent<ClientInteractionComponent>(out var mapInteraction) && mapInteraction.OwnerOnly))
-                mapOwner.Owner = islandOwner;
+            if (spec.Cells is { Count: > 0 } && creature.Count > 0)
+                LinkEditableCells(creature[^1], spec);
+
+            if (spec.Pitch is float pitch && creature.Count > 0 && creature[^1].TryGetComponent<TransformComponent>(out var tilted))
+            {
+                var centre = tilted.Position + new Vector3(0f, 0.5f, 0f);
+                var (tilt, turn) = (pitch * MathF.PI / 180f, (spec.Yaw ?? 0f) * MathF.PI / 180f);
+                tilted.PitchDegrees = pitch;
+                tilted.Position = centre - 0.5f * new Vector3(MathF.Sin(tilt) * MathF.Sin(turn), MathF.Cos(tilt), MathF.Sin(tilt) * MathF.Cos(turn));
+            }
+
+            if (creature.Count > 0)
+                GiveToIslandOwner(creature[^1]);
 
             if (creature.Count > 0 && DeviceTable.TryGetByEntity(spec.Name, out var linkedDevice))
             {
@@ -1274,7 +1286,9 @@ public sealed class WorldManager : IWorldManager, IDisposable
                     _islandMapDevices[creature[^1].Id] = (nameHash, spec.X, spec.Y, spec.Z);
             }
             else if (creature.Count > 0 && MaterialTable.TryGet(Util.ComputeCrc32(spec.Name), out var generatedMaterials))
-                SetItemSpec(creature[^1], Util.ComputeCrc32(spec.Name), generatedMaterials);
+                SetItemSpec(creature[^1], Util.ComputeCrc32(spec.Name), spec.Materials is { Count: > 0 }
+                    ? [.. spec.Materials.Select(name => (uint?)Util.ComputeCrc32(name))]
+                    : generatedMaterials);
 
             if (creature.Count == 0)
             {
@@ -1285,8 +1299,14 @@ public sealed class WorldManager : IWorldManager, IDisposable
             if (Info.IsAdventure && spec.Items is null && LootChests.TableOf(spec.Name) is not null)
                 LootChests.Setup(creature[^1]);
 
+            if (spec.Node is not null || spec.WiredFrom is not null)
+                _mapNodes.Add((creature[^1], spec.Node, spec.WiredFrom ?? []));
+
             _mapCreatureSpawns[creature[^1].Id] = (position, spec.Yaw, spec.SpawnParams);
             Landmarks.Spawned(creature[^1], spec, position);
+
+            if (spec.Spawns is { Count: > 0 })
+                _markerSpawns[creature[^1].Id] = spec.Spawns;
 
             spawned++;
         }
@@ -1330,11 +1350,12 @@ public sealed class WorldManager : IWorldManager, IDisposable
             {
                 FillLinkedVoxels(entities[^1], device);
                 SetDeviceItemSpec(entities[^1], Util.ComputeCrc32(creature.Name), [.. ResourcePickups.MaterialsOf(creature)]);
-                PlaceLinkedVoxels(entities[^1]);
             }
 
             if (spawn.Yaw is float yaw)
                 SetYaw(entities[^1], yaw);
+
+            PlaceDeviceVoxels(entities[^1]);
 
             if (creature.TryGetComponent<CharacterStateComponent>(out var oldState)
                 && entities[^1].TryGetComponent<CharacterStateComponent>(out var newState))
@@ -1467,7 +1488,7 @@ public sealed class WorldManager : IWorldManager, IDisposable
         _ => null
     };
 
-    public bool IsDugEntity(int entityId) => _treeBlocks.ContainsKey(entityId) || IsOreVein(entityId);
+    public bool IsDugEntity(int entityId) => _treeBlocks.ContainsKey(entityId) || _editableEntities.ContainsKey(entityId) || IsOreVein(entityId);
 
     public sealed record MapArea(string Name, Vector3 Position, Vector3 Min, Vector3 Max);
 
@@ -1475,27 +1496,34 @@ public sealed class WorldManager : IWorldManager, IDisposable
 
     public Vector3? AreaPosition(string name) => _areas.FirstOrDefault(area => area.Name == name)?.Position;
 
-    public bool InArea(string name, Vector3Int voxel)
-        => _areas.Any(area => area.Name == name
-            && voxel.X >= area.Min.X && voxel.X <= area.Max.X
-            && voxel.Y >= area.Min.Y && voxel.Y <= area.Max.Y
-            && voxel.Z >= area.Min.Z && voxel.Z <= area.Max.Z);
+    public string? EditableEntityAt(Vector3Int voxel) => _editableEntities.Values.FirstOrDefault(entity => entity.Cells.ContainsKey(voxel)).Name;
+
+    public void EditableVoxelChanged(Vector3Int voxel)
+    {
+        foreach (var (id, editable) in _editableEntities)
+            if (editable.Cells.ContainsKey(voxel) && EntityManager.TryGetEntity(id, out var entity) && entity.TryGetComponent<ClientVoxelLinkComponent>(out var voxelLink))
+                voxelLink.Voxels = [.. editable.Cells.Where(cell => ChunkManager.GetVoxel(cell.Key) == cell.Value.VoxelType).Select(cell => cell.Value)];
+    }
+
+    private void LinkEditableCells(Entity entity, WorldMapEntityData spec)
+    {
+        if (!entity.TryGetComponent<ClientVoxelLinkComponent>(out var voxelLink) || !entity.TryGetComponent<TransformComponent>(out var transform))
+            return;
+
+        Vector3Int At(int x, int y, int z) => ClientVoxelLinkComponent.WorldCell(transform.Position, transform.YawDegrees, new Vector3Int(x, y, z));
+
+        var origin = At(0, 0, 0);
+        var (alongX, alongZ) = (At(1, 0, 0) - origin, At(0, 0, 1) - origin);
+        HashSet<Vector3Int> cells = [.. spec.Cells!.Select(cell => new Vector3Int(cell[0], cell[1], cell[2]))];
+
+        var linked = cells.ToDictionary(cell => cell, cell => (cell - origin) is var offset ? new LinkedVoxel(
+            new Vector3Int(offset.X * alongX.X + offset.Z * alongX.Z, offset.Y, offset.X * alongZ.X + offset.Z * alongZ.Z),
+            spec.CellBlock ?? WorldChunk.Air) : default);
+        voxelLink.Voxels = [.. linked.Values];
+        _editableEntities[entity.Id] = (spec.Name, linked);
+    }
 
     public bool FirstAreaEntry(string name) => _enteredAreas.Add(name);
-
-    public void OpenPressurePadDoors(PlayerConnection connection)
-    {
-        JobChallengeProgress.Simple(connection, "LogicNetworkTriggerPressurePad");
-
-        foreach (var door in EntityManager.Entities.Where(entity => entity.Name == "LogicNetwork_Output_Door").ToList())
-        {
-            EntityManager.RemoveEntity(door.Id);
-            _playerConnectionManager.BroadcastToAll(new EntityRemoved { Id = door.Id });
-            Console.WriteLine($"[FtueScript] pressure pad opened {door.Name}#{door.Id}");
-        }
-
-        RefreshDoorCells();
-    }
 
     public IReadOnlyList<TreeDrop> CutTreeBlock(Vector3Int block)
     {
@@ -1656,6 +1684,7 @@ public sealed class WorldManager : IWorldManager, IDisposable
         GameEvents.Record("player.join", Info.Id, characterId, new { kind = Info.Kind.ToString(), template = Info.Template });
         WorldStore.SetOnline(characterId, Info.Id);
         Groups.Entered(connection);
+        SystemFriends.Entered(connection);
         Guilds.Refresh(connection);
         IslandPublishing.Entered(connection);
         Match?.Entered(connection);
@@ -1732,6 +1761,9 @@ public sealed class WorldManager : IWorldManager, IDisposable
 
             foreach (var id in ids)
             {
+                if (EntityManager.TryGetEntity(id, out var leaving))
+                    ClearDeviceVoxels(leaving);
+
                 EntityManager.RemoveEntity(id);
                 _playerConnectionManager.BroadcastToAll(new EntityRemoved { Id = id });
             }
@@ -1742,7 +1774,9 @@ public sealed class WorldManager : IWorldManager, IDisposable
         if (_spawnedBySpawner.ContainsKey(spawner.Name))
             return $"{spawner.Name} already has {spawner.Entity}.";
 
-        foreach (var entity in SpawnFromSpawner(spawner))
+        var spawned = SpawnFromSpawner(spawner);
+
+        foreach (var entity in spawned)
             _playerConnectionManager.BroadcastToAll(new EntityAdd
             {
                 Id = entity.Id,
@@ -1750,7 +1784,41 @@ public sealed class WorldManager : IWorldManager, IDisposable
                 SyncData = entity.GetSyncData(newEntity: true)
             });
 
+        if (spawned.Count > 0)
+            PlaceDeviceVoxels(spawned[^1]);
+
         return $"{spawner.Name} spawned {spawner.Entity}.";
+    }
+
+    public string TriggerMarkerSpawn(Entity marker)
+    {
+        if (!_markerSpawns.Remove(marker.Id, out var names))
+            return $"{marker.Name}#{marker.Id} has nothing to spawn.";
+
+        if (Combat.PositionOf(marker) is not { } position)
+            return $"{marker.Name}#{marker.Id} has no position.";
+
+        foreach (var entity in names.SelectMany(name => SpawnCreature(name, position)))
+        {
+            GiveToIslandOwner(entity);
+            _playerConnectionManager.BroadcastToAll(new EntityAdd
+            {
+                Id = entity.Id,
+                NameHash = Util.ComputeCrc32(entity.Name),
+                SyncData = entity.GetSyncData(newEntity: true)
+            });
+        }
+
+        return $"{marker.Name}#{marker.Id} spawned {string.Join(", ", names)}.";
+    }
+
+    private void GiveToIslandOwner(Entity entity)
+    {
+        if (Info.Kind != Data.Entities.WorldKind.Adventure && Info.OwnerCharacterId is { } islandOwner
+            && entity.TryGetComponent<ClientOwnerComponent>(out var owner)
+            && (DeviceTable.TryGetByEntity(entity.Name, out _)
+                || entity.TryGetComponent<ClientInteractionComponent>(out var interaction) && interaction.OwnerOnly))
+            owner.Owner = islandOwner;
     }
 
     private List<Entity> SpawnFromSpawner(EntitySpawnerTable.Spawner spawner)
@@ -1765,6 +1833,7 @@ public sealed class WorldManager : IWorldManager, IDisposable
         }
 
         SetYaw(entities[^1], yaw);
+        GiveToIslandOwner(entities[^1]);
         _spawnedBySpawner[spawner.Name] = [.. entities.Select(entity => entity.Id)];
         Console.WriteLine($"[WorldManager] {spawner.Name} spawned {spawner.Entity}#{entities[^1].Id} at {position}.");
 
@@ -1823,13 +1892,16 @@ public sealed class WorldManager : IWorldManager, IDisposable
         _playerStart = null;
         _spawners.Clear();
         _mapTrees.Clear();
+        _mapNodes.Clear();
         _mapVeins.Clear();
         _treeBlocks.Clear();
+        _editableEntities.Clear();
         _treeLoot.Clear();
         _areas.Clear();
         Landmarks.Clear();
         _enteredAreas.Clear();
         _spawnedBySpawner.Clear();
+        _markerSpawns.Clear();
         ChunkManager.ClearAll();
         InitializeWorld();
     }

@@ -41,6 +41,7 @@ public sealed class LogicDevices(IWorldManager world, PlayerConnectionManager co
     private const float BlastMiningTier = 6f;
     private const float BlastPitch = 15f;
     private const uint BlastDuration = 1;
+    private const float BlastDurationUnits = 8f;
 
     private const float FireworkCycle = 5f;
 
@@ -183,14 +184,7 @@ public sealed class LogicDevices(IWorldManager world, PlayerConnectionManager co
         connections.BroadcastToAll(new AoETriggered { SourceId = BlastEffect, Shape = BlastDuration, Position = center, Direction = Direction(Forward(transform)) });
         Console.WriteLine($"[Logic] {barrel.Name}#{barrel.Id} exploded at {center}");
 
-        var bodies = connections.GetAllConnections()
-            .Where(connection => connection.IsPlayerInitialized)
-            .Select(connection => connection.PlayerEntity)
-            .Concat(world.EntityManager.Entities.Where(entity => entity.TryGetComponent<ClientEnemyAiComponent>(out _)))
-            .Distinct()
-            .ToList();
-
-        foreach (var body in bodies)
+        foreach (var body in Bodies())
         {
             if (Combat.PositionOf(body) is not Vector3 position || IsDead(body)
                 || Vector3.Distance(Combat.NearestBodyPoint(position, center), center) > BlastRange)
@@ -207,12 +201,63 @@ public sealed class LogicDevices(IWorldManager world, PlayerConnectionManager co
                 && Vector3.Distance(position + Vector3.UnitY * BlastHeight, center) - BlastHeight <= BlastRange)
                 LightFuse(other, now + HitFuse);
 
-        BlastVoxels(barrel, center);
+        BlastVoxels(barrel, center, BlastRange, (_, falloff) => BlastDigLevel * falloff);
     }
 
-    private void BlastVoxels(Entity barrel, Vector3 center)
+    public void Explode(Entity marker, FtueBlast blast)
     {
-        var (low, high) = (center - new Vector3(BlastRange), center + new Vector3(BlastRange));
+        if (!marker.TryGetComponent<TransformComponent>(out var transform))
+            return;
+
+        var center = transform.Position + Vector3.UnitY * blast.OffsetY;
+
+        connections.BroadcastToAll(new AoETriggered
+        {
+            SourceId = Util.ComputeCrc32(blast.Effect),
+            Shape = (uint)(blast.Duration * BlastDurationUnits),
+            Position = center,
+            Direction = Direction(Forward(transform))
+        });
+        Console.WriteLine($"[Logic] {marker.Name}#{marker.Id} exploded at {center}");
+
+        if (blast.Attack is { } attack)
+        {
+            var ability = new CreatureAbility(attack, Util.ComputeCrc32(attack), 0, blast.Range, 0f, 0f, 0f, 0f, 1f, []);
+
+            foreach (var body in Bodies())
+            {
+                if (Combat.PositionOf(body) is not Vector3 position || IsDead(body)
+                    || Vector3.Distance(Combat.NearestBodyPoint(position, center), center) > blast.Range)
+                    continue;
+
+                Combat.CreatureAttack(ai, connections, world, marker, body, ability, BlastWeaponLevel, 0f, avoidable: false);
+
+                if (!IsDead(body) && body.TryGetComponent<ClientEnemyAiComponent>(out _))
+                    Combat.PushAway(marker, body, center, 1f, 1f, BlastPitch);
+            }
+        }
+
+        if (blast.Dig <= 0f)
+            return;
+
+        var ground = (int)MathF.Floor(transform.Position.Y);
+
+        BlastVoxels(marker, center, blast.Range, (voxel, falloff) =>
+            !blast.DigGround && voxel.Y < ground || !blast.DigCovered && world.ChunkManager.GetVoxel(new Vector3Int(voxel.X, voxel.Y + 1, voxel.Z)) == WorldChunk.Air
+                ? null
+                : blast.DigFalloff ? blast.Dig * falloff : blast.Dig);
+    }
+
+    private List<Entity> Bodies() => connections.GetAllConnections()
+        .Where(connection => connection.IsPlayerInitialized)
+        .Select(connection => connection.PlayerEntity)
+        .Concat(world.EntityManager.Entities.Where(entity => entity.TryGetComponent<ClientEnemyAiComponent>(out _)))
+        .Distinct()
+        .ToList();
+
+    private void BlastVoxels(Entity source, Vector3 center, float range, Func<Vector3Int, float, float?> strength)
+    {
+        var (low, high) = (center - new Vector3(range), center + new Vector3(range));
 
         for (var x = (int)MathF.Floor(low.X); x <= high.X; x++)
             for (var y = (int)MathF.Floor(low.Y); y <= high.Y; y++)
@@ -220,8 +265,8 @@ public sealed class LogicDevices(IWorldManager world, PlayerConnectionManager co
                 {
                     var distance = Vector3.Distance(new Vector3(x + 0.5f, y + 0.5f, z + 0.5f), center);
 
-                    if (distance <= BlastRange)
-                        RunActionListReceived.BlastVoxel(world, connections, barrel.Id, new Vector3Int(x, y, z), BlastDigLevel * (1f - distance / BlastRange), BlastMiningTier);
+                    if (distance <= range && strength(new Vector3Int(x, y, z), 1f - distance / range) is { } level)
+                        RunActionListReceived.BlastVoxel(world, connections, source.Id, new Vector3Int(x, y, z), level, BlastMiningTier);
                 }
     }
 

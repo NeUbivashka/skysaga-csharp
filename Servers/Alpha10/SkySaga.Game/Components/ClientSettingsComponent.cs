@@ -30,7 +30,7 @@ public class ClientSettingsComponent : Component
     public uint DisplayTimeMode { get; set => SetIfChanged(ref field, Math.Min(value, DisplayTimeModeMax), "UISettings"); }
     public uint QuestTrackerSort { get; set => SetIfChanged(ref field, Math.Min(value, QuestTrackerSortMax), "UISettings"); }
 
-    public bool ThirdPersonCamera { get; set => SetIfChanged(ref field, value, "CurrentGameplayCameraState"); } = true;
+    public bool ThirdPersonCamera { get; set => SetIfChanged(ref field, value, "CurrentGameplayCameraState"); }
     public uint CameraState { get; set => SetIfChanged(ref field, Math.Min(value, CameraStateMax), "CurrentGameplayCameraState"); }
 
     public bool ControlFlag { get; set => SetIfChanged(ref field, value, "ControlSettings"); }

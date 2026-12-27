@@ -100,7 +100,28 @@ public static class SocialApi
             };
         });
 
-        return Results.Json(new { result });
+        var systemCharacters = recipients.Select(SystemCharacters.Find).OfType<SystemCharacter>().Select(SystemProfile);
+
+        return Results.Json(new { result = result.Cast<object>().Concat(systemCharacters) });
+    }
+
+    private static object SystemProfile(SystemCharacter character)
+    {
+        var data = OnlineData(character.Id, character.Name, null, new Dictionary<string, object>
+        {
+            ["activeSigil"] = character.Sigil,
+            ["number"] = 1,
+            ["sigils"] = new[] { new Dictionary<string, object> { ["crc"] = character.Sigil, ["level"] = 0 } }
+        }, null);
+
+        data["systemCharacter"] = true;
+
+        return new
+        {
+            characterOnlineData = data,
+            counts = new { follows = 0, followedBy = 0, friends = 0 },
+            accountCreated = 0L
+        };
     }
 
     private static Dictionary<string, object> SigilList(GameTables tables, int? currentSigil, IReadOnlyList<(uint Index, uint Rank)> owned)
@@ -257,6 +278,20 @@ public static class SocialApi
             ["incomingFriendRequest"] = requests.Any(r => r.RequesterId == requester && r.RecipientId == other),
             ["outgoingFriendRequest"] = requests.Any(r => r.RequesterId == other && r.RecipientId == requester)
         });
+
+        result = result.Concat(others.Where(other => SystemCharacters.Find(other) is not null).Select(other => new Dictionary<string, object>
+        {
+            ["character"] = other.ToString(),
+            ["blocked"] = false,
+            ["blockedBy"] = false,
+            ["follows"] = false,
+            ["followedBy"] = false,
+            ["requesterCanBuildOnPlayersWorld"] = false,
+            ["playerCanBuildOnRequesterWorld"] = false,
+            ["Friend"] = false,
+            ["incomingFriendRequest"] = false,
+            ["outgoingFriendRequest"] = false
+        }));
 
         return Results.Json(new { result });
     }

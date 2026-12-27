@@ -210,11 +210,13 @@ public static class Mailbox
             return;
         }
 
-        foreach (var entry in Items(entityManager, mail).ToList())
-            Remove(connection, entry.Item.Id);
+        var leftovers = Items(entityManager, mail).Select(entry => entry.Item.Id).ToList();
 
         if (mail.AttachmentEntityId != 0)
             Remove(connection, mail.AttachmentEntityId);
+
+        foreach (var item in leftovers)
+            Remove(connection, item);
 
         mailbox.MailItemList = [.. mailbox.MailItemList.Where(other => other.Id != mail.Id)];
         connection.SaveState();
@@ -249,6 +251,9 @@ public static class Mailbox
         Replace(connection, mailbox, mail with { Reward = reward with { BoostStatus = status } });
         Console.WriteLine($"[Mail] {mail.Id} rewards: {status}, cost {(status == MailBoostStatus.Boosted ? reward.BoostCost : 0)}");
 
+        if (mail.AutoDelete)
+            CollectChosen(connection, mail.Id);
+
         void Reject(string reason)
         {
             mailbox.MailItemList = [.. mailbox.MailItemList];
@@ -257,6 +262,29 @@ public static class Mailbox
     }
 
     public static bool IsAttachmentEntity(Entity entity) => entity.Name == AttachmentEntity;
+
+    private static void CollectChosen(PlayerConnection connection, Guid id)
+    {
+        var entityManager = connection.WorldManager.EntityManager;
+
+        if (!TryFind(connection, id, out var mailbox, out var mail)
+            || AttachmentsOf(entityManager, mail) is not { } attachments
+            || !entityManager.TryGetEntity(mail.AttachmentEntityId, out var container))
+            return;
+
+        var items = Items(entityManager, mail).ToLookup(entry => CanTake(entityManager, mail, entry.Slot));
+        var refused = items[false].Select(entry => entry.Item.Id).ToHashSet();
+
+        attachments.InventoryEntityList = [.. attachments.InventoryEntityList.Select(item => refused.Contains(item) ? 0 : item)];
+
+        foreach (var item in refused)
+            Remove(connection, item);
+
+        Replace(connection, mailbox, mail with { AttachmentIds = AttachmentIds(entityManager, container) });
+
+        foreach (var (slot, _, component) in items[true])
+            Packets.InventoryItemTransfer.Transfer(connection, container.Id, connection.PlayerEntity.Id, slot + FirstSlot, component.InventorySlotData.Count);
+    }
 
     public static bool CanTake(PlayerConnection connection, Entity source, int slot)
         => connection.PlayerEntity.TryGetComponent<ClientMailBoxComponent>(out var mailbox)

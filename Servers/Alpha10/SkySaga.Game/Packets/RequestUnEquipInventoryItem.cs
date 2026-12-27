@@ -9,9 +9,16 @@ public static class RequestUnEquipInventoryItem
         if (!bitStream.ReadInt32(LocationMax, out var location)) return false;
         if (!bitStream.ReadInt32(1, out _)) return false;
 
+        Unequip(connection, location);
+
+        return true;
+    }
+
+    public static void Unequip(PlayerConnection connection, int location)
+    {
         if (location is (int)ClientEquippedItemComponent.Slot.LeftHand or (int)ClientEquippedItemComponent.Slot.RightHand or TeamFlags.CarrySlot
             && connection.WorldManager.Match?.ItemDropped(connection, TeamFlags.CarrySlot) == true)
-            return true;
+            return;
 
         if (location < ClientEquippedItemComponent.SlotCount
             && connection.PlayerEntity.TryGetComponent<ClientEquippedItemComponent>(out var equipped))
@@ -49,7 +56,5 @@ public static class RequestUnEquipInventoryItem
             connection.LeftHandBlockId = null;
         else if (location == (int)ActionLocation.RightHand)
             connection.RightHandBlockId = null;
-
-        return true;
     }
 }

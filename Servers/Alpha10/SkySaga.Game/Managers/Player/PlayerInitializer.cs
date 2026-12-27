@@ -141,10 +141,6 @@ public class PlayerInitializer(IWorldManager worldManager)
             }
         }
 
-        if (player.TryGetComponent<ClientFeatureUnlockComponent>(out var clientFeatureUnlockComponent))
-            clientFeatureUnlockComponent.UnlockedFeatures =
-                [.. FeatureUnlocks.Unlocked];
-
         if (player.TryGetComponent<ClientCraftingDropSlotsComponent>(out var clientCraftingDropSlotsComponent))
             clientCraftingDropSlotsComponent.CraftingDropSlots = [0, 0];
 
@@ -183,7 +179,8 @@ public class PlayerInitializer(IWorldManager worldManager)
             recipeBook.Restore(save?.KnownRecipes ?? [.. RecipeTable.All.Where(recipe => recipe.NewPlayers).Select(recipe => recipe.Name)]);
 
         if (player.TryGetComponent<ClientPlayerNarrativeComponent>(out var narratives))
-            narratives.NarrativesCompleted = Narratives.Restore(save?.CompletedNarratives);
+            narratives.NarrativesCompleted = [.. Narratives.Restore(save?.CompletedNarratives)
+                .Where(name => _worldManager.Info.Kind != Data.Entities.WorldKind.Ftue || !JobChallenges.IsOldCityNarrative(name))];
 
         if (player.TryGetComponent<ClientJobRankComponent>(out var clientJobRankComponent))
         {
@@ -193,14 +190,25 @@ public class PlayerInitializer(IWorldManager worldManager)
             if (save?.ChallengeRefreshIndex is { } savedIndex && savedIndex != refreshIndex)
                 completed = JobChallenges.ResetDailies(completed);
 
-            completed = [.. completed.Where(name => !AdventureQuestTable.IsAdventureQuest(name))];
+            completed = [.. completed.Where(name => !AdventureQuestTable.IsAdventureQuest(name)
+                && (_worldManager.Info.Kind != Data.Entities.WorldKind.Ftue || !JobChallenges.IsOldCity(name)))];
 
             List<ActiveJobChallenge> active = [.. (save?.ActiveChallenges ?? [])
                 .Where(entry => JobChallengeTable.TryGet(entry.Name, out _) && !IslandEngagements.IsIslandQuest(entry.Name) && !AdventureQuestTable.IsAdventureQuest(entry.Name)
-                    && !EndGameTable.IsObjective(entry.Name))
+                    && !EndGameTable.IsObjective(entry.Name)
+                    && _worldManager.Info.Kind != Data.Entities.WorldKind.Ftue)
                 .Select(entry => JobChallengeProgress.Restore(new ActiveJobChallenge(entry.Name, entry.Progress) { Subjects = [.. entry.Subjects], ResetDeadline = entry.ResetDeadline }))];
 
-            clientJobRankComponent.CompletedJobChallengeList = completed;
+            active = [.. active.Where(entry => !JobChallenges.IsFirstVisit(entry.Name))];
+
+            if (_worldManager.Info.Kind == Data.Entities.WorldKind.CharacterCreation)
+                active.AddRange(JobChallenges.FirstVisits().Select(name => new ActiveJobChallenge(name, 0)));
+            else if (_worldManager.Info.Kind != Data.Entities.WorldKind.Ftue)
+                completed = [.. completed.Union(JobChallenges.TutorialCompleted(), StringComparer.OrdinalIgnoreCase)];
+
+            clientJobRankComponent.CompletedJobChallengeList = _worldManager.Info.Kind == Data.Entities.WorldKind.CharacterCreation
+                ? [.. completed.Where(name => !JobChallenges.IsAfterOldCity(name))]
+                : completed;
             clientJobRankComponent.ActiveJobChallengeList = active;
             var lastRefreshIndex = save?.ChallengeRefreshIndex ?? refreshIndex;
 
@@ -211,11 +219,15 @@ public class PlayerInitializer(IWorldManager worldManager)
                 .GroupBy(entry => entry.Name, StringComparer.OrdinalIgnoreCase)
                 .ToDictionary(group => group.Key, group => group.First().Rank, StringComparer.OrdinalIgnoreCase);
 
+            var tutorialRestarts = _worldManager.Info.Kind == Data.Entities.WorldKind.Ftue
+                && save?.CompletedChallenges is { } finished
+                && !finished.Contains(JobChallenges.OldCityComplete, StringComparer.OrdinalIgnoreCase);
+
             clientJobRankComponent.JobList = [.. JobTable.All
                 .Where(job => !job.Hidden)
                 .Select(job =>
                 {
-                    var saved = save?.Jobs.FirstOrDefault(entry => entry.Name.Equals(job.Name, StringComparison.OrdinalIgnoreCase));
+                    var saved = tutorialRestarts ? null : save?.Jobs.FirstOrDefault(entry => entry.Name.Equals(job.Name, StringComparison.OrdinalIgnoreCase));
 
                     List<string> Offers(bool master) => saved?.Available is { } offers && save?.ChallengeRefreshIndex == refreshIndex
                         ? JobChallenges.KeepOffered(job, offers, ranks, completed, active, master)
@@ -234,6 +246,9 @@ public class PlayerInitializer(IWorldManager worldManager)
                     .GroupBy(entry => entry.Name, StringComparer.OrdinalIgnoreCase)
                     .ToDictionary(group => group.Key, group => group.First().TodoTimestamp, StringComparer.OrdinalIgnoreCase));
         }
+
+        if (player.TryGetComponent<ClientFeatureUnlockComponent>(out var features))
+            features.UnlockedFeatures = Features.For(_worldManager.Info.Kind, player.TryGetComponent<ClientJobRankComponent>(out var featureRank) ? featureRank : null);
 
         if (player.TryGetComponent<ClientWalletComponent>(out var clientWalletComponent))
         {

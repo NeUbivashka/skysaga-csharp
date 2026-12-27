@@ -240,6 +240,9 @@ public static class Combat
 
         ai.Interrupt(player, effect);
 
+        if (creatureVictim && HitContext.Of(worldManager, creature, player).Biome.Equals(FriendlyBiome, StringComparison.OrdinalIgnoreCase))
+            return;
+
         if (avoidable && ai.TryBlock(player, creature))
         {
             Block(ai, connections, creature, player, null);
@@ -413,6 +416,7 @@ public static class Combat
             select feet + new Vector3(x, -GroundDistance, z)).Any(below => SpawnFinder.IsSolidAt(world.ChunkManager, below));
 
     internal const float BodyHalfWidth = 0.5f;
+    private const string FriendlyBiome = "NPCfriend";
     internal const float BodyHeight = 2f;
 
     internal static Vector3 NearestBodyPoint(Vector3 body, Vector3 from)

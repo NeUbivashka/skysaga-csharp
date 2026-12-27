@@ -36,9 +36,9 @@ public interface IWorldManager
     bool IsDugEntity(int entityId);
     IReadOnlyList<WorldManager.MapArea> Areas { get; }
     Vector3? AreaPosition(string name);
-    bool InArea(string name, Vector3Int voxel);
+    string? EditableEntityAt(Vector3Int voxel);
+    void EditableVoxelChanged(Vector3Int voxel);
     bool FirstAreaEntry(string name);
-    void OpenPressurePadDoors(PlayerConnection connection);
     IReadOnlyList<TreeDrop> CutTreeBlock(Vector3Int block);
     IEnumerable<TreeDrop> StandingTrees();
     bool CanUseDoor(Entity door, Guid? character);
@@ -55,6 +55,7 @@ public interface IWorldManager
     List<Entity> RespawnMapCreature(Entity creature);
     (Vector3 Position, string? SpawnParams)? MapSpawnOf(int entityId);
     string TriggerEntitySpawner(string name, bool spawn);
+    string TriggerMarkerSpawn(Entity marker);
     void Reset();
 
     void SaveLogic();

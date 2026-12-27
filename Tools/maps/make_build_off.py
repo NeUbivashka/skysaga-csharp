@@ -122,6 +122,7 @@ def write_queues(geo):
         "MinimumGroup": q.get("MinimumGroupPlaySize", q["MinPlayerCount"]),
         "Playable": q["Name"] in PLAYABLE,
         **({"Condition": f"Condition_QC_{MASTERIES[q['Name']]}Mastery_Complete"} if q["Name"] in MASTERIES else {}),
+        **({"Condition": "Condition_FTUE_Unlock_Buildoff"} if q["Name"] == "BuildOff" else {}),
     } for q in geo["GameQueueEncatchments"]]
     with open(QUEUES_OUT, "w", encoding="utf-8", newline="\n") as f:
         json.dump(queues, f, indent=1)

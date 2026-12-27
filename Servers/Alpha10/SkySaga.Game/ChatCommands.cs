@@ -493,7 +493,7 @@ public class ChatCommands(IWorldManager worldManager, PlayerConnectionManager pl
 
         if (args is [_, var action] && action.Equals("done", StringComparison.OrdinalIgnoreCase))
         {
-            WorldStore.CompleteFtue(characterId);
+            JobChallenges.FinishOldCity(connection);
             WorldTravel.Request(connection, characterId, "!ftue done", owner => WorldStore.Instance(SkySaga.Data.Entities.WorldKind.CharacterCreation, owner));
             return "FTUE marked as completed. Travelling to character creation.";
         }

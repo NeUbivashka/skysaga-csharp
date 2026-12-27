@@ -30,6 +30,8 @@ public class PlayerConnection
 
     public DateTime LastFallRespawn { get; set; }
     public HashSet<string> InsideAreas { get; } = [];
+
+    public List<DelayedFtueAction> DelayedFtueActions { get; } = [];
     public List<Landmark>? InsideLandmarks { get; set; }
     public float MetresTravelled { get; set; }
     public DateTime FriendsCheckDueUtc { get; set; }
@@ -304,6 +306,7 @@ public class PlayerConnection
             PacketId.SetAnimationSequenceProgressData => RequestStartAnimationSequenceReceived.Progress(this, bitStream),
             PacketId.AnimationSequenceCompleted => AnimationSequenceCompletedReceived.Handle(this, bitStream),
             PacketId.NarrativeCompleted => NarrativeCompletedReceived.Handle(this, bitStream),
+            PacketId.PlayerAcceptedFriendInvite => PlayerAcceptedFriendInvite.Handle(this, bitStream),
             PacketId.MenuOpened => MenuChanged.Opened(this, bitStream),
             PacketId.MenuClosed => MenuChanged.Closed(this, bitStream),
             PacketId.InputStateChanged => MenuChanged.InputState(this, bitStream),
@@ -316,7 +319,6 @@ public class PlayerConnection
         };
     }
 
-    public Queue<DateTime> IsLocalDueUtc { get; } = new();
 
     public byte[]? CustomisationPayload { get; set; }
 
@@ -371,6 +373,7 @@ public class PlayerConnection
         JobChallengeProgress.CheckPhotoLikes(this);
         JobChallengeProgress.CheckDeadlines(this);
         ShopPurchases.RefreshIfDue(this);
+        FtueScript.Tick(this);
 
         if (WorldManager.Info.IsStudio)
         {
@@ -440,19 +443,17 @@ public class PlayerConnection
 
         if (PlayerEntity.TryGetComponent<ClientChargeBarComponent>(out var chargeBar))
             chargeBar.Decay(DateTime.UtcNow);
+    }
 
-        if (IsLocalDueUtc.TryPeek(out var due) && DateTime.UtcNow >= due)
+    public void SendIsLocal()
+    {
+        Send(new EntitySync
         {
-            IsLocalDueUtc.Dequeue();
+            Id = PlayerEntity.Id,
+            SyncData = PlayerEntity.GetSyncData(newEntity: false, forOwner: true, onlyParameter: "islocal")
+        });
 
-            Send(new EntitySync
-            {
-                Id = PlayerEntity.Id,
-                SyncData = PlayerEntity.GetSyncData(newEntity: false, forOwner: true, onlyParameter: "islocal")
-            });
-
-            Console.WriteLine($"[PlayerConnection] Sent EntitySync(EntityId={PlayerEntity.Id}, islocal=true) to the owner.");
-        }
+        Console.WriteLine($"[PlayerConnection] Sent EntitySync(EntityId={PlayerEntity.Id}, islocal=true) to the owner.");
     }
 
     private bool MayRespawn(ClientHealthComponent health)

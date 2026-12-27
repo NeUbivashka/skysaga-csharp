@@ -2,12 +2,11 @@ using System.Linq;
 
 namespace SkySaga.Game.Managers.World;
 
-public readonly record struct Gait(float Climb, bool Swims);
+public readonly record struct Gait(float Climb, bool Swims, float Drop = 6f);
 
 public static class GroundPath
 {
     private const int MaxNodes = 3000;
-    private const float MaxDrop = 6f;
     private const float WadingDepth = 1f;
     private const float SwimmingDepth = 1f;
     private const float WalkStep = 0.4f;
@@ -31,7 +30,7 @@ public static class GroundPath
     }
 
     public static float? Step(IMapChunkManager chunks, Vector3 from, Vector3 next, Gait gait)
-        => Footing(chunks, next, gait) is float ground && ground - from.Y <= gait.Climb && from.Y - ground <= MaxDrop
+        => Footing(chunks, next, gait) is float ground && ground - from.Y <= gait.Climb && from.Y - ground <= gait.Drop
             && (!SpawnFinder.IsMagmaBelow(chunks, next with { Y = ground }) || SpawnFinder.IsMagmaBelow(chunks, from)) ? ground : null;
 
     public static bool IsSwimming(IMapChunkManager chunks, Vector3 position)

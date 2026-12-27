@@ -58,6 +58,7 @@ public sealed class LogicNetwork(WorldManager world, PlayerConnectionManager con
 
     private readonly Dictionary<int, Node> _nodes = [];
     private readonly HashSet<ulong> _synced = [];
+    private readonly HashSet<(int Pad, int Player)> _standing = [];
     private bool[] _outputs = [];
     private uint _nextNodeId;
     private uint _nextOutputId;
@@ -139,6 +140,36 @@ public sealed class LogicNetwork(WorldManager world, PlayerConnectionManager con
         for (var i = 0; i <= _nodes.Count; i++)
             if (!Advance(DateTime.UtcNow))
                 break;
+    }
+
+    public void WireMap(IReadOnlyList<(Entity Entity, string? Node, List<string> WiredFrom)> devices)
+    {
+        foreach (var (entity, _, _) in devices)
+            Register(entity, null);
+
+        foreach (var (entity, name, wiredFrom) in devices)
+        {
+            if (!_nodes.TryGetValue(entity.Id, out var target))
+                continue;
+
+            List<LogicWire> wires = [];
+
+            foreach (var (source, pin) in wiredFrom.Select((source, pin) => (source, pin)))
+            {
+                var found = devices.FirstOrDefault(device => device.Node == source).Entity;
+
+                if (found is null || !_nodes.TryGetValue(found.Id, out var node) || node.Logic.OutputBlockIds.Count == 0)
+                {
+                    Console.WriteLine($"[Logic] {entity.Name} {name} has no map node {source}");
+                    continue;
+                }
+
+                wires.Add(new LogicWire(node.Logic.OutputBlockIds[0], node.Logic.NodeId, 0, (byte)pin, null));
+                node.Logic.HasOutputConnection = true;
+            }
+
+            target.Logic.InputConnectionList = wires;
+        }
     }
 
     public void Remove(int entityId)
@@ -292,6 +323,19 @@ public sealed class LogicNetwork(WorldManager world, PlayerConnectionManager con
                 Console.WriteLine($"[Logic] {pad.Entity.Name}#{pad.Entity.Id} {(pressed ? "pressed" : "released")}");
 
             pad.On = pressed;
+
+            if (!pad.Logic.HasOutputConnection)
+                continue;
+
+            foreach (var connection in connections.GetAllConnections().Where(connection => connection.IsPlayerInitialized).ToList())
+            {
+                var standing = Combat.PositionOf(connection.PlayerEntity) is Vector3 body && PadCells(pad.Entity).Any(cell => IsOn(cell, body));
+
+                if (!standing)
+                    _standing.Remove((pad.Entity.Id, connection.PlayerEntity.Id));
+                else if (_standing.Add((pad.Entity.Id, connection.PlayerEntity.Id)))
+                    Player.JobChallengeProgress.Simple(connection, "LogicNetworkTriggerPressurePad");
+            }
         }
     }
 
@@ -412,7 +456,7 @@ public sealed class LogicNetwork(WorldManager world, PlayerConnectionManager con
             if (_outputs[i])
                 states[i / OutputsPerState] |= 3UL << (i % OutputsPerState * 2);
 
-        return new SyncLogicNetwork { OutputCount = (uint)_outputs.Length, States = [.. states] };
+        return new SyncLogicNetwork { Timestamp = RakNet.RakNet.GetTime(), OutputCount = (uint)_outputs.Length, States = [.. states] };
     }
 
     private bool TryResolve(PlayerConnection connection, LogicNetworkConnection request, out Node source, out Node target)

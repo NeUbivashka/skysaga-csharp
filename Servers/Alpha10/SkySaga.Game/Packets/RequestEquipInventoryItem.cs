@@ -1,3 +1,5 @@
+using System.Linq;
+
 namespace SkySaga.Game.Packets;
 
 public static class RequestEquipInventoryItem
@@ -15,14 +17,21 @@ public static class RequestEquipInventoryItem
 
         Debug.WriteLine($"location {location}, inventoryOwner {inventoryOwner}, slotId {slotId}, fromUserCommand {fromUserCommand}, findSuitableSlot {findSuitableSlot}", nameof(RequestEquipInventoryItem));
 
+        Equip(connection, location, slotId);
+
+        return true;
+    }
+
+    public static void Equip(PlayerConnection connection, int location, int slotId)
+    {
         if (!connection.PlayerEntity.TryGetComponent<ClientInventoryComponent>(out var clientInventoryComponent)
             || slotId >= clientInventoryComponent.InventoryEntityList.Count
             || !connection.WorldManager.EntityManager.TryGetEntity(clientInventoryComponent.InventoryEntityList[slotId], out var itemEntity)
             || !itemEntity.TryGetComponent<InventoryItemComponent>(out var inventoryItemComponent))
-            return true;
+            return;
 
         if (connection.WorldManager.Match?.HandsAreBusy(connection) == true)
-            return true;
+            return;
 
         var nameCrc = inventoryItemComponent.InventorySlotData.Name ?? 0;
 
@@ -73,8 +82,26 @@ public static class RequestEquipInventoryItem
 
         if (location < ClientEquippedItemComponent.SlotCount && nameCrc != 0)
             JobChallengeProgress.Equipped(connection, nameCrc);
+    }
 
-        return true;
+    public static void EquipInFreeHand(PlayerConnection connection, ushort itemIndex)
+    {
+        if (!connection.PlayerEntity.TryGetComponent<ClientInventoryComponent>(out var inventory)
+            || !connection.PlayerEntity.TryGetComponent<ClientEquippedItemComponent>(out var equipped)
+            || !equipped.AutoEquip
+            || equipped.EquippedItems.Contains(itemIndex))
+            return;
+
+        var entities = connection.WorldManager.EntityManager;
+        var slot = inventory.InventoryEntityList.ToList().FindIndex(id => id != 0
+            && entities.TryGetEntity(id, out var item)
+            && item.TryGetComponent<InventoryItemComponent>(out var component)
+            && ItemTable.IndexOf(component.InventorySlotData.Name ?? 0) == itemIndex);
+        int[] hands = [(int)ClientEquippedItemComponent.Slot.RightHand, (int)ClientEquippedItemComponent.Slot.LeftHand];
+        var free = Array.FindIndex(hands, hand => equipped.EquippedItems[hand] == 0);
+
+        if (slot >= 0 && free >= 0 && (!TwoHandedTable.Contains(itemIndex) || hands.All(hand => equipped.EquippedItems[hand] == 0)))
+            Equip(connection, hands[free], slot);
     }
 
     private static void SetHandBlock(PlayerConnection connection, int location, int? blockId)

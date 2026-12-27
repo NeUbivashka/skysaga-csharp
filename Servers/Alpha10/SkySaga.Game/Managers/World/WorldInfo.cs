@@ -57,6 +57,7 @@ public sealed record WorldInfo(
         WorldKind.GuildIsland => GameMode.GuildIsland,
         WorldKind.BlueprintStudio => GameMode.BlueprintStudio,
         WorldKind.Hub => GameMode.Social,
+        WorldKind.CharacterCreation => GameMode.DestinationSelection,
         WorldKind.BuildOff => GameMode.BuildOff,
         WorldKind.TeamDeathmatch => GameMode.TDM,
         WorldKind.CaptureTheFlag => GameMode.CTF,

@@ -4,13 +4,17 @@ using SkySaga.Game.Managers.Player;
 
 namespace SkySaga.Game;
 
+public sealed record FtueLoadoutItem(string Resource, List<string> Materials, string? Slot);
+
 public sealed record FtueSequence(string Name, List<string> Actions);
 
 public sealed record FtueNarrative(string Name, List<string> Actions, bool ResetsOnWorldLoad);
 
 public sealed record FtueNarrativeList(string Name, List<string> Narratives, List<string> CompleteOnceSeen, List<string> Actions);
 
-public sealed record FtueProximity(List<string> Enter, List<string> First);
+public sealed record FtueProximity(List<string> Enter, List<string> First, Dictionary<string, float>? Delays);
+
+public sealed record DelayedFtueAction(DateTime Due, IWorldManager World, string Action);
 
 public sealed record FtueAction(
     string Category,
@@ -18,11 +22,28 @@ public sealed record FtueAction(
     string? Spawner,
     bool Spawn,
     string? Item,
+    string? Material,
     string? Checkpoint,
-    List<string>? Items,
+    List<FtueLoadoutItem>? Items,
     string? Sequence,
     string? Entity,
-    List<string>? Nested);
+    List<string>? Nested,
+    bool OnSource,
+    FtueBlast? Blast,
+    string? Client,
+    string? Slot);
+
+public sealed record FtueBlast(
+    string Effect,
+    float Range,
+    float Duration,
+    float OffsetY,
+    bool DamageFalloff,
+    bool DigFalloff,
+    string? Attack,
+    float Dig,
+    bool DigGround,
+    bool DigCovered);
 
 public sealed record FtueData(
     List<FtueSequence> Sequences,
@@ -33,7 +54,17 @@ public sealed record FtueData(
 
 public static class FtueScript
 {
+    private const float BodyRadius = 0.4f;
+    private const float BodyHeight = 1.8f;
+
     private static readonly Lazy<FtueData> Data = new(Load);
+
+    private static readonly Lazy<HashSet<uint>> TutorialItems = new(() =>
+    [
+        .. Data.Value.Actions.Where(entry => entry.Key.StartsWith("OldCity"))
+            .SelectMany(entry => (entry.Value.Items ?? []).Select(item => item.Resource).Append(entry.Value.Item))
+            .OfType<string>().Select(item => Util.ComputeCrc32(item)),
+    ]);
 
     private static FtueData Load()
     {
@@ -68,6 +99,20 @@ public static class FtueScript
     public static bool TryGetProximity(string name, out FtueProximity proximity)
         => Data.Value.Proximity.TryGetValue(name, out proximity!);
 
+    private static void GiveLoadoutItem(PlayerConnection connection, string action, FtueLoadoutItem item)
+    {
+        var crc = Util.ComputeCrc32(item.Resource);
+        var given = InventoryItems.Give(connection, crc, 1, [.. item.Materials.Select(material => (uint?)Util.ComputeCrc32(material))]);
+
+        Console.WriteLine($"[FtueScript] {action}: {item.Resource} {(given ? "given" : "lost: inventory full")}");
+
+        if (given && Enum.TryParse<ClientEquippedItemComponent.Slot>(item.Slot, out var location) && InventoryItems.SlotOf(connection, crc) is { } slot)
+            Packets.RequestEquipInventoryItem.Equip(connection, (int)location, slot);
+    }
+
+    public static bool IsTutorialItem(uint itemCrc)
+        => TutorialItems.Value.Contains(itemCrc);
+
     public static bool Knows(string action) => Data.Value.Actions.ContainsKey(action);
 
     public static void Run(PlayerConnection connection, IEnumerable<string> actions, Entity? target = null)
@@ -91,22 +136,34 @@ public static class FtueScript
             case "UnlockJobChallengeAction" when action.Challenge is { } challengeName && JobChallengeTable.TryGet(challengeName, out var challenge):
                 JobChallenges.Start(connection, challenge);
                 break;
+            case "TriggerEntitySpawner" when action.OnSource:
+                Console.WriteLine($"[FtueScript] {name}: {(target is null ? "no source entity" : world.TriggerMarkerSpawn(target))}");
+                break;
+            case "TriggerAreaOfEffect" when action.Blast is { } blast && (target ?? connection.PlayerEntity) is { } source:
+                connection.Ai.Devices.Explode(source, blast);
+                break;
+            case "RunMeandrosAction" when action.Client is { } clientAction:
+                connection.Send(new RunMeandrosActions { ActionListId = Util.ComputeCrc32(clientAction), EntityId = (target ?? connection.PlayerEntity).Id });
+                break;
             case "TriggerEntitySpawner" when action.Item is { } item:
                 if (world.AreaPosition(action.Spawner!) is { } position)
-                    ResourcePickups.SpawnAt(connection, Util.ComputeCrc32(item), 1, position);
+                    ResourcePickups.SpawnPlaced(connection, Util.ComputeCrc32(item), position, action.Material);
                 else
                     Console.WriteLine($"[FtueScript] {name}: the map has no {action.Spawner}");
                 break;
             case "TriggerEntitySpawner":
                 Console.WriteLine($"[FtueScript] {name}: {world.TriggerEntitySpawner(action.Spawner!, action.Spawn)}");
                 break;
+            case "Unequip" when Enum.TryParse<ClientEquippedItemComponent.Slot>(action.Slot, out var slot):
+                Packets.RequestUnEquipInventoryItem.Unequip(connection, (int)slot);
+                break;
             case "SetCheckpoint":
                 if (connection.CharacterId is { } character && Find(world, action.Checkpoint!) is { } checkpoint)
                     world.SetCheckpoint(character, checkpoint);
                 break;
             case "GiveLoadout":
-                foreach (var resource in action.Items ?? [])
-                    Console.WriteLine($"[FtueScript] {name}: {resource} {(InventoryItems.Give(connection, Util.ComputeCrc32(resource), 1, []) ? "given" : "lost: inventory full")}");
+                foreach (var item in action.Items ?? [])
+                    GiveLoadoutItem(connection, name, item);
                 break;
             case "TriggerAnimSequence":
                 StartSequence(connection, action.Sequence!, target ?? connection.PlayerEntity);
@@ -142,9 +199,6 @@ public static class FtueScript
         connection.Send(starting);
 
         Console.WriteLine($"[FtueScript] sequence {sequenceName} started on {entity.Name}#{entity.Id}");
-
-        if (entity != connection.PlayerEntity)
-            Run(connection, Data.Value.Sequences[index].Actions, entity);
     }
 
     public static void AreasMoved(PlayerConnection connection, Vector3 position)
@@ -153,9 +207,9 @@ public static class FtueScript
 
         foreach (var area in world.Areas)
         {
-            var inside = position.X >= area.Min.X && position.X <= area.Max.X
-                && position.Y >= area.Min.Y && position.Y <= area.Max.Y
-                && position.Z >= area.Min.Z && position.Z <= area.Max.Z;
+            var inside = position.X + BodyRadius >= area.Min.X && position.X - BodyRadius <= area.Max.X
+                && position.Y + BodyHeight >= area.Min.Y && position.Y <= area.Max.Y
+                && position.Z + BodyRadius >= area.Min.Z && position.Z - BodyRadius <= area.Max.Z;
 
             if (!inside)
             {
@@ -165,18 +219,39 @@ public static class FtueScript
 
             JobChallengeProgress.EnteredArea(connection, area.Name);
 
-            if (area.Name == WorldManager.PressurePad)
-                world.OpenPressurePadDoors(connection);
-
             if (!connection.InsideAreas.Add(area.Name) || !TryGetProximity(area.Name, out var proximity))
                 continue;
 
             Console.WriteLine($"[FtueScript] entered {area.Name}");
 
             if (world.FirstAreaEntry(area.Name))
-                Run(connection, proximity.First);
+                RunDelayed(connection, proximity.First, proximity.Delays);
 
-            Run(connection, proximity.Enter);
+            RunDelayed(connection, proximity.Enter, proximity.Delays);
         }
+    }
+
+    private static void RunDelayed(PlayerConnection connection, IEnumerable<string> actions, Dictionary<string, float>? delays)
+    {
+        foreach (var action in actions)
+        {
+            if (delays?.GetValueOrDefault(action) is > 0 and var delay)
+                connection.DelayedFtueActions.Add(new DelayedFtueAction(DateTime.UtcNow.AddSeconds(delay), connection.WorldManager, action));
+            else
+                Run(connection, action, null);
+        }
+    }
+
+    public static void Tick(PlayerConnection connection)
+    {
+        if (connection.DelayedFtueActions.Count == 0)
+            return;
+
+        var now = DateTime.UtcNow;
+        var due = connection.DelayedFtueActions.Where(entry => entry.Due <= now).ToList();
+        connection.DelayedFtueActions.RemoveAll(entry => entry.Due <= now);
+
+        foreach (var entry in due.Where(entry => entry.World == connection.WorldManager))
+            Run(connection, entry.Action, null);
     }
 }

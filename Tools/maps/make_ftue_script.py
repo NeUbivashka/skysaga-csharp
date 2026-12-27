@@ -11,7 +11,31 @@ def always(actions):
     return [entry["ActionAlways"] for entry in actions.get("AlwaysActions", [])]
 
 
-def describe(action, loadouts):
+def delays(*lists):
+    return {entry["ActionAlways"]: entry["Delay"] for actions in lists for entry in actions.get("AlwaysActions", []) if entry.get("Delay")}
+
+
+def blast(action, geo):
+    params = action["ContextCollectionParams"]
+    entity = [entry["ActionEntity"] for entry in params["Actions"].get("EntityActions", [])]
+    voxel = [entry["ActionVoxel"] for entry in params["Actions"].get("VoxelActions", [])]
+    dig = next((entry["DigAction"] for entry in geo["VoxelActions"] if voxel and entry["Name"] == voxel[0]), {})
+    falloff = params["ApplyFalloff"]
+    return {
+        "effect": params["AreaOfEffect"],
+        "range": action["Range"],
+        "duration": action["Duration"],
+        "offsetY": params["Transform"].get("OffsetY", 0.0),
+        "damageFalloff": falloff in ("Yes", "OnlyToEntities"),
+        "digFalloff": falloff in ("Yes", "OnlyToVoxels"),
+        "attack": entity[0] if entity else None,
+        "dig": dig.get("DiggingStrength", 0),
+        "digGround": dig.get("CollideWithGroundVoxels", False),
+        "digCovered": not dig.get("IgnoreVoxelsWithEmptyVoxelAbove", False),
+    }
+
+
+def describe(action, loadouts, geo):
     category = action.get("Category", "")
     info = {"category": category}
     if category == "UnlockJobChallengeAction":
@@ -21,15 +45,26 @@ def describe(action, loadouts):
         find = spawner.get("FindEntityParams", {})
         info["spawner"] = find.get("EntitySpawnerName", "")
         info["spawn"] = spawner["TriggerType"] == "Spawn"
+        info["onSource"] = spawner.get("OnEntityType") == "Source"
         spawned = find.get("SpawnedEntity", {})
         if spawned.get("IsItemSpec"):
             info["item"] = spawned["ItemSpec"]["ItemSpec"]["Resource"]
+            info["material"] = next((icon["Materials"]["Primary"]["MaterialOrDefault"]["Material"]
+                                     for challenge in geo["JobChallenges"]
+                                     for icon in [challenge.get("UISettings", {}).get("IconItemSpecSettings", {}).get("SpecificIconItemSpec")]
+                                     if icon and icon["Resource"] == info["item"]), None)
     elif category == "SetCheckpoint":
         info["checkpoint"] = action["SetCheckpoint"]["CheckpointEntityName"]
     elif category == "GiveLoadout":
         info["items"] = loadouts.get(action["GiveLoadout"]["Loadout"], [])
     elif category == "TriggerAnimSequence":
         info["sequence"] = action["TriggerAnimationSequenceAction"]["AnimatedSequence"]
+    elif category == "TriggerAreaOfEffect":
+        info["blast"] = blast(action["TriggerAreaOfEffect"], geo)
+    elif category == "RunMeandrosAction":
+        info["client"] = action["RunMeandrosAction"]["Action"]
+    elif category == "Unequip":
+        info["slot"] = action["UnequipAction"]["EquipLocation"]
     elif category == "RunActionListOnEntitiesAction":
         run = action["RunActionListOnEntitiesAction"]
         info["entity"] = run.get("EntityName", "")
@@ -46,9 +81,12 @@ def loadout_items(geo):
         items = []
         for entry in loadout["Entries"]:
             for item in lists[entry["InventoryLoadOutList"]]["Entries"]:
-                resource = item.get("ItemSpec", {}).get("Resource")
-                if resource:
-                    items.append(resource)
+                spec = item.get("ItemSpec", {})
+                if spec.get("Resource"):
+                    materials = [spec["Materials"][part].get("MaterialOrDefault", {}).get("Material")
+                                 for part in ("Primary", "Secondary", "Tertiary", "Quaternary")]
+                    items.append({"resource": spec["Resource"], "materials": [name for name in materials if name],
+                                  "slot": next(iter(entry["Slots"]), None)})
         result[loadout["Name"]] = items
     return result
 
@@ -67,7 +105,8 @@ def main():
               "actions": always(entry["NarrativeListCompleteClientActions"])}
              for entry in sorted(geo["NarrativeLists"], key=lambda entry: entry["Index"])]
     proximity = {entry["Name"]: {"enter": always(entry["OnEntityEnteredProximity"]),
-                                 "first": always(entry["OnFirstEntityEnteredProximity"])}
+                                 "first": always(entry["OnFirstEntityEnteredProximity"]),
+                                 "delays": delays(entry["OnEntityEnteredProximity"], entry["OnFirstEntityEnteredProximity"])}
                  for entry in geo["ProximityComponentData"] if entry["Name"].startswith(PREFIX)}
 
     table = {entry["Name"]: entry for entry in geo["AlwaysActions"]}
@@ -80,7 +119,7 @@ def main():
         name = pending.pop()
         if name in actions or name not in table:
             continue
-        actions[name] = describe(table[name], loadouts)
+        actions[name] = describe(table[name], loadouts, geo)
         pending += actions[name].get("nested", [])
 
     data = {"sequences": sequences, "narratives": narratives, "lists": lists,

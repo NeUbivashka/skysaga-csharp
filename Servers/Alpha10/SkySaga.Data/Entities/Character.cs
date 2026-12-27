@@ -55,7 +55,7 @@ public class CharacterSettings
     public bool DisableMysteryBoxNotifications { get; set; }
     public long DisplayTimeMode { get; set; }
     public long QuestTrackerSort { get; set; }
-    public bool ThirdPersonCamera { get; set; } = true;
+    public bool ThirdPersonCamera { get; set; }
     public long CameraState { get; set; }
     public bool ControlFlag { get; set; }
     public long LastActivatedSlot { get; set; }

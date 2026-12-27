@@ -96,6 +96,9 @@ public static class MapSettings
 
     public static string DifficultyOf(MapSpec spec) => Difficulties[Math.Min(spec.Searchable[DifficultySlot], 2)];
 
+    public static string? NameOf(string table, MapSpec spec, int slot)
+        => spec.Searchable[slot] == 0 ? null : NamesByIndex.Value.GetValueOrDefault((table, spec.Searchable[slot]));
+
     public static string? AdventureOf(MapSpec spec) => NamesByIndex.Value.GetValueOrDefault(("Adventures", spec.Searchable[AdventureSlot]));
 
     public static string? CreatureSetOf(MapSpec spec, int slot)

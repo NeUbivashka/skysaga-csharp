@@ -29,13 +29,18 @@ public static class InventoryItemTransfer
 
         Console.WriteLine($"[Transfer] {sourceId} slot {slot} x{quantity} -> {targetId} slot {targetSlot} (option {option})");
 
-        Move(connection, (int)sourceId, (int)targetId, slot, quantity, targetSlot);
-
-        foreach (var id in new[] { (int)sourceId, (int)targetId })
-            if (connection.WorldManager.EntityManager.TryGetEntity(id, out var entity))
-                connection.WorldManager.DeviceInventoryChanged(entity);
+        Transfer(connection, (int)sourceId, (int)targetId, slot, quantity, targetSlot);
 
         return true;
+    }
+
+    internal static void Transfer(PlayerConnection connection, int sourceId, int targetId, int slot, int quantity, int targetSlot = -1)
+    {
+        Move(connection, sourceId, targetId, slot, quantity, targetSlot);
+
+        foreach (var id in new[] { sourceId, targetId })
+            if (connection.WorldManager.EntityManager.TryGetEntity(id, out var entity))
+                connection.WorldManager.DeviceInventoryChanged(entity);
     }
 
     private static void Move(PlayerConnection connection, int sourceId, int targetId, int slot, int quantity, int targetSlot)

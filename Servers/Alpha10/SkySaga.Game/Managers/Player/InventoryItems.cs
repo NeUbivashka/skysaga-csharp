@@ -36,6 +36,8 @@ public static class InventoryItems
             return new Taken(nameCrc, count, materials, TeachItem: teachItem, IslandId: islandId);
         }
 
+        ReleaseFromHands(connection, inventory, slot);
+
         List<int> list = [.. inventory.InventoryEntityList];
         list[slot] = 0;
         inventory.InventoryEntityList = list;
@@ -44,6 +46,16 @@ public static class InventoryItems
         connection.PlayerConnectionManager.BroadcastRemovedAfterSync(item.Id);
 
         return new Taken(nameCrc, count, materials, durability, teachItem, islandId, perks);
+    }
+
+    private static void ReleaseFromHands(PlayerConnection connection, ClientInventoryComponent inventory, int slot)
+    {
+        if (!connection.PlayerEntity.TryGetComponent<ClientEquippedItemComponent>(out var equipped))
+            return;
+
+        foreach (var hand in new[] { ClientEquippedItemComponent.Slot.LeftHand, ClientEquippedItemComponent.Slot.RightHand })
+            if (ItemIdentity.SlotOf(connection.WorldManager.EntityManager, inventory, equipped.RefOf((int)hand)) == slot)
+                Packets.RequestUnEquipInventoryItem.Unequip(connection, (int)hand);
     }
 
     private static List<(int Slot, int Count)> Stacks(PlayerConnection connection, uint itemCrc, string? material)
@@ -97,6 +109,18 @@ public static class InventoryItems
 
         wallet.Add(nameCrc, count);
         return true;
+    }
+
+    public static int? SlotOf(PlayerConnection connection, uint itemCrc)
+    {
+        if (!connection.PlayerEntity.TryGetComponent<ClientInventoryComponent>(out var inventory))
+            return null;
+
+        var slot = inventory.InventoryEntityList.FindIndex((int)ClientEquippedItemComponent.SlotCount, id =>
+            connection.WorldManager.EntityManager.TryGetEntity(id, out var entity)
+            && entity.TryGetComponent<InventoryItemComponent>(out var item) && item.InventorySlotData.Name == itemCrc);
+
+        return slot < 0 ? null : slot;
     }
 
     public static int GiveStacks(PlayerConnection connection, uint nameCrc, int count, uint?[]? materials = null, uint? teachItem = null, Guid? islandId = null, uint[]? perks = null)
