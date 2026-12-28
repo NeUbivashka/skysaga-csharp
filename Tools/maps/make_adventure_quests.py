@@ -278,6 +278,20 @@ def resource(challenge):
     return get(challenge, "PossessParams", "ItemSpec", "ItemSpec", "ItemSpec", "Resource")
 
 
+ENTRANCES = {"Crypt": "ChurchCrypt", "FightingPit": "Coliseum", "HiddenCity": "Hidden_City", "ImperialPrison": "Imperial_Prison", "SunkenTemple": "Sunken_Temple"}
+
+
+def entrance_names(landmarks, adventures):
+    names = {}
+    for landmark in (landmark for plan in adventures.values() for landmark in plan["Landmarks"]):
+        name = landmark["Name"]
+        if name not in landmarks and name.startswith("Connecting_Room_") and name.endswith("_Top"):
+            place = name[len("Connecting_Room_"):-len("_Top")]
+            names[name] = f"Dungeon_{ENTRANCES.get(place, place)}"
+            assert names[name] in landmarks, name
+    return dict(sorted(names.items()))
+
+
 def main():
     with open(GEODATA, encoding="utf-8-sig") as f:
         geo = json.load(f)
@@ -308,7 +322,7 @@ def main():
     completion = {entry["Name"]: entry["XPForCompletingAdventure"] for entry in geo["Biomes"]}
 
     with open(OUT, "w", encoding="utf-8", newline="\n") as f:
-        json.dump({"SharedLandmarks": landmarks, "CompletionXp": completion, "Challenges": sorted(name for name in tables["JobChallenges"] if name.startswith("AQ_") or name in tutorial_steps), "QuestItems": items,
+        json.dump({"SharedLandmarks": landmarks, "EntranceNames": entrance_names(landmarks, adventures), "CompletionXp": completion, "Challenges": sorted(name for name in tables["JobChallenges"] if name.startswith("AQ_") or name in tutorial_steps), "QuestItems": items,
                    "Adventures": adventures}, f, separators=(",", ":"))
 
     print(f"{len(adventures)} adventures, {len(quests)} quest steps, {sum(len(plan['Landmarks']) for plan in adventures.values())} landmarks, "

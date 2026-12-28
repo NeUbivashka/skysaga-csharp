@@ -78,9 +78,10 @@ public sealed class Landmarks
 
         var (min, max) = (new Vector3(-halfX, -BelowFloor, -halfZ), new Vector3(halfX, height, halfZ));
 
-        component.LandmarkData = AdventureQuestTable.SharedLandmarkIndex(name);
+        component.LandmarkName = name;
+        component.LandmarkData = AdventureQuestTable.SharedLandmarkIndex(AdventureQuestTable.DisplayedAs(name));
         component.IsNested = spec.LandmarkParent is not null;
-        component.LandmarkType = component.LandmarkData == 0 ? LandmarkType.Hidden
+        component.LandmarkType = AdventureQuestTable.SharedLandmarkIndex(name) == 0 ? LandmarkType.Hidden
             : name.Contains("_Overground_", StringComparison.Ordinal) ? LandmarkType.Primary : LandmarkType.Secondary;
 
         if (entity.TryGetComponent<CustomBoundsComponent>(out var bounds))

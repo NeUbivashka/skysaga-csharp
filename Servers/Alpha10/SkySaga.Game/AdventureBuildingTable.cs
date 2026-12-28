@@ -2,7 +2,7 @@ using System.Text.Json;
 
 namespace SkySaga.Game;
 
-public sealed record AdventureProp(string Name, int X, int Y, int Z, float Yaw, List<string>? Materials);
+public sealed record AdventureProp(string Name, int X, int Y, int Z, float Yaw, List<string>? Materials, List<int[]>? Turned);
 
 public sealed record AdventureIvy(int Side, List<int[]> Cells);
 

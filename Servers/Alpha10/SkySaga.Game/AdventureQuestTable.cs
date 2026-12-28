@@ -26,6 +26,7 @@ public static class AdventureQuestTable
 {
     private sealed record Tables(
         List<string> SharedLandmarks,
+        Dictionary<string, string> EntranceNames,
         Dictionary<string, int> CompletionXp,
         List<string> Challenges,
         List<string> QuestItems,
@@ -39,12 +40,14 @@ public static class AdventureQuestTable
     {
         var path = Path.Combine(AppContext.BaseDirectory, "Data", "AdventureQuests.json");
 
-        return File.Exists(path) ? JsonSerializer.Deserialize<Tables>(File.ReadAllText(path))! : new Tables([], [], [], [], []);
+        return File.Exists(path) ? JsonSerializer.Deserialize<Tables>(File.ReadAllText(path))! : new Tables([], [], [], [], [], []);
     }
 
     public static uint SharedLandmarkCount => (uint)Data.Value.SharedLandmarks.Count;
 
     public static uint SharedLandmarkIndex(string name) => (uint)(Data.Value.SharedLandmarks.IndexOf(name) + 1);
+
+    public static string DisplayedAs(string landmark) => Data.Value.EntranceNames.GetValueOrDefault(landmark, landmark);
 
     public static int CompletionXp(string biome) => Data.Value.CompletionXp.GetValueOrDefault(biome);
 

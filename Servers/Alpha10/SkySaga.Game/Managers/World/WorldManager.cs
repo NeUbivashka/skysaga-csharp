@@ -1335,6 +1335,9 @@ public sealed class WorldManager : IWorldManager, IDisposable
             _mapCreatureSpawns[creature[^1].Id] = (position, spec.Yaw, spec.SpawnParams);
             Landmarks.Spawned(creature[^1], spec, position);
 
+            if (Info.IsAdventure && creature[^1].TryGetComponent<NPCNarrativeComponent>(out var talk) && MapSettings.AdventureOf(Definition.Spec) is { } adventure)
+                talk.NarrativeListCRC = FtueScript.AdventureListOf(adventure, spec.Name) ?? talk.NarrativeListCRC;
+
             if (spec.Spawns is { Count: > 0 })
                 _markerSpawns[creature[^1].Id] = spec.Spawns;
 

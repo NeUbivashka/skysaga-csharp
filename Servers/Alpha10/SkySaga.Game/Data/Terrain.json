@@ -4429,6 +4429,10 @@
  },
  "RoomDistance": 5,
  "SceneryMaterials": {
+  "Anvil_2x1x1": [
+   "Metal",
+   "Metal"
+  ],
   "Barrel_A": [
    "Wood",
    "Metal"
@@ -4436,6 +4440,12 @@
   "Barrel_With_Tap": [
    "Wood",
    "Metal",
+   "Metal"
+  ],
+  "Bedroll_3x1x1": [
+   "Fabric",
+   "Fabric",
+   "Fabric",
    "Metal"
   ],
   "Bed_Rustic_A": [
@@ -4457,8 +4467,23 @@
    "Wood",
    "Fabric"
   ],
+  "Bone_GiantSkull_A": [],
   "Bone_Pile_A": [],
   "Bone_Ribs_A": [],
+  "Bone_Skull_A": [],
+  "Bookshelf_Desert": [
+   "Stone",
+   "Stone",
+   "Metal"
+  ],
+  "BookShelf_Tudor": [
+   "Wood",
+   "Wood"
+  ],
+  "Books_Stack_A": [
+   "Fabric",
+   "Wood"
+  ],
   "Bush": [
    "Plant",
    "Plant"
@@ -4489,6 +4514,9 @@
    "Wood"
   ],
   "Crate_A": [
+   "Wood"
+  ],
+  "Crate_B": [
    "Wood"
   ],
   "Crop_Cactus_A": [
@@ -4522,6 +4550,17 @@
    "Metal",
    "Metal"
   ],
+  "Door_Jail_Single_A": [
+   "Metal",
+   "Metal",
+   "Metal"
+  ],
+  "Door_Metal_Gate_Double": [
+   "Metal",
+   "Metal",
+   "Wood",
+   "Fabric"
+  ],
   "Door_Single_A": [
    "Wood",
    "Metal"
@@ -4533,6 +4572,9 @@
   ],
   "Fence_Panel_A": [
    "Wood"
+  ],
+  "Fence_Stone_A": [
+   "Stone"
   ],
   "Grass_Clump_Dead_A": [
    "Plant"
@@ -4556,9 +4598,25 @@
    "Fabric",
    "Wood"
   ],
+  "Ladder_Wood": [
+   "Wood"
+  ],
+  "Light_BrazierPost_A": [
+   "Metal",
+   "Wood"
+  ],
   "Light_Brazier_A": [
    "Metal",
    "Wood"
+  ],
+  "Light_Brazier_Wall_A": [
+   "Metal",
+   "Wood"
+  ],
+  "Light_CandleStick_Tall": [
+   "Metal",
+   "Wood",
+   "Wax"
   ],
   "Light_Candle_Cluster_A": [
    "Wax"
@@ -4573,8 +4631,31 @@
    "Metal",
    "Jewel"
   ],
+  "Light_Oil_Lamp_Tall_A": [
+   "Metal",
+   "Metal",
+   "Stone",
+   "Jewel"
+  ],
+  "Light_Stone_Floor_3x1x3": [
+   "Stone",
+   "Stone",
+   "Jewel"
+  ],
+  "Light_Stone_Wall_3x3x1": [
+   "Stone",
+   "Stone",
+   "Jewel"
+  ],
+  "Light_Wall_Candle": [
+   "Metal",
+   "Wax"
+  ],
   "Log_Pile_A": [
    "Wood"
+  ],
+  "Mine_Cart_A": [
+   "Metal"
   ],
   "Mushroom_Cave_A": [
    "Food"
@@ -4591,6 +4672,10 @@
   "Pot_Cauldron_A": [
    "Metal",
    "Stone",
+   "Wood"
+  ],
+  "Rail": [
+   "Metal",
    "Wood"
   ],
   "Rock_A": [
@@ -4614,6 +4699,19 @@
    "Fabric",
    "Fabric",
    "Fabric"
+  ],
+  "Sarcophagus_A": [
+   "Stone",
+   "Stone"
+  ],
+  "Sarcophagus_B": [
+   "Stone",
+   "Stone"
+  ],
+  "Scroll_Stand_1x2x1": [
+   "Wood",
+   "Wood",
+   "Metal"
   ],
   "Shelf_A": [
    "Wood",
@@ -4661,6 +4759,9 @@
    "Wood",
    "Plant"
   ],
+  "Statue_Stone_A": [
+   "Stone"
+  ],
   "Tableware_Metal": [
    "Metal"
   ],
@@ -4689,6 +4790,16 @@
    "Wood",
    "Metal"
   ],
+  "Weapon_Secondary": [
+   "Metal",
+   "Stone",
+   "Metal"
+  ],
+  "Window_Boarded_1x1x1": [
+   "Wood",
+   "Wood",
+   "Metal"
+  ],
   "Window_Metal_2x3x1": [
    "Jewel",
    "Metal"
@@ -4696,6 +4807,10 @@
   "Window_Shutter_B": [
    "Wood",
    "Metal"
+  ],
+  "Window_Stone_Tall_A": [
+   "Jewel",
+   "Stone"
   ]
  },
  "PaletteMaterials": {

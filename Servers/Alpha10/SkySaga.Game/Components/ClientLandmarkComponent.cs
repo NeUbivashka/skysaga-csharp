@@ -26,6 +26,8 @@ public class ClientLandmarkComponent : Component
 
     public bool IsDiscoverable { get; set => SetIfChanged(ref field, value); } = true;
 
+    public string? LandmarkName { get; set => SetIfChanged(ref field, value); }
+
     public uint LandmarkData { get; set => SetIfChanged(ref field, value); }
 
     public uint NumberOfTimesDiscovered { get; set => SetIfChanged(ref field, value); }
@@ -60,7 +62,7 @@ public class ClientLandmarkComponent : Component
                 return true;
 
             case "landmarkname":
-                bitStream.WriteString(null);
+                bitStream.WriteString(LandmarkName);
                 return true;
 
             case "theme":

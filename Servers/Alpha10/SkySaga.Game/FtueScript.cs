@@ -100,6 +100,14 @@ public static class FtueScript
 
     public static FtueNarrativeList? List(string name) => Data.Value.Lists.FirstOrDefault(list => list.Name == name);
 
+    public static string? AdventureListOf(string adventure, string npc)
+    {
+        var prefix = adventure + "_NPC_";
+
+        return Data.Value.Lists.Find(list => list.Name.StartsWith(prefix, StringComparison.OrdinalIgnoreCase)
+            && npc.Contains(list.Name[prefix.Length..], StringComparison.OrdinalIgnoreCase))?.Name;
+    }
+
     public static bool TryGetProximity(string name, out FtueProximity proximity)
         => Data.Value.Proximity.TryGetValue(name, out proximity!);
 
