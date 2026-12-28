@@ -21,6 +21,9 @@ public static class SetCurrentEmote
         {
             emotes.EmoteTriggered++;
             JobChallengeProgress.Emoted(connection, EmoteTable.NameOf((ushort)emote));
+
+            foreach (var sensoryEvent in EmoteTable.SensoryEventsOf((ushort)emote))
+                connection.Ai.Hear(connection.PlayerEntity, sensoryEvent);
         }
 
         Console.WriteLine($"[Emote] {entityId} emote {(emote == 0 ? "stopped" : EmoteTable.NameOf((ushort)emote))}");

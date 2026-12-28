@@ -137,6 +137,7 @@ public class AiManager
         public Vector3? WanderTarget;
         public bool ReturningHome;
         public bool JustHeard;
+        public Entity? Greeted;
         public DateTime? TauntEndsAt;
         public int IgnoredTargetId;
         public DateTime IgnoreUntil;
@@ -724,6 +725,14 @@ public class AiManager
         var hunted = brain.Mode == AiReaction.Aggressive;
         var target = Target(entity, transform, ai, brain, players, now) ?? Heard(transform, ai, brain, sounds, ai.HearingRanges, now);
 
+        if (brain.Greeted is { } greeted)
+        {
+            brain.Greeted = null;
+
+            if (target is null && Respond(entity, transform, ai, brain, greeted, now))
+                return;
+        }
+
         if (target is null || Combat.PositionOf(target) is not Vector3 targetPosition)
         {
             Stop(entity);
@@ -780,6 +789,14 @@ public class AiManager
 
         if (brain.Mode == AiReaction.Scared)
         {
+            if (brain.JustHeard)
+            {
+                brain.JustHeard = false;
+
+                if (Respond(entity, transform, ai, brain, target, now))
+                    return;
+            }
+
             Audio(entity, brain, AudioFleeing);
             Flee(entity, transform, ai, brain, -toTarget, delta);
             return;
@@ -924,6 +941,26 @@ public class AiManager
         var movement = ready ? ai.ToAttack : ai.ToTarget;
         Audio(entity, brain, AudioRunning);
         Travel(entity, transform, ai, brain, targetPosition, inSight ? within : 1f, ai.Speed(movement), State(movement), now, delta);
+    }
+
+    private bool Respond(Entity entity, TransformComponent transform, CreatureAi ai, Brain brain, Entity source, DateTime now)
+    {
+        if (Combat.PositionOf(source) is not Vector3 position)
+            return false;
+
+        var offset = Horizontal(position - transform.Position);
+        var answers = AbilitySelection.Select(ai, new SelectionContext(AiBehaviour.SensoryEventResponse, offset.Length(), true, TargetTags(source.Id, now)))
+            .Where(ability => !IsAttack(ability)).ToList();
+
+        if (answers.Count == 0)
+            return false;
+
+        var direction = offset.LengthSquared() > 0.0001f ? Vector3.Normalize(offset) : Forward(transform.YawDegrees);
+
+        Stop(entity);
+        Face(transform, direction);
+        Perform(entity, transform, brain, answers[_random.Next(answers.Count)], direction, 0, now);
+        return true;
     }
 
     private bool Sees(Vector3 from, Vector3 to)
@@ -1511,7 +1548,13 @@ public class AiManager
 
             var reactions = ai.ReactionsTo(source);
 
-            if (reactions.OnHearing is not (AiReaction.Aggressive or AiReaction.Scared) || !reactions.HearingEvents.Contains(sound.Event))
+            if (!reactions.HearingEvents.Contains(sound.Event))
+                continue;
+
+            if (reactions.OnHearing == AiReaction.Friendly && brain.AsleepUntil is null)
+                brain.Greeted = source;
+
+            if (reactions.OnHearing is not (AiReaction.Aggressive or AiReaction.Scared))
                 continue;
 
             brain.TargetId = source.Id;

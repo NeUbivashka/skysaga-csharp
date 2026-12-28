@@ -66,6 +66,7 @@ loudness Dig Loud
 loudness FennecBark Loud
 loudness Howl Loud
 loudness Land Loud
+loudness PenguinFlee Normal
 loudness PigFart Normal
 loudness ProjectileAttack Normal
 loudness RabbitKick Normal

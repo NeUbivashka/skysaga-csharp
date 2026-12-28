@@ -219,7 +219,7 @@ def main():
     rows.append(f"invisibility spawn={constants['AIInvisibilityOnSpawnTime']:g} respawn={constants['AIInvisibilityOnRespawnTime']:g}")
     rows += [f"spawnparams {spawn['Name']} home={spawn['HomeRange']:g} roam={spawn['MaxDistanceFromSpawnPosition']:g} respawn={respawn_delay(spawn)}"
              for spawn in geo["SpawnParams"]]
-    rows += [f"loudness {event} {value['Loudness']}" for event, value in loudness.items() if value.get("Loudness")]
+    rows += [f"loudness {event} {value.get('Loudness') or 'Normal'}" for event, value in loudness.items()]
     for entity in entities:
         parameters = entity["parameters"]
         if "clientenemyaicomponent" not in entity.get("client", {}).get("components", {}):

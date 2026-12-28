@@ -1,31 +1,31 @@
-# GeoData.json (36731) Emotes in Index order: name, MakeAvailableToNewPlayers, TotalValue.
+# GeoData.json (36731) Emotes in Index order: name, MakeAvailableToNewPlayers, TotalValue, sensory events.
 # Line n (1-based, comments excluded) is wire index n; 0 is no emote.
-Emote_Attack 1 1500
-Emote_Beckon 1 1500
-Emote_Cheer 1 3000
-Emote_Clap 0 3000
-Emote_Cry 0 3000
-Emote_Dance 1 3000
-Emote_Dance2 0 4500
-Emote_Dance3 0 6000
-Emote_Dance_Premium 1 7500
-Emote_Dig 1 1500
-Emote_Fail 1 3000
-Emote_Handshake_Premium 1 7500
-Emote_Happy 0 3000
-Emote_Kiss 0 6000
-Emote_Laugh 0 4500
-Emote_No 1 1500
-Emote_Shrug 1 1500
-Emote_Taunt 1 3000
-Emote_Thanks 1 1500
-Emote_Wave 0 1500
-Emote_Wave_Cat_Desert 0 1500
-Emote_Wave_Cat_Jungle 0 1500
-Emote_Wave_Human_Arctic 0 1500
-Emote_Wave_Human_Forest 0 1500
-Emote_Wave_Lizard_Desert 0 1500
-Emote_Wave_Lizard_Jungle 0 1500
-Emote_Wave_Monkey_Jungle 0 1500
-Emote_Wolf_Howl 0 6000
-Emote_Yes 1 1500
+Emote_Attack 1 1500 PenguinFlee
+Emote_Beckon 1 1500 -
+Emote_Cheer 1 3000 PenguinFlee
+Emote_Clap 0 3000 PenguinFlee
+Emote_Cry 0 3000 -
+Emote_Dance 1 3000 PigFart
+Emote_Dance2 0 4500 PigFart
+Emote_Dance3 0 6000 PigFart
+Emote_Dance_Premium 1 7500 PigFart
+Emote_Dig 1 1500 -
+Emote_Fail 1 3000 -
+Emote_Handshake_Premium 1 7500 -
+Emote_Happy 0 3000 -
+Emote_Kiss 0 6000 -
+Emote_Laugh 0 4500 -
+Emote_No 1 1500 -
+Emote_Shrug 1 1500 -
+Emote_Taunt 1 3000 RabbitKick
+Emote_Thanks 1 1500 -
+Emote_Wave 0 1500 -
+Emote_Wave_Cat_Desert 0 1500 -
+Emote_Wave_Cat_Jungle 0 1500 -
+Emote_Wave_Human_Arctic 0 1500 -
+Emote_Wave_Human_Forest 0 1500 -
+Emote_Wave_Lizard_Desert 0 1500 -
+Emote_Wave_Lizard_Jungle 0 1500 -
+Emote_Wave_Monkey_Jungle 0 1500 -
+Emote_Wolf_Howl 0 6000 Howl,PenguinFlee
+Emote_Yes 1 1500 -
