@@ -1,4 +1,5 @@
 boost Armour_Gladiator_Survival_Dropsuit_Torso 1
+hitloot TreasureGoblin NPC_TreasureGoblin_Hit_LootTable 5
 table AdventureQuest_Easy_Reward_LootTable
   list AdventureQuest_Easy_Reward_LootList 1 100 -
 table AdventureQuest_Hard_Reward_LootTable

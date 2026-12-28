@@ -201,7 +201,29 @@ public static class ResourcePickups
             || !creature.TryGetComponent<SmoothedTransformComponent>(out var transform))
             return;
 
-        var drops = LootTable.Roll(tableName, MapSettings.LootPlaceOf(connection.WorldManager, creature.Name.Split('_')[0]));
+        DropLoot(connection, creature, transform, tableName);
+    }
+
+    public static void SpawnHitLoot(PlayerConnection connection, Entity creature)
+    {
+        if (creature.Name.Split('_').Select(LootTable.HitLootOf).FirstOrDefault(loot => loot is not null) is not var (tableName, total)
+            || !creature.TryGetComponent<SmoothedTransformComponent>(out var transform))
+            return;
+
+        var dropped = HitLootDropped.GetOrCreateValue(creature);
+
+        if (dropped.Value >= total)
+            return;
+
+        dropped.Value++;
+        DropLoot(connection, creature, transform, tableName);
+    }
+
+    private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<Entity, System.Runtime.CompilerServices.StrongBox<int>> HitLootDropped = [];
+
+    private static void DropLoot(PlayerConnection connection, Entity creature, SmoothedTransformComponent transform, string tableName)
+    {
+        var drops = Stacked(LootTable.Roll(tableName, MapSettings.LootPlaceOf(connection.WorldManager, creature.Name.Split('_')[0])));
         var position = transform.Position;
         var voxel = new Vector3Int((int)MathF.Floor(position.X), (int)MathF.Floor(position.Y) + 1, (int)MathF.Floor(position.Z));
 
@@ -293,8 +315,13 @@ public static class ResourcePickups
 
     private static string? LootTableName(string entityName)
         => entityName.Split('_')
-            .Select(token => $"Base_{token}_LootTable")
+            .SelectMany(token => new[] { $"Base_{token}_LootTable", $"NPC_{token}_LootTable" })
             .FirstOrDefault(LootTable.Exists);
+
+    private static List<LootDrop> Stacked(List<LootDrop> drops)
+        => [.. drops.GroupBy(drop => (drop.ItemCrc, drop.TeachItem, Materials: string.Join(',', drop.Materials), Perks: string.Join(',', drop.Perks ?? [])))
+            .SelectMany(group => group.Chunk((group.Count() + MaxChestPickupsPerItem - 1) / MaxChestPickupsPerItem)
+                .Select(rolls => rolls[0] with { Count = rolls.Sum(drop => drop.Count) }))];
 
     private static void Spawn(PlayerConnection connection, uint itemCrc, int count, Vector3 start, Vector3Int groundFrom, int owner, uint?[]? materials = null, uint? durability = null, uint? teachItem = null, Guid? islandId = null, uint[]? perks = null, bool placed = false)
     {

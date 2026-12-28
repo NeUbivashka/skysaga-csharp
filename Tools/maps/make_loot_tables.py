@@ -63,6 +63,9 @@ def main():
         geo = json.load(f)
     lines = [f"boost {r['Name']} {r['DefaultBoost']['QuantityMultiplier']:g}" for r in geo["Resources"]
              if r.get("DefaultBoost", {}).get("QuantityMultiplier", DEFAULT_BOOST) != DEFAULT_BOOST]
+    for reward in geo["DestructionRewardComponentData"]:
+        for hit in reward["HitLootTables"]:
+            lines.append(f"hitloot {reward['Name']} {hit['LootTable']} {reward['HitLootTotalDropCount']}")
     for table in geo["LootTables"]:
         lines.append(f"table {table['Name']}")
         for entry in table["Entries"]:

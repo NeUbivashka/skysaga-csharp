@@ -166,6 +166,9 @@ public static class Combat
         if (!isPlayer)
             JobChallengeProgress.Attacked(connection, target, attacks[0].EquippedAction, blast is null && IsInAir(connection.WorldManager, player), IsInAir(connection.WorldManager, target));
 
+        if (!isPlayer && damage > 0)
+            ResourcePickups.SpawnHitLoot(connection, target);
+
         if (!isPlayer && connection.CharacterId is { } character)
             Hits.GetOrCreateValue(target)[character] = (DateTime.UtcNow, usedItemCrc);
 
@@ -230,7 +233,8 @@ public static class Combat
 
         JobExperience.Killed(target, killers);
 
-        ResourcePickups.SpawnCreatureLoot(connection, target);
+        foreach (var killer in killers)
+            ResourcePickups.SpawnCreatureLoot(killer, target);
     }
 
     public static void CreatureProjectileHit(AiManager ai, PlayerConnectionManager connections, IWorldManager worldManager, Entity creature, Entity player, CreatureAbility ability, ProjectileLaunch launch)

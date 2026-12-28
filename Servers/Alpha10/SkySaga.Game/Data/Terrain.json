@@ -4408,6 +4408,20 @@
    ]
   }
  },
+ "UltraRareCreatures": {
+  "Desert": [
+   "Desert_TreasureGoblin"
+  ],
+  "Forest": [
+   "Forest_TreasureGoblin"
+  ],
+  "Jungle": [
+   "Jungle_TreasureGoblin"
+  ],
+  "Mountain": [
+   "Arctic_TreasureGoblin"
+  ]
+ },
  "CaveRooms": {
   "Easy": 1,
   "Hard": 3,

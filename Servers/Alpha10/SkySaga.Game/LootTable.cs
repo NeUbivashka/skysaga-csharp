@@ -61,17 +61,18 @@ public static class LootTable
 
     private sealed record LootList(bool AddAll, List<ListEntry> Entries);
 
-    private static readonly Lazy<(Dictionary<string, List<TableEntry>> Tables, Dictionary<string, LootList> Lists, HashSet<string> Meats)> Data = new(Load);
+    private static readonly Lazy<(Dictionary<string, List<TableEntry>> Tables, Dictionary<string, LootList> Lists, HashSet<string> Meats, Dictionary<string, (string Table, int Total)> HitLoot)> Data = new(Load);
 
-    private static (Dictionary<string, List<TableEntry>>, Dictionary<string, LootList>, HashSet<string>) Load()
+    private static (Dictionary<string, List<TableEntry>>, Dictionary<string, LootList>, HashSet<string>, Dictionary<string, (string, int)>) Load()
     {
         var tables = new Dictionary<string, List<TableEntry>>(StringComparer.OrdinalIgnoreCase);
         var lists = new Dictionary<string, LootList>(StringComparer.OrdinalIgnoreCase);
         var meats = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        var hitLoot = new Dictionary<string, (string, int)>(StringComparer.OrdinalIgnoreCase);
         var path = Path.Combine(AppContext.BaseDirectory, "Data", "LootTables.txt");
 
         if (!File.Exists(path))
-            return (tables, lists, meats);
+            return (tables, lists, meats, hitLoot);
 
         List<TableEntry>? table = null;
         LootList? list = null;
@@ -85,6 +86,9 @@ public static class LootTable
             {
                 case ["boost", var resource, var multiplier]:
                     multipliers[resource] = Parse(multiplier);
+                    break;
+                case ["hitloot", var token, var hitTable, var total]:
+                    hitLoot[token] = (hitTable, int.Parse(total));
                     break;
                 case ["table", var name]:
                     tables[name] = table = [];
@@ -122,7 +126,7 @@ public static class LootTable
             }
         }
 
-        return (tables, lists, meats);
+        return (tables, lists, meats, hitLoot);
     }
 
     private static uint? ParseTeachItem(IEnumerable<string> options) => options.ToArray() is ["teach", var name, ..] ? Util.ComputeCrc32(name) : null;
@@ -133,6 +137,8 @@ public static class LootTable
         => [.. materials.Select(material => material is null || material == EntityMaterial ? (uint?)null : Util.ComputeCrc32(material))];
 
     private static float Parse(string text) => float.Parse(text, CultureInfo.InvariantCulture);
+
+    public static (string Table, int Total)? HitLootOf(string token) => Data.Value.HitLoot.TryGetValue(token, out var loot) ? loot : null;
 
     public static bool Exists(string tableName) => Data.Value.Tables.ContainsKey(tableName);
 

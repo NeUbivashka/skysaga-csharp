@@ -28,6 +28,9 @@ public static partial class TerrainGenerator
     private const int CreatureSpacing = 34;
     private const int MaxPacks = 14;
     private const int PackSize = 3;
+    private const int UltraRareChance = 10;
+    private const int UltraRareSeed = 0x60B1;
+    private const string UltraRareSpawnParams = "GenericFeatureSpawner_NoRespawn";
     private const int MaxTrees = 1500;
     private const int TreeRoom = 5;
     private const int MaxVeins = 60;
@@ -504,7 +507,7 @@ public static partial class TerrainGenerator
             yield return new WorldMapEntityData { Name = "SeaLevel", SeaLevel = _seaLevel, SeaFloorLevel = 0 };
             yield return new WorldMapEntityData { Name = "Airship", X = arrival.X, Y = arrival.Y, Z = arrival.Z, Yaw = _arrivalYaw };
 
-            var placed = Trees(arrival).Concat(Creatures(arrival, creatures)).Concat(Chests(arrival)).Concat(Veins()).Concat(LandmarkEntities()).Concat(_growth).ToList();
+            var placed = Trees(arrival).Concat(Creatures(arrival, creatures)).Concat(UltraRareCreature(arrival, creatures)).Concat(Chests(arrival)).Concat(Veins()).Concat(LandmarkEntities()).Concat(_growth).ToList();
 
             foreach (var entity in placed.Concat(CliffIvy(chunks, placed)).Concat(CaveEntities()).Concat(Plants(arrival, placed)))
             {
@@ -572,6 +575,30 @@ public static partial class TerrainGenerator
                     var (memberX, memberZ) = (x + member * 2 - 2, z + _random.Next(-2, 3));
                     yield return new WorldMapEntityData { Name = name, X = memberX, Y = HeightAt(memberX, memberZ), Z = memberZ };
                 }
+            }
+        }
+
+        private IEnumerable<WorldMapEntityData> UltraRareCreature(Vector3Int arrival, IReadOnlyList<string> creatures)
+        {
+            var random = new Random(_seed ^ UltraRareSeed);
+
+            if (creatures.Count == 0 || random.Next(100) >= UltraRareChance
+                || !Tables.Value.GetProperty("UltraRareCreatures").TryGetProperty(_biome, out var names) || names.GetArrayLength() == 0)
+                yield break;
+
+            for (var attempt = 0; attempt < 4000; attempt++)
+            {
+                var (x, z) = (random.Next(8, _sizeX - 8), random.Next(8, _sizeZ - 8));
+
+                if (HeightAt(x, z) <= _seaLevel || Near(x, z, arrival.X, arrival.Z, CreatureClearance) || OnSite(x, z, SiteMargin) || AtCave(x, z, 0) || AtGiant(x, z, 5)
+                    || Unevenness(x, z, 3) > 2 || _packs.Any(pack => Near(x, z, pack.X, pack.Z, CreatureSpacing / 2)))
+                    continue;
+
+                yield return new WorldMapEntityData
+                {
+                    Name = names[random.Next(names.GetArrayLength())].GetString()!, X = x, Y = HeightAt(x, z), Z = z, SpawnParams = UltraRareSpawnParams
+                };
+                yield break;
             }
         }
 

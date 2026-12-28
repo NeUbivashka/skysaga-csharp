@@ -25,6 +25,8 @@ def main():
         {"Set": entry["Value"], "Difficulties": [d["Difficulty"] for d in entry["Difficulty"]["Values"]], "Creatures": set_creatures(sets, lists, entry["Value"], b["Name"])}
         for entry in b["CreatureSets"]["ValidCreatureSetsForType"]["Cave"]["ValidCreatureSets"]] for b in geo["Biomes"]}
     out["CreatureSets"] = {name: {b["Name"]: set_creatures(sets, lists, name, b["Name"]) for b in geo["Biomes"]} for name in sets}
+    out["UltraRareCreatures"] = {b["Name"]: set_creatures(sets, lists, b["CreatureSets"]["UltraRareCreatureSet"], b["Name"])
+                                 for b in geo["Biomes"] if b["CreatureSets"]["UltraRareCreatureSet"]}
     dungeons = geo["MapGeneratorGlobalConstants"][0]["MapGeneration"]["Dungeons"]
     out["CaveRooms"] = {difficulty: entry["Value"] for difficulty, entry in dungeons["NumberOfLandmarkRooms"].items()}
     out["RoomDistance"] = dungeons["PreferredDistanceBetweenRooms"]
