@@ -4484,6 +4484,17 @@
    "Fabric",
    "Wood"
   ],
+  "Bucket_Metal": [
+   "Metal",
+   "Metal",
+   "Wood"
+  ],
+  "Bucket_Of_Ore": [
+   "Metal",
+   "Metal",
+   "Metal",
+   "Wood"
+  ],
   "Bush": [
    "Plant",
    "Plant"
@@ -4491,6 +4502,14 @@
   "Camp_Fire": [
    "Wood",
    "Stone"
+  ],
+  "Cart_A": [
+   "Wood"
+  ],
+  "Cart_Wood": [
+   "Wood",
+   "Wood",
+   "Metal"
   ],
   "Cave_Crystal_Clump_A": [
    "Jewel"
@@ -4512,6 +4531,13 @@
    "Wood",
    "Wood",
    "Wood"
+  ],
+  "Counter_Tudor_5x1x1": [
+   "Wood",
+   "Wood"
+  ],
+  "Cracked_Cover_Stone_3x1x3": [
+   "Stone"
   ],
   "Crate_A": [
    "Wood"
@@ -4561,6 +4587,11 @@
    "Wood",
    "Fabric"
   ],
+  "Door_Metal_Gate_Single": [
+   "Metal",
+   "Metal",
+   "Metal"
+  ],
   "Door_Single_A": [
    "Wood",
    "Metal"
@@ -4569,6 +4600,10 @@
    "Wood",
    "Metal",
    "Metal"
+  ],
+  "Drying_Rack_A": [
+   "Wood",
+   "Fabric"
   ],
   "Fence_Panel_A": [
    "Wood"
@@ -4593,10 +4628,22 @@
    "Plant",
    "Plant"
   ],
+  "Grindstone_A": [
+   "Stone",
+   "Wood"
+  ],
+  "Hanging_Banner_A": [
+   "Fabric",
+   "Wood"
+  ],
   "Hanging_Bunting_Tudor_Flag": [
    "Fabric",
    "Fabric",
    "Wood"
+  ],
+  "Hay_Bale_A": [
+   "Plant",
+   "Fabric"
   ],
   "Ladder_Wood": [
    "Wood"
@@ -4688,6 +4735,18 @@
   "Rock_Pile_A": [
    "Stone"
   ],
+  "Rubble_1x1x1_A": [
+   "Stone"
+  ],
+  "Rubble_1x1x1_B": [
+   "Stone"
+  ],
+  "Rubble_1x1x1_C": [
+   "Stone"
+  ],
+  "Rubble_1x1x1_D": [
+   "Stone"
+  ],
   "Rug_Large_A": [
    "Fabric",
    "Fabric",
@@ -4698,6 +4757,9 @@
    "Fabric",
    "Fabric",
    "Fabric",
+   "Fabric"
+  ],
+  "Sack_A": [
    "Fabric"
   ],
   "Sarcophagus_A": [
@@ -4716,6 +4778,10 @@
   "Shelf_A": [
    "Wood",
    "Wood"
+  ],
+  "Shelter_Small_A": [
+   "Wood",
+   "Fabric"
   ],
   "Shrub_A": [
    "Plant",
@@ -4759,6 +4825,9 @@
    "Wood",
    "Plant"
   ],
+  "Social_FreeStanding_Banner_Explorer": [
+   "Metal"
+  ],
   "Statue_Stone_A": [
    "Stone"
   ],
@@ -4778,11 +4847,23 @@
    "Wood",
    "Fabric"
   ],
+  "Tent": [
+   "Fabric",
+   "Fabric",
+   "Fabric",
+   "Fabric"
+  ],
+  "Tree_Log_A": [
+   "Wood"
+  ],
   "Tree_Stump_A": [
    "Wood",
    "Plant"
   ],
   "Trough_A": [
+   "Wood"
+  ],
+  "Wagon_Wheel_A": [
    "Wood"
   ],
   "Wardrobe_Tudor": [
@@ -4800,6 +4881,11 @@
    "Wood",
    "Metal"
   ],
+  "Window_Boarded_Large": [
+   "Wood",
+   "Wood",
+   "Metal"
+  ],
   "Window_Metal_2x3x1": [
    "Jewel",
    "Metal"
@@ -4811,6 +4897,11 @@
   "Window_Stone_Tall_A": [
    "Jewel",
    "Stone"
+  ],
+  "Window_Wood_2x3x1": [
+   "Jewel",
+   "Wood",
+   "Wood"
   ]
  },
  "PaletteMaterials": {

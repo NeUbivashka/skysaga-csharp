@@ -19,7 +19,8 @@ public sealed record AdventureBuilding(
     List<int[]> Bosses,
     List<int[]> PropSpots,
     Dictionary<string, int[]> Nested,
-    Dictionary<string, int[]> Entrances);
+    Dictionary<string, int[]> Entrances,
+    int Depth = 0);
 
 public static class AdventureBuildingTable
 {

@@ -55,7 +55,7 @@ public static partial class TerrainGenerator
         private readonly List<Site> _sites = [];
 
         private bool OnSite(int x, int z, int margin)
-            => _sites.Any(site => site.Landmark.Kind is not ("Arrival" or "Nested") && Math.Abs(x - site.X) <= site.Radius + margin && Math.Abs(z - site.Z) <= site.Radius + margin);
+            => _sites.Any(site => (site.Building is not null || site.Landmark.Kind is not ("Arrival" or "Nested")) && Math.Abs(x - site.X) <= site.Radius + margin && Math.Abs(z - site.Z) <= site.Radius + margin);
 
         public void PlaceLandmarks(AdventurePlan? plan, Vector3Int arrival)
         {
@@ -68,6 +68,9 @@ public static partial class TerrainGenerator
             {
                 if (landmark.Kind == "Arrival")
                 {
+                    if (AdventureBuildingTable.Of(landmark.Name) is not null)
+                        Flatten(arrival.X, arrival.Z, arrival.Y, RadiusOf(landmark.Name));
+
                     _sites.Add(new Site(landmark, arrival.X, arrival.Z, arrival.Y, 1, 0));
                     continue;
                 }
@@ -104,12 +107,20 @@ public static partial class TerrainGenerator
                 var tunnel = below is null ? 0 : EntranceDepth + plan.Landmarks.Where(other => other.Kind == "Room" && other.Parent == below).Sum(other => RoomLength(other.Name));
                 (int, int)[] turns = tunnel == 0 ? [(1, 0)] : way?.Value is [_, _, _, var wayU, var wayV] ? [(wayU, wayV)] : [(1, 0), (0, 1), (-1, 0), (0, -1)];
                 var (x, z, turnU, turnV) = FindSite(from, arrival, tunnel, RadiusOf(landmark.Name), turns);
-                var level = Math.Max(HeightAt(x, z), Math.Max(_seaLevel + 2, isEntrance || AdventureBuildingTable.Of(landmark.Name) is { Entrances.Count: > 0 } ? EntranceLevel : 2));
+                var level = Math.Max(HeightAt(x, z), Math.Max(_seaLevel + 2, isEntrance || AdventureBuildingTable.Of(landmark.Name) is { Entrances.Count: > 0 } ? EntranceLevel : 2 + (AdventureBuildingTable.Of(landmark.Name)?.Depth ?? 0)));
 
                 Flatten(x, z, level, RadiusOf(landmark.Name));
                 _sites.Add(isEntrance ? new Site(landmark, x, z, level, turnU, turnV) : new Site(landmark, x, z, level, 1, 0));
                 from = (x, z);
             }
+        }
+
+        private void FaceArrival(int quarter)
+        {
+            var (ahead, side) = quarter switch { 1 => (0, -1), 2 => (-1, 0), 3 => (0, 1), _ => (1, 0) };
+
+            if (_sites.FindIndex(site => site.Landmark.Kind == "Arrival" && site.Building is not null) is >= 0 and var index)
+                _sites[index] = _sites[index] with { TurnU = ahead, TurnV = side };
         }
 
         private static int RoomRadiusOf(string landmark) => AdventureBuildingTable.Of(landmark) is { } building ? building.RadiusX - 1 : RoomRadius;
@@ -156,7 +167,7 @@ public static partial class TerrainGenerator
             {
                 var margin = radius + 4;
                 var (x, z) = (_random.Next(margin, _sizeX - margin), _random.Next(margin, _sizeZ - margin));
-                var crowd = _sites.Where(site => site.Landmark.Kind is not ("Nested" or "Arrival")).Select(site => (site.X, site.Z, site.Radius)).Append((arrival.X, arrival.Z, SiteRadius))
+                var crowd = _sites.Where(site => site.Landmark.Kind is not ("Nested" or "Arrival")).Select(site => (site.X, site.Z, site.Radius)).Append((arrival.X, arrival.Z, _sites.Find(site => site.Landmark.Kind == "Arrival")?.Radius ?? SiteRadius))
                     .Sum(other => Math.Max(0f, SiteSpacing + other.Item3 + radius - 2 * SiteRadius - MathF.Sqrt((x - other.Item1) * (x - other.Item1) + (z - other.Item2) * (z - other.Item2))));
                 var distance = MathF.Sqrt((x - from.X) * (x - from.X) + (z - from.Z) * (z - from.Z));
                 var score = crowd * 50f + Math.Abs(distance - SiteDistance);
@@ -460,6 +471,7 @@ public static partial class TerrainGenerator
                     Z = site.Z,
                     Landmark = landmark.Name,
                     LandmarkParent = landmark.Parent,
+                    Below = site.Building?.Depth ?? 0,
                     Bounds = site.Building is { } size ? [size.RadiusX, size.Height, size.RadiusZ] : [radius, landmark.Kind == "Room" ? RoomHeight : LandmarkHeight, radius]
                 };
 

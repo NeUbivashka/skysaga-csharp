@@ -52,6 +52,7 @@ public class WorldMapEntityData
     public string? OnlyIn { get; set; }
     public List<string>? Spawns { get; set; }
     public string? Landmark { get; set; }
+    public int Below { get; set; }
     public string? LandmarkParent { get; set; }
     public string? LandmarkOf { get; set; }
     public string? Quest { get; set; }

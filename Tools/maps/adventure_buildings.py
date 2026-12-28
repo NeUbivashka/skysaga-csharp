@@ -126,7 +126,7 @@ class Building:
                     continue
                 if at in taken:
                     print(f"  {self.name}: {name} at {(x, y, z)} meets {taken[at]} {at}")
-                if at[1] < 0:
+                if at[1] < 0 and block != AIR:
                     print(f"  {self.name}: {name} at {(x, y, z)} is in the ground")
                 taken[at] = name
         for kind, places in self.spots.items():
@@ -150,7 +150,7 @@ class Building:
             "RadiusX": self.radius[0], "RadiusZ": self.radius[1], "Height": max(y for _, y, _ in self.blocks) + 1,
             "Blocks": {block: [value for run in row for value in run] for block, row in runs.items()},
             "Props": [{"Name": n, "X": anchor(n, x, z, yaw)[0], "Y": y, "Z": anchor(n, x, z, yaw)[1], "Yaw": yaw, **({"Materials": m} if m else {})} for n, x, y, z, yaw, m in self.props],
-            "Ivy": self.ivy, **self.spots, "Nested": self.nested, "Entrances": self.entrances,
+            "Ivy": self.ivy, **self.spots, "Nested": self.nested, "Entrances": self.entrances, "Depth": max(0, -min(y for _, y, _ in self.blocks) - 1),
         }
 
 
@@ -917,7 +917,554 @@ def cathedral_cave():
 ROOMS = [excavation_boss, lair_boss, basement_boss, crypt_boss, prison_boss, coliseum_boss, tomb_boss, bazaar_boss, hidden_city_boss, mine_boss, overgrown_boss,
          prison_cells, coliseum_cells, coliseum_quest_cell, fighting_pit, workshop, armoury, mushroom_farm, smelting_chamber, cathedral_cave]
 
-BUILDINGS = [woodcutter_hut, tavern_inn, tree_stump, titan_ruins_3, cathedral_pristine, library_tower]
+
+GLYPH = "7"
+
+
+def titan_hall(b, seed, floor, half_x, half_z, hole, top):
+    """The hall of the giants under a ruin: black walls with glyphs, blue lamps, a pale polished floor, fallen blocks as stairs up to the hole in the roof."""
+    rng = random.Random(seed)
+    hx0, hx1, hz0, hz1 = hole
+    b.box(-half_x - 1, half_x + 1, floor - 1, -2, -half_z - 1, half_z + 1, TITAN)
+    b.box(-half_x, half_x, floor - 1, floor - 1, -half_z, half_z, WALL)
+    b.box(-half_x, half_x, floor, -3, -half_z, half_z, AIR)
+    for (x, y, z), block in list(b.blocks.items()):
+        if block == TITAN and floor <= y < -2 and rng.random() < 0.13:
+            b.blocks[x, y, z] = GLYPH
+    for x in range(-half_x, half_x + 1):
+        for z in range(-half_z, half_z + 1):
+            edge = min(half_x - abs(x), half_z - abs(z))
+            drop = (3 if edge < 1 else 2 if edge < 3 else 1 if edge < 5 else 0) - rng.randrange(2)
+            if drop > 0 and not (hx0 - 1 <= x <= hx1 + 1 and hz0 - 1 <= z <= hz1 + 1):
+                b.box(x, x, -2 - drop, -3, z, z, TITAN)
+    for px in (-half_x + 5, half_x - 5):
+        for pz in range(-half_z + 5, half_z - 3, 10):
+            for x in range(px - 1, px + 2):
+                for z in range(pz - 1, pz + 2):
+                    for y in range(floor, -2):
+                        b.put(x, y, z, GLYPH if rng.random() < 0.16 else TITAN)
+    b.box(hx0, hx1, -2, top, hz0, hz1, AIR)
+    for step in range(-floor + top + 1):
+        z = hz0 - (-floor - 3) + step
+        if z > hz1:
+            break
+        for x in range(hx1 - 2, hx1 + 1):
+            b.box(x, x, floor, floor + step, z, z, GLYPH if rng.random() < 0.12 else TITAN)
+            for y in range(floor + step + 1, min(floor + step + 5, top + 1)):
+                b.put(x, y, z, AIR)
+    for z in range(-half_z + 3, half_z - 2, 6):
+        for x, yaw in ((-half_x - 1, EAST), (half_x + 1, WEST)):
+            if rng.random() < 0.85:
+                b.box(x, x, floor + 1, floor + 3, z - 1, z + 1, None)
+                b.prop("Light_Stone_Wall_3x3x1", x, floor + 3, z, yaw, TITAN_LAMP)
+    for x, z in ((-3, half_z - 7), (-3, -half_z + 6), (-3, half_z // 2 - 6), (half_x - 4, half_z - 9), (-half_x + 3, -5)):
+        b.box(x - 1, x + 1, floor - 1, floor - 1, z - 1, z + 1, None)
+        b.prop("Light_Stone_Floor_3x1x3", x, floor - 1, z, 0, TITAN_LAMP)
+    b.spot("Creatures", (-3, floor, -4), (-6, floor, 3), (-3, floor, 8), (2, floor, 11), (-7, floor, -9), (1, floor, 14))
+    b.spot("Bosses", (-3, floor, 12))
+    b.spot("Npcs", (-3, floor, 5, SOUTH))
+
+
+def ring_of_stones(b, seed, inner, outer, count):
+    rng = random.Random(seed)
+    for _ in range(count):
+        angle, far = rng.random() * 6.283, rng.uniform(inner, outer)
+        x, z = int(math.cos(angle) * far), int(math.sin(angle) * far)
+        size, high = rng.randrange(1, 4), rng.randrange(1, 5)
+        block = TITAN if rng.random() < 0.6 else WALL
+        for dx in range(size):
+            for dz in range(size):
+                for y in range(high):
+                    if (x + dx, y, z + dz) not in b.blocks and max(abs(x + dx), abs(z + dz)) <= b.radius[0]:
+                        b.put(x + dx, y, z + dz, GLYPH if block == TITAN and rng.random() < 0.25 else block)
+
+
+def titan_temple():
+    """QaYzwKY9kVE 15:26 to 17:20: a stepped pyramid of pale stone with a broken top, candles and blue lamps around the hole, below it the hall with the chest under a carved wall."""
+    b = Building("FeatureGroup_Secondary_Titan_Collapsed_Dungeon_03", 24, 24)
+    rng = random.Random(503)
+    top = 5
+    for step in range(3):
+        half = 19 - step * 3
+        for x in range(-half, half + 1):
+            for z in range(-half, half + 1):
+                corner = abs(x) + abs(z) > 2 * half - 4 - rng.randrange(3)
+                if not corner:
+                    b.box(x, x, step * 2, step * 2 + 1, z, z, WALL if rng.random() < 0.75 else TRIM)
+    b.box(-20, 20, -1, -1, -20, 20, "TopLayer")
+    for side in (-1, 1):
+        for step in range(top + 1):
+            z = side * (20 - step)
+            b.box(-3, 3, 0, step, z, z, TRIM)
+            b.box(-3, 3, step + 1, step + 4, z, z, AIR)
+            for x in (-4, 4):
+                b.box(x, x, 0, step + 1, z, z, WALL)
+    titan_hall(b, 504, -14, 15, 20, (-5, 7, -5, 7), top + 1)
+    for x, z in ((-7, -4), (-7, 3), (3, 9), (-2, -7), (9, -3)):
+        b.prop("Light_Candle_Cluster_A", x, top + 1, z)
+    for x, z in ((-9, -1), (0, 10)):
+        b.box(x - 1, x + 1, top, top, z - 1, z + 1, None)
+        b.prop("Light_Stone_Floor_3x1x3", x, top, z, 0, TITAN_LAMP)
+    ring_of_stones(b, 505, 20, 22, 14)
+    b.box(-4, -2, -14, -9, 21, 22, AIR)
+    b.box(-5, -1, -15, -15, 21, 22, WALL)
+    b.spot("Chests", (-3, -14, 21, NORTH))
+    b.grow_ivy(26, 24, 506, (TITAN,), -13)
+    return b
+
+
+def titan_shrine():
+    """QaYzwKY9kVE 17:30 to 23:00: a low round terrace sunk into the meadow with a hole in the middle, glyph blocks, below it a longer hall with a glyph pillar where Kras waits."""
+    b = Building("FeatureGroup_Secondary_Titan_Collapsed_Dungeon_02", 24, 26)
+    rng = random.Random(601)
+    b.box(-20, 20, -1, -1, -20, 20, "TopLayer")
+    for x in range(-18, 19):
+        for z in range(-18, 19):
+            far = math.hypot(x, z)
+            if far <= 17.5:
+                high = 1 if far > 13 else 2
+                b.box(x, x, 0, high - 1, z, z, "ExposedTopLayer" if far > 13 else WALL if rng.random() < 0.7 else TRIM)
+    titan_hall(b, 602, -14, 16, 23, (-5, 7, -5, 7), 2)
+    b.box(-4, -2, -14, -4, 0, 2, GLYPH)
+    b.spots["Creatures"][0] = [-3, -14, -4]
+    b.spots["Npcs"][0] = [-3, -14, 6, SOUTH]
+    for x, z in ((-7, -5), (9, 4), (-7, 6)):
+        b.prop("Light_Candle_Cluster_A", x, 2, z)
+    b.box(-10, -8, 1, 1, -1, 1, None)
+    b.prop("Light_Stone_Floor_3x1x3", -9, 1, 0, 0, TITAN_LAMP)
+    ring_of_stones(b, 603, 19, 22, 12)
+    b.grow_ivy(30, 24, 604, (TITAN,), -13)
+    return b
+
+
+def cathedral_vault():
+    """QaYzwKY9kVE 23:10 to 27:05: the cathedral as a ruin without a roof, a hole in the nave ("Vault Entrance"), a crypt with a barred door and a cracked cover, under it the hall of the giants."""
+    b = cathedral("Titan_Collapsed_Dungeon_Cathedral_Top_03", False)
+    rng = random.Random(701)
+    floor = 3
+    for (x, y, z) in list(b.blocks):
+        if y > floor + 1:
+            line = floor + 9 + 5 * math.sin(x * 0.35 + 1) + 5 * math.cos(z * 0.3) + (8 if z > 11 else 0) + rng.randrange(2)
+            if y > line:
+                b.blocks.pop((x, y, z))
+    held = lambda p: any((p[1] + dx, p[2] + dy, p[3] + dz) in b.blocks for dx, dy, dz in ((1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, -1, 0), (0, 0, 1), (0, 0, -1)))
+    b.props = [p for p in b.props if p[2] <= floor + 1 or held(p)]
+    b.ivy = []
+    b.spots = {kind: [] for kind in b.spots}
+    b.nested = {}
+    b.box(-7, 7, -10, 2, -8, 8, WALL)
+    b.box(-6, 6, -9, 0, -7, 7, AIR)
+    b.box(-6, 6, -10, -10, -7, 7, TRIM)
+    b.box(-3, 3, 1, 2, -3, 3, AIR)
+    for step in range(11):
+        z = -7 + step if step < 7 else 0
+        b.box(4 if step < 4 else 3, 6, -9, -9 + step, -7 + step, -7 + step, TRIM)
+    b.box(3, 6, 1, 6, -1, 3, AIR)
+    for x, z in ((-6, -6), (-6, 6)):
+        b.box(x, x, -9, 0, z, z, TRIM)
+        b.prop("Light_Candle_Cluster_A", x + 1, -9, z)
+    b.box(-2, 2, -9, -5, 8, 8, TITAN)
+    b.box(-1, 1, -9, -6, 8, 8, GLYPH)
+    lower = Building("hall", 26, 28)
+    titan_hall(lower, 702, -11, 15, 20, (-4, 0, -1, 1), -2)
+    shift = -10
+    for (x, y, z), block in lower.blocks.items():
+        if y + shift < -10 or y + shift == -10 and (x, y + shift, z) not in b.blocks:
+            b.put(x, y + shift, z, block)
+    for name, x, y, z, yaw, materials in lower.props:
+        b.prop(name, x, y + shift, z, yaw, materials)
+    for z in range(-3, 4):
+        for x in range(-4, 1):
+            b.box(x, x, -13, -10, z, z, AIR)
+    b.box(-4, 0, -10, -10, -3, 3, TRIM)
+    b.box(-4, 0, -12, -11, -3, 3, AIR)
+    for cell in CELLS["Cracked_Cover_Stone_3x1x3"]:
+        b.put(-2 + cell[0], -10 + cell[1], cell[2], None)
+    b.prop("Cracked_Cover_Stone_3x1x3", -2, -10, 0)
+    for step in range(11):
+        b.box(-4, -2, -21, -21 + step, -9 + step, -9 + step, TITAN)
+    b.spot("Creatures", *[[x, y + shift, z] for x, y, z in lower.spots["Creatures"][1:]])
+    b.spot("Bosses", [-3, -21, 12])
+    b.spot("Npcs", [-3, -21, 5, SOUTH])
+    b.box(-4, -2, -21, -16, 21, 22, AIR)
+    b.box(-5, -1, -22, -22, 21, 22, WALL)
+    b.spot("Chests", (-3, -21, 21, NORTH))
+    b.grow_ivy(40, 24, 703, (WALL,), 4)
+    b.grow_ivy(20, 24, 704, (TITAN,), -20)
+    return b
+
+
+ROOF, DIRT = "Wood_2", "18"
+
+
+def patch(b, seed, radius, block, y=-1):
+    """Trodden ground with an uneven edge."""
+    rng = random.Random(seed)
+    for x in range(-b.radius[0], b.radius[0] + 1):
+        for z in range(-b.radius[1], b.radius[1] + 1):
+            if math.hypot(x, z) + rng.random() * 3 < radius and (x, y, z) not in b.blocks:
+                b.put(x, y, z, block)
+
+
+def hut(b, x0, x1, z0, z1, floor=0, high=4, wall=WOOD, frame=BARK, roof=ROOF, door=None):
+    """A small house with corner posts and a stepped roof along x; door = (x, z, yaw)."""
+    if floor:
+        b.box(x0, x1, 0, floor - 1, z0, z1, wall)
+    b.box(x0, x1, floor - 1, floor - 1, z0, z1, WOOD)
+    b.shell(x0, x1, floor, floor + high - 1, z0, z1, wall)
+    for x in (x0, x1):
+        for z in (z0, z1):
+            b.box(x, x, 0, floor + high - 1, z, z, frame)
+    top = b.gable(x0 - 1, x1 + 1, floor + high, z0 - 1, z1 + 1, roof, wall)
+    if door:
+        b.door("Door_Single_A", door[0], floor, door[1], door[2])
+    return top
+
+
+def watch_tower(b, x0, z0, high=11, flags=True):
+    """LTgUMEXfm8E 1:17: four posts on a stone foot, a railed platform and a tile roof, a green banner on the front."""
+    x1, z1 = x0 + 4, z0 + 4
+    b.box(x0, x1, 0, 1, z0, z1, WALL)
+    b.box(x0 + 1, x1 - 1, 0, 1, z0 + 1, z1 - 1, None)
+    b.box(x0 + 2, x0 + 2, 0, 1, z0, z0, None)
+    for x in (x0, x1):
+        for z in (z0, z1):
+            b.box(x, x, 2, high + 3, z, z, BARK)
+    for y in (5, high):
+        b.shell(x0, x1, y, y, z0, z1, WOOD)
+    b.box(x0, x1, high, high, z0, z1, WOOD)
+    b.box(x0 + 1, x0 + 1, high, high, z1 - 1, z1 - 1, None)
+    b.box(x0 + 1, x0 + 1, 0, high, z1, z1, BARK)
+    for y in range(0, high + 1):
+        b.prop("Ladder_Wood", x0 + 1, y, z1 - 1, NORTH)
+    b.box(x0 - 1, x1 + 1, high + 4, high + 4, z0 - 1, z1 + 1, ROOF)
+    b.box(x0, x1, high + 5, high + 5, z0, z1, ROOF)
+    b.box(x0 + 1, x1 - 1, high + 6, high + 6, z0 + 1, z1 - 1, ROOF)
+    for x in range(x0 + 1, x1):
+        b.prop("Fence_Panel_A", x, high + 1, z0)
+    if flags:
+        b.prop("Hanging_Banner_A", x0 + 2, high - 1, z0 - 1, NORTH)
+
+
+def palisade(b, seed, places, low=3, high=5):
+    rng = random.Random(seed)
+    for x, z in places:
+        if (x, 0, z) not in b.blocks:
+            b.box(x, x, 0, rng.randrange(low, high + 1) - 1, z, z, BARK)
+
+
+def camp_yard(b, rich=True):
+    for name, x, z, yaw in (("Cart_Wood", 9, -4, EAST), ("Barrel_A", 6, -7, 0), ("Barrel_A", 7, -7, 0), ("Crate_A", 6, -9, 0), ("Log_Pile_A", 10, 2, 0), ("Log_Pile_A", 11, 2, 0), ("Sack_A", 5, -8, 0)):
+        b.prop(name, x, 0, z, yaw)
+    b.prop("Camp_Fire", 6, 0, 5)
+    for x, z, yaw in ((3, 5, EAST), (8, 5, WEST)):
+        b.prop("Bench_A", x, 0, z, yaw)
+    if rich:
+        b.prop("Drying_Rack_A", -1, 0, 11, NORTH)
+        b.prop("Pot_Cauldron_A", 8, 0, 8)
+
+
+def explorers_camp(name):
+    """LTgUMEXfm8E 1:16 to 1:32, 5:00 to 5:28 and 5:40: the camp where a mastery quest starts: a wooden house on a high foot, a watch tower, a cottage, banners, carts and a fire on brown ground, posts around it."""
+    b = Building(name, 18, 18)
+    b.box(-2, 2, -1, -1, -2, 2, GLYPH)
+    patch(b, 11, 17, DIRT)
+    hut(b, -15, -7, -8, 1, 3, 5, WOOD, BARK, ROOF)
+    b.door("Door_Single_A", -7, 3, -4, EAST)
+    for step in range(3):
+        b.box(-6 + step, -6 + step, 0, 2 - step, -5, -3, WOOD)
+    b.prop("Light_Lantern_Wall", -6, 5, -1, EAST)
+    b.prop("Bed_Rustic_A", -12, 3, -6)
+    b.prop("Table_1x2_A", -10, 3, -1)
+    b.prop("Crate_A", -14, 3, 0)
+    watch_tower(b, -9, 8)
+    hut(b, 4, 14, 10, 16, 0, 4, TRIM, WOOD, ROOF)
+    b.door("Door_Single_A", 8, 0, 10, NORTH)
+    for x in (5, 11):
+        b.door("Window_Shutter_B", x, 1, 10, NORTH)
+    b.prop("Bed_Rustic_A", 12, 0, 13)
+    b.prop("Table_1x2_A", 6, 0, 13)
+    camp_yard(b)
+    for x, z, yaw in ((-1, 13, SOUTH), (2, 15, SOUTH), (14, -2, EAST), (-3, -13, SOUTH), (5, -13, SOUTH)):
+        b.prop("Social_FreeStanding_Banner_Explorer", x, 0, z, yaw)
+    palisade(b, 12, [(x, z) for x in range(-16, 17) for z in (-16, 17) if abs(x) > 4] + [(x, z) for z in range(-15, 17) for x in (-17, 17) if abs(z) > 3])
+    b.spot("Npcs", (1, 0, 9, NORTH), (-3, 0, 6, NORTH))
+    b.spot("Creatures", (0, 0, 7), (4, 0, 1), (-3, 0, -9))
+    b.spot("PropSpots", (3, 0, -5))
+    return b
+
+
+def arrival_camp():
+    return explorers_camp("Player_Start_Point_1")
+
+
+def built_camp():
+    """The same people a little further out: tents, a watch tower and a fire inside a ring of posts. No sure picture in a video."""
+    b = Building("FeatureGroup_Secondary_Built_Camp", 14, 14)
+    patch(b, 21, 13, DIRT)
+    for x, z, yaw in ((-8, -7, 0), (-8, 0, EAST), (0, -9, 0)):
+        b.prop("Tent", x, 0, z, yaw)
+    watch_tower(b, 6, 7, 9)
+    b.prop("Camp_Fire", 1, 0, 1)
+    for x, z, yaw in ((-3, 1, EAST), (4, 1, WEST)):
+        b.prop("Bench_A", x, 0, z, yaw)
+    for name, x, z in (("Crate_A", 8, -7), ("Crate_A", 9, -7), ("Barrel_A", 8, -6), ("Sack_A", 7, -8), ("Log_Pile_A", -9, 6), ("Log_Pile_A", -8, 6), ("Tree_Stump_A", -6, 6)):
+        b.prop(name, x, 0, z)
+    b.prop("Cart_Wood", 9, 0, -2, EAST)
+    b.prop("Drying_Rack_A", -4, 0, 8, NORTH)
+    for x, z in ((-4, 12), (4, 12)):
+        b.box(x, x, 0, 6, z, z, BARK)
+        b.prop("Hanging_Banner_A", x, 6, z + 1, SOUTH)
+    palisade(b, 22, [(x, z) for x in range(-12, 13) for z in (-12, 12) if z < 0 or abs(x) > 4] + [(x, z) for z in range(-11, 12) for x in (-12, 12)], 2, 4)
+    b.spot("Npcs", (0, 0, 5, SOUTH))
+    b.spot("Creatures", (0, 0, 4), (-4, 0, -4), (4, 0, -4), (4, 0, 4), (-4, 0, 4))
+    b.spot("PropSpots", (3, 0, 9))
+    return b
+
+
+def settled_camp():
+    """QaYzwKY9kVE 11:40 to 11:58: huts of thick planks on posts above the path, one behind a barred iron door with a stack of logs and a chest; tents and a fire below."""
+    b = Building("FeatureGroup_Secondary_Settled_Camp", 16, 14)
+    patch(b, 31, 14, DIRT)
+    hut(b, -12, -5, -8, -2, 4, 5, WOOD, BARK, ROOF)
+    b.box(-11, -6, 0, 2, -7, -3, None)
+    b.box(-12, -12, 0, 3, -7, -3, None)
+    b.box(-5, -5, 0, 3, -7, -3, None)
+    b.box(-11, -6, 0, 3, -8, -8, None)
+    b.box(-11, -6, 0, 3, -2, -2, None)
+    b.box(-12, -5, 3, 3, -8, 0, WOOD)
+    b.door("Door_Metal_Gate_Single", -8, 4, -2, SOUTH)
+    for step in range(4):
+        b.box(-3 + step, -3 + step, 0, 3 - step, -1, 0, WOOD)
+    b.box(-4, -4, 0, 3, -1, 0, WOOD)
+    b.prop("Log_Pile_A", -11, 4, 0)
+    b.prop("Log_Pile_A", -10, 4, 0)
+    b.prop("Bed_Rustic_A", -10, 4, -5)
+    hut(b, 6, 13, -9, -3, 0, 4, WOOD, BARK, ROOF, (9, -3, SOUTH))
+    b.prop("Bed_Rustic_A", 11, 0, -6)
+    b.prop("Crate_A", 7, 0, -7)
+    for x, z in ((8, 6), (-9, 7)):
+        b.prop("Tent", x, 0, z)
+    b.prop("Camp_Fire", 0, 0, 6)
+    b.prop("Bench_A", -3, 0, 6, EAST)
+    b.prop("Bench_A", 3, 0, 6, WEST)
+    b.prop("Cart_Wood", 13, 0, 3, EAST)
+    b.prop("Barrel_A", 5, 0, -4)
+    b.prop("Barrel_A", 4, 0, -4)
+    b.spot("Chests", (-7, 4, -6, SOUTH))
+    b.spot("Npcs", (1, 0, 9, SOUTH))
+    b.spot("Creatures", (2, 0, 3), (-3, 0, 9), (5, 0, 9), (10, 0, 0), (-5, 0, 4))
+    b.spot("PropSpots", (3, 0, 0))
+    return b
+
+
+def smithy(name="FeatureGroup_Secondary_BlacksmithHut"):
+    """LTgUMEXfm8E 3:36 to 4:50: "Smithy", a hall open to the front with a furnace of stone in the middle, long counters, boarded and shuttered windows, a plank ceiling on beams, a timbered upper floor and a cellar under stone stairs with the chest."""
+    b = Building(name, 14, 12)
+    x0, x1, z0, z1 = -11, 11, -8, 8
+    b.box(x0, x1, -1, -1, z0, z1, WALL)
+    b.shell(x0, x1, 0, 5, z0, z1, WALL)
+    b.box(-6, 6, 0, 4, z1, z1, None)
+    for x in (-7, 0, 7):
+        b.box(x, x, 0, 5, z1, z1, WOOD)
+    for x in range(-7, 8, 7):
+        b.box(x, x, 5, 5, z0 + 1, z1 - 1, WOOD)
+        for z in (-3, 3):
+            if x:
+                b.box(x, x, 0, 4, z, z, WOOD)
+    b.box(x0 - 1, x1 + 1, 6, 6, z0 - 1, z1 + 1, WOOD)
+    b.shell(x0 - 1, x1 + 1, 7, 10, z0 - 1, z1 + 1, TRIM)
+    for x in range(x0 - 1, x1 + 2, 6):
+        for z in (z0 - 1, z1 + 1):
+            b.box(x, x, 7, 10, z, z, WOOD)
+    for z in range(z0 - 1, z1 + 2, 6):
+        for x in (x0 - 1, x1 + 1):
+            b.box(x, x, 7, 10, z, z, WOOD)
+    b.gable(x0 - 2, x1 + 2, 11, z0 - 2, z1 + 2, ROOF, TRIM)
+    for x in (-10, -4, 2, 8):
+        for z, yaw in ((z1 + 1, SOUTH), (z0 - 1, NORTH)):
+            b.door("Window_Metal_2x3x1", x, 7, z, yaw)
+    b.box(-1, 2, 0, 24, -2, 1, WALL)
+    b.box(0, 1, 5, 24, -1, 0, None)
+    b.box(0, 1, 1, 2, 0, 1, None)
+    b.box(0, 1, 0, 0, 0, 1, "73")
+    b.prop("Anvil_2x1x1", 1, 0, 4)
+    b.prop("Grindstone_A", -4, 0, 1)
+    b.prop("Bucket_Metal", 4, 0, 1)
+    b.prop("Trough_A", 4, 0, -1, EAST)
+    for x in (-3, 4):
+        b.prop("Counter_Tudor_5x1x1", x, 0, -5)
+    b.prop("Counter_Tudor_5x1x1", 9, 0, 4, EAST)
+    for x in (-5, 4):
+        b.door("Window_Boarded_Large", x, 1, z0, NORTH)
+        b.prop("Shelf_A", x + 2, 3, z0 + 1)
+    for z in (-4, 4):
+        b.door("Window_Shutter_B", x1, 1, z, EAST)
+    b.door("Door_Single_A", 0, 0, z0, NORTH)
+    for x in (-7, 7):
+        b.prop("Light_Lantern_Wall", x, 3, z1 + 1, SOUTH)
+        b.prop("Light_Lantern_Wall", x, 3, -2, SOUTH)
+    b.box(-6, 6, -1, -1, z1 + 1, z1 + 2, "18")
+
+    b.box(-12, 0, -8, -2, -8, 8, WALL)
+    b.box(-11, -1, -7, -3, -7, 7, AIR)
+    b.box(-11, -1, -8, -8, -7, 7, TRIM)
+    for step in range(7):
+        z = 6 - step
+        b.box(-10, -9, -7, -2 - step, z, z, WALL)
+        b.box(-10, -9, -1 - step, 3 - step if step > 1 else -1, z, z, AIR)
+    for z in range(0, 7):
+        b.box(-10, -9, 0, 4, z, z, None)
+        b.prop("Fence_Panel_A", -8, 0, z, EAST)
+    b.box(-10, -9, -2, -1, 0, 6, AIR)
+    b.box(-10, -9, -2, -2, 6, 6, WALL)
+    b.prop("Light_Candle_Cluster_A", -2, -7, 6)
+    b.prop("Light_Candle_Cluster_A", -11, -7, -6)
+    for x, z in ((-2, -6), (-3, -6), (-2, -5), (-5, 7), (-6, 7)):
+        b.prop("Barrel_A", x, -7, z)
+    b.prop("Crate_A", -11, -7, 2)
+    b.prop("Bucket_Of_Ore", -2, -7, 0)
+
+    for step in range(7):
+        b.box(9, 10, step, step, -step, -step, WOOD)
+    b.box(9, 10, 6, 6, -6, 0, None)
+    b.box(9, 10, 6, 6, -6, -6, WOOD)
+    b.box(9, 10, 5, 5, -5, 0, None)
+    b.prop("Bed_Tudor", -8, 7, -5, NORTH)
+    b.prop("Bed_Tudor", -5, 7, -5, NORTH)
+    b.prop("Wardrobe_Tudor", 5, 7, -8)
+    b.prop("Table_Tudor_1x2", 5, 7, 5)
+    b.prop("Rug_Large_A", -5, 7, 3)
+    for z in range(-6, 1):
+        b.prop("Fence_Panel_A", 8, 7, z, EAST)
+    b.spot("Chests", (-5, -7, -6, SOUTH), (-6, 7, 7, NORTH))
+    b.spot("Npcs", (0, 0, 11, SOUTH))
+    b.spot("Creatures", (-3, 0, 3), (4, 0, 3), (-5, 0, -2), (5, 0, -3), (4, 0, 6))
+    b.spot("PropSpots", (3, 0, 11))
+    b.grow_ivy(18, 26, 41, (WALL,), 1)
+    b.grow_ivy(6, 14, 42, (TRIM,), 7)
+    return b
+
+
+def windmill(name="FeatureGroup_Secondary_Windmill"):
+    """LTgUMEXfm8E 2:36 to 3:20: "Windmill", a tower of blue stone between wooden posts on a pale foot, steps to an iron gate, crossed sails in front of it; inside plank floors, ivy and an open top."""
+    b = Building(name, 12, 12)
+    foot, r = 2, 6
+    b.box(-r - 1, r + 1, -1, foot - 1, -r - 1, r + 1, TRIM)
+    for low, high, half in ((0, 6, 6), (7, 13, 5), (14, 18, 4)):
+        for x in range(-half, half + 1):
+            for z in range(-half, half + 1):
+                if max(abs(x), abs(z)) == half and abs(x) + abs(z) < 2 * half - 1:
+                    b.box(x, x, foot + low, foot + high, z, z, WALL)
+                elif abs(x) + abs(z) == 2 * half - 1 or abs(x) + abs(z) == 2 * half - 2 and max(abs(x), abs(z)) < half:
+                    b.box(x, x, foot + low, foot + high, z, z, BARK if abs(x) + abs(z) == 2 * half - 1 else WALL)
+        inner = half - 1
+        b.box(-inner, inner, foot + low - 1, foot + low - 1, -inner, inner, WOOD)
+    for y in (8, 15):
+        b.shell(-6 if y < 10 else -5, 6 if y < 10 else 5, foot + y - 2, foot + y - 2, -6 if y < 10 else -5, 6 if y < 10 else 5, WOOD)
+    b.box(-4, -4, foot + 6, foot + 6, -3, -3, None)
+    b.box(-3, -3, foot + 13, foot + 13, -2, -2, None)
+    b.box(-4, -4, foot, foot + 6, -4, -4, WALL)
+    b.box(-3, -3, foot + 7, foot + 13, -3, -3, WALL)
+    for y in range(foot, foot + 7):
+        b.prop("Ladder_Wood", -4, y, -3, SOUTH)
+    for y in range(foot + 7, foot + 14):
+        b.prop("Ladder_Wood", -3, y, -2, SOUTH)
+    b.box(-1, 2, foot, foot + 3, r, r, None)
+    b.door("Door_Metal_Gate_Double", 0, foot, r, SOUTH)
+    for step in range(foot + 1):
+        b.box(-3, 3, 0, foot - 1 - step, r + 2 + step, r + 2 + step, TRIM) if step < foot else None
+    for x in (-3, 3):
+        b.prop("Light_Lantern_Wall", x, foot + 2, r + 1, SOUTH)
+    b.box(0, 0, foot + 13, foot + 13, 5, 8, BARK)
+    for step in range(1, 11):
+        for sx, sy in ((1, 1), (-1, 1), (1, -1), (-1, -1)):
+            y = foot + 13 + sy * step
+            if y >= foot + 4:
+                b.put(sx * step, y, 8, BARK)
+                if step > 3:
+                    b.put(sx * step - sx, y, 8, TRIM)
+                    b.put(sx * step - 2 * sx, y, 8, TRIM)
+    b.put(0, foot + 13, 8, WOOD)
+    b.prop("Sack_A", 3, foot, -3)
+    b.prop("Sack_A", 4, foot, -2)
+    b.prop("Hay_Bale_A", 3, foot, 3)
+    b.prop("Barrel_A", -4, foot, 2)
+    b.prop("Crate_A", 3, foot + 7, 1)
+    b.prop("Bone_Pile_A", 1, foot + 7, 2)
+    for y in (foot + 3, foot + 10):
+        half = 6 if y < 9 else 5
+        b.door("Window_Wood_2x3x1", 0, y, -half, NORTH)
+    b.spot("Chests", (1, foot + 14, 2, NORTH), (2, foot + 7, -2, SOUTH))
+    b.spot("Npcs", (0, 0, 11, SOUTH))
+    b.spot("Creatures", (0, foot, 0), (1, foot + 7, 0), (6, 0, 10), (-6, 0, 10), (9, 0, 3))
+    b.spot("PropSpots", (3, 0, 11))
+    b.grow_ivy(26, 26, 51, (WALL,), 3)
+    return b
+
+
+def ruined(b, seed, line, spread, keep=0):
+    """What fire and time left of a building: no walls above an uneven line, props without a hold gone, rubble around it."""
+    rng = random.Random(seed)
+    one, two = rng.random() * 6, rng.random() * 6
+    for (x, y, z) in list(b.blocks):
+        if y > keep and y > line + spread * math.sin(x * 0.4 + one) + spread * math.cos(z * 0.33 + two) + rng.randrange(2):
+            b.blocks.pop((x, y, z))
+    held = lambda p: any((p[1] + dx, p[2] + dy, p[3] + dz) in b.blocks for dx, dy, dz in ((1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, -1, 0), (0, 0, 1), (0, 0, -1)))
+    b.props = [p for p in b.props if (p[2] <= keep or held(p)) and not (p[2] > keep and p[0].startswith(("Bed", "Table", "Ladder", "Fence", "Rug", "Wardrobe", "Window", "Shelf")))]
+    b.ivy = [vine for vine in b.ivy if all(tuple(cell) in b.blocks for cell in vine["Cells"])]
+    for kind, places in b.spots.items():
+        b.spots[kind] = [p for p in places if p[1] <= keep]
+    taken = {(p[1] + c[0], p[2] + c[1], p[3] + c[2]) for p in b.props for c in (turned(cell, p[4]) for cell in CELLS.get(p[0], [(0, 0, 0)]))}
+    spots = {(p[0] + dx, p[2] + dz) for places in b.spots.values() for p in places for dx in (-1, 0, 1) for dz in (-1, 0, 1)}
+    for _ in range(26):
+        x, z = rng.randrange(-b.radius[0] + 1, b.radius[0]), rng.randrange(-b.radius[1] + 1, b.radius[1])
+        if (x, 0, z) not in b.blocks and (x, 0, z) not in taken and (x, z) not in spots and (x, -1, z) not in {k for k, v in b.blocks.items() if v == AIR}:
+            taken.add((x, 0, z))
+            b.prop(rng.choice(("Rubble_1x1x1_A", "Rubble_1x1x1_B", "Rubble_1x1x1_C", "Rubble_1x1x1_D")), x, 0, z)
+    return b
+
+
+def destroyed_smithy():
+    return ruined(smithy("FeatureGroup_Secondary_Destroyed_BlacksmithHut"), 61, 4, 3)
+
+
+def destroyed_windmill():
+    return ruined(windmill("FeatureGroup_Secondary_Destroyed_Windmill"), 62, 9, 4, 2)
+
+
+def ransacked_camp():
+    """BC6UOK621g8 12:50 to 13:50: brown ground, broken carts, wheels, logs, smoke from a fire, stumps of the posts, shrubs at the edge where Barnaby hides."""
+    b = Building("FeatureGroup_Secondary_Ransaked_Camp", 16, 16)
+    rng = random.Random(71)
+    patch(b, 72, 14, DIRT)
+    for x0, z0 in ((-10, -8), (6, 5)):
+        for x in range(x0, x0 + 7):
+            for z in range(z0, z0 + 6):
+                if x in (x0, x0 + 6) or z in (z0, z0 + 5):
+                    high = rng.randrange(0, 5)
+                    if high:
+                        b.box(x, x, 0, high - 1, z, z, BARK if (x, z) in ((x0, z0), (x0 + 6, z0), (x0, z0 + 5), (x0 + 6, z0 + 5)) else WOOD)
+                elif rng.random() < 0.5:
+                    b.put(x, -1, z, WOOD)
+    b.prop("Camp_Fire", 0, 0, 0)
+    for name, x, z, yaw in (("Cart_Wood", 5, -6, EAST), ("Cart_A", -7, 6, 0), ("Wagon_Wheel_A", 2, -8, 0), ("Wagon_Wheel_A", -4, 9, EAST), ("Wagon_Wheel_A", 9, 0, 0), ("Tree_Log_A", -3, -4, 0),
+                            ("Tree_Log_A", 4, 11, 0), ("Crate_A", 7, -7, 0), ("Barrel_A", -2, 5, 0), ("Log_Pile_A", -11, 2, 0), ("Sack_A", 1, -5, 0), ("Bone_Pile_A", 4, 3, 0), ("Shelter_Small_A", -9, -11, 0)):
+        b.prop(name, x, 0, z, yaw)
+    for _ in range(14):
+        angle, far = rng.random() * 6.283, rng.uniform(12, 14)
+        x, z = int(math.cos(angle) * far), int(math.sin(angle) * far)
+        if (x, 0, z) not in b.blocks and not any(p[1] == x and p[3] == z for p in b.props) and math.hypot(x - 1, z + 13) > 2:
+            b.prop(rng.choice(("Shrub_A", "Shrub_B", "Shrub_Fern_A")), x, 0, z)
+    palisade(b, 73, [(x, z) for x in range(-15, 16) for z in (-15, 15) if rng.random() < 0.35 and abs(x) > 3] + [(x, z) for z in range(-14, 15) for x in (-15, 15) if rng.random() < 0.35], 1, 7)
+    b.spot("Npcs", (1, 0, -13, SOUTH))
+    b.spot("Creatures", (3, 0, -3), (-3, 0, 3), (0, 0, 8), (-5, 0, 0), (6, 0, 2))
+    b.spot("PropSpots", (0, 0, 5))
+    return b
+
+
+BUILDINGS = [woodcutter_hut, tavern_inn, tree_stump, titan_ruins_3, cathedral_pristine, library_tower, titan_temple, titan_shrine, cathedral_vault,
+             arrival_camp, built_camp, settled_camp, smithy, windmill, destroyed_smithy, destroyed_windmill, ransacked_camp]
 
 
 def main():

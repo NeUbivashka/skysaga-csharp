@@ -76,7 +76,7 @@ public sealed class Landmarks
             || !entity.TryGetComponent<ClientLandmarkComponent>(out var component))
             return;
 
-        var (min, max) = (new Vector3(-halfX, -BelowFloor, -halfZ), new Vector3(halfX, height, halfZ));
+        var (min, max) = (new Vector3(-halfX, -Math.Max(BelowFloor, spec.Below), -halfZ), new Vector3(halfX, height, halfZ));
 
         component.LandmarkName = name;
         component.LandmarkData = AdventureQuestTable.SharedLandmarkIndex(AdventureQuestTable.DisplayedAs(name));

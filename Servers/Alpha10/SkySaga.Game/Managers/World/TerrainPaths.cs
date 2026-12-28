@@ -59,6 +59,7 @@ public static partial class TerrainGenerator
                     var ahead = path[^Math.Min(ArrivalView, path.Count)];
                     var angle = MathF.Atan2(ahead % _sizeX - arrival.X, ahead / _sizeX - arrival.Z) * 180f / MathF.PI;
                     _arrivalYaw = MathF.Round(angle / 90f) * 90f;
+                    FaceArrival((((int)_arrivalYaw / 90) + 4) % 4);
                 }
 
                 route.UnionWith(path);
