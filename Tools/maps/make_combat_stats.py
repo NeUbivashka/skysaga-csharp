@@ -6,7 +6,7 @@ OUT = os.path.join(GAME, "Data", "CombatStats.txt")
 ITEMS_OUT = os.path.join(GAME, "Data", "ItemCombatStats.json")
 PERKS_OUT = os.path.join(GAME, "Data", "ItemPerks.json")
 ITEM_STATS = ("WeaponLevel", "WeaponLevelModifier", "ArmourLevel", "ArmourLevelModifier",
-              "KnockbackDistance", "KnockbackStrength", "KnockbackResistance", "BaseHealthRegenRate")
+              "KnockbackDistance", "KnockbackStrength", "KnockbackResistance", "BaseHealthRegenRate", "HealthRegenPauseTime")
 
 
 def stat(properties, name):

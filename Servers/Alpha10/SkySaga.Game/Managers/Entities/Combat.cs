@@ -21,6 +21,7 @@ public static class Combat
     ];
 
     private const float BaseHealthRegenRate = 12.5f;
+    private const float HealthRegenPauseTime = 7.5f;
     private const byte CharacterStateDodge = 7;
 
     public static readonly TimeSpan CorpseLifetime = TimeSpan.FromSeconds(5);
@@ -487,8 +488,11 @@ public static class Combat
         return sum;
     }
 
-    public static float HealthRegenRate(IWorldManager world, Entity player)
-        => BaseHealthRegenRate + EquipmentStats(world.EntityManager, player, HitContext.Of(world, player, player)).HealthRegenRate;
+    public static (float PerSecond, float Pause) HealthRegeneration(IWorldManager world, Entity player)
+    {
+        var worn = EquipmentStats(world.EntityManager, player, HitContext.Of(world, player, player));
+        return (BaseHealthRegenRate + worn.HealthRegenRate, HealthRegenPauseTime + worn.HealthRegenPause);
+    }
 
     private static float Lookup((float Input, float Output)[] table, float input)
     {

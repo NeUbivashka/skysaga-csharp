@@ -13,9 +13,9 @@ public sealed record HitContext(GameMode GameMode, string Biome, Entity Source, 
 public readonly record struct ItemCombatStats(
     float WeaponLevel, float WeaponLevelModifier, float ArmourLevel,
     float KnockbackDistance, float KnockbackStrength, float KnockbackResistance,
-    float FinalWeaponLevel, float FinalWeaponLevelModifier, float HealthRegenRate)
+    float FinalWeaponLevel, float FinalWeaponLevelModifier, float HealthRegenRate, float HealthRegenPause)
 {
-    public static readonly ItemCombatStats None = new(0, 0, 0, 0, 0, 0, 1, 1, 0);
+    public static readonly ItemCombatStats None = new(0, 0, 0, 0, 0, 0, 1, 1, 0, 0);
 
     public ItemCombatStats With(ItemCombatStats other) => new(
         WeaponLevel + other.WeaponLevel,
@@ -26,7 +26,8 @@ public readonly record struct ItemCombatStats(
         KnockbackResistance + other.KnockbackResistance,
         FinalWeaponLevel * other.FinalWeaponLevel,
         FinalWeaponLevelModifier * other.FinalWeaponLevelModifier,
-        HealthRegenRate + other.HealthRegenRate);
+        HealthRegenRate + other.HealthRegenRate,
+        HealthRegenPause + other.HealthRegenPause);
 }
 
 public sealed record StatChange(string Stat, string Operation, float Value, bool Final, StatCondition Condition);
@@ -69,7 +70,7 @@ public static class ItemCombatStatTable
         return new ItemCombatStats(
             Stat("WeaponLevel") + FinalAdded("WeaponLevel"), Stat("WeaponLevelModifier") + FinalAdded("WeaponLevelModifier"), Stat("ArmourLevel") + Stat("ArmourLevelModifier"),
             Stat("KnockbackDistance"), Stat("KnockbackStrength"), Stat("KnockbackResistance"),
-            Final("WeaponLevel"), Final("WeaponLevelModifier"), Stat("BaseHealthRegenRate"));
+            Final("WeaponLevel"), Final("WeaponLevelModifier"), Stat("BaseHealthRegenRate"), Stat("HealthRegenPauseTime"));
     }
 
     internal static float Apply(float value, IEnumerable<StatChange> changes)

@@ -413,7 +413,7 @@ public class PlayerConnection
 
             Groups.Tick(this);
 
-            health.Regenerate(DateTime.UtcNow, () => Combat.HealthRegenRate(WorldManager, PlayerEntity));
+            health.Regenerate(DateTime.UtcNow, () => Combat.HealthRegeneration(WorldManager, PlayerEntity));
             Perks.CountNearbyPlayers(this);
 
             if (PlayerEntity.TryGetComponent<BreatheComponent>(out var breathe)
