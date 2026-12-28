@@ -1327,7 +1327,7 @@ public sealed class WorldManager : IWorldManager, IDisposable
             }
 
             if (Info.IsAdventure && spec.Items is null && LootChests.TableOf(spec.Name) is not null)
-                LootChests.Setup(creature[^1]);
+                LootChests.Setup(creature[^1], spec.Quest is not null);
 
             if (spec.Node is not null || spec.WiredFrom is not null)
                 _mapNodes.Add((creature[^1], spec.Node, spec.WiredFrom ?? []));

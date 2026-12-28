@@ -4462,6 +4462,11 @@
   "Bench_A": [
    "Wood"
   ],
+  "Bench_Stone_A": [
+   "Stone",
+   "Stone",
+   "Jewel"
+  ],
   "Bench_Tudor": [
    "Wood",
    "Wood",
@@ -4532,6 +4537,9 @@
    "Wood",
    "Wood"
   ],
+  "Cornice_Stone_A": [
+   "Stone"
+  ],
   "Counter_Tudor_5x1x1": [
    "Wood",
    "Wood"
@@ -4595,6 +4603,11 @@
   "Door_Single_A": [
    "Wood",
    "Metal"
+  ],
+  "Door_Stone_Double_5x8": [
+   "Stone",
+   "Stone",
+   "Jewel"
   ],
   "Door_Tudor_Double": [
    "Wood",
@@ -4668,10 +4681,19 @@
   "Light_Candle_Cluster_A": [
    "Wax"
   ],
+  "Light_GasLamp_A": [
+   "Metal",
+   "Jewel"
+  ],
   "Light_Hanging_Chandelier_3x3x3": [
    "Metal",
    "Metal",
    "Wax"
+  ],
+  "Light_LampPost_A": [
+   "Metal",
+   "Wood",
+   "Jewel"
   ],
   "Light_Lantern_Wall": [
    "Metal",
@@ -4831,6 +4853,9 @@
   "Statue_Stone_A": [
    "Stone"
   ],
+  "Statue_Stone_B": [
+   "Stone"
+  ],
   "Tableware_Metal": [
    "Metal"
   ],
@@ -4886,7 +4911,19 @@
    "Wood",
    "Metal"
   ],
+  "Window_Jail_1x1x1": [
+   "Metal",
+   "Metal"
+  ],
   "Window_Metal_2x3x1": [
+   "Jewel",
+   "Metal"
+  ],
+  "Window_Metal_A": [
+   "Jewel",
+   "Metal"
+  ],
+  "Window_Metal_Tall_A": [
    "Jewel",
    "Metal"
   ],

@@ -6,11 +6,13 @@ namespace SkySaga.Game.Managers.Entities;
 public static class LootChests
 {
     private const float Reach = 8f;
+    private const string GrandChest = "Chest_EndGame";
+    private const string QuestTable = "LootChest_Big";
 
     private static readonly Dictionary<string, string> Tables = new(StringComparer.OrdinalIgnoreCase)
     {
         ["ChestMinorLootPvP"] = "ChestMinorLootPvP_LootTable",
-        ["Chest_EndGame"] = "Loot_Chest_MasterTier",
+        [GrandChest] = "Loot_Chest_MasterTier",
         ["Chest_Adventure_End"] = "LootChest_Adventure",
         ["Chest_Major_Knots_Titan"] = "LootChest_Major_Knots",
         ["Chest_Minor_Knots_Titan"] = "LootChest_Minor_Knots",
@@ -35,12 +37,12 @@ public static class LootChests
     {
         null or "" or "Chest" => true,
         "GoldenChest" => chest == "Chest_Golden",
-        "LargeChest" or "QuestChest" => chest.StartsWith("Chest_Big", StringComparison.Ordinal) || chest == "Chest_Adventure_End",
+        "LargeChest" or "QuestChest" => chest.StartsWith("Chest_Big", StringComparison.Ordinal) || chest is "Chest_Adventure_End" or GrandChest,
         "MajorChest" or "MinorChest" => chest.Split('_').Contains(tag[..^"Chest".Length]),
         _ => false
     };
 
-    public static void Setup(Entity chest)
+    public static void Setup(Entity chest, bool isQuest)
     {
         if (!chest.TryGetComponent<ClientInteractionComponent>(out var interaction)
             || !chest.TryGetComponent<ClientPerUserInventoryStoreComponent>(out var store))
@@ -48,7 +50,7 @@ public static class LootChests
 
         interaction.IsLootChest = true;
         interaction.OwnerOnly = false;
-        interaction.KeyRequirementCrc = KeyRequirementTable.LockOf(chest.Name);
+        interaction.KeyRequirementCrc = isQuest ? null : KeyRequirementTable.LockOf(chest.Name);
         store.IsLootFountain = true;
     }
 
@@ -94,7 +96,8 @@ public static class LootChests
             return;
         }
 
-        var table = store.IsKnownTo(character) ? null : TableOf(chest.Name);
+        var table = store.IsKnownTo(character) ? null
+            : chest.Name == GrandChest && connection.WorldManager.Landmarks.QuestOf(chest.Id) is not null ? QuestTable : TableOf(chest.Name);
 
         interaction.ReleaseKey(character);
         store.SetEmptyFor(character);

@@ -1006,8 +1006,8 @@ def titan_temple():
         b.box(x - 1, x + 1, top, top, z - 1, z + 1, None)
         b.prop("Light_Stone_Floor_3x1x3", x, top, z, 0, TITAN_LAMP)
     ring_of_stones(b, 505, 20, 22, 14)
-    b.box(-4, -2, -14, -9, 21, 22, AIR)
-    b.box(-5, -1, -15, -15, 21, 22, WALL)
+    b.box(-6, 1, -14, -9, 21, 22, AIR)
+    b.box(-6, 1, -15, -15, 21, 22, WALL)
     b.spot("Chests", (-3, -14, 21, NORTH))
     b.grow_ivy(26, 24, 506, (TITAN,), -13)
     return b
@@ -1086,8 +1086,8 @@ def cathedral_vault():
     b.spot("Creatures", *[[x, y + shift, z] for x, y, z in lower.spots["Creatures"][1:]])
     b.spot("Bosses", [-3, -21, 12])
     b.spot("Npcs", [-3, -21, 5, SOUTH])
-    b.box(-4, -2, -21, -16, 21, 22, AIR)
-    b.box(-5, -1, -22, -22, 21, 22, WALL)
+    b.box(-6, 1, -21, -16, 21, 22, AIR)
+    b.box(-6, 1, -22, -22, 21, 22, WALL)
     b.spot("Chests", (-3, -21, 21, NORTH))
     b.grow_ivy(40, 24, 703, (WALL,), 4)
     b.grow_ivy(20, 24, 704, (TITAN,), -20)
@@ -1463,8 +1463,165 @@ def ransacked_camp():
     return b
 
 
+def outline(cells):
+    """The cells of an area that touch its outside."""
+    return sorted((x, z) for x, z in cells if any((x + dx, z + dz) not in cells for dx in (-1, 0, 1) for dz in (-1, 0, 1)))
+
+
+def graveyard():
+    """fOX7zZI7uWM 1:43 to 2:41, plan from the map at 9:08: an angled iron fence with stone posts, a stone gate frame, slabs in the grass, statues and lamps, and the house over the stairs to the crypt."""
+    b = Building("FeatureGroup_Secondary_Graveyard", 24, 26)
+    rng = random.Random(801)
+    ground = {(x, z) for x in range(-20, 10) for z in range(-24, 8)} | {(x, z) for x in range(-6, 22) for z in range(-6, 24)}
+    for x, z in sorted(ground):
+        b.put(x, -1, z, "TopLayer")
+    for x0, z0, w, d in ((2, 14, 9, 9), (1, 6, 8, 8), (-3, -1, 9, 7), (-9, -8, 8, 7), (-12, -17, 6, 9), (-15, -3, 6, 5), (12, 5, 6, 6)):
+        for x in range(x0, x0 + w):
+            for z in range(z0, z0 + d):
+                if (x, z) in ground and rng.random() < 0.8:
+                    b.put(x, -1, z, PATH)
+    edge = outline(ground)
+    gate = 7
+    corners = [(x, z) for x, z in edge if any((x + dx, z) in edge for dx in (1, -1)) and any((x, z + dz) in edge for dz in (1, -1))]
+    posts = set(corners) | {(x, z) for x, z in edge if (x in (-20, -6, 9, 21) and (z + 24) % 7 == 0) or (z in (-24, -6, 7, 23) and (x + 20) % 7 == 0)}
+    for x, z in edge:
+        if z == 23 and abs(x - gate) <= 4:
+            continue
+        if (x, z) in posts:
+            b.box(x, x, 0, 3, z, z, WALL)
+            b.prop("Statue_Stone_A", x, 4, z, SOUTH)
+        else:
+            b.put(x, 0, z, TRIM)
+            for y in range(1, 4):
+                b.prop("Window_Jail_1x1x1", x, y, z, EAST if (x, z - 1) in edge or (x, z + 1) in edge else 0)
+    for side in (-1, 1):
+        x0, x1 = sorted((gate + side * 3, gate + side * 4))
+        b.box(x0, x1, 0, 4, 22, 24, WALL)
+        b.box(x0, x1, 0, 0, 22, 24, TRIM)
+    b.box(gate - 5, gate + 5, 5, 5, 22, 24, TRIM)
+    b.box(gate - 4, gate + 4, 6, 6, 22, 24, WALL)
+    b.door("Door_Metal_Gate_Double", gate, 0, 23, SOUTH)
+
+    x0, x1, z0, z1 = -8, 7, -23, -14
+    b.box(x0, x1, -1, -1, z0, z1, TRIM)
+    b.shell(x0, x1, 0, 5, z0, z1, WALL)
+    for x in (x0, -3, 2, x1):
+        for z in (z0, z1):
+            b.box(x, x, 0, 5, z, z, TRIM)
+    b.box(x0 - 1, x1 + 1, 6, 6, z0 - 1, z1 + 1, TRIM)
+    b.box(x0, x1, 7, 7, z0, z1, WALL)
+    middle = -18
+    b.box(x0, x0, 0, 4, middle - 3, middle + 3, TRIM)
+    b.box(x0, x0, 0, 3, middle - 2, middle + 2, None)
+    b.door("Door_Metal_Gate_Double", x0, 0, middle, WEST)
+    b.box(x1, x1, 2, 4, middle, middle, None)
+    b.prop("Window_Metal_Tall_A", x1, 2, middle, EAST)
+    for x in (-5, 0, 5):
+        for z, yaw in ((z1, SOUTH), (z0, NORTH)):
+            b.box(x, x, 2, 3, z, z, None)
+            for y in (2, 3):
+                b.prop("Window_Metal_A", x, y, z, yaw)
+    for x in (-6, 0, 6):
+        b.prop("Light_Wall_Candle", x, 3, z0 + 1, SOUTH)
+        b.prop("Light_Wall_Candle", x, 3, z1 - 1, NORTH)
+    b.entrances["Connecting_Room_Crypt_Top"] = [-3, 0, middle, 1, 0]
+
+    for x, z in ((-16, -20), (-16, -12), (-13, -20), (-17, -2), (-11, 3), (16, -2), (17, 8), (17, 14), (12, 18), (-3, 15)):
+        b.prop("Statue_Stone_B", x, 0, z, SOUTH)
+    for x, z, high in ((-13, -9, 3), (13, 0, 3), (0, 10, 2), (-15, 5, 2), (18, 19, 3)):
+        b.box(x, x + 1, 0, 0, z, z, WALL)
+        b.box(x, x + 1, 1, high - 1, z, z, TRIM)
+        b.prop("Cornice_Stone_A", x, high, z, SOUTH)
+        b.prop("Cornice_Stone_A", x + 1, high, z, SOUTH)
+    for x, z in ((-9, -10), (3, 3), (12, 12), (-5, 18), (19, 3), (-18, -9)):
+        b.prop("Light_LampPost_A", x, 0, z)
+    for x, z, yaw in ((-18, -5, EAST), (20, 8, WEST), (-5, 11, EAST), (0, 22, NORTH), (14, -5, SOUTH)):
+        b.prop("Bench_Stone_A", x, 0, z, yaw)
+    for x, z in ((-12, -1), (5, -3), (15, 11), (10, 4), (-3, 8)):
+        b.box(x, x + rng.randrange(1, 3), 0, 0, z, z, WALL)
+    for name, x, z, yaw in (("Cart_A", 0, -3, EAST), ("Wagon_Wheel_A", 11, 8, 0), ("Crate_A", 1, 1, 0), ("Light_GasLamp_A", 6, 1, 0), ("Light_GasLamp_A", -10, -4, 0), ("Bone_Pile_A", 14, 15, 0),
+                            ("Bone_Pile_A", -14, -15, 0), ("Tree_Log_A", -16, 1, 0), ("Bone_Skull_A", 8, -1, 0)):
+        b.prop(name, x, 0, z, yaw)
+    held = {(p[1] + dx, p[3] + dz) for p in b.props for dx in (-1, 0, 1) for dz in (-1, 0, 1) if (dx, dz) == (0, 0) or p[0].startswith("Bench")} | {(x, z) for x, y, z in b.blocks if y == 0}
+    for x, z in edge:
+        for dx, dz in SIDES:
+            at = (x + dx, z + dz)
+            if at in ground and at not in held and at not in edge and rng.random() < 0.18 and abs(at[0] - gate) > 4:
+                held.add(at)
+                b.prop(rng.choice(("Shrub_A", "Shrub_B")), at[0], 0, at[1])
+    b.spot("Creatures", (7, 0, 17), (4, 0, 8), (13, 0, 9), (-5, 0, 2), (-12, 0, -6))
+    b.spot("Npcs", (7, 0, 14))
+    b.spot("PropSpots", (7, 0, 11))
+    b.grow_ivy(26, 14, 802, (WALL, TRIM), 0)
+    return b
+
+
+def titan_ruins_1():
+    """fOX7zZI7uWM 9:34 to 11:10: black towers with ivy over a flat meadow, a slab with glyphs in front, a stone double door, one long hall with a lit line in the floor and the chest under a lamp at its end."""
+    b = Building("FeatureGroup_Overground_Titan_Ruins_1", 20, 32)
+    rng = random.Random(811)
+    b.box(-19, 19, -1, -1, -31, 31, "TopLayer")
+    for x in range(-13, 14):
+        for z in range(-29, 19):
+            wall = abs(x) > 9 or z < -26 or z > 15
+            tower = abs(x) > 8 and ((z + 29) // 8) % 2 == 0
+            high = (21 if tower else 15) + int(3 * math.sin(x * 0.8 + z * 0.5)) + rng.randrange(2)
+            if wall:
+                b.box(x, x, 0, high, z, z, TITAN)
+    b.box(-9, 9, -1, -1, -26, 15, TITAN)
+    for x in range(-9, 10):
+        for z in range(-26, 16):
+            open_sky = math.hypot((x - 1) / 4, (z + 12) / 7) < 1 + 0.2 * math.sin(x + z)
+            if not open_sky:
+                b.box(x, x, 14, 15, z, z, TITAN)
+    for side in (-1, 1):
+        x0, x1 = sorted((side * 6, side * 9))
+        b.box(x0, x1, 0, 0, -26, 12, TITAN)
+        for z in range(-22, 12, 7):
+            x2, x3 = sorted((side * 6, side * 7))
+            b.box(x2, x3, 1, 13, z, z + 1, TITAN)
+            b.box(x2, x3, 5, 6, z, z + 1, GLYPH)
+        for z in range(-18, 13, 7):
+            b.box(side * 10, side * 10, 3, 5, z - 1, z + 1, None)
+            b.prop("Light_Stone_Wall_3x3x1", side * 10, 5, z, WEST if side > 0 else EAST, TITAN_LAMP)
+    for z in range(-20, 13):
+        if z % 8 < 5 and rng.random() < 0.8:
+            b.put(rng.choice((-1, 0, 0, 1)), -1, z, GLYPH)
+    for z in (9, -1, -11):
+        b.box(-3, 3, -1, -1, z - 3, z + 3, TITAN)
+        b.box(-1, 1, -1, -1, z - 1, z + 1, None)
+        b.prop("Light_Stone_Floor_3x1x3", 0, -1, z, 0, TITAN_LAMP)
+    for step in range(3):
+        b.box(-5 + step, 5 - step, step, step, -26, -20 - step, TITAN)
+    b.box(-1, 1, 8, 10, -27, -27, None)
+    b.prop("Light_Stone_Wall_3x3x1", 0, 10, -27, SOUTH, TITAN_LAMP)
+    b.spot("Chests", (0, 3, -25, SOUTH))
+    b.box(-4, 4, 0, 11, 16, 19, TITAN)
+    b.box(-2, 2, 0, 7, 16, 19, None)
+    b.door("Door_Stone_Double_5x8", 0, 0, 17, SOUTH)
+    for x in (-4, 4):
+        b.box(x, x, 3, 8, 19, 19, GLYPH)
+    b.box(-13, 13, 0, 1, 19, 19, TITAN)
+    b.box(-2, 2, 0, 1, 19, 19, None)
+    for x, z, w, high in ((6, 26, 3, 7), (-12, 23, 4, 12), (15, 10, 4, 14), (-18, 4, 4, 10), (14, -18, 4, 9), (-18, -22, 3, 13), (13, 27, 3, 3)):
+        for dx in range(w):
+            for dz in range(2 if w == 3 else w):
+                b.box(x + dx, x + dx, 0, high - rng.randrange(3), z + dz, z + dz, TITAN)
+    for x, y in ((7, 2), (7, 3), (6, 4), (7, 4), (8, 5), (7, 5)):
+        b.put(x, y, 27, GLYPH)
+    b.box(-3, -1, -1, -1, 24, 26, None)
+    b.prop("Light_Stone_Floor_3x1x3", -2, -1, 25, 0, TITAN_LAMP)
+    b.spot("Creatures", (0, 0, 11), (-3, 0, 5), (3, 0, 0), (-2, 0, -7), (2, 0, -15))
+    b.spot("Npcs", (0, 0, -16, SOUTH))
+    b.spot("Bosses", (0, 0, -14))
+    b.spot("PropSpots", (4, 0, 8))
+    b.grow_ivy(60, 34, 812, (TITAN,), 1)
+    return b
+
+
 BUILDINGS = [woodcutter_hut, tavern_inn, tree_stump, titan_ruins_3, cathedral_pristine, library_tower, titan_temple, titan_shrine, cathedral_vault,
-             arrival_camp, built_camp, settled_camp, smithy, windmill, destroyed_smithy, destroyed_windmill, ransacked_camp]
+             arrival_camp, built_camp, settled_camp, smithy, windmill, destroyed_smithy, destroyed_windmill, ransacked_camp,
+             graveyard, titan_ruins_1]
 
 
 def main():

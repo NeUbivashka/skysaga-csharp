@@ -30,7 +30,7 @@ CHESTS = {
     "Chest_Adventure_End": "Chest_Adventure_End",
     "Chest_Feature_End": "Chest_Big",
     "Chest_Large_Empty": "Chest_Big",
-    "Chest_Titan": "Chest_Big",
+    "Chest_Titan": "Chest_EndGame",
     "Chest_Generic_Minor_Wood": "Chest_Minor_Wood",
     "Chest_Generic_Minor_Stone": "Chest_Minor_Stone",
     "Chest_Generic_Minor_Pelt": "Chest_Minor_Pelt",
@@ -214,6 +214,10 @@ class Plan:
 
         if target:
             self.last = target
+
+        if action == "FindChest" and not target:
+            where = get(params, "ChestCheck", "ChestInLandmark", "BelongsToLandmark")
+            target = self.find(where) if where else None
 
         creature_set = get(quest, "MapGenerationData", "FeatureOverrides", "CreatureSet")
         if creature_set and target:
