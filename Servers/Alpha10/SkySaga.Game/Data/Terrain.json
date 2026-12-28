@@ -4429,9 +4429,43 @@
  },
  "RoomDistance": 5,
  "SceneryMaterials": {
+  "Barrel_A": [
+   "Wood",
+   "Metal"
+  ],
+  "Barrel_With_Tap": [
+   "Wood",
+   "Metal",
+   "Metal"
+  ],
+  "Bed_Rustic_A": [
+   "Wood",
+   "Fabric",
+   "Fabric"
+  ],
+  "Bed_Tudor": [
+   "Wood",
+   "Wood",
+   "Fabric",
+   "Fabric"
+  ],
+  "Bench_A": [
+   "Wood"
+  ],
+  "Bench_Tudor": [
+   "Wood",
+   "Wood",
+   "Fabric"
+  ],
+  "Bone_Pile_A": [],
+  "Bone_Ribs_A": [],
   "Bush": [
    "Plant",
    "Plant"
+  ],
+  "Camp_Fire": [
+   "Wood",
+   "Stone"
   ],
   "Cave_Crystal_Clump_A": [
    "Jewel"
@@ -4445,6 +4479,17 @@
   "Cave_Crystal_Hanging_A": [
    "Jewel",
    "Stone"
+  ],
+  "Chair_A": [
+   "Wood"
+  ],
+  "Chair_Tudor": [
+   "Wood",
+   "Wood",
+   "Wood"
+  ],
+  "Crate_A": [
+   "Wood"
   ],
   "Crop_Cactus_A": [
    "Food",
@@ -4472,6 +4517,23 @@
   "Crop_Wheat_A": [
    "Plant"
   ],
+  "Door_Double_A": [
+   "Wood",
+   "Metal",
+   "Metal"
+  ],
+  "Door_Single_A": [
+   "Wood",
+   "Metal"
+  ],
+  "Door_Tudor_Double": [
+   "Wood",
+   "Metal",
+   "Metal"
+  ],
+  "Fence_Panel_A": [
+   "Wood"
+  ],
   "Grass_Clump_Dead_A": [
    "Plant"
   ],
@@ -4489,6 +4551,31 @@
    "Plant",
    "Plant"
   ],
+  "Hanging_Bunting_Tudor_Flag": [
+   "Fabric",
+   "Fabric",
+   "Wood"
+  ],
+  "Light_Brazier_A": [
+   "Metal",
+   "Wood"
+  ],
+  "Light_Candle_Cluster_A": [
+   "Wax"
+  ],
+  "Light_Hanging_Chandelier_3x3x3": [
+   "Metal",
+   "Metal",
+   "Wax"
+  ],
+  "Light_Lantern_Wall": [
+   "Metal",
+   "Metal",
+   "Jewel"
+  ],
+  "Log_Pile_A": [
+   "Wood"
+  ],
   "Mushroom_Cave_A": [
    "Food"
   ],
@@ -4501,6 +4588,11 @@
   "Mushroom_Field_B": [
    "Food"
   ],
+  "Pot_Cauldron_A": [
+   "Metal",
+   "Stone",
+   "Wood"
+  ],
   "Rock_A": [
    "Stone"
   ],
@@ -4510,6 +4602,22 @@
   ],
   "Rock_Pile_A": [
    "Stone"
+  ],
+  "Rug_Large_A": [
+   "Fabric",
+   "Fabric",
+   "Fabric",
+   "Fabric"
+  ],
+  "Rug_Runner_A": [
+   "Fabric",
+   "Fabric",
+   "Fabric",
+   "Fabric"
+  ],
+  "Shelf_A": [
+   "Wood",
+   "Wood"
   ],
   "Shrub_A": [
    "Plant",
@@ -4552,6 +4660,42 @@
   "Shrub_Small_Tree_A": [
    "Wood",
    "Plant"
+  ],
+  "Tableware_Metal": [
+   "Metal"
+  ],
+  "Table_1x2_A": [
+   "Wood"
+  ],
+  "Table_Tudor_1x2": [
+   "Wood",
+   "Wood",
+   "Fabric"
+  ],
+  "Table_Tudor_2x2": [
+   "Wood",
+   "Wood",
+   "Fabric"
+  ],
+  "Tree_Stump_A": [
+   "Wood",
+   "Plant"
+  ],
+  "Trough_A": [
+   "Wood"
+  ],
+  "Wardrobe_Tudor": [
+   "Wood",
+   "Wood",
+   "Metal"
+  ],
+  "Window_Metal_2x3x1": [
+   "Jewel",
+   "Metal"
+  ],
+  "Window_Shutter_B": [
+   "Wood",
+   "Metal"
   ]
  },
  "PaletteMaterials": {
@@ -4571,6 +4715,11 @@
     "Jewel_Brown",
     "Jewel_White"
    ],
+   "Metal": [
+    "Metal_Grey",
+    "Metal_Brown",
+    "Metal_Green"
+   ],
    "Plant": [
     "Plant_Lime",
     "Plant_Lime",
@@ -4580,6 +4729,11 @@
     "Stone_Blue",
     "Stone_Blue",
     "Stone_Blue"
+   ],
+   "Wax": [
+    "Wax_Yellow",
+    "Wax_Brown",
+    "Wax_Green"
    ],
    "Wood": [
     "Wood_Brown",
@@ -4603,6 +4757,11 @@
     "Jewel_Blue",
     "Jewel_Purple"
    ],
+   "Metal": [
+    "Metal_Grey",
+    "Metal_Blue",
+    "Metal_White"
+   ],
    "Plant": [
     "Plant_Brown",
     "Plant_Purple",
@@ -4612,6 +4771,11 @@
     "Stone_Blue",
     "Stone_Blue",
     "Stone_White"
+   ],
+   "Wax": [
+    "Wax_White",
+    "Wax_Blue",
+    "Wax_Purple"
    ],
    "Wood": [
     "Wood_Blue",
@@ -4635,6 +4799,11 @@
     "Jewel_White",
     "Jewel_Blue"
    ],
+   "Metal": [
+    "Metal_Grey",
+    "Metal_Cyan",
+    "Metal_White"
+   ],
    "Plant": [
     "Plant_Brown",
     "Plant_Black",
@@ -4644,6 +4813,11 @@
     "Stone_Cyan",
     "Stone_Cyan",
     "Stone_White"
+   ],
+   "Wax": [
+    "Wax_Blue",
+    "Wax_Cyan",
+    "Wax_Grey"
    ],
    "Wood": [
     "Wood_Black",
@@ -4667,6 +4841,11 @@
     "Jewel_Cyan",
     "Jewel_Blue"
    ],
+   "Metal": [
+    "Metal_Grey",
+    "Metal_Green",
+    "Metal_Lime"
+   ],
    "Plant": [
     "Plant_Brown",
     "Plant_Cyan",
@@ -4676,6 +4855,11 @@
     "Stone_Green",
     "Stone_Green",
     "Stone_White"
+   ],
+   "Wax": [
+    "Wax_Lime",
+    "Wax_Green",
+    "Wax_White"
    ],
    "Wood": [
     "Wood_Green",
@@ -4699,6 +4883,11 @@
     "Jewel_Pink",
     "Jewel_Blue"
    ],
+   "Metal": [
+    "Metal_Grey",
+    "Metal_Pink",
+    "Metal_White"
+   ],
    "Plant": [
     "Plant_Brown",
     "Plant_Pink",
@@ -4708,6 +4897,11 @@
     "Stone_Pink",
     "Stone_Pink",
     "Stone_White"
+   ],
+   "Wax": [
+    "Wax_White",
+    "Wax_Pink",
+    "Wax_Cyan"
    ],
    "Wood": [
     "Wood_Blue",
@@ -4731,6 +4925,11 @@
     "Jewel_Purple",
     "Jewel_Blue"
    ],
+   "Metal": [
+    "Metal_Grey",
+    "Metal_Purple",
+    "Metal_White"
+   ],
    "Plant": [
     "Plant_Brown",
     "Plant_Purple",
@@ -4740,6 +4939,11 @@
     "Stone_Purple",
     "Stone_Purple",
     "Stone_White"
+   ],
+   "Wax": [
+    "Wax_Yellow",
+    "Wax_Purple",
+    "Wax_White"
    ],
    "Wood": [
     "Wood_Purple",
@@ -4763,6 +4967,11 @@
     "Jewel_Black",
     "Jewel_Grey"
    ],
+   "Metal": [
+    "Metal_Grey",
+    "Metal_Black",
+    "Metal_White"
+   ],
    "Plant": [
     "Plant_Brown",
     "Plant_Green",
@@ -4772,6 +4981,11 @@
     "Stone_Brown",
     "Stone_Brown",
     "Stone_White"
+   ],
+   "Wax": [
+    "Wax_White",
+    "Wax_Brown",
+    "Wax_Green"
    ],
    "Wood": [
     "Wood_Brown",
@@ -4795,6 +5009,11 @@
     "Jewel_White",
     "Jewel_White"
    ],
+   "Metal": [
+    "Metal_Grey",
+    "Metal_Black",
+    "Metal_White"
+   ],
    "Plant": [
     "Plant_White",
     "Plant_White",
@@ -4804,6 +5023,11 @@
     "Stone_Black",
     "Stone_Black",
     "Stone_Black"
+   ],
+   "Wax": [
+    "Wax_White",
+    "Wax_Brown",
+    "Wax_Green"
    ],
    "Wood": [
     "Wood_Brown",
@@ -4827,12 +5051,22 @@
     "",
     ""
    ],
+   "Metal": [
+    "Metal_Black",
+    "Metal_Black",
+    "Metal_Black"
+   ],
    "Plant": [
     "",
     "",
     ""
    ],
    "Stone": [
+    "",
+    "",
+    ""
+   ],
+   "Wax": [
     "",
     "",
     ""
@@ -4859,6 +5093,11 @@
     "Jewel_Brown",
     "Jewel_Yellow"
    ],
+   "Metal": [
+    "Metal_Grey",
+    "Metal_Brown",
+    "Metal_Orange"
+   ],
    "Plant": [
     "Plant_Blue",
     "Plant_Blue",
@@ -4868,6 +5107,11 @@
     "Stone_Blue",
     "Stone_Blue",
     "Stone_Blue"
+   ],
+   "Wax": [
+    "Wax_Red",
+    "Wax_Yellow",
+    "Wax_Orange"
    ],
    "Wood": [
     "Wood_Blue",
@@ -4891,12 +5135,22 @@
     "",
     ""
    ],
+   "Metal": [
+    "",
+    "",
+    ""
+   ],
    "Plant": [
     "",
     "Plant_Brown",
     ""
    ],
    "Stone": [
+    "",
+    "",
+    ""
+   ],
+   "Wax": [
     "",
     "",
     ""
@@ -4923,6 +5177,11 @@
     "Jewel_Blue",
     "Jewel_Brown"
    ],
+   "Metal": [
+    "Metal_Grey",
+    "Metal_Brown",
+    "Metal_Cyan"
+   ],
    "Plant": [
     "Plant_Cyan",
     "Plant_Red",
@@ -4932,6 +5191,11 @@
     "Stone_Brown",
     "Stone_Brown",
     "Stone_White"
+   ],
+   "Wax": [
+    "Wax_Cyan",
+    "Wax_Brown",
+    "Wax_Red"
    ],
    "Wood": [
     "Wood_Brown",
@@ -4955,6 +5219,11 @@
     "Jewel_Red",
     "Jewel_Yellow"
    ],
+   "Metal": [
+    "Metal_Grey",
+    "Metal_Purple",
+    "Metal_Orange"
+   ],
    "Plant": [
     "Plant_Orange",
     "Plant_Red",
@@ -4964,6 +5233,11 @@
     "Stone_Red",
     "Stone_Red",
     "Stone_White"
+   ],
+   "Wax": [
+    "Wax_Orange",
+    "Wax_Red",
+    "Wax_Purple"
    ],
    "Wood": [
     "Wood_Purple",
@@ -4987,6 +5261,11 @@
     "Jewel_Orange",
     "Jewel_Yellow"
    ],
+   "Metal": [
+    "Metal_Grey",
+    "Metal_Orange",
+    "Metal_Black"
+   ],
    "Plant": [
     "Plant_Yellow",
     "Plant_Yellow",
@@ -4996,6 +5275,11 @@
     "Stone_Red",
     "Stone_Yellow",
     "Stone_Yellow"
+   ],
+   "Wax": [
+    "Wax_Red",
+    "Wax_Orange",
+    "Wax_White"
    ],
    "Wood": [
     "Wood_White",
@@ -5019,6 +5303,11 @@
     "Jewel_White",
     "Jewel_Purple"
    ],
+   "Metal": [
+    "Metal_Grey",
+    "Metal_White",
+    "Metal_Pink"
+   ],
    "Plant": [
     "Plant_Pink",
     "Plant_White",
@@ -5028,6 +5317,11 @@
     "Stone_Brown",
     "Stone_White",
     "Stone_White"
+   ],
+   "Wax": [
+    "Wax_White",
+    "Wax_Pink",
+    "Wax_Purple"
    ],
    "Wood": [
     "Wood_White",
@@ -5051,6 +5345,11 @@
     "Jewel_Orange",
     "Jewel_White"
    ],
+   "Metal": [
+    "Metal_Grey",
+    "Metal_Yellow",
+    "Metal_White"
+   ],
    "Plant": [
     "Plant_Yellow",
     "Plant_Green",
@@ -5060,6 +5359,11 @@
     "Stone_Orange",
     "Stone_Orange",
     "Stone_White"
+   ],
+   "Wax": [
+    "Wax_Orange",
+    "Wax_White",
+    "Wax_Yellow"
    ],
    "Wood": [
     "Wood_White",
@@ -5083,6 +5387,11 @@
     "Jewel_White",
     "Jewel_White"
    ],
+   "Metal": [
+    "Metal_Grey",
+    "Metal_White",
+    "Metal_Yellow"
+   ],
    "Plant": [
     "Plant_Yellow",
     "Plant_Yellow",
@@ -5092,6 +5401,11 @@
     "Stone_Black",
     "Stone_Black",
     "Stone_Black"
+   ],
+   "Wax": [
+    "Wax_Orange",
+    "Wax_White",
+    "Wax_Yellow"
    ],
    "Wood": [
     "Wood_White",
@@ -5115,6 +5429,11 @@
     "Jewel_Grey",
     "Jewel_White"
    ],
+   "Metal": [
+    "Metal_Grey",
+    "Metal_Black",
+    "Metal_White"
+   ],
    "Plant": [
     "Plant_Black",
     "Plant_Grey",
@@ -5124,6 +5443,11 @@
     "Stone_Black",
     "Stone_Grey",
     "Stone_Grey"
+   ],
+   "Wax": [
+    "Wax_White",
+    "Wax_Grey",
+    "Wax_Black"
    ],
    "Wood": [
     "Wood_Grey",
@@ -5147,6 +5471,11 @@
     "Jewel_Orange",
     "Jewel_Yellow"
    ],
+   "Metal": [
+    "Metal_Grey",
+    "Metal_Orange",
+    "Metal_Brown"
+   ],
    "Plant": [
     "Plant_Orange",
     "Plant_Red",
@@ -5156,6 +5485,11 @@
     "Stone_Brown",
     "Stone_Orange",
     "Stone_White"
+   ],
+   "Wax": [
+    "Wax_Red",
+    "Wax_Yellow",
+    "Wax_Orange"
    ],
    "Wood": [
     "Wood_Brown",
@@ -5179,6 +5513,11 @@
     "Jewel_Red",
     "Jewel_Green"
    ],
+   "Metal": [
+    "Metal_Grey",
+    "Metal_Brown",
+    "Metal_Green"
+   ],
    "Plant": [
     "Plant_Lime",
     "Plant_Red",
@@ -5188,6 +5527,11 @@
     "Stone_Blue",
     "Stone_White",
     "Stone_White"
+   ],
+   "Wax": [
+    "Wax_Yellow",
+    "Wax_Green",
+    "Wax_Brown"
    ],
    "Wood": [
     "Wood_Brown",
@@ -5211,6 +5555,11 @@
     "Jewel_White",
     "Jewel_White"
    ],
+   "Metal": [
+    "Metal_Grey",
+    "Metal_Black",
+    "Metal_Cyan"
+   ],
    "Plant": [
     "Plant_Red",
     "Plant_Pink",
@@ -5220,6 +5569,11 @@
     "Stone_Black",
     "Stone_Black",
     "Stone_Black"
+   ],
+   "Wax": [
+    "Wax_Pink",
+    "Wax_Purple",
+    "Wax_White"
    ],
    "Wood": [
     "Wood_Black",
@@ -5243,6 +5597,11 @@
     "Jewel_White",
     "Jewel_Brown"
    ],
+   "Metal": [
+    "Metal_Grey",
+    "Metal_Yellow",
+    "Metal_Brown"
+   ],
    "Plant": [
     "Plant_Yellow",
     "Plant_Orange",
@@ -5252,6 +5611,11 @@
     "Stone_White",
     "Stone_Brown",
     "Stone_Brown"
+   ],
+   "Wax": [
+    "Wax_Brown",
+    "Wax_Orange",
+    "Wax_Yellow"
    ],
    "Wood": [
     "Wood_Brown",
@@ -5275,6 +5639,11 @@
     "Jewel_Brown",
     "Jewel_White"
    ],
+   "Metal": [
+    "Metal_Grey",
+    "Metal_Grey",
+    "Metal_Grey"
+   ],
    "Plant": [
     "Plant_Lime",
     "Plant_Lime",
@@ -5284,6 +5653,11 @@
     "Stone_White",
     "Stone_White",
     "Stone_White"
+   ],
+   "Wax": [
+    "Wax_Yellow",
+    "Wax_Brown",
+    "Wax_Green"
    ],
    "Wood": [
     "Wood_Brown",
@@ -5307,6 +5681,11 @@
     "Jewel_Purple",
     "Jewel_Pink"
    ],
+   "Metal": [
+    "Metal_Grey",
+    "Metal_Purple",
+    "Metal_Cyan"
+   ],
    "Plant": [
     "Plant_Cyan",
     "Plant_Red",
@@ -5316,6 +5695,11 @@
     "Stone_Purple",
     "Stone_Purple",
     "Stone_White"
+   ],
+   "Wax": [
+    "Wax_Blue",
+    "Wax_Cyan",
+    "Wax_Pink"
    ],
    "Wood": [
     "Wood_Purple",
@@ -5339,6 +5723,11 @@
     "Jewel_Yellow",
     "Jewel_Orange"
    ],
+   "Metal": [
+    "Metal_Grey",
+    "Metal_White",
+    "Metal_Red"
+   ],
    "Plant": [
     "Plant_Red",
     "Plant_Orange",
@@ -5348,6 +5737,11 @@
     "Stone_Blue",
     "Stone_Grey",
     "Stone_White"
+   ],
+   "Wax": [
+    "Wax_Orange",
+    "Wax_Red",
+    "Wax_Yellow"
    ],
    "Wood": [
     "Wood_White",
@@ -5371,6 +5765,11 @@
     "Jewel_White",
     "Jewel_Green"
    ],
+   "Metal": [
+    "Metal_Grey",
+    "Metal_Green",
+    "Metal_Brown"
+   ],
    "Plant": [
     "Plant_Lime",
     "Plant_Lime",
@@ -5380,6 +5779,11 @@
     "Stone_Blue",
     "Stone_Blue",
     "Stone_Blue"
+   ],
+   "Wax": [
+    "Wax_Brown",
+    "Wax_Yellow",
+    "Wax_Green"
    ],
    "Wood": [
     "Wood_Brown",
@@ -5403,6 +5807,11 @@
     "Jewel_White",
     "Jewel_White"
    ],
+   "Metal": [
+    "Metal_Grey",
+    "Metal_Brown",
+    "Metal_Green"
+   ],
    "Plant": [
     "Plant_Lime",
     "Plant_Lime",
@@ -5412,6 +5821,11 @@
     "Stone_Black",
     "Stone_Black",
     "Stone_Black"
+   ],
+   "Wax": [
+    "Wax_Yellow",
+    "Wax_Brown",
+    "Wax_Green"
    ],
    "Wood": [
     "Wood_Brown",
@@ -5435,6 +5849,11 @@
     "Jewel_Blue",
     "Jewel_Blue"
    ],
+   "Metal": [
+    "Metal_Yellow",
+    "Metal_Yellow",
+    "Metal_Yellow"
+   ],
    "Plant": [
     "Plant_Lime",
     "Plant_Lime",
@@ -5444,6 +5863,11 @@
     "Stone_Blue",
     "Stone_Blue",
     "Stone_Blue"
+   ],
+   "Wax": [
+    "Wax_Yellow",
+    "Wax_Brown",
+    "Wax_Green"
    ],
    "Wood": [
     "Wood_Brown",
@@ -5467,6 +5891,11 @@
     "Jewel_Brown",
     "Jewel_White"
    ],
+   "Metal": [
+    "Metal_Grey",
+    "Metal_Brown",
+    "Metal_Grey"
+   ],
    "Plant": [
     "Plant_Lime",
     "Plant_Lime",
@@ -5476,6 +5905,11 @@
     "Stone_White",
     "Stone_White",
     "Stone_White"
+   ],
+   "Wax": [
+    "Wax_Yellow",
+    "Wax_Brown",
+    "Wax_Green"
    ],
    "Wood": [
     "Wood_Brown",
@@ -5499,12 +5933,22 @@
     "",
     ""
    ],
+   "Metal": [
+    "",
+    "",
+    ""
+   ],
    "Plant": [
     "",
     "",
     ""
    ],
    "Stone": [
+    "",
+    "",
+    ""
+   ],
+   "Wax": [
     "",
     "",
     ""
@@ -5531,12 +5975,22 @@
     "",
     ""
    ],
+   "Metal": [
+    "",
+    "",
+    ""
+   ],
    "Plant": [
     "",
     "",
     ""
    ],
    "Stone": [
+    "",
+    "",
+    ""
+   ],
+   "Wax": [
     "",
     "",
     ""
@@ -5563,6 +6017,11 @@
     "Jewel_Orange",
     "Jewel_White"
    ],
+   "Metal": [
+    "Metal_Grey",
+    "Metal_Blue",
+    "Metal_Orange"
+   ],
    "Plant": [
     "Plant_Green",
     "Plant_Blue",
@@ -5572,6 +6031,11 @@
     "Stone_White",
     "Stone_Grey",
     "Stone_Grey"
+   ],
+   "Wax": [
+    "Wax_Orange",
+    "Wax_Blue",
+    "Wax_White"
    ],
    "Wood": [
     "Wood_Orange",
@@ -5595,6 +6059,11 @@
     "Jewel_Blue",
     "Jewel_Lime"
    ],
+   "Metal": [
+    "Metal_Grey",
+    "Metal_Cyan",
+    "Metal_Purple"
+   ],
    "Plant": [
     "Plant_Cyan",
     "Plant_Lime",
@@ -5604,6 +6073,11 @@
     "Stone_Blue",
     "Stone_Blue",
     "Stone_White"
+   ],
+   "Wax": [
+    "Wax_Blue",
+    "Wax_Cyan",
+    "Wax_Purple"
    ],
    "Wood": [
     "Wood_Purple",
@@ -5627,6 +6101,11 @@
     "Jewel_Purple",
     "Jewel_White"
    ],
+   "Metal": [
+    "Metal_Grey",
+    "Metal_Purple",
+    "Metal_Cyan"
+   ],
    "Plant": [
     "Plant_Cyan",
     "Plant_Pink",
@@ -5636,6 +6115,11 @@
     "Stone_Purple",
     "Stone_Purple",
     "Stone_White"
+   ],
+   "Wax": [
+    "Wax_Pink",
+    "Wax_Purple",
+    "Wax_White"
    ],
    "Wood": [
     "Wood_Purple",
@@ -5659,6 +6143,11 @@
     "Jewel_Green",
     "Jewel_Blue"
    ],
+   "Metal": [
+    "Metal_Grey",
+    "Metal_Orange",
+    "Metal_White"
+   ],
    "Plant": [
     "Plant_Orange",
     "Plant_Brown",
@@ -5668,6 +6157,11 @@
     "Stone_Blue",
     "Stone_White",
     "Stone_White"
+   ],
+   "Wax": [
+    "Wax_Red",
+    "Wax_Orange",
+    "Wax_Yellow"
    ],
    "Wood": [
     "Wood_Yellow",
@@ -5691,6 +6185,11 @@
     "Jewel_Red",
     "Jewel_Blue"
    ],
+   "Metal": [
+    "Metal_Grey",
+    "Metal_Green",
+    "Metal_Lime"
+   ],
    "Plant": [
     "Plant_Lime",
     "Plant_Red",
@@ -5700,6 +6199,11 @@
     "Stone_Black",
     "Stone_Black",
     "Stone_Grey"
+   ],
+   "Wax": [
+    "Wax_Orange",
+    "Wax_Lime",
+    "Wax_Red"
    ],
    "Wood": [
     "Wood_Blue",
@@ -5723,6 +6227,11 @@
     "Jewel_Brown",
     "Jewel_White"
    ],
+   "Metal": [
+    "Metal_Grey",
+    "Metal_Brown",
+    "Metal_Green"
+   ],
    "Plant": [
     "Plant_Green",
     "Plant_Orange",
@@ -5732,6 +6241,11 @@
     "Stone_Green",
     "Stone_Green",
     "Stone_White"
+   ],
+   "Wax": [
+    "Wax_Yellow",
+    "Wax_Brown",
+    "Wax_Green"
    ],
    "Wood": [
     "Wood_Brown",
@@ -5755,6 +6269,11 @@
     "Jewel_White",
     "Jewel_White"
    ],
+   "Metal": [
+    "Metal_Grey",
+    "Metal_Brown",
+    "Metal_Green"
+   ],
    "Plant": [
     "Plant_Green",
     "Plant_Purple",
@@ -5764,6 +6283,11 @@
     "Stone_Black",
     "Stone_Black",
     "Stone_Black"
+   ],
+   "Wax": [
+    "Wax_Yellow",
+    "Wax_Brown",
+    "Wax_Green"
    ],
    "Wood": [
     "Wood_Brown",
@@ -5787,6 +6311,11 @@
     "Jewel_Blue",
     "Jewel_Purple"
    ],
+   "Metal": [
+    "Metal_Grey",
+    "Metal_Blue",
+    "Metal_White"
+   ],
    "Plant": [
     "Plant_Brown",
     "Plant_Purple",
@@ -5796,6 +6325,11 @@
     "Stone_Blue",
     "Stone_Blue",
     "Stone_Blue"
+   ],
+   "Wax": [
+    "Wax_White",
+    "Wax_Blue",
+    "Wax_Purple"
    ],
    "Wood": [
     "Wood_Blue",
@@ -5819,12 +6353,22 @@
     "",
     ""
    ],
+   "Metal": [
+    "",
+    "",
+    ""
+   ],
    "Plant": [
     "",
     "",
     ""
    ],
    "Stone": [
+    "",
+    "",
+    ""
+   ],
+   "Wax": [
     "",
     "",
     ""
@@ -5851,12 +6395,22 @@
     "",
     ""
    ],
+   "Metal": [
+    "",
+    "",
+    ""
+   ],
    "Plant": [
     "",
     "",
     ""
    ],
    "Stone": [
+    "",
+    "",
+    ""
+   ],
+   "Wax": [
     "",
     "",
     ""
@@ -5883,12 +6437,22 @@
     "",
     ""
    ],
+   "Metal": [
+    "",
+    "",
+    ""
+   ],
    "Plant": [
     "",
     "",
     ""
    ],
    "Stone": [
+    "",
+    "",
+    ""
+   ],
+   "Wax": [
     "",
     "",
     ""
@@ -5915,6 +6479,11 @@
     "Jewel_Green",
     "Jewel_Brown"
    ],
+   "Metal": [
+    "Metal_Grey",
+    "Metal_Green",
+    "Metal_Green"
+   ],
    "Plant": [
     "Plant_Green",
     "Plant_Red",
@@ -5924,6 +6493,11 @@
     "Stone_Blue",
     "Stone_White",
     "Stone_Black"
+   ],
+   "Wax": [
+    "Wax_Orange",
+    "Wax_Orange",
+    "Wax_Green"
    ],
    "Wood": [
     "Wood_Brown",
@@ -5947,6 +6521,11 @@
     "Jewel_White",
     "Jewel_White"
    ],
+   "Metal": [
+    "Metal_Grey",
+    "Metal_Brown",
+    "Metal_Green"
+   ],
    "Plant": [
     "Plant_Lime",
     "Plant_Lime",
@@ -5956,6 +6535,11 @@
     "Stone_Blue",
     "Stone_White",
     "Stone_Black"
+   ],
+   "Wax": [
+    "Wax_Yellow",
+    "Wax_Brown",
+    "Wax_Green"
    ],
    "Wood": [
     "Wood_Brown",
@@ -5979,6 +6563,11 @@
     "Jewel_Blue",
     "Jewel_Blue"
    ],
+   "Metal": [
+    "",
+    "",
+    ""
+   ],
    "Plant": [
     "",
     "",
@@ -5988,6 +6577,11 @@
     "Stone_Black",
     "Stone_Black",
     "Stone_Black"
+   ],
+   "Wax": [
+    "",
+    "",
+    ""
    ],
    "Wood": [
     "",

@@ -196,20 +196,22 @@ public static partial class TerrainGenerator
             if (parts.Count < 3)
                 return;
 
-            _growth.Add(new WorldMapEntityData
-            {
-                Name = IvyEntity,
-                TreeType = BiomeIvy[_biome],
-                X = start.X,
-                Y = start.Y,
-                Z = start.Z,
-                Materials = [PaletteMaterial("Plant", 0)],
-                SparseParts = [.. parts.Select(block => new WorldMapSparsePartData
-                {
-                    X = block.X, Y = block.Y, Z = block.Z, Part = (byte)(FirstIvyPart + random.Next(IvyMeshes) * IvySides + side)
-                })]
-            });
+            _growth.Add(Ivy([start, .. parts.Where(part => part != start)], side, random));
         }
+
+        private WorldMapEntityData Ivy(List<Vector3Int> blocks, int side, Random random) => new()
+        {
+            Name = IvyEntity,
+            TreeType = BiomeIvy[_biome],
+            X = blocks[0].X,
+            Y = blocks[0].Y,
+            Z = blocks[0].Z,
+            Materials = [PaletteMaterial("Plant", 0)],
+            SparseParts = [.. blocks.Select(block => new WorldMapSparsePartData
+            {
+                X = block.X, Y = block.Y, Z = block.Z, Part = (byte)(FirstIvyPart + random.Next(IvyMeshes) * IvySides + side)
+            })]
+        };
 
         public void BuildGiants(IMapChunkManager chunks)
         {

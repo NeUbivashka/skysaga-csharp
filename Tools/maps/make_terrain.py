@@ -31,9 +31,11 @@ def main():
     out["CaveRooms"] = {difficulty: entry["Value"] for difficulty, entry in dungeons["NumberOfLandmarkRooms"].items()}
     out["RoomDistance"] = dungeons["PreferredDistanceBetweenRooms"]
 
+    with open(os.path.join(GAME, "Data", "AdventureBuildings.json"), encoding="utf-8") as f:
+        props = {prop["Name"] for building in json.load(f).values() for prop in building["Props"]}
     out["SceneryMaterials"] = {
         r["Name"]: [r["MaterialCategories"][slot]["Category"] for slot in SLOTS if r["MaterialCategories"][slot]["Category"]]
-        for r in geo["Resources"] if r["Name"].startswith(SCENERY)}
+        for r in geo["Resources"] if r["Name"].startswith(SCENERY) or r["Name"] in props}
     used = {category for categories in out["SceneryMaterials"].values() for category in categories}
     out["PaletteMaterials"] = {
         str(p["Index"] + 1): {category: list(p["Materials"]["DefaultMaterialInfo"][category].values()) for category in sorted(used)}

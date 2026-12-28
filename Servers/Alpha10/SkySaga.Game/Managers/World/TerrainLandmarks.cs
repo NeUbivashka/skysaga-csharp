@@ -38,6 +38,12 @@ public static partial class TerrainGenerator
 
     private sealed record Site(AdventureLandmark Landmark, int X, int Z, int Floor, int TurnU, int TurnV)
     {
+        public AdventureBuilding? Building { get; } = AdventureBuildingTable.Of(Landmark.Name);
+
+        public int Radius => Building is null ? SiteRadius : Math.Max(Building.RadiusX, Building.RadiusZ);
+
+        public bool Underground { get; init; }
+
         public (int X, int Z) At(int u, int v) => (X + u * TurnU - v * TurnV, Z + u * TurnV + v * TurnU);
     }
 
@@ -46,7 +52,7 @@ public static partial class TerrainGenerator
         private readonly List<Site> _sites = [];
 
         private bool OnSite(int x, int z, int margin)
-            => _sites.Any(site => site.Landmark.Kind is not ("Arrival" or "Nested") && Math.Abs(x - site.X) <= SiteRadius + margin && Math.Abs(z - site.Z) <= SiteRadius + margin);
+            => _sites.Any(site => site.Landmark.Kind is not ("Arrival" or "Nested") && Math.Abs(x - site.X) <= site.Radius + margin && Math.Abs(z - site.Z) <= site.Radius + margin);
 
         public void PlaceLandmarks(AdventurePlan? plan, Vector3Int arrival)
         {
@@ -67,7 +73,8 @@ public static partial class TerrainGenerator
                 {
                     var owner = _sites.First(site => site.Landmark.Name == landmark.Parent);
                     var (u, v) = NestedSpots[_sites.Count(site => site.Landmark.Kind == "Nested" && site.Landmark.Parent == landmark.Parent) % NestedSpots.Length];
-                    _sites.Add(new Site(landmark, owner.X + u, owner.Z + v, owner.Floor, 1, 0));
+                    var spot = owner.Building?.Nested.GetValueOrDefault(landmark.Name) ?? [u, 0, v];
+                    _sites.Add(new Site(landmark, owner.X + spot[0], owner.Z + spot[2], owner.Floor + spot[1], 1, 0));
                     continue;
                 }
 
@@ -81,16 +88,25 @@ public static partial class TerrainGenerator
                     continue;
                 }
 
+                if (landmark.Kind == "Entrance" && _sites.Find(site => site.Building?.Entrances.ContainsKey(landmark.Name) == true) is { } above)
+                {
+                    var way = above.Building!.Entrances[landmark.Name];
+                    _sites.Add(new Site(landmark, above.X + way[0], above.Z + way[2], above.Floor + way[1], way[3], way[4]) { Underground = true });
+                    continue;
+                }
+
                 var isEntrance = landmark.Kind == "Entrance";
                 var count = isEntrance ? plan.Landmarks.Count(other => other.Kind == "Room" && other.Parent == landmark.Name) : 0;
-                var (x, z, turnU, turnV) = FindSite(from, arrival, isEntrance ? EntranceDepth + count * RoomStep : 0);
-                var level = Math.Max(HeightAt(x, z), Math.Max(_seaLevel + 2, isEntrance ? EntranceLevel : 2));
+                var (x, z, turnU, turnV) = FindSite(from, arrival, isEntrance ? EntranceDepth + count * RoomStep : 0, RadiusOf(landmark.Name));
+                var level = Math.Max(HeightAt(x, z), Math.Max(_seaLevel + 2, isEntrance || AdventureBuildingTable.Of(landmark.Name) is { Entrances.Count: > 0 } ? EntranceLevel : 2));
 
-                Flatten(x, z, level);
+                Flatten(x, z, level, RadiusOf(landmark.Name));
                 _sites.Add(new Site(landmark, x, z, level, turnU, turnV));
                 from = (x, z);
             }
         }
+
+        private static int RadiusOf(string landmark) => AdventureBuildingTable.Of(landmark) is { } building ? Math.Max(building.RadiusX, building.RadiusZ) : SiteRadius;
 
         public void PlaceQuestVendors(Vector3Int arrival)
         {
@@ -99,10 +115,10 @@ public static partial class TerrainGenerator
                 if (vendor.Camps.Find(camp => _sites.TrueForAll(site => site.Landmark.Name != camp.Landmark)) is not { } camp)
                     continue;
 
-                var (x, z, _, _) = FindSite((arrival.X, arrival.Z), arrival, 0);
+                var (x, z, _, _) = FindSite((arrival.X, arrival.Z), arrival, 0, RadiusOf(camp.Landmark));
                 var level = Math.Max(HeightAt(x, z), Math.Max(_seaLevel + 2, 2));
 
-                Flatten(x, z, level);
+                Flatten(x, z, level, RadiusOf(camp.Landmark));
                 _sites.Add(new Site(new AdventureLandmark(camp.Landmark, "Surface", null, camp.Style, [], [vendor.Entity], [], [], [], 0) { Devices = vendor.Devices }, x, z, level, 1, 0));
             }
         }
@@ -112,27 +128,27 @@ public static partial class TerrainGenerator
             if (new Random(worldSeed).Next(FactoryOdds) != 0 || _sites.Exists(site => site.Landmark.Name == FactoryLandmark))
                 return;
 
-            var (x, z, _, _) = FindSite((arrival.X, arrival.Z), arrival, 0);
+            var (x, z, _, _) = FindSite((arrival.X, arrival.Z), arrival, 0, SiteRadius);
             var level = Math.Max(HeightAt(x, z), Math.Max(_seaLevel + 2, 2));
 
-            Flatten(x, z, level);
+            Flatten(x, z, level, SiteRadius);
             _sites.Add(new Site(new AdventureLandmark(FactoryFeature, "Surface", null, "Factory", [], [], [], [], [], 0), x, z, level, 1, 0));
             _sites.Add(new Site(new AdventureLandmark(FactoryLandmark, "Nested", FactoryFeature, "", [], [], [], [], [LandmarkLight], 0) { Devices = [FactoryDevice] }, x, z, level, 1, 0));
         }
 
         private static int Depth(int level) => Math.Clamp(level - 3, 8, EntranceDepth);
 
-        private (int X, int Z, int TurnU, int TurnV) FindSite((int X, int Z) from, Vector3Int arrival, int tunnel)
+        private (int X, int Z, int TurnU, int TurnV) FindSite((int X, int Z) from, Vector3Int arrival, int tunnel, int radius)
         {
             var best = (Score: float.MaxValue, X: _sizeX / 2, Z: _sizeZ / 2, TurnU: 1, TurnV: 0);
             (int U, int V)[] turns = tunnel == 0 ? [(1, 0)] : [(1, 0), (0, 1), (-1, 0), (0, -1)];
 
             for (var attempt = 0; attempt < SiteAttempts; attempt++)
             {
-                var margin = SiteRadius + 4;
+                var margin = radius + 4;
                 var (x, z) = (_random.Next(margin, _sizeX - margin), _random.Next(margin, _sizeZ - margin));
-                var crowd = _sites.Where(site => site.Landmark.Kind is not ("Nested" or "Arrival")).Select(site => (site.X, site.Z)).Append((arrival.X, arrival.Z))
-                    .Sum(other => Math.Max(0f, SiteSpacing - MathF.Sqrt((x - other.Item1) * (x - other.Item1) + (z - other.Item2) * (z - other.Item2))));
+                var crowd = _sites.Where(site => site.Landmark.Kind is not ("Nested" or "Arrival")).Select(site => (site.X, site.Z, site.Radius)).Append((arrival.X, arrival.Z, SiteRadius))
+                    .Sum(other => Math.Max(0f, SiteSpacing + other.Item3 + radius - 2 * SiteRadius - MathF.Sqrt((x - other.Item1) * (x - other.Item1) + (z - other.Item2) * (z - other.Item2))));
                 var distance = MathF.Sqrt((x - from.X) * (x - from.X) + (z - from.Z) * (z - from.Z));
                 var score = crowd * 50f + Math.Abs(distance - SiteDistance);
 
@@ -141,14 +157,14 @@ public static partial class TerrainGenerator
 
                 var (low, high) = (int.MaxValue, 0);
 
-                for (var dz = -SiteRadius; dz <= SiteRadius; dz += 4)
-                    for (var dx = -SiteRadius; dx <= SiteRadius; dx += 4)
+                for (var dz = -radius; dz <= radius; dz += 4)
+                    for (var dx = -radius; dx <= radius; dx += 4)
                     {
                         var height = HeightAt(x + dx, z + dz);
                         (low, high) = (Math.Min(low, height), Math.Max(high, height));
                     }
 
-                score += (high - low) * 6f + (low <= _seaLevel + 1 ? 400f : 0f) + (high > _sizeY - LandmarkHeight - 4 ? 400f : 0f);
+                score += (high - low) * 6f + (low <= _seaLevel + 1 ? 400f : 0f) + (high > _sizeY - Math.Max(LandmarkHeight, radius) - 4 ? 400f : 0f);
 
                 foreach (var (turnU, turnV) in turns)
                 {
@@ -173,17 +189,17 @@ public static partial class TerrainGenerator
             return (best.X, best.Z, best.TurnU, best.TurnV);
         }
 
-        private void Flatten(int centreX, int centreZ, int level)
+        private void Flatten(int centreX, int centreZ, int level, int radius)
         {
-            for (var dz = -SiteRadius - SiteBlend; dz <= SiteRadius + SiteBlend; dz++)
-                for (var dx = -SiteRadius - SiteBlend; dx <= SiteRadius + SiteBlend; dx++)
+            for (var dz = -radius - SiteBlend; dz <= radius + SiteBlend; dz++)
+                for (var dx = -radius - SiteBlend; dx <= radius + SiteBlend; dx++)
                 {
                     var (x, z) = (centreX + dx, centreZ + dz);
 
                     if (x < 0 || z < 0 || x >= _sizeX || z >= _sizeZ)
                         continue;
 
-                    var outside = Math.Max(Math.Abs(dx), Math.Abs(dz)) - SiteRadius;
+                    var outside = Math.Max(Math.Abs(dx), Math.Abs(dz)) - radius;
                     var index = z * _sizeX + x;
 
                     if (outside <= 0)
@@ -222,8 +238,24 @@ public static partial class TerrainGenerator
             {
                 var floor = site.Floor;
 
+                if (site.Building is { } building)
+                {
+                    foreach (var (slot, runs) in building.Blocks)
+                    {
+                        var block = slot == "Air" ? WorldChunk.Air : byte.TryParse(slot, out var listed) ? listed : Block(slot);
+
+                        for (var run = 0; run < runs.Length; run += 4)
+                            Fill(site, runs[run], runs[run + 1], runs[run + 3], runs[run + 3], floor + runs[run + 2], floor + runs[run + 2], block);
+                    }
+
+                    continue;
+                }
+
                 switch (site.Landmark.Kind)
                 {
+                    case "Entrance" when site.Underground:
+                        break;
+
                     case "Entrance":
                         Fill(site, -7, 7, -7, 7, floor - 1, floor - 1, stone);
                         Ring(site, 7, 2, trim, Fill);
@@ -338,6 +370,41 @@ public static partial class TerrainGenerator
             }
         }
 
+        private IEnumerable<WorldMapEntityData> BuildingEntities(Site site, AdventureBuilding building)
+        {
+            var landmark = site.Landmark;
+
+            WorldMapEntityData At(string name, int[] spot, string? quest = null) => new()
+            {
+                Name = name, X = site.X + spot[0], Y = site.Floor + spot[1], Z = site.Z + spot[2], Yaw = spot.Length > 3 ? spot[3] : null,
+                LandmarkOf = landmark.Name, Quest = quest, SpawnParams = QuestSpawnParams
+            };
+
+            foreach (var prop in building.Props)
+                yield return new WorldMapEntityData { Name = prop.Name, X = site.X + prop.X, Y = site.Floor + prop.Y, Z = site.Z + prop.Z, Yaw = prop.Yaw, Materials = prop.Materials };
+
+            foreach (var ivy in building.Ivy)
+                yield return Ivy([.. ivy.Cells.Select(cell => new Vector3Int(site.X + cell[0], site.Floor + cell[1], site.Z + cell[2]))], ivy.Side, _random);
+
+            for (var i = 0; i < landmark.Chests.Count; i++)
+                yield return At(landmark.Chests[i].Entity, building.Chests[i % building.Chests.Count], landmark.Chests[i].Quest);
+
+            for (var i = 0; i < landmark.Npcs.Count; i++)
+                yield return At(landmark.Npcs[i], building.Npcs[i % building.Npcs.Count]);
+
+            for (var i = 0; i < landmark.Bosses.Count; i++)
+                yield return At(landmark.Bosses[i], building.Bosses[i % building.Bosses.Count]);
+
+            for (var i = 0; i < landmark.Props.Count * PropCopies && building.PropSpots.Count > 0; i++)
+                yield return At(landmark.Props[i % landmark.Props.Count], building.PropSpots[i % building.PropSpots.Count]);
+
+            for (var i = 0; i < landmark.Devices.Count && building.PropSpots.Count > 0; i++)
+                yield return At(landmark.Devices[i], building.PropSpots[i % building.PropSpots.Count]);
+
+            for (var i = 0; i < landmark.Guards; i++)
+                yield return At(landmark.Creatures[i % landmark.Creatures.Count], building.Creatures[i % building.Creatures.Count]);
+        }
+
         private IEnumerable<WorldMapEntityData> LandmarkEntities()
         {
             foreach (var site in _sites)
@@ -353,8 +420,16 @@ public static partial class TerrainGenerator
                     Z = site.Z,
                     Landmark = landmark.Name,
                     LandmarkParent = landmark.Parent,
-                    Bounds = [radius, landmark.Kind == "Room" ? RoomHeight : LandmarkHeight, radius]
+                    Bounds = site.Building is { } size ? [size.RadiusX, size.Height, size.RadiusZ] : [radius, landmark.Kind == "Room" ? RoomHeight : LandmarkHeight, radius]
                 };
+
+                if (site.Building is { } building)
+                {
+                    foreach (var entity in BuildingEntities(site, building))
+                        yield return entity;
+
+                    continue;
+                }
 
                 WorldMapEntityData At(string name, (int U, int V) spot, string? quest = null)
                 {
