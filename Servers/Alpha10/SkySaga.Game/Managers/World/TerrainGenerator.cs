@@ -80,6 +80,7 @@ public static partial class TerrainGenerator
         map.PlaceFireworksFactory(arrival, worldSeed);
         map.PlaceCaves(arrival);
         map.PlaceGiants(arrival);
+        map.PlacePaths(arrival);
         var blocks = map.Fill(chunks);
         map.BuildLandmarks(chunks);
         map.BuildGiants(chunks);
@@ -404,7 +405,7 @@ public static partial class TerrainGenerator
             var strata = Table("StrataGenerators", Text(_generator, "StrataGenerator")).GetProperty("Strata").EnumerateArray()
                 .Select(stratum => new Stratum(BoundOf(stratum.GetProperty("LimitY"), "Min"), BoundOf(stratum.GetProperty("LimitY"), "Max"), Block(Text(stratum, "GenericVoxelType")))).ToArray();
             var topLayers = Table("TopLayerGenerators", Text(_generator, "TopLayerGenerator")).GetProperty("TopLayers").EnumerateArray().Select(TopLayerOf).ToArray();
-            var ground = new Ground(Block("CoastFloor"), Block("Bedrock"), Block("Rock_1"),
+            var ground = new Ground(Block("CoastFloor"), Block("Bedrock"), Block("Rock_1"), Block("Path"),
                 new Bound(Number(_base, "BedrockHeight"), OptionalNoise(_base, "BedrockHeightNoise"), Number(_base, "BedrockNoiseScale", 1f)));
             var grid = new WorldChunk[_sizeX / ChunkSize, _sizeY / ChunkSize, _sizeZ / ChunkSize];
 
@@ -483,6 +484,9 @@ public static partial class TerrainGenerator
                             column[--top] = block;
                 }
 
+            if (_path.Contains(z * _sizeX + x))
+                column[height - 1] = ground.Path;
+
             for (var y = Math.Clamp((int)MathF.Round(ground.BedrockHeight.At(x, z)), 1, Math.Max(height - 1, 1)) - 1; y >= 0; y--)
                 column[y] = ground.Bedrock;
         }
@@ -498,7 +502,7 @@ public static partial class TerrainGenerator
         public IEnumerable<WorldMapEntityData> Entities(IMapChunkManager chunks, Vector3Int arrival, IReadOnlyList<string> creatures)
         {
             yield return new WorldMapEntityData { Name = "SeaLevel", SeaLevel = _seaLevel, SeaFloorLevel = 0 };
-            yield return new WorldMapEntityData { Name = "Airship", X = arrival.X, Y = arrival.Y, Z = arrival.Z };
+            yield return new WorldMapEntityData { Name = "Airship", X = arrival.X, Y = arrival.Y, Z = arrival.Z, Yaw = _arrivalYaw };
 
             var placed = Trees(arrival).Concat(Creatures(arrival, creatures)).Concat(Chests(arrival)).Concat(Veins()).Concat(LandmarkEntities()).Concat(_growth).ToList();
 
@@ -531,7 +535,7 @@ public static partial class TerrainGenerator
                         .EnumerateArray().FirstOrDefault(entry => Text(entry, "Type") == kind);
 
                     if (placer.ValueKind != JsonValueKind.Object || Near(x, z, arrival.X, arrival.Z, ArrivalClearance) || Unevenness(x, z, 1) > 2
-                        || HeightAt(x, z) + 20 > _sizeY || OnSite(x, z, SiteMargin) || AtCave(x, z, 0) || AtGiant(x, z, 4))
+                        || HeightAt(x, z) + 20 > _sizeY || OnSite(x, z, SiteMargin) || AtCave(x, z, 0) || AtGiant(x, z, 4) || OnPath(x, z, 1))
                         continue;
 
                     if (Flag(placer, "UseSelectionNoise") && placer.TryGetProperty("SelectionNoise", out var noise)
@@ -578,7 +582,7 @@ public static partial class TerrainGenerator
             bool Fits(int x, int z, int spacing)
                 => x > ChestRoom && z > ChestRoom && x < _sizeX - ChestRoom && z < _sizeZ - ChestRoom
                     && HeightAt(x, z) > _seaLevel && !AtGiant(x, z, 4) && Unevenness(x, z, 1) == 0
-                    && !Near(x, z, arrival.X, arrival.Z, ArrivalClearance) && !OnSite(x, z, 2) && !AtCave(x, z, 0)
+                    && !Near(x, z, arrival.X, arrival.Z, ArrivalClearance) && !OnSite(x, z, 2) && !AtCave(x, z, 0) && !OnPath(x, z, 1)
                     && !_trees.Any(tree => Near(x, z, tree.X, tree.Z, ChestRoom))
                     && !chests.Any(chest => Near(x, z, chest.X, chest.Z, spacing));
 
@@ -667,7 +671,7 @@ public static partial class TerrainGenerator
 
     private sealed record TopLayer(Bound? Min, Bound? Max, Noise? Selection, float Threshold, (Bound Thickness, byte Block)[] Voxels);
 
-    private sealed record Ground(byte Coast, byte Bedrock, byte Rock, Bound BedrockHeight);
+    private sealed record Ground(byte Coast, byte Bedrock, byte Rock, byte Path, Bound BedrockHeight);
 
     private sealed record Noise(int[] Permutation, float Frequency, int Octaves, float Min, float Max)
     {

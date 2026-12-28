@@ -190,9 +190,9 @@ public sealed class WorldManager : IWorldManager, IDisposable
         {
             Definition = meandrosDefinition;
 
-            SpawnEntitiesFromMap(meandrosEntities, out var meandrosAirshipPosition);
+            SpawnEntitiesFromMap(meandrosEntities, out var meandrosAirship);
 
-            SpawnAirship(meandrosAirshipPosition);
+            SpawnAirship(meandrosAirship);
             ChunkManager.LoadSavedEdits();
             PlaceLinkedVoxels(Airship);
 
@@ -208,13 +208,13 @@ public sealed class WorldManager : IWorldManager, IDisposable
         {
             Definition = loadedDefinition;
 
-            SpawnEntitiesFromMap(loadedEntities, out var mapAirshipPosition);
+            SpawnEntitiesFromMap(loadedEntities, out var mapAirship);
 
             if (Info.Kind == Data.Entities.WorldKind.Ftue && _playerStart is null && _spawners.TryGetValue(FtueEvaSpawner, out var eva))
                 _playerStart = (eva.Position - new Vector3(MathF.Sin(eva.Yaw * MathF.PI / 180f), 0f, MathF.Cos(eva.Yaw * MathF.PI / 180f)) * FtueStartBehindEva, eva.Yaw);
 
-            if (mapAirshipPosition is not null || _playerStart is null)
-                SpawnAirship(mapAirshipPosition);
+            if (mapAirship is not null || _playerStart is null)
+                SpawnAirship(mapAirship);
             else
                 Console.WriteLine($"[WorldManager] The map has a Player start and no Airship: players start at {_playerStart.Value.Position}.");
         }
@@ -272,9 +272,9 @@ public sealed class WorldManager : IWorldManager, IDisposable
     public bool MayEdit(int entityId, Vector3Int voxel) => BlueprintStudios.MayEdit(this, voxel) && Match?.MayEdit(entityId, voxel) != false
         && (_editableEntities.Count == 0 || _editableEntities.Values.Any(entity => entity.Cells.ContainsKey(voxel)));
 
-    private void SpawnAirship(Vector3? mapPosition)
+    private void SpawnAirship((Vector3 Position, float Yaw)? place)
     {
-        var position = mapPosition
+        var position = place?.Position
             ?? SpawnFinder.FindEdgeSpawnPoint(ChunkManager, Definition.MapSizeChunks, _random)
             ?? SpawnFinder.FindSafeSpawnPoint(ChunkManager, Definition.MapSizeChunks);
 
@@ -284,7 +284,7 @@ public sealed class WorldManager : IWorldManager, IDisposable
         Airship = airShip;
 
         if (airShip.TryGetComponent<TransformComponent>(out var transformComponent))
-            transformComponent.Position = position;
+            (transformComponent.Position, transformComponent.YawDegrees) = (position, place?.Yaw ?? 0f);
 
         if (airShip.TryGetComponent<ClientPickupComponent>(out var pickup))
         {
@@ -1178,9 +1178,9 @@ public sealed class WorldManager : IWorldManager, IDisposable
         Console.WriteLine($"[Checkpoint] {character} -> {checkpoint.Name}#{checkpoint.Id} at {transform.Position}");
     }
 
-    private void SpawnEntitiesFromMap(List<WorldMapEntityData> entities, out Vector3? airshipPosition)
+    private void SpawnEntitiesFromMap(List<WorldMapEntityData> entities, out (Vector3 Position, float Yaw)? airship)
     {
-        airshipPosition = null;
+        airship = null;
 
         int spawned = 0;
 
@@ -1205,7 +1205,7 @@ public sealed class WorldManager : IWorldManager, IDisposable
 
             if (string.Equals(spec.Name, "Airship", StringComparison.OrdinalIgnoreCase) && spec.Tags is null)
             {
-                airshipPosition = position;
+                airship = (position, spec.Yaw ?? 0f);
                 continue;
             }
 

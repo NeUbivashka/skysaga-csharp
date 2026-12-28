@@ -52,7 +52,7 @@ public static partial class TerrainGenerator
                     var height = HeightAt(x, z);
 
                     if (height - 1 <= _beachLevel + BeachRise || Placer(x, z, kind.Type) is not { } placer || Near(x, z, arrival.X, arrival.Z, PadRadius + 2)
-                        || Unevenness(x, z, 1) > 1 || OnSite(x, z, 1) || AtCave(x, z, 0) || AtGiant(x, z, 3) || !Selected(placer, x, z))
+                        || Unevenness(x, z, 1) > 1 || OnSite(x, z, 1) || OnPath(x, z, 0) || AtCave(x, z, 0) || AtGiant(x, z, 3) || !Selected(placer, x, z))
                         continue;
 
                     var separation = (int)Number(placer, "Separation");
