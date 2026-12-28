@@ -55,6 +55,7 @@ public sealed class WorldManager : IWorldManager, IDisposable
     private readonly List<(Entity Entity, string? Node, List<string> WiredFrom)> _mapNodes = [];
 
     private readonly Dictionary<int, List<Vector3Int>> _treeBlocks = [];
+    private readonly Dictionary<Vector3Int, List<(int Entity, int Part)>> _coveredBlocks = [];
     private readonly Dictionary<int, (string Name, Dictionary<Vector3Int, LinkedVoxel> Cells)> _editableEntities = [];
     private readonly List<(Vector3Int Block, Data.Entities.OreVeinKind Kind, string Material)> _mapVeins = [];
     private readonly Dictionary<Vector3Int, string> _treeLoot = [];
@@ -252,7 +253,7 @@ public sealed class WorldManager : IWorldManager, IDisposable
         LoadOreVeins();
 
         foreach (var tree in _mapTrees)
-            SpawnTree(tree.TreeType!, new Vector3Int(tree.X, tree.Y, tree.Z), tree.Seed ?? 0, fromMap: true, tree.Materials);
+            SpawnTree(tree.TreeType!, new Vector3Int(tree.X, tree.Y, tree.Z), tree.Seed ?? 0, fromMap: true, tree.Materials, tree.Length);
 
         foreach (var entity in EntityManager.Entities.ToList())
             PlaceLinkedVoxels(entity);
@@ -970,7 +971,7 @@ public sealed class WorldManager : IWorldManager, IDisposable
         sparseTree.Description = [.. spec.SparseParts!.Select(part =>
             new SparseTreePart(new Vector3Int(part.X, part.Y, part.Z), sizeProfile, part.Part, part.Facing, false,
                 sparseTree.IsVoxelOwner ? originalVoxel : ChunkManager.GetVoxel(new Vector3Int(part.X, part.Y, part.Z))))];
-        sparseTree.PartsDestroyed = [.. blocks.Select(block => sparseTree.IsVoxelOwner && ChunkManager.HasEdit(block) && ChunkManager.GetVoxel(block) != TreeGrowth.TreeVoxel)];
+        sparseTree.PartsDestroyed = [.. blocks.Select(block => ChunkManager.HasEdit(block) && ChunkManager.GetVoxel(block) is var voxel && (sparseTree.IsVoxelOwner ? voxel != TreeGrowth.TreeVoxel : voxel == WorldChunk.Air))];
 
         if (sparseTree.IsVoxelOwner)
         {
@@ -985,6 +986,14 @@ public sealed class WorldManager : IWorldManager, IDisposable
 
             _treeBlocks[entity.Id] = blocks;
         }
+        else
+            for (var index = 0; index < blocks.Count; index++)
+            {
+                if (!_coveredBlocks.TryGetValue(blocks[index], out var covers))
+                    _coveredBlocks[blocks[index]] = covers = [];
+
+                covers.Add((entity.Id, index));
+            }
 
         material.MaterialList = [.. (spec.Materials ?? []).Select(name => Util.ComputeCrc32(name))];
     }
@@ -1429,12 +1438,22 @@ public sealed class WorldManager : IWorldManager, IDisposable
         return [.. loadoutItems.Select(item => item.Item).OfType<Entity>(), entity];
     }
 
-    public Entity? SpawnTree(string typeName, Vector3Int root, int seed, bool fromMap, IReadOnlyList<string>? materials = null)
+    private const int TallestTree = 32;
+
+    private bool IsFreeForTree(Vector3Int block)
+        => ChunkManager.HasEdit(block) || ChunkManager.GetVoxel(block) is WorldChunk.Air or TreeGrowth.TreeVoxel;
+
+    public Entity? SpawnTree(string typeName, Vector3Int root, int seed, bool fromMap, IReadOnlyList<string>? materials = null, int? length = null)
     {
         if (!TreeTable.TryGet(typeName, out var type))
             return null;
 
-        var parts = TreeGrowth.Grow(type, new Random(seed));
+        var room = 1;
+
+        while (room < TallestTree && IsFreeForTree(root + new Vector3Int(0, room, 0)))
+            room++;
+
+        var parts = TreeGrowth.Grow(type, new Random(seed), room, length);
         var blocks = parts.Select(part => root + part.Block).ToList();
 
         if (parts.Count == 0
@@ -1442,6 +1461,9 @@ public sealed class WorldManager : IWorldManager, IDisposable
             return null;
 
         var destroyed = blocks.Select(block => fromMap && ChunkManager.HasEdit(block) && ChunkManager.GetVoxel(block) != TreeGrowth.TreeVoxel).ToList();
+
+        for (var i = 0; i < parts.Count; i++)
+            destroyed[i] |= parts[i].Part.ParentIndex >= 0 && destroyed[parts[i].Part.ParentIndex];
 
         foreach (var (block, gone) in blocks.Zip(destroyed))
             if (!gone)
@@ -1465,7 +1487,7 @@ public sealed class WorldManager : IWorldManager, IDisposable
 
         if (entity.TryGetComponent<MaterialCompositionComponent>(out var composition))
         {
-            var (wood, leaves, flower) = MapSettings.TreeMaterials(Definition.Spec);
+            var (wood, leaves, flower) = MapSettings.TreeMaterials(Definition.Spec, seed);
 
             composition.MaterialList = type.Name switch
             {
@@ -1516,8 +1538,22 @@ public sealed class WorldManager : IWorldManager, IDisposable
 
     public string? EditableEntityAt(Vector3Int voxel) => _editableEntities.Values.FirstOrDefault(entity => entity.Cells.ContainsKey(voxel)).Name;
 
-    public void EditableVoxelChanged(Vector3Int voxel)
+    private void DropCover(Vector3Int voxel)
     {
+        if (!_coveredBlocks.TryGetValue(voxel, out var covers) || ChunkManager.GetVoxel(voxel) != WorldChunk.Air)
+            return;
+
+        _coveredBlocks.Remove(voxel);
+
+        foreach (var (id, index) in covers)
+            if (EntityManager.TryGetEntity(id, out var entity) && entity.TryGetComponent<ClientSparseTreeComponent>(out var cover))
+                cover.PartsDestroyed = [.. cover.PartsDestroyed.Select((gone, part) => gone || part == index)];
+    }
+
+    public void VoxelChanged(Vector3Int voxel)
+    {
+        DropCover(voxel);
+
         foreach (var (id, editable) in _editableEntities)
             if (editable.Cells.ContainsKey(voxel) && EntityManager.TryGetEntity(id, out var entity) && entity.TryGetComponent<ClientVoxelLinkComponent>(out var voxelLink))
                 voxelLink.Voxels = [.. editable.Cells.Where(cell => ChunkManager.GetVoxel(cell.Key) == cell.Value.VoxelType).Select(cell => cell.Value)];

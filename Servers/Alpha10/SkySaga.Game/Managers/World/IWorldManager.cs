@@ -27,7 +27,7 @@ public interface IWorldManager
     IEnumerable<Entity> InventoryFirst(IEnumerable<Entity> entities);
     List<Entity> SpawnCreature(string name, Vector3 position);
 
-    Entity? SpawnTree(string typeName, Vector3Int root, int seed, bool fromMap, IReadOnlyList<string>? materials = null);
+    Entity? SpawnTree(string typeName, Vector3Int root, int seed, bool fromMap, IReadOnlyList<string>? materials = null, int? length = null);
     bool IsUnderwater(Vector3 position);
     byte GetVoxelByTouchId(uint touchId);
     Vector3Int CellOfTouchId(uint touchId);
@@ -37,7 +37,7 @@ public interface IWorldManager
     IReadOnlyList<WorldManager.MapArea> Areas { get; }
     Vector3? AreaPosition(string name);
     string? EditableEntityAt(Vector3Int voxel);
-    void EditableVoxelChanged(Vector3Int voxel);
+    void VoxelChanged(Vector3Int voxel);
     bool FirstAreaEntry(string name);
     IReadOnlyList<TreeDrop> CutTreeBlock(Vector3Int block);
     IEnumerable<TreeDrop> StandingTrees();

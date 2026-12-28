@@ -44,6 +44,7 @@ public class WorldMapEntityData
     public string? SpawnParams { get; set; }
     public string? TreeType { get; set; }
     public int? Seed { get; set; }
+    public int? Length { get; set; }
     public string? Proximity { get; set; }
     public List<float>? Bounds { get; set; }
     public List<List<int>>? Cells { get; set; }

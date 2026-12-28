@@ -5,6 +5,8 @@ from make_adventure_maps import creature_lists, set_creatures
 from targets import GAME, GEODATA
 
 OUT = os.path.join(GAME, "Data", "Terrain.json")
+SCENERY = ("Shrub_", "Grass_Clump_", "Bush", "Mushroom_", "Crop_", "Cave_", "Rock_")
+SLOTS = ("Primary", "Secondary", "Tertiary", "Quaternary")
 TABLES = ("NoiseModules", "IslandGenerators", "TerrainBases", "Topographies", "StrataGenerators", "TopLayerGenerators", "TerrainGenerators")
 
 
@@ -26,6 +28,14 @@ def main():
     dungeons = geo["MapGeneratorGlobalConstants"][0]["MapGeneration"]["Dungeons"]
     out["CaveRooms"] = {difficulty: entry["Value"] for difficulty, entry in dungeons["NumberOfLandmarkRooms"].items()}
     out["RoomDistance"] = dungeons["PreferredDistanceBetweenRooms"]
+
+    out["SceneryMaterials"] = {
+        r["Name"]: [r["MaterialCategories"][slot]["Category"] for slot in SLOTS if r["MaterialCategories"][slot]["Category"]]
+        for r in geo["Resources"] if r["Name"].startswith(SCENERY)}
+    used = {category for categories in out["SceneryMaterials"].values() for category in categories}
+    out["PaletteMaterials"] = {
+        str(p["Index"] + 1): {category: list(p["Materials"]["DefaultMaterialInfo"][category].values()) for category in sorted(used)}
+        for p in geo["BiomePalettes"]}
 
     with open(OUT, "w", encoding="utf-8", newline="\n") as f:
         json.dump(out, f, indent=1)

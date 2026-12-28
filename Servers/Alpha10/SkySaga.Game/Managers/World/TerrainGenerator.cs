@@ -28,7 +28,7 @@ public static partial class TerrainGenerator
     private const int CreatureSpacing = 34;
     private const int MaxPacks = 14;
     private const int PackSize = 3;
-    private const int MaxTrees = 220;
+    private const int MaxTrees = 1500;
     private const int TreeRoom = 5;
     private const int MaxVeins = 60;
     private const int MaxExposedVeins = 40;
@@ -49,9 +49,12 @@ public static partial class TerrainGenerator
     {
         ["Desert"] = ["DesertCactus"],
         ["Forest"] = ["ForestTree"],
-        ["Jungle"] = ["PalmTree", "BambooTree"],
+        ["Jungle"] = ["BambooTree", "BambooTree", "BambooTree", CoastTree],
         ["Mountain"] = ["MountainTree"],
     };
+
+    private const string CoastTree = "PalmTree";
+    private const int CoastTreeRise = 3;
 
     private static readonly string[] ChestKinds = ["Cotton", "Gunpowder", "Knots", "Metal", "Pelt", "Sand", "Stone", "Wax", "Wood"];
 
@@ -76,10 +79,12 @@ public static partial class TerrainGenerator
         map.PlaceQuestVendors(arrival);
         map.PlaceFireworksFactory(arrival, worldSeed);
         map.PlaceCaves(arrival);
+        map.PlaceGiants(arrival);
         var blocks = map.Fill(chunks);
         map.BuildLandmarks(chunks);
+        map.BuildGiants(chunks);
 
-        return new Result(size, [.. map.Entities(arrival, CreaturesOf(spec, TerrainCreatureSlot) ?? creatures)], blocks);
+        return new Result(size, [.. map.Entities(chunks, arrival, CreaturesOf(spec, TerrainCreatureSlot) ?? creatures)], blocks);
     }
 
     private static string[]? CreaturesOf(MapSpec spec, int slot)
@@ -461,16 +466,43 @@ public static partial class TerrainGenerator
                 above = column[y] ??= above;
         }
 
-        public IEnumerable<WorldMapEntityData> Entities(Vector3Int arrival, IReadOnlyList<string> creatures)
+        public IEnumerable<WorldMapEntityData> Entities(IMapChunkManager chunks, Vector3Int arrival, IReadOnlyList<string> creatures)
         {
             yield return new WorldMapEntityData { Name = "SeaLevel", SeaLevel = _seaLevel, SeaFloorLevel = 0 };
             yield return new WorldMapEntityData { Name = "Airship", X = arrival.X, Y = arrival.Y, Z = arrival.Z };
 
-            var placed = Trees(arrival).Concat(Creatures(arrival, creatures)).Concat(Chests(arrival)).Concat(Veins()).Concat(LandmarkEntities()).ToList();
+            var placed = Trees(arrival).Concat(Creatures(arrival, creatures)).Concat(Chests(arrival)).Concat(Veins()).Concat(LandmarkEntities()).Concat(_growth).ToList();
 
-            foreach (var entity in placed.Concat(CaveEntities()).Concat(Plants(arrival, placed)))
+            foreach (var entity in placed.Concat(CliffIvy(chunks, placed)).Concat(CaveEntities()).Concat(Plants(arrival, placed)))
+            {
+                if (entity.Materials is null or { Count: 0 })
+                    entity.Materials = PaletteMaterials(entity.Name);
+
                 yield return entity;
+            }
         }
+
+        private List<string>? PaletteMaterials(string? name)
+        {
+            if (name is null || !Tables.Value.GetProperty("SceneryMaterials").TryGetProperty(name, out var categories)
+                || !Tables.Value.GetProperty("PaletteMaterials").TryGetProperty(_spec.Palette.ToString(), out var palette))
+                return null;
+
+            var used = new Dictionary<string, int>();
+            var materials = new List<string>();
+
+            foreach (var category in categories.EnumerateArray().Select(value => value.GetString()!))
+            {
+                var index = used.GetValueOrDefault(category);
+                materials.Add(palette.GetProperty(category)[Math.Min(index, 2)].GetString()!);
+                used[category] = index + 1;
+            }
+
+            return materials;
+        }
+
+        private string PaletteMaterial(string category, int index)
+            => Tables.Value.GetProperty("PaletteMaterials").TryGetProperty(_spec.Palette.ToString(), out var palette) ? palette.GetProperty(category)[index].GetString()! : $"{category}_Green";
 
         private static bool Near(int x, int z, int otherX, int otherZ, int distance)
             => (x - otherX) * (x - otherX) + (z - otherZ) * (z - otherZ) < distance * distance;
@@ -483,29 +515,32 @@ public static partial class TerrainGenerator
                 yield break;
 
             foreach (var kind in new[] { "TreeSpread", "TreeClumped" })
-                for (var attempt = 0; attempt < _height.Length / 60 && _trees.Count < MaxTrees; attempt++)
+                for (var attempt = 0; attempt < _height.Length / 4 && _trees.Count < MaxTrees; attempt++)
                 {
                     var (x, z) = (_random.Next(TreeRoom, _sizeX - TreeRoom), _random.Next(TreeRoom, _sizeZ - TreeRoom));
                     var placer = Table("Topographies", _selected[_topography[z * _sizeX + x]]).GetProperty("SpawnPointPlacers").GetProperty("SpawnPointPlacers")
                         .EnumerateArray().FirstOrDefault(entry => Text(entry, "Type") == kind);
 
                     if (placer.ValueKind != JsonValueKind.Object || Near(x, z, arrival.X, arrival.Z, ArrivalClearance) || Unevenness(x, z, 1) > 2
-                        || HeightAt(x, z) + 20 > _sizeY || OnSite(x, z, SiteMargin) || AtCave(x, z, 0))
+                        || HeightAt(x, z) + 20 > _sizeY || OnSite(x, z, SiteMargin) || AtCave(x, z, 0) || AtGiant(x, z, 4))
                         continue;
 
                     if (Flag(placer, "UseSelectionNoise") && placer.TryGetProperty("SelectionNoise", out var noise)
                         && NoiseOf(Text(noise, "Noise")).At(x, z) < Number(noise, "Threshold"))
                         continue;
 
-                    var separation = Math.Max((int)Number(placer, "Separation"), TreeRoom);
+                    var separation = (int)Number(placer, "Separation");
 
                     if (_trees.Any(spot => Near(x, z, spot.X, spot.Z, separation)))
                         continue;
 
                     _trees.Add((x, z));
-                    yield return new WorldMapEntityData { Name = "Tree", X = x, Y = HeightAt(x, z), Z = z, TreeType = types[_random.Next(types.Length)], Seed = _random.Next(1, 100000) };
+                    yield return new WorldMapEntityData { Name = "Tree", X = x, Y = HeightAt(x, z), Z = z, TreeType = TreeTypeAt(x, z, types), Seed = _random.Next(1, 100000) };
                 }
         }
+
+        private string TreeTypeAt(int x, int z, string[] types)
+            => _biome == "Jungle" && HeightAt(x, z) <= _beachLevel + BeachRise + CoastTreeRise ? CoastTree : types[_random.Next(types.Length)];
 
         private IEnumerable<WorldMapEntityData> Creatures(Vector3Int arrival, IReadOnlyList<string> creatures)
         {
@@ -513,7 +548,7 @@ public static partial class TerrainGenerator
             {
                 var (x, z) = (_random.Next(8, _sizeX - 8), _random.Next(8, _sizeZ - 8));
 
-                if (Near(x, z, arrival.X, arrival.Z, CreatureClearance) || OnSite(x, z, SiteMargin) || AtCave(x, z, 0) || Unevenness(x, z, 3) > 2 || _packs.Any(pack => Near(x, z, pack.X, pack.Z, CreatureSpacing)))
+                if (Near(x, z, arrival.X, arrival.Z, CreatureClearance) || OnSite(x, z, SiteMargin) || AtCave(x, z, 0) || AtGiant(x, z, 5) || Unevenness(x, z, 3) > 2 || _packs.Any(pack => Near(x, z, pack.X, pack.Z, CreatureSpacing)))
                     continue;
 
                 _packs.Add((x, z));
@@ -533,7 +568,7 @@ public static partial class TerrainGenerator
 
             bool Fits(int x, int z, int spacing)
                 => x > ChestRoom && z > ChestRoom && x < _sizeX - ChestRoom && z < _sizeZ - ChestRoom
-                    && HeightAt(x, z) > _seaLevel && Unevenness(x, z, 1) == 0
+                    && HeightAt(x, z) > _seaLevel && !AtGiant(x, z, 4) && Unevenness(x, z, 1) == 0
                     && !Near(x, z, arrival.X, arrival.Z, ArrivalClearance) && !OnSite(x, z, 2) && !AtCave(x, z, 0)
                     && !_trees.Any(tree => Near(x, z, tree.X, tree.Z, ChestRoom))
                     && !chests.Any(chest => Near(x, z, chest.X, chest.Z, spacing));

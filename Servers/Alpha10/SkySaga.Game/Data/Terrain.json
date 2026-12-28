@@ -3578,5 +3578,1573 @@
   "Hard": 3,
   "Medium": 2
  },
- "RoomDistance": 5
+ "RoomDistance": 5,
+ "SceneryMaterials": {
+  "Bush": [
+   "Plant",
+   "Plant"
+  ],
+  "Cave_Crystal_Clump_A": [
+   "Jewel"
+  ],
+  "Cave_Crystal_Clump_A_Lit": [
+   "Jewel"
+  ],
+  "Cave_Crystal_Clump_Large": [
+   "Jewel"
+  ],
+  "Cave_Crystal_Hanging_A": [
+   "Jewel",
+   "Stone"
+  ],
+  "Crop_Cactus_A": [
+   "Food",
+   "Food",
+   "Plant"
+  ],
+  "Crop_Dates_A": [
+   "Food"
+  ],
+  "Crop_Fruit_Apple_A": [
+   "Food",
+   "Plant",
+   "Wood"
+  ],
+  "Crop_Fruit_Jungle_A": [
+   "Food",
+   "Plant",
+   "Plant"
+  ],
+  "Crop_Pumpkin_A": [
+   "Food",
+   "Plant",
+   "Plant"
+  ],
+  "Crop_Wheat_A": [
+   "Plant"
+  ],
+  "Grass_Clump_Dead_A": [
+   "Plant"
+  ],
+  "Grass_Clump_Dead_B": [
+   "Plant"
+  ],
+  "Grass_Clump_Green_A": [
+   "Plant"
+  ],
+  "Grass_Clump_Wild_A": [
+   "Plant",
+   "Plant"
+  ],
+  "Grass_Clump_Wild_B": [
+   "Plant",
+   "Plant"
+  ],
+  "Mushroom_Cave_A": [
+   "Food"
+  ],
+  "Mushroom_Cave_B": [
+   "Food"
+  ],
+  "Mushroom_Field_A": [
+   "Food"
+  ],
+  "Mushroom_Field_B": [
+   "Food"
+  ],
+  "Rock_A": [
+   "Stone"
+  ],
+  "Rock_B": [
+   "Stone",
+   "Plant"
+  ],
+  "Rock_Pile_A": [
+   "Stone"
+  ],
+  "Shrub_A": [
+   "Plant",
+   "Plant"
+  ],
+  "Shrub_B": [
+   "Plant"
+  ],
+  "Shrub_Broadleaf_Plant_A": [
+   "Plant",
+   "Plant",
+   "Plant"
+  ],
+  "Shrub_Bulbous_Flower_A": [
+   "Plant",
+   "Plant",
+   "Plant"
+  ],
+  "Shrub_CottonPlant_A": [
+   "Plant",
+   "Plant",
+   "Fabric"
+  ],
+  "Shrub_Fern_A": [
+   "Plant"
+  ],
+  "Shrub_Fern_Large_A": [
+   "Plant"
+  ],
+  "Shrub_Large_Flower_A": [
+   "Plant",
+   "Plant",
+   "Plant"
+  ],
+  "Shrub_Large_Flower_B": [
+   "Plant",
+   "Plant",
+   "Plant"
+  ],
+  "Shrub_Small_Tree_A": [
+   "Wood",
+   "Plant"
+  ]
+ },
+ "PaletteMaterials": {
+  "1": {
+   "Fabric": [
+    "Fabric_Green",
+    "Fabric_White",
+    "Fabric_White"
+   ],
+   "Food": [
+    "Food_Red",
+    "Food_Green",
+    "Food_Green"
+   ],
+   "Jewel": [
+    "Jewel_Green",
+    "Jewel_Brown",
+    "Jewel_White"
+   ],
+   "Plant": [
+    "Plant_Lime",
+    "Plant_Lime",
+    "Plant_Yellow"
+   ],
+   "Stone": [
+    "Stone_Blue",
+    "Stone_Blue",
+    "Stone_Blue"
+   ],
+   "Wood": [
+    "Wood_Brown",
+    "Wood_Brown",
+    "Wood_Brown"
+   ]
+  },
+  "2": {
+   "Fabric": [
+    "Fabric_Blue",
+    "Fabric_Purple",
+    "Fabric_White"
+   ],
+   "Food": [
+    "Food_White",
+    "Food_Purple",
+    "Food_Purple"
+   ],
+   "Jewel": [
+    "Jewel_White",
+    "Jewel_Blue",
+    "Jewel_Purple"
+   ],
+   "Plant": [
+    "Plant_Brown",
+    "Plant_Purple",
+    "Plant_Purple"
+   ],
+   "Stone": [
+    "Stone_Blue",
+    "Stone_Blue",
+    "Stone_White"
+   ],
+   "Wood": [
+    "Wood_Blue",
+    "Wood_Blue",
+    "Wood_White"
+   ]
+  },
+  "3": {
+   "Fabric": [
+    "Fabric_Blue",
+    "Fabric_Cyan",
+    "Fabric_White"
+   ],
+   "Food": [
+    "Food_White",
+    "Food_White",
+    "Food_Blue"
+   ],
+   "Jewel": [
+    "Jewel_Cyan",
+    "Jewel_White",
+    "Jewel_Blue"
+   ],
+   "Plant": [
+    "Plant_Brown",
+    "Plant_Black",
+    "Plant_Black"
+   ],
+   "Stone": [
+    "Stone_Cyan",
+    "Stone_Cyan",
+    "Stone_White"
+   ],
+   "Wood": [
+    "Wood_Black",
+    "Wood_Black",
+    "Wood_Grey"
+   ]
+  },
+  "4": {
+   "Fabric": [
+    "Fabric_Lime",
+    "Fabric_Green",
+    "Fabric_White"
+   ],
+   "Food": [
+    "Food_Lime",
+    "Food_Green",
+    "Food_White"
+   ],
+   "Jewel": [
+    "Jewel_White",
+    "Jewel_Cyan",
+    "Jewel_Blue"
+   ],
+   "Plant": [
+    "Plant_Brown",
+    "Plant_Cyan",
+    "Plant_Cyan"
+   ],
+   "Stone": [
+    "Stone_Green",
+    "Stone_Green",
+    "Stone_White"
+   ],
+   "Wood": [
+    "Wood_Green",
+    "Wood_Lime",
+    "Wood_Lime"
+   ]
+  },
+  "5": {
+   "Fabric": [
+    "Fabric_Blue",
+    "Fabric_Pink",
+    "Fabric_White"
+   ],
+   "Food": [
+    "Food_White",
+    "Food_Pink",
+    "Food_Pink"
+   ],
+   "Jewel": [
+    "Jewel_White",
+    "Jewel_Pink",
+    "Jewel_Blue"
+   ],
+   "Plant": [
+    "Plant_Brown",
+    "Plant_Pink",
+    "Plant_Pink"
+   ],
+   "Stone": [
+    "Stone_Pink",
+    "Stone_Pink",
+    "Stone_White"
+   ],
+   "Wood": [
+    "Wood_Blue",
+    "Wood_Cyan",
+    "Wood_Cyan"
+   ]
+  },
+  "6": {
+   "Fabric": [
+    "Fabric_Purple",
+    "Fabric_Yellow",
+    "Fabric_White"
+   ],
+   "Food": [
+    "Food_White",
+    "Food_Blue",
+    "Food_Blue"
+   ],
+   "Jewel": [
+    "Jewel_White",
+    "Jewel_Purple",
+    "Jewel_Blue"
+   ],
+   "Plant": [
+    "Plant_Brown",
+    "Plant_Purple",
+    "Plant_Purple"
+   ],
+   "Stone": [
+    "Stone_Purple",
+    "Stone_Purple",
+    "Stone_White"
+   ],
+   "Wood": [
+    "Wood_Purple",
+    "Wood_Purple",
+    "Wood_White"
+   ]
+  },
+  "7": {
+   "Fabric": [
+    "Fabric_Brown",
+    "Fabric_Green",
+    "Fabric_White"
+   ],
+   "Food": [
+    "Food_White",
+    "Food_Cyan",
+    "Food_Cyan"
+   ],
+   "Jewel": [
+    "Jewel_White",
+    "Jewel_Black",
+    "Jewel_Grey"
+   ],
+   "Plant": [
+    "Plant_Brown",
+    "Plant_Green",
+    "Plant_Green"
+   ],
+   "Stone": [
+    "Stone_Brown",
+    "Stone_Brown",
+    "Stone_White"
+   ],
+   "Wood": [
+    "Wood_Brown",
+    "Wood_Brown",
+    "Wood_White"
+   ]
+  },
+  "8": {
+   "Fabric": [
+    "Fabric_Brown",
+    "Fabric_Green",
+    "Fabric_White"
+   ],
+   "Food": [
+    "Food_White",
+    "Food_Blue",
+    "Food_Cyan"
+   ],
+   "Jewel": [
+    "Jewel_White",
+    "Jewel_White",
+    "Jewel_White"
+   ],
+   "Plant": [
+    "Plant_White",
+    "Plant_White",
+    "Plant_Blue"
+   ],
+   "Stone": [
+    "Stone_Black",
+    "Stone_Black",
+    "Stone_Black"
+   ],
+   "Wood": [
+    "Wood_Brown",
+    "Wood_Brown",
+    "Wood_Brown"
+   ]
+  },
+  "9": {
+   "Fabric": [
+    "",
+    "",
+    ""
+   ],
+   "Food": [
+    "",
+    "",
+    ""
+   ],
+   "Jewel": [
+    "",
+    "",
+    ""
+   ],
+   "Plant": [
+    "",
+    "",
+    ""
+   ],
+   "Stone": [
+    "",
+    "",
+    ""
+   ],
+   "Wood": [
+    "",
+    "",
+    ""
+   ]
+  },
+  "10": {
+   "Fabric": [
+    "Fabric_Blue",
+    "Fabric_Blue",
+    "Fabric_Blue"
+   ],
+   "Food": [
+    "Food_Orange",
+    "Food_Orange",
+    "Food_Red"
+   ],
+   "Jewel": [
+    "Jewel_Orange",
+    "Jewel_Brown",
+    "Jewel_Yellow"
+   ],
+   "Plant": [
+    "Plant_Blue",
+    "Plant_Blue",
+    "Plant_Blue"
+   ],
+   "Stone": [
+    "Stone_Blue",
+    "Stone_Blue",
+    "Stone_Blue"
+   ],
+   "Wood": [
+    "Wood_Blue",
+    "Wood_Blue",
+    "Wood_Blue"
+   ]
+  },
+  "11": {
+   "Fabric": [
+    "",
+    "",
+    ""
+   ],
+   "Food": [
+    "",
+    "",
+    ""
+   ],
+   "Jewel": [
+    "",
+    "",
+    ""
+   ],
+   "Plant": [
+    "",
+    "Plant_Brown",
+    ""
+   ],
+   "Stone": [
+    "",
+    "",
+    ""
+   ],
+   "Wood": [
+    "",
+    "",
+    ""
+   ]
+  },
+  "12": {
+   "Fabric": [
+    "Fabric_Cyan",
+    "Fabric_Blue",
+    "Fabric_Brown"
+   ],
+   "Food": [
+    "Food_Red",
+    "Food_Blue",
+    "Food_Blue"
+   ],
+   "Jewel": [
+    "Jewel_Cyan",
+    "Jewel_Blue",
+    "Jewel_Brown"
+   ],
+   "Plant": [
+    "Plant_Cyan",
+    "Plant_Red",
+    "Plant_Red"
+   ],
+   "Stone": [
+    "Stone_Brown",
+    "Stone_Brown",
+    "Stone_White"
+   ],
+   "Wood": [
+    "Wood_Brown",
+    "Wood_Brown",
+    "Wood_White"
+   ]
+  },
+  "13": {
+   "Fabric": [
+    "Fabric_Orange",
+    "Fabric_Red",
+    "Fabric_Yellow"
+   ],
+   "Food": [
+    "Food_Red",
+    "Food_Orange",
+    "Food_Orange"
+   ],
+   "Jewel": [
+    "Jewel_Orange",
+    "Jewel_Red",
+    "Jewel_Yellow"
+   ],
+   "Plant": [
+    "Plant_Orange",
+    "Plant_Red",
+    "Plant_Red"
+   ],
+   "Stone": [
+    "Stone_Red",
+    "Stone_Red",
+    "Stone_White"
+   ],
+   "Wood": [
+    "Wood_Purple",
+    "Wood_Purple",
+    "Wood_White"
+   ]
+  },
+  "14": {
+   "Fabric": [
+    "Fabric_Red",
+    "Fabric_Brown",
+    "Fabric_White"
+   ],
+   "Food": [
+    "Food_Red",
+    "Food_Brown",
+    "Food_White"
+   ],
+   "Jewel": [
+    "Jewel_Red",
+    "Jewel_Orange",
+    "Jewel_Yellow"
+   ],
+   "Plant": [
+    "Plant_Yellow",
+    "Plant_Yellow",
+    "Plant_Orange"
+   ],
+   "Stone": [
+    "Stone_Red",
+    "Stone_Yellow",
+    "Stone_Yellow"
+   ],
+   "Wood": [
+    "Wood_White",
+    "Wood_Orange",
+    "Wood_Brown"
+   ]
+  },
+  "15": {
+   "Fabric": [
+    "Fabric_Pink",
+    "Fabric_White",
+    "Fabric_Purple"
+   ],
+   "Food": [
+    "Food_Pink",
+    "Food_White",
+    "Food_White"
+   ],
+   "Jewel": [
+    "Jewel_Pink",
+    "Jewel_White",
+    "Jewel_Purple"
+   ],
+   "Plant": [
+    "Plant_Pink",
+    "Plant_White",
+    "Plant_White"
+   ],
+   "Stone": [
+    "Stone_Brown",
+    "Stone_White",
+    "Stone_White"
+   ],
+   "Wood": [
+    "Wood_White",
+    "Wood_Pink",
+    "Wood_Pink"
+   ]
+  },
+  "16": {
+   "Fabric": [
+    "Fabric_Yellow",
+    "Fabric_Orange",
+    "Fabric_White"
+   ],
+   "Food": [
+    "Food_Green",
+    "Food_Green",
+    "Food_Brown"
+   ],
+   "Jewel": [
+    "Jewel_Yellow",
+    "Jewel_Orange",
+    "Jewel_White"
+   ],
+   "Plant": [
+    "Plant_Yellow",
+    "Plant_Green",
+    "Plant_Green"
+   ],
+   "Stone": [
+    "Stone_Orange",
+    "Stone_Orange",
+    "Stone_White"
+   ],
+   "Wood": [
+    "Wood_White",
+    "Wood_White",
+    "Wood_Brown"
+   ]
+  },
+  "17": {
+   "Fabric": [
+    "Fabric_Yellow",
+    "Fabric_White",
+    "Fabric_Orange"
+   ],
+   "Food": [
+    "Food_Green",
+    "Food_Brown",
+    "Food_White"
+   ],
+   "Jewel": [
+    "Jewel_White",
+    "Jewel_White",
+    "Jewel_White"
+   ],
+   "Plant": [
+    "Plant_Yellow",
+    "Plant_Yellow",
+    "Plant_Yellow"
+   ],
+   "Stone": [
+    "Stone_Black",
+    "Stone_Black",
+    "Stone_Black"
+   ],
+   "Wood": [
+    "Wood_White",
+    "Wood_White",
+    "Wood_White"
+   ]
+  },
+  "18": {
+   "Fabric": [
+    "Fabric_Black",
+    "Fabric_Grey",
+    "Fabric_White"
+   ],
+   "Food": [
+    "Food_Black",
+    "Food_Grey",
+    "Food_Grey"
+   ],
+   "Jewel": [
+    "Jewel_Black",
+    "Jewel_Grey",
+    "Jewel_White"
+   ],
+   "Plant": [
+    "Plant_Black",
+    "Plant_Grey",
+    "Plant_Grey"
+   ],
+   "Stone": [
+    "Stone_Black",
+    "Stone_Grey",
+    "Stone_Grey"
+   ],
+   "Wood": [
+    "Wood_Grey",
+    "Wood_Grey",
+    "Wood_White"
+   ]
+  },
+  "19": {
+   "Fabric": [
+    "Fabric_Orange",
+    "Fabric_Yellow",
+    "Fabric_Brown"
+   ],
+   "Food": [
+    "Food_Orange",
+    "Food_Brown",
+    "Food_Red"
+   ],
+   "Jewel": [
+    "Jewel_Brown",
+    "Jewel_Orange",
+    "Jewel_Yellow"
+   ],
+   "Plant": [
+    "Plant_Orange",
+    "Plant_Red",
+    "Plant_Red"
+   ],
+   "Stone": [
+    "Stone_Brown",
+    "Stone_Orange",
+    "Stone_White"
+   ],
+   "Wood": [
+    "Wood_Brown",
+    "Wood_White",
+    "Wood_White"
+   ]
+  },
+  "20": {
+   "Fabric": [
+    "Fabric_White",
+    "Fabric_Green",
+    "Fabric_Lime"
+   ],
+   "Food": [
+    "Food_Red",
+    "Food_Lime",
+    "Food_Green"
+   ],
+   "Jewel": [
+    "Jewel_White",
+    "Jewel_Red",
+    "Jewel_Green"
+   ],
+   "Plant": [
+    "Plant_Lime",
+    "Plant_Red",
+    "Plant_Red"
+   ],
+   "Stone": [
+    "Stone_Blue",
+    "Stone_White",
+    "Stone_White"
+   ],
+   "Wood": [
+    "Wood_Brown",
+    "Wood_Red",
+    "Wood_Brown"
+   ]
+  },
+  "21": {
+   "Fabric": [
+    "Fabric_Black",
+    "Fabric_Purple",
+    "Fabric_White"
+   ],
+   "Food": [
+    "Food_White",
+    "Food_Pink",
+    "Food_Purple"
+   ],
+   "Jewel": [
+    "Jewel_White",
+    "Jewel_White",
+    "Jewel_White"
+   ],
+   "Plant": [
+    "Plant_Red",
+    "Plant_Pink",
+    "Plant_Purple"
+   ],
+   "Stone": [
+    "Stone_Black",
+    "Stone_Black",
+    "Stone_Black"
+   ],
+   "Wood": [
+    "Wood_Black",
+    "Wood_Black",
+    "Wood_Black"
+   ]
+  },
+  "22": {
+   "Fabric": [
+    "Fabric_Yellow",
+    "Fabric_Brown",
+    "Fabric_White"
+   ],
+   "Food": [
+    "Food_White",
+    "Food_Yellow",
+    "Food_Yellow"
+   ],
+   "Jewel": [
+    "Jewel_Yellow",
+    "Jewel_White",
+    "Jewel_Brown"
+   ],
+   "Plant": [
+    "Plant_Yellow",
+    "Plant_Orange",
+    "Plant_Orange"
+   ],
+   "Stone": [
+    "Stone_White",
+    "Stone_Brown",
+    "Stone_Brown"
+   ],
+   "Wood": [
+    "Wood_Brown",
+    "Wood_Orange",
+    "Wood_Brown"
+   ]
+  },
+  "23": {
+   "Fabric": [
+    "Fabric_Green",
+    "Fabric_White",
+    "Fabric_White"
+   ],
+   "Food": [
+    "Food_Red",
+    "Food_Green",
+    "Food_Green"
+   ],
+   "Jewel": [
+    "Jewel_Green",
+    "Jewel_Brown",
+    "Jewel_White"
+   ],
+   "Plant": [
+    "Plant_Lime",
+    "Plant_Lime",
+    "Plant_Yellow"
+   ],
+   "Stone": [
+    "Stone_White",
+    "Stone_White",
+    "Stone_White"
+   ],
+   "Wood": [
+    "Wood_Brown",
+    "Wood_Brown",
+    "Wood_Brown"
+   ]
+  },
+  "24": {
+   "Fabric": [
+    "Fabric_Cyan",
+    "Fabric_Pink",
+    "Fabric_Red"
+   ],
+   "Food": [
+    "Food_Red",
+    "Food_Cyan",
+    "Food_Cyan"
+   ],
+   "Jewel": [
+    "Jewel_Cyan",
+    "Jewel_Purple",
+    "Jewel_Pink"
+   ],
+   "Plant": [
+    "Plant_Cyan",
+    "Plant_Red",
+    "Plant_Red"
+   ],
+   "Stone": [
+    "Stone_Purple",
+    "Stone_Purple",
+    "Stone_White"
+   ],
+   "Wood": [
+    "Wood_Purple",
+    "Wood_Blue",
+    "Wood_Cyan"
+   ]
+  },
+  "25": {
+   "Fabric": [
+    "Fabric_Red",
+    "Fabric_Orange",
+    "Fabric_Yellow"
+   ],
+   "Food": [
+    "Food_Orange",
+    "Food_Orange",
+    "Food_Orange"
+   ],
+   "Jewel": [
+    "Jewel_Red",
+    "Jewel_Yellow",
+    "Jewel_Orange"
+   ],
+   "Plant": [
+    "Plant_Red",
+    "Plant_Orange",
+    "Plant_Orange"
+   ],
+   "Stone": [
+    "Stone_Blue",
+    "Stone_Grey",
+    "Stone_White"
+   ],
+   "Wood": [
+    "Wood_White",
+    "Wood_Grey",
+    "Wood_Grey"
+   ]
+  },
+  "26": {
+   "Fabric": [
+    "Fabric_White",
+    "Fabric_Brown",
+    "Fabric_Green"
+   ],
+   "Food": [
+    "Food_Red",
+    "Food_Green",
+    "Food_Green"
+   ],
+   "Jewel": [
+    "Jewel_Brown",
+    "Jewel_White",
+    "Jewel_Green"
+   ],
+   "Plant": [
+    "Plant_Lime",
+    "Plant_Lime",
+    "Plant_Yellow"
+   ],
+   "Stone": [
+    "Stone_Blue",
+    "Stone_Blue",
+    "Stone_Blue"
+   ],
+   "Wood": [
+    "Wood_Brown",
+    "Wood_Brown",
+    "Wood_White"
+   ]
+  },
+  "27": {
+   "Fabric": [
+    "Fabric_Green",
+    "Fabric_White",
+    "Fabric_White"
+   ],
+   "Food": [
+    "Food_Red",
+    "Food_Green",
+    "Food_Green"
+   ],
+   "Jewel": [
+    "Jewel_White",
+    "Jewel_White",
+    "Jewel_White"
+   ],
+   "Plant": [
+    "Plant_Lime",
+    "Plant_Lime",
+    "Plant_Yellow"
+   ],
+   "Stone": [
+    "Stone_Black",
+    "Stone_Black",
+    "Stone_Black"
+   ],
+   "Wood": [
+    "Wood_Brown",
+    "Wood_Brown",
+    "Wood_Brown"
+   ]
+  },
+  "28": {
+   "Fabric": [
+    "Fabric_Blue",
+    "Fabric_Blue",
+    "Fabric_Blue"
+   ],
+   "Food": [
+    "Food_Red",
+    "Food_Green",
+    "Food_Green"
+   ],
+   "Jewel": [
+    "Jewel_Blue",
+    "Jewel_Blue",
+    "Jewel_Blue"
+   ],
+   "Plant": [
+    "Plant_Lime",
+    "Plant_Lime",
+    "Plant_Yellow"
+   ],
+   "Stone": [
+    "Stone_Blue",
+    "Stone_Blue",
+    "Stone_Blue"
+   ],
+   "Wood": [
+    "Wood_Brown",
+    "Wood_Brown",
+    "Wood_Brown"
+   ]
+  },
+  "29": {
+   "Fabric": [
+    "Fabric_Brown",
+    "Fabric_Blue",
+    "Fabric_Brown"
+   ],
+   "Food": [
+    "Food_Red",
+    "Food_Green",
+    "Food_Green"
+   ],
+   "Jewel": [
+    "Jewel_Green",
+    "Jewel_Brown",
+    "Jewel_White"
+   ],
+   "Plant": [
+    "Plant_Lime",
+    "Plant_Lime",
+    "Plant_Yellow"
+   ],
+   "Stone": [
+    "Stone_White",
+    "Stone_White",
+    "Stone_White"
+   ],
+   "Wood": [
+    "Wood_Brown",
+    "Wood_Brown",
+    "Wood_Brown"
+   ]
+  },
+  "30": {
+   "Fabric": [
+    "",
+    "",
+    ""
+   ],
+   "Food": [
+    "",
+    "",
+    ""
+   ],
+   "Jewel": [
+    "",
+    "",
+    ""
+   ],
+   "Plant": [
+    "",
+    "",
+    ""
+   ],
+   "Stone": [
+    "",
+    "",
+    ""
+   ],
+   "Wood": [
+    "",
+    "",
+    ""
+   ]
+  },
+  "31": {
+   "Fabric": [
+    "",
+    "",
+    ""
+   ],
+   "Food": [
+    "",
+    "",
+    ""
+   ],
+   "Jewel": [
+    "",
+    "",
+    ""
+   ],
+   "Plant": [
+    "",
+    "",
+    ""
+   ],
+   "Stone": [
+    "",
+    "",
+    ""
+   ],
+   "Wood": [
+    "",
+    "",
+    ""
+   ]
+  },
+  "32": {
+   "Fabric": [
+    "Fabric_Blue",
+    "Fabric_Orange",
+    "Fabric_White"
+   ],
+   "Food": [
+    "Food_Blue",
+    "Food_Pink",
+    "Food_Pink"
+   ],
+   "Jewel": [
+    "Jewel_Blue",
+    "Jewel_Orange",
+    "Jewel_White"
+   ],
+   "Plant": [
+    "Plant_Green",
+    "Plant_Blue",
+    "Plant_Orange"
+   ],
+   "Stone": [
+    "Stone_White",
+    "Stone_Grey",
+    "Stone_Grey"
+   ],
+   "Wood": [
+    "Wood_Orange",
+    "Wood_Orange",
+    "Wood_White"
+   ]
+  },
+  "33": {
+   "Fabric": [
+    "Fabric_Purple",
+    "Fabric_Cyan",
+    "Fabric_Blue"
+   ],
+   "Food": [
+    "Food_Purple",
+    "Food_Cyan",
+    "Food_Cyan"
+   ],
+   "Jewel": [
+    "Jewel_Purple",
+    "Jewel_Blue",
+    "Jewel_Lime"
+   ],
+   "Plant": [
+    "Plant_Cyan",
+    "Plant_Lime",
+    "Plant_Purple"
+   ],
+   "Stone": [
+    "Stone_Blue",
+    "Stone_Blue",
+    "Stone_White"
+   ],
+   "Wood": [
+    "Wood_Purple",
+    "Wood_White",
+    "Wood_White"
+   ]
+  },
+  "34": {
+   "Fabric": [
+    "Fabric_Black",
+    "Fabric_Purple",
+    "Fabric_White"
+   ],
+   "Food": [
+    "Food_White",
+    "Food_Purple",
+    "Food_Purple"
+   ],
+   "Jewel": [
+    "Jewel_Black",
+    "Jewel_Purple",
+    "Jewel_White"
+   ],
+   "Plant": [
+    "Plant_Cyan",
+    "Plant_Pink",
+    "Plant_Purple"
+   ],
+   "Stone": [
+    "Stone_Purple",
+    "Stone_Purple",
+    "Stone_White"
+   ],
+   "Wood": [
+    "Wood_Purple",
+    "Wood_Purple",
+    "Wood_White"
+   ]
+  },
+  "35": {
+   "Fabric": [
+    "Fabric_Orange",
+    "Fabric_Blue",
+    "Fabric_White"
+   ],
+   "Food": [
+    "Food_White",
+    "Food_Red",
+    "Food_Red"
+   ],
+   "Jewel": [
+    "Jewel_Orange",
+    "Jewel_Green",
+    "Jewel_Blue"
+   ],
+   "Plant": [
+    "Plant_Orange",
+    "Plant_Brown",
+    "Plant_White"
+   ],
+   "Stone": [
+    "Stone_Blue",
+    "Stone_White",
+    "Stone_White"
+   ],
+   "Wood": [
+    "Wood_Yellow",
+    "Wood_Yellow",
+    "Wood_White"
+   ]
+  },
+  "36": {
+   "Fabric": [
+    "Fabric_Red",
+    "Fabric_Lime",
+    "Fabric_Black"
+   ],
+   "Food": [
+    "Food_Red",
+    "Food_Lime",
+    "Food_Lime"
+   ],
+   "Jewel": [
+    "Jewel_Lime",
+    "Jewel_Red",
+    "Jewel_Blue"
+   ],
+   "Plant": [
+    "Plant_Lime",
+    "Plant_Red",
+    "Plant_Blue"
+   ],
+   "Stone": [
+    "Stone_Black",
+    "Stone_Black",
+    "Stone_Grey"
+   ],
+   "Wood": [
+    "Wood_Blue",
+    "Wood_Cyan",
+    "Wood_White"
+   ]
+  },
+  "37": {
+   "Fabric": [
+    "Fabric_Green",
+    "Fabric_Brown",
+    "Fabric_White"
+   ],
+   "Food": [
+    "Food_Orange",
+    "Food_Yellow",
+    "Food_Yellow"
+   ],
+   "Jewel": [
+    "Jewel_Green",
+    "Jewel_Brown",
+    "Jewel_White"
+   ],
+   "Plant": [
+    "Plant_Green",
+    "Plant_Orange",
+    "Plant_Lime"
+   ],
+   "Stone": [
+    "Stone_Green",
+    "Stone_Green",
+    "Stone_White"
+   ],
+   "Wood": [
+    "Wood_Brown",
+    "Wood_Brown",
+    "Wood_White"
+   ]
+  },
+  "38": {
+   "Fabric": [
+    "Fabric_Green",
+    "Fabric_Brown",
+    "Fabric_White"
+   ],
+   "Food": [
+    "Food_Orange",
+    "Food_Yellow",
+    "Food_Red"
+   ],
+   "Jewel": [
+    "Jewel_White",
+    "Jewel_White",
+    "Jewel_White"
+   ],
+   "Plant": [
+    "Plant_Green",
+    "Plant_Purple",
+    "Plant_Purple"
+   ],
+   "Stone": [
+    "Stone_Black",
+    "Stone_Black",
+    "Stone_Black"
+   ],
+   "Wood": [
+    "Wood_Brown",
+    "Wood_Brown",
+    "Wood_Brown"
+   ]
+  },
+  "39": {
+   "Fabric": [
+    "Fabric_Blue",
+    "Fabric_Purple",
+    "Fabric_White"
+   ],
+   "Food": [
+    "Food_White",
+    "Food_Purple",
+    "Food_Cyan"
+   ],
+   "Jewel": [
+    "Jewel_White",
+    "Jewel_Blue",
+    "Jewel_Purple"
+   ],
+   "Plant": [
+    "Plant_Brown",
+    "Plant_Purple",
+    "Plant_Purple"
+   ],
+   "Stone": [
+    "Stone_Blue",
+    "Stone_Blue",
+    "Stone_Blue"
+   ],
+   "Wood": [
+    "Wood_Blue",
+    "Wood_Blue",
+    "Wood_Blue"
+   ]
+  },
+  "40": {
+   "Fabric": [
+    "",
+    "",
+    ""
+   ],
+   "Food": [
+    "",
+    "",
+    ""
+   ],
+   "Jewel": [
+    "",
+    "",
+    ""
+   ],
+   "Plant": [
+    "",
+    "",
+    ""
+   ],
+   "Stone": [
+    "",
+    "",
+    ""
+   ],
+   "Wood": [
+    "",
+    "",
+    ""
+   ]
+  },
+  "41": {
+   "Fabric": [
+    "",
+    "",
+    ""
+   ],
+   "Food": [
+    "",
+    "",
+    ""
+   ],
+   "Jewel": [
+    "",
+    "",
+    ""
+   ],
+   "Plant": [
+    "",
+    "",
+    ""
+   ],
+   "Stone": [
+    "",
+    "",
+    ""
+   ],
+   "Wood": [
+    "",
+    "",
+    ""
+   ]
+  },
+  "42": {
+   "Fabric": [
+    "",
+    "",
+    ""
+   ],
+   "Food": [
+    "",
+    "",
+    ""
+   ],
+   "Jewel": [
+    "",
+    "",
+    ""
+   ],
+   "Plant": [
+    "",
+    "",
+    ""
+   ],
+   "Stone": [
+    "",
+    "",
+    ""
+   ],
+   "Wood": [
+    "",
+    "",
+    ""
+   ]
+  },
+  "43": {
+   "Fabric": [
+    "Fabric_Brown",
+    "Fabric_Brown",
+    "Fabric_Red"
+   ],
+   "Food": [
+    "Food_Orange",
+    "Food_Orange",
+    "Food_Orange"
+   ],
+   "Jewel": [
+    "Jewel_Orange",
+    "Jewel_Green",
+    "Jewel_Brown"
+   ],
+   "Plant": [
+    "Plant_Green",
+    "Plant_Red",
+    "Plant_Yellow"
+   ],
+   "Stone": [
+    "Stone_Blue",
+    "Stone_White",
+    "Stone_Black"
+   ],
+   "Wood": [
+    "Wood_Brown",
+    "Wood_Brown",
+    "Wood_Green"
+   ]
+  },
+  "44": {
+   "Fabric": [
+    "Fabric_Green",
+    "Fabric_White",
+    "Fabric_White"
+   ],
+   "Food": [
+    "Food_Red",
+    "Food_Green",
+    "Food_Green"
+   ],
+   "Jewel": [
+    "Jewel_White",
+    "Jewel_White",
+    "Jewel_White"
+   ],
+   "Plant": [
+    "Plant_Lime",
+    "Plant_Lime",
+    "Plant_Yellow"
+   ],
+   "Stone": [
+    "Stone_Blue",
+    "Stone_White",
+    "Stone_Black"
+   ],
+   "Wood": [
+    "Wood_Brown",
+    "Wood_Brown",
+    "Wood_Brown"
+   ]
+  },
+  "45": {
+   "Fabric": [
+    "",
+    "",
+    ""
+   ],
+   "Food": [
+    "",
+    "",
+    ""
+   ],
+   "Jewel": [
+    "Jewel_Blue",
+    "Jewel_Blue",
+    "Jewel_Blue"
+   ],
+   "Plant": [
+    "",
+    "",
+    ""
+   ],
+   "Stone": [
+    "Stone_Black",
+    "Stone_Black",
+    "Stone_Black"
+   ],
+   "Wood": [
+    "",
+    "",
+    ""
+   ]
+  }
+ }
 }

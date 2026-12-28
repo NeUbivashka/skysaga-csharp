@@ -24,22 +24,27 @@ public static class TreeGrowth
     private const int BaseMesh0 = 0, BaseMesh1 = 1, TrunkMesh = 2, TopMesh = 8, BranchMesh = 9, BranchEndMesh = 10,
         LeavesTopMesh = 12, LeavesMidMesh = 13, LeavesMidBMesh = 14, LeavesBranchMesh = 15;
 
+    private const int FirstJunctionMesh = 3, JunctionMeshes = 5;
+    private const int ForestMinHeight = 6, ForestMaxHeight = 20, SmallTree = 9, LowestBranch = 3, MountainMinHeight = 7, MountainMaxHeight = 15;
+    private const int PalmMinHeight = 5, PalmMaxHeight = 13, BambooMinHeight = 6, BambooMaxHeight = 14;
+    private const int BranchChance = 15, RingChance = 35, SideChance = 30;
+
     public readonly record struct Placed(TreePart Part, Vector3Int Block);
 
-    public static List<Placed> Grow(TreeTypeInfo type, Random random) => type.Name switch
+    public static List<Placed> Grow(TreeTypeInfo type, Random random, int room = int.MaxValue, int? length = null) => type.Name switch
     {
         "PalmTree" => GrowPalm(type, random),
         "BambooTree" => GrowBamboo(type, random),
         "DesertCactus" => GrowCactus(type, random),
-        "Vine" => GrowVine(type, random),
-        "ForestTree" or "MountainTree" => GrowForest(type, random),
+        "Vine" => GrowVine(type, random, length ?? random.Next(VineMinLength, VineMaxLength + 1)),
+        "ForestTree" => GrowForest(type, random, room),
+        "MountainTree" => GrowMountain(type, random, room),
         _ => []
     };
 
-    private static List<Placed> GrowVine(TreeTypeInfo type, Random random)
+    private static List<Placed> GrowVine(TreeTypeInfo type, Random random, int length)
     {
         var builder = new Builder(type, random);
-        var length = random.Next(VineMinLength, VineMaxLength + 1);
         var parent = -1;
 
         for (var i = 0; i < length - 1; i++)
@@ -69,6 +74,38 @@ public static class TreeGrowth
 
         public TreePartInfo? Pick(List<TreePartInfo> options) => options.Count == 0 ? null : options[random.Next(options.Count)];
 
+        public TreePartInfo? OfMesh(int mesh) => Pick([.. type.Parts.Values.Where(part => part.Mesh == mesh).OrderBy(part => part.Id)]);
+
+        private TreePartInfo? Facing(int mesh, byte direction)
+            => type.Parts.Values.Where(part => part.Mesh == mesh).OrderBy(part => part.Id).FirstOrDefault(part => Pointing(part) == direction);
+
+        public void Crown(int trunk)
+        {
+            if (OfMesh(TopMesh) is not { } top)
+                return;
+
+            var current = Add(top, trunk, Up);
+
+            if (OfMesh(LeavesTopMesh) is { } leaves)
+                Add(leaves, current, Same, true);
+        }
+
+        public void Branch(int junction, byte direction, int length)
+        {
+            var current = junction;
+
+            for (var step = 1; step < length && Facing(BranchMesh, direction) is { } section; step++)
+                current = Add(section, current, direction);
+
+            if (Facing(BranchEndMesh, direction) is not { } end)
+                return;
+
+            current = Add(end, current, direction);
+
+            if (Facing(LeavesBranchMesh, direction) is { } cluster)
+                Add(cluster, current, Same, true);
+        }
+
         public void Frond(int top, string mesh, float yaw)
         {
             if (Named(mesh).FirstOrDefault(part => part.Rotation.Y == yaw) is { } frond)
@@ -85,7 +122,7 @@ public static class TreeGrowth
 
         var current = tree.Add(basePart, -1, 0);
 
-        for (int level = 0, height = 4 + random.Next(5); level < height; level++)
+        for (int level = 0, height = random.Next(PalmMinHeight, PalmMaxHeight + 1); level < height; level++)
             current = tree.Add(mid, current, Up);
 
         if (tree.Pick(tree.Prefixed("ScatterPalmTreeTop")) is { } top)
@@ -115,7 +152,7 @@ public static class TreeGrowth
         var current = tree.Add(basePart, -1, 0);
         var rings = tree.Prefixed("ScatterBambooTreeLeafMid");
 
-        for (int level = 0, height = 5 + random.Next(5); level < height; level++)
+        for (int level = 0, height = random.Next(BambooMinHeight, BambooMaxHeight + 1); level < height; level++)
         {
             current = tree.Add(mid, current, Up);
 
@@ -188,87 +225,79 @@ public static class TreeGrowth
         _ => direction
     };
 
-    private static List<Placed> GrowForest(TreeTypeInfo type, Random random)
+    private static List<Placed> GrowMountain(TreeTypeInfo type, Random random, int room)
     {
-        var parts = new List<Placed>();
-        var byMesh = type.Parts.Values.GroupBy(part => part.Mesh).ToDictionary(group => group.Key, group => group.ToList());
+        var tree = new Builder(type, random);
 
-        int Add(TreePartInfo info, int parent, byte direction, bool decoration)
+        if (tree.OfMesh(random.Next(2) == 0 ? BaseMesh0 : BaseMesh1) is not { } basePart || tree.OfMesh(TrunkMesh) is not { } trunk)
+            return tree.Parts;
+
+        var current = tree.Add(basePart, -1, 0);
+        var height = Height(random, MountainMinHeight, MountainMaxHeight, room);
+        var bare = 1 + random.Next(Math.Max(1, height / 4));
+
+        for (var level = 1; level < height; level++)
         {
-            var block = parent < 0 ? new Vector3Int(0, 0, 0) : parts[parent].Block + Offsets[direction];
-            parts.Add(new Placed(new TreePart(info.Id, direction, parent, 0, decoration, TreeVoxel), block));
-            return parts.Count - 1;
+            current = tree.Add(trunk, current, Up);
+
+            if (level > bare && tree.OfMesh(level % 2 == 0 ? LeavesMidMesh : LeavesMidBMesh) is { } ring)
+                tree.Add(ring, current, Same, true);
         }
 
-        TreePartInfo? Pick(int mesh) => byMesh.TryGetValue(mesh, out var list) ? list[random.Next(list.Count)] : null;
+        tree.Crown(current);
 
-        TreePartInfo? Facing(int mesh, byte direction)
-            => byMesh.TryGetValue(mesh, out var list) ? list.FirstOrDefault(part => Pointing(part) == direction) : null;
+        return tree.Parts;
+    }
 
-        var basePart = Pick(random.Next(2) == 0 ? BaseMesh0 : BaseMesh1) ?? Pick(BaseMesh0) ?? Pick(TrunkMesh);
+    private static List<Placed> GrowForest(TreeTypeInfo type, Random random, int room)
+    {
+        var tree = new Builder(type, random);
 
-        if (basePart is null)
-            return parts;
+        if (tree.OfMesh(random.Next(2) == 0 ? BaseMesh0 : BaseMesh1) is not { } basePart || tree.OfMesh(TrunkMesh) is not { } trunk)
+            return tree.Parts;
 
-        var current = Add(basePart, -1, 0, false);
-        var height = 7 + random.Next(9);
-        var nextTier = 3 + random.Next(2);
-        var tier = 0;
-        var trunk = Pick(TrunkMesh);
-        var branching = byMesh.ContainsKey(4) || byMesh.ContainsKey(7);
-        var ringStart = branching ? int.MaxValue : height / 3 + random.Next(2);
+        var current = tree.Add(basePart, -1, 0);
+        var height = Height(random, ForestMinHeight, ForestMaxHeight, room);
+        var bare = height < SmallTree ? 1 + random.Next(2) : LowestBranch + random.Next(Math.Max(1, height / 3));
+        var isGap = true;
 
-        for (var level = 1; level < height && trunk is not null; level++)
+        for (var level = 1; level < height; level++)
         {
-            if (level == nextTier && height - level > 2 && Junction(tier) is { } junction)
+            var isUnderCrown = level == height - 1;
+            var roll = random.Next(100);
+
+            if (level > bare && !isUnderCrown && roll < BranchChance && tree.OfMesh(FirstJunctionMesh + random.Next(JunctionMeshes)) is { } junction)
             {
-                current = Add(junction, current, Up, false);
-                var length = tier == 0 ? 2 : 1;
+                current = tree.Add(junction, current, Up);
+                isGap = false;
 
                 foreach (var arm in Arms(junction))
-                {
-                    var branch = current;
+                    tree.Branch(current, arm, level < height / 2 ? 1 + random.Next(2) : 1);
 
-                    for (var step = 1; step < length && Facing(BranchMesh, arm) is { } section; step++)
-                        branch = Add(section, branch, arm, false);
-
-                    if (Facing(BranchEndMesh, arm) is { } end)
-                    {
-                        branch = Add(end, branch, arm, false);
-
-                        if (Facing(LeavesBranchMesh, arm) is { } cluster)
-                            Add(cluster, branch, Same, true);
-                    }
-                }
-
-                tier++;
-                nextTier = level + 2 + random.Next(2);
                 continue;
             }
 
-            current = Add(trunk, current, Up, false);
+            current = tree.Add(trunk, current, Up);
 
-            if ((tier > 0 || level >= ringStart) && (Pick((branching ? tier : level) % 2 == 0 ? LeavesMidMesh : LeavesMidBMesh) ?? Pick(LeavesMidMesh)) is { } ring)
-                Add(ring, current, Same, true);
+            if (level <= bare)
+                continue;
+
+            var leaves = isUnderCrown || isGap || roll < BranchChance + RingChance ? LeavesMidMesh
+                : roll < BranchChance + RingChance + SideChance ? LeavesMidBMesh
+                : -1;
+
+            isGap = leaves < 0;
+
+            if (!isGap && tree.OfMesh(leaves) is { } ring)
+                tree.Add(ring, current, Same, true);
         }
 
-        if (Pick(TopMesh) is { } top)
-        {
-            current = Add(top, current, Up, false);
+        tree.Crown(current);
 
-            if (Pick(LeavesTopMesh) is { } leaves)
-                Add(leaves, current, type.Name == "MountainTree" ? Same : Up, true);
-        }
-
-        return parts;
-
-        TreePartInfo? Junction(int index)
-        {
-            var mesh = index % 2 == 0 ? 7 : 4;
-            var options = byMesh.TryGetValue(mesh, out var list) ? list : null;
-            return options is null ? null : options[index / 2 % options.Count];
-        }
+        return tree.Parts;
     }
+
+    private static int Height(Random random, int least, int most, int room) => Math.Min((random.Next(least, most + 1) + random.Next(least, most + 1)) / 2, Math.Max(room - 1, 2));
 
     public static Vector3Int Offset(byte direction) => Offsets[direction];
 
