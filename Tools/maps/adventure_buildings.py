@@ -8,6 +8,7 @@ from targets import GAME
 
 OUT = os.path.join(GAME, "Data", "AdventureBuildings.json")
 AIR, WALL, TRIM, WOOD, WOOD_2, BARK, LEAVES, GLASS, PATH, METAL = "Air", "Stone_1", "Stone_2", "Wood_1", "Wood_2", "Biome_1", "Biome_2", "Glass", "Path", "Metal_1"
+IRON = "67"
 SIDES = [(1, 0), (-1, 0), (0, 1), (0, -1)]
 EAST, WEST, SOUTH, NORTH = 90, 270, 0, 180
 
@@ -723,11 +724,56 @@ def lair_boss():
 
 
 def basement_boss():
-    b = end_chamber("Underworld_Basement_LandMark_Room_Boss", light="Light_Brazier_A")
-    for x in (-8, -4, 2):
-        b.prop("Barrel_A", x, 0, 9)
-        b.prop("Crate_A", x, 0, -9)
-        b.prop("Crate_B", x + 1, 1, -9)
+    """BC6UOK621g8 8:54 to 11:24, the End Chamber of the Cellars: a planked wine cellar, dark panels with crosses under the ceiling, a floor in stripes of planks, stone and iron plates, rows of barrels."""
+    half, top = 10, 8
+    b = Room("Underworld_Basement_LandMark_Room_Boss", half, top, WOOD, WOOD, WOOD)
+    r = half + 1
+    for x in range(-half, half + 1):
+        for z in range(-half, half + 1):
+            if abs(z) in (3, 4):
+                b.put(x, -1, z, TITAN if (x + 20) % 7 < 4 else IRON)
+            elif abs(z) == 7:
+                b.put(x, -1, z, IRON)
+    b.box(7, half, -1, -1, -2, 2, TITAN)
+    for along in range(-half, half + 1):
+        framed = along % 4 == 0
+        for x, z, dx, dz in ((along, -r, 0, 1), (along, r, 0, -1), (-r, along, 1, 0), (r, along, -1, 0)):
+            if x == -r and abs(z) <= 2:
+                continue
+            b.put(x + dx, 4, z + dz, WOOD)
+            for y in (5, 6, 7):
+                if not framed and (y != 6 or along % 4 == 2):
+                    b.put(x, y, z, WOOD_2)
+            if framed and abs(along) < half:
+                b.box(x + dx, x + dx, 0, top - 1, z + dz, z + dz, WOOD)
+    for x in (-6, 0, 6):
+        b.box(x, x, top - 1, top - 1, -half, half, WOOD)
+        for z in (-6, 6):
+            b.box(x, x, 0, top - 1, z, z, WOOD)
+            for dx, dz in SIDES:
+                b.put(x + dx, 0, z + dz, WOOD)
+                b.put(x + dx, top - 2, z + dz, WOOD)
+    b.box(3, 5, 0, 0, 8, half, WOOD)
+    taken = {(x, z) for (x, y, z), block in b.blocks.items() if y == 0 and block not in (None, AIR)}
+    standing = [(x, side * half) for side in (-1, 1) for x in (-9, -7, -6, -5, -3, -2, 1, 2, 5, 6, 7)] + [(x, side * 9) for side in (-1, 1) for x in (-6, -5, 1, 6)]
+    standing += [(half, z) for z in (-9, -7, -6, 6, 7, 9)] + [(-9, 5), (-9, 6), (-9, -5), (-3, 5), (-4, 6), (3, -5), (3, -6)]
+    for n, (x, z) in enumerate(standing):
+        b.prop("Barrel_A", x, 1 if (x, z) in taken else 0, z)
+    for x, z, yaw in ((-8, 8, SOUTH), (-3, 8, SOUTH), (8, 7, WEST), (-8, -8, SOUTH), (2, -8, SOUTH), (4, 5, EAST)):
+        b.prop("Barrel_B", x, 0, z, yaw)
+    for x, z in ((3, 10), (5, 9), (9, -9)):
+        b.prop("Barrel_Large_A", x, 1 if (x, z) in taken else 0, z)
+    for x, z in ((-7, 3), (2, 8), (8, -5), (-3, -8), (8, 4)):
+        b.prop("Light_Candle_Cluster_A", x, 0, z)
+    for x in (-6, 2, 6):
+        for z, yaw in ((-9, SOUTH), (9, NORTH)):
+            if x != 6 and (x, z) not in [(a, c) for a, c in standing]:
+                b.prop("Light_Wall_Candle", x, 3, z + (1 if z > 0 else -1), yaw)
+    b.spot("Chests", (9, 0, 0, WEST), (9, 0, 2, WEST))
+    b.spot("Bosses", (3, 0, 0), (2, 0, 3), (2, 0, -3))
+    b.spot("Creatures", (4, 0, -4), (4, 0, 4), (0, 0, -3), (0, 0, 3), (-3, 0, -4), (-3, 0, 3))
+    b.spot("PropSpots", (-4, 0, 8), (-4, 0, -8), (4, 0, -8), (7, 0, 5), (-8, 0, 3), (-8, 0, -3))
+    b.grow_ivy(9, 14, 31, (WOOD,), 2)
     return b.finish()
 
 
@@ -1619,9 +1665,365 @@ def titan_ruins_1():
     return b
 
 
+def crenels(b, cells, y, block=WALL):
+    """A parapet over the cells, every other pair one block higher."""
+    for x, z in cells:
+        b.put(x, y, z, block)
+        if (x + z) // 2 % 2 == 0:
+            b.put(x, y + 1, z, block)
+
+
+def ring(x0, x1, z0, z1):
+    return [(x, z) for x in range(x0, x1 + 1) for z in range(z0, z1 + 1) if x in (x0, x1) or z in (z0, z1)]
+
+
+def town_roof(b, x0, x1, z0, z1, y, high):
+    """A hipped slate roof with a flat top."""
+    for step in range(high):
+        b.box(x0 + step, x1 - step, y + step, y + step, z0 + step, z1 - step, ROOF)
+        if step + 1 < high:
+            b.box(x0 + step + 1, x1 - step - 1, y + step, y + step, z0 + step + 1, z1 - step - 1, None)
+
+
+def town_house(b, x0, x1, z0, z1, floor, eave, roof=8):
+    """A stone foot with pale corners, planked upper walls between dark posts and a slate roof; one can stand on y floor."""
+    b.box(x0, x1, 0, floor - 1, z0, z1, None)
+    b.box(x0, x1, floor - 1, floor - 1, z0, z1, WOOD)
+    b.shell(x0, x1, -1, floor + 3, z0, z1, WALL)
+    b.shell(x0, x1, floor + 4, floor + 4, z0, z1, BARK)
+    b.shell(x0, x1, floor + 5, eave - 1, z0, z1, TRIM)
+    for x, z in ring(x0, x1, z0, z1):
+        if (x - x0) % 6 == 0 and z in (z0, z1) or (z - z0) % 6 == 0 and x in (x0, x1):
+            b.box(x, x, floor + 5, eave - 1, z, z, BARK)
+    for x in (x0, x1):
+        for z in (z0, z1):
+            b.box(*sorted((x, x + (1 if x == x0 else -1))), 0, floor + 3, z, z, TRIM)
+            b.box(x, x, 0, floor + 3, *sorted((z, z + (1 if z == z0 else -1))), TRIM)
+    town_roof(b, x0 - 1, x1 + 1, z0 - 1, z1 + 1, eave, roof)
+
+
+def castle_town():
+    """BC6UOK621g8 2:06 to 5:46, plan from the map at 4:15: "Fortified Town". A drawbridge and a gatehouse in the east, two timbered halls with iron gates, a blue court, the round tower, the chequered hall, stairs up to the rampart of the keep, and the stairwell in the great hall that leads under the town."""
+    b = Building("FeatureGroup_Overground_CastleTown", 73, 43)
+    rng = random.Random(601)
+
+    x0, x1, z0, z1 = -51, -5, -41, 5
+    b.box(x0, x1, -1, -1, z0, z1, WALL)
+    for depth in range(2):
+        b.shell(x0 + depth, x1 - depth, 0, 8, z0 + depth, z1 - depth, WALL)
+    b.box(x0, x1, 8, 8, z0, z1, WALL)
+    b.box(x0, x1, 9, 12, z0, z0 + 5, WALL)
+    b.box(x0, x0 + 5, 9, 12, z0, z1 - 7, WALL)
+    b.box(-46, -10, 9, 12, -36, -35, WALL)
+    for step in range(4):
+        b.box(x0 + 2, x0 + 5, 9, 12 - step, z1 - 7 + step, z1 - 7 + step, WALL)
+        b.box(x1 - 4, x1 - 2, 9, 12 - step, z0 + 6 + step, z0 + 6 + step, WALL)
+    for x, z in ring(x0, x1, z0, z1):
+        high = 13 if z <= z0 + 5 or x == x0 and z <= z1 - 7 else 9
+        b.box(x, x, 8, high - 1, z, z, WALL)
+        crenels(b, [(x, z)], high)
+    for x in (x0, x1):
+        for z in (z0, z1):
+            b.box(x, x, 0, 7, z, z, TRIM)
+    for at in range(-43, 0, 9):
+        for x, z in ((x0, at + 2), (x1, at + 2), (at - 2, z0), (at - 2, z1)):
+            b.box(x, x, 0, 7, z, z, TRIM)
+
+    hx0, hx1, hz0, hz1 = -45, -11, -35, -1
+    b.shell(hx0, hx1, 9, 20, hz0, hz1, WALL)
+    b.box(hx0 + 1, hx1 - 1, 12, 12, hz0 + 1, hz1 - 1, WOOD)
+    for x in (hx0, hx1):
+        for z in (hz0, hz1):
+            b.box(x, x, 9, 20, z, z, TRIM)
+    for x in range(-39, -12, 8):
+        for z, yaw in ((hz0, NORTH), (hz1, SOUTH)):
+            if z == hz1 or x not in (-31, -23):
+                b.door("Window_Metal_2x3x1", x, 16, z, yaw)
+    for z in range(-31, -2, 7):
+        for x, yaw in ((hx0, WEST), (hx1, EAST)):
+            b.door("Window_Metal_2x3x1", x, 16, z, yaw)
+    b.door("Door_Metal_Gate_Double", -28, 13, hz0, NORTH)
+    town_roof(b, hx0 - 1, hx1 + 1, hz0 - 1, hz1 + 1, 21, 9)
+    for x in (-37, -19):
+        for z in (-26, -17):
+            b.box(x, x, 13, 20, z, z, BARK)
+    for z in (-26, -17):
+        b.box(hx0 + 1, hx1 - 1, 20, 20, z, z, BARK)
+    for gx in (-42, -17):
+        for x in range(gx, gx + 5):
+            for z in range(-31, -20):
+                b.put(x, 12, z, None)
+                b.put(x, 11, z, WALL)
+                b.prop("Sewer_Grate_A", x, 12, z)
+    b.box(-31, -25, 29, 36, -21, -15, TRIM)
+    b.box(-30, -26, 30, 35, -20, -16, None)
+    for x, z in ((-33, -18), (-23, -18), (-28, -23), (-28, -13)):
+        b.box(x - (abs(x + 28) < 2), x + (abs(x + 28) < 2), 29, 36, z - (abs(z + 18) < 2), z + (abs(z + 18) < 2), TRIM)
+    for x, z in ((-32, -18), (-24, -18), (-28, -22), (-28, -14)):
+        b.box(x - (abs(x + 28) < 2), x + (abs(x + 28) < 2), 29, 36, z - (abs(z + 18) < 2), z + (abs(z + 18) < 2), TRIM)
+    crenels(b, ring(-31, -25, -21, -15), 37, TRIM)
+
+    sx0, sx1, sz0, sz1 = -37, -21, -13, -5
+    b.shell(sx0, sx1, 0, 12, sz0, sz1, WALL)
+    b.box(sx0 + 1, sx1 - 1, 8, 12, sz0 + 1, sz1 - 1, None)
+    b.box(sx0 + 1, sx1 - 1, -1, -1, sz0 + 1, sz1 - 1, TRIM)
+    b.box(-36, -28, 0, 5, -12, -10, WALL)
+    b.box(-36, -32, 0, 5, -9, -6, WALL)
+    for step in range(6):
+        b.box(-22 - step, -22 - step, 0, 11 - step, -12, -10, WALL)
+    for step in range(5):
+        b.box(-31 + step, -31 + step, 0, 4 - step, -9, -6, WALL)
+    for x in range(sx0, sx1 + 1):
+        b.prop("Fence_Wood_A", x, 13, sz1)
+        b.prop("Fence_Wood_A", x, 13, sz0)
+    for z in range(sz0 + 1, sz1):
+        b.prop("Fence_Wood_A", sx0, 13, z, EAST)
+        if z > -10:
+            b.prop("Fence_Wood_A", sx1, 13, z, EAST)
+    for x, y in ((-34, 8), (-24, 3)):
+        b.prop("Light_Wall_Candle", x, y, sz1 - 1, NORTH)
+    b.entrances["Connecting_Room_Basement_Top"] = [-21, 0, -8, 1, 0]
+    for name, x, z in (("Barrel_A", -43, -4), ("Barrel_B", -42, -4), ("Crate_A", -43, -5), ("Barrel_Large_A", -13, -4), ("Crate_A", -14, -4), ("Barrel_A", -13, -6), ("Tableware_Metal", -22, -31)):
+        b.prop(name, x, 13, z)
+    for x, z in ((-37, -25), (-19, -25), (-37, -16), (-19, -16)):
+        b.prop("Light_Wall_Candle", x, 16, z, SOUTH)
+
+    cx, cz = -38, 28
+    for x in range(cx - 13, cx + 14):
+        for z in range(cz - 13, cz + 14):
+            far = math.hypot(x - cx, z - cz)
+            if far > 13.4:
+                continue
+            b.put(x, -1, z, WALL)
+            b.put(x, 2, z, WOOD)
+            if far > 11.4:
+                b.box(x, x, 0, 17, z, z, WALL)
+                b.put(x, 8, z, TRIM)
+            elif math.hypot(x - cx - 1, z - cz) > 6:
+                b.put(x, 9, z, WOOD)
+            b.put(x, 17, z, TRIM)
+            if far > 12.4:
+                crenels(b, [(x, z)], 18, TRIM)
+    for low in (5, 12):
+        b.box(cx - 1, cx + 1, low, low + 2, cz + 11, cz + 13, None)
+        b.box(cx - 13, cx - 11, low, low + 2, cz - 1, cz + 1, None)
+    for step in range(6):
+        b.box(cx - 9 + step, cx - 9 + step, 3, 3 + step, cz - 7, cz - 6, WOOD)
+    b.box(cx - 9, cx - 4, 9, 9, cz - 7, cz - 6, None)
+    for step in range(3):
+        b.box(cx - 7, cx + 3, 3, 3 + step, cz + 7 + step, cz + 7 + step, WOOD)
+    for x in (cx - 5, cx + 3):
+        b.prop("Bench_A", x, 3, cz + 2)
+        b.prop("Bench_A", x, 3, cz + 4)
+    b.prop("Table_1x2_A", cx, 3, cz - 3)
+    b.prop("Light_CandleStick_Small", cx, 4, cz - 3)
+    b.prop("Chest_Major_Wood", cx - 9, 3, cz + 1, EAST)
+    b.prop("Chest_Major_Wood", cx + 9, 10, cz - 1, WEST)
+    b.prop("Light_Hanging_Chandelier_3x3x3", cx + 1, 16, cz)
+    for x, z, yaw in ((cx, cz - 11, SOUTH), (cx - 11, cz + 2, EAST), (cx, cz + 11, NORTH)):
+        b.prop("Light_Wall_Candle", x + 3 * (z == cz + 11), 6, z - (z == cz + 11), yaw)
+
+    b.box(-26, -7, -1, 2, 22, 34, WALL)
+    for z in (22, 34):
+        crenels(b, [(x, z) for x in range(-24, -6)], 3)
+    b.box(-28, -24, 0, 9, 24, 32, WALL)
+    b.box(-28, -24, 9, 9, 24, 32, TRIM)
+    b.box(-24, -24, 0, 8, 24, 25, TRIM)
+    b.box(-24, -24, 0, 8, 31, 32, TRIM)
+    b.box(-29, -24, 3, 6, 26, 30, None)
+    b.box(-29, -24, 2, 2, 26, 30, WOOD)
+    b.door("Door_Metal_Gate_Double", -24, 3, 28, EAST)
+    b.prop("Light_Wall_Candle", -23, 8, 28, EAST)
+    for x, z in ((-20, 24), (-17, 23), (-12, 24), (-10, 33), (-18, 32), (-21, 33), (-14, 32), (-9, 24)):
+        b.prop(rng.choice(("Shrub_A", "Shrub_B")), x, 3, z)
+
+    ax0, ax1, az0, az1 = -6, 13, 12, 36
+    town_house(b, ax0, ax1, az0, az1, 3, 13)
+    b.box(ax0 + 1, ax1 - 1, 8, 8, az0 + 1, az1 - 1, WOOD)
+    for z in (24, 32):
+        b.box(ax0 + 1, ax1 - 1, 3, 7, z, z, TRIM)
+        for x in (-3, 3, 9):
+            b.box(x, x, 3, 7, z, z, BARK)
+    b.box(-1, 1, 3, 5, 24, 24, None)
+    b.box(6, 8, 3, 5, 32, 32, None)
+    for x, yaw in ((ax0, WEST), (ax1, EAST)):
+        b.box(x, x, 3, 7, 25, 25, TRIM)
+        b.box(x, x, 3, 7, 31, 31, TRIM)
+        b.door("Door_Metal_Gate_Double", x, 3, 28, yaw)
+    for x in (-4, 2, 8):
+        b.door("Window_Boarded_Large", x, 4, az0, NORTH)
+        b.door("Window_Boarded_Large", x, 4, az1, SOUTH)
+        for z, yaw in ((az0, NORTH), (az1, SOUTH)):
+            b.door("Window_Wood_2x3x1", x, 9, z, yaw)
+    for x, yaw in ((ax0, WEST), (ax1, EAST)):
+        for z in (15, 21, 27):
+            if x == ax0 or z == 15:
+                b.door("Window_Wood_2x3x1", x, 9, z, yaw)
+    for x in (-4, 4, 10):
+        b.prop("Light_Wall_Candle", x, 6, 31, NORTH)
+    for name, x, z in (("Crate_A", -4, 14), ("Crate_A", -4, 15), ("Barrel_A", -3, 14), ("Barrel_B", 11, 14), ("Barrel_A", 11, 34), ("Crate_A", 10, 34), ("Table_1x2_A", 4, 17), ("Books_Stack_A", 4, 34)):
+        b.prop(name, x, 3, z)
+    b.prop("Bed_Rustic_A", -3, 3, 20)
+    b.prop("Light_Candle_Cluster_A", 11, 3, 22)
+    b.prop("Light_Candle_Cluster_A", -4, 3, 34)
+    for step in range(5):
+        b.box(3 + step, 3 + step, 3, 3 + step, 22, 23, WOOD)
+    b.box(3, 7, 8, 8, 22, 23, None)
+    b.box(2, 6, 20, 26, 20, 24, WOOD)
+    b.box(3, 5, 22, 25, 20, 24, None)
+    b.box(2, 6, 22, 25, 21, 23, None)
+    town_roof(b, 1, 7, 19, 25, 27, 4)
+    b.box(4, 4, 31, 33, 22, 22, BARK)
+
+    bx0, bx1, bz0, bz1 = 14, 42, 9, 37
+    town_house(b, bx0, bx1, bz0, bz1, 3, 15)
+    b.box(bx0, bx0, 3, 8, 24, 32, TRIM)
+    b.box(bx0, bx0, 3, 6, 26, 30, None)
+    b.box(bx0 + 1, bx1 - 1, 9, 9, bz0 + 1, bz0 + 7, WOOD)
+    b.box(bx0 + 1, bx0 + 5, 9, 9, bz0 + 8, 23, WOOD)
+    for x in range(bx0 + 6, bx1):
+        b.prop("Fence_Wood_A", x, 10, bz0 + 7)
+    for z in range(bz0 + 8, 24):
+        b.prop("Fence_Wood_A", bx0 + 5, 10, z, EAST)
+    for x in (20, 27, 34):
+        b.box(x, x, 3, 8, bz0 + 7, bz0 + 7, BARK)
+        b.box(x, x, 15, 15, bz0 + 1, bz1 - 1, BARK)
+    for step in range(6):
+        b.box(bx0 + 1, bx0 + 3, 3, 3 + step, 23 - step + 1, 23 - step + 1, WOOD)
+    b.box(bx0 + 1, bx0 + 3, 9, 9, 19, 23, None)
+    for z in (19, 20, 21, 22, 23):
+        b.prop("Fence_Wood_A", bx0 + 4, 10, z, EAST)
+    b.box(bx1, bx1, 3, 8, 21, 29, TRIM)
+    b.door("Door_Metal_Gate_Double", bx1, 3, 25, EAST)
+    for x in (18, 25, 32, 38):
+        for z, yaw in ((bz0, NORTH), (bz1, SOUTH)):
+            b.door("Window_Wood_2x3x1", x, 10, z, yaw)
+            b.door("Window_Shutter_B", x, 4, z, yaw)
+    for x in (22, 30, 38):
+        b.prop("Hanging_Bunting_Tudor_Flag", x, 8, bz0 + 8, SOUTH)
+        b.prop("Light_Wall_Candle", x, 6, bz1 - 1, NORTH)
+    for x, z in ((21, 20), (27, 20), (33, 20)):
+        b.prop("Table_Tudor_2x2", x, 3, z)
+        b.prop("Bench_Tudor", x, 3, z + 3)
+    b.prop("Light_Hanging_Chandelier_3x3x3", 27, 14, 24)
+    for name, x, z in (("Barrel_Large_A", 16, 11), ("Barrel_Large_A", 17, 11), ("Barrel_With_Tap", 18, 11), ("Crate_A", 40, 11), ("Crate_A", 39, 11), ("Counter_Tudor_5x1x1", 30, 12), ("Barrel_A", 40, 35), ("Barrel_B", 39, 35), ("Crate_A", 16, 35)):
+        b.prop(name, x, 3, z)
+    b.prop("Bed_Tudor", 38, 10, 12, SOUTH)
+    b.prop("Wardrobe_Tudor", 26, 10, 10)
+
+    gx0, gx1, gz0, gz1 = 43, 54, 17, 33
+    b.box(gx0, gx1, -1, 14, gz0, gz1, WALL)
+    b.box(gx0, gx1, 15, 15, gz0 - 1, gz1 + 1, TRIM)
+    b.box(gx0 + 1, gx1 - 1, 9, 13, gz0 + 1, gz1 - 1, None)
+    b.box(gx0, gx1, 3, 7, 22, 28, None)
+    b.box(gx0, gx1, 2, 2, 22, 28, WOOD)
+    crenels(b, ring(gx0, gx1, gz0 - 1, gz1 + 1), 16, TRIM)
+    for z in (gz0, gz0 + 1, gz1 - 1, gz1):
+        b.box(gx1, gx1, 0, 14, z, z, TRIM)
+    for z in (21, 29):
+        b.box(gx1, gx1, 0, 8, z, z, TRIM)
+    b.box(gx1, gx1, 8, 8, 21, 29, TRIM)
+    b.box(gx1, gx1, 9, 14, 20, 30, TRIM)
+    for z in (22, 24, 26, 28):
+        b.box(gx1, gx1, 10, 12, z, z, None)
+    b.box(gx1 - 1, gx1 - 1, 3, 7, 22, 22, WALL)
+    b.box(gx1 - 1, gx1 - 1, 3, 7, 28, 28, WALL)
+    b.door("Door_Metal_Gate_Double", gx1 - 1, 3, 25, EAST)
+    b.box(gx1 - 1, gx1 - 1, 7, 7, 22, 28, WALL)
+    for z in (21, 29):
+        b.prop("Light_Wall_Candle", gx1 + 1, 5, z, EAST)
+        b.prop("Light_Wall_Candle", 48, 6, z - (z == 21) * -1 - (z == 29), SOUTH if z == 21 else NORTH)
+    b.box(55, 69, 2, 2, 22, 28, WOOD)
+    b.box(66, 70, -1, 1, 21, 29, WALL)
+    b.box(55, 56, -1, 1, 21, 29, WALL)
+    for z in (21, 29):
+        b.box(66, 70, 2, 3, z, z, TRIM)
+    b.box(70, 70, 2, 2, 22, 28, WALL)
+    b.box(71, 71, 0, 1, 22, 28, WALL)
+    b.box(72, 72, 0, 0, 22, 28, WALL)
+    for z in (22, 28):
+        for step in range(6):
+            b.prop("Link_Chain", 55 + step, 9 - step, z)
+
+    qx0, qx1, qz0, qz1 = -43, -9, 6, 17
+    for x in range(qx0, qx1 + 1):
+        for z in range(qz0, qz1 + 1):
+            inside = math.hypot(x - cx, z - cz) <= 13.4
+            if inside:
+                continue
+            b.box(x, x, -1, 1, z, z, WALL)
+            b.put(x, 2, z, TRIM if (x // 2 + z // 2) % 2 else PATH)
+            if x in (qx0, qx1) or z in (qz0, qz1):
+                b.box(x, x, 3, 9, z, z, WALL)
+            if x <= -22:
+                b.put(x, 10, z, ROOF)
+                if qx0 < x < -23 and qz0 < z < qz1:
+                    b.put(x, 11, z, ROOF)
+    crenels(b, [(x, qz1) for x in range(-21, qx1 + 1)] + [(qx1, z) for z in range(qz0, qz1)], 10)
+    for y in range(3, 7):
+        for x in range(cx - 1, cx + 2):
+            for z in range(15, 19):
+                b.put(x, y, z, None)
+    b.box(cx - 1, cx + 1, 2, 2, 15, 18, WOOD)
+    b.box(-22, -22, 3, 9, qz0 + 1, qz1 - 1, WOOD)
+    b.box(-22, -22, 3, 6, 10, 13, None)
+    for step in range(6):
+        b.box(-19 + step, -19 + step, 3, 3 + step, qz0 + 1, qz0 + 3, WALL)
+    b.box(-13, qx1 - 1, 3, 8, qz0 + 1, qz0 + 3, WALL)
+    b.box(-13, -10, 9, 11, z1 - 1, qz0, None)
+    b.prop("Chest_Major_Wood", -11, 3, 14, WEST)
+    for x, z in ((-33, 7), (-27, 7), (-25, 16)):
+        b.prop("Light_Wall_Candle", x, 6, z, SOUTH if z == 7 else NORTH)
+    for name, x, z in (("Table_1x2_A", -30, 9), ("Chair_A", -30, 10), ("Barrel_A", -41, 7), ("Crate_A", -40, 7), ("Shrub_A", -18, 15), ("Shrub_B", -16, 16), ("Shrub_A", -13, 16), ("Shrub_B", -20, 12)):
+        b.prop(name, x, 3, z)
+
+    b.box(-4, 13, 0, 8, -16, -1, WALL)
+    b.box(-1, 10, 0, 5, -16, -1, None)
+    b.box(-4, 13, -1, -1, -16, -1, WALL)
+    for z in (-16, -1):
+        crenels(b, [(x, z) for x in range(-4, 14)], 9)
+        for x in (-4, -1, 10, 13):
+            b.box(x, x, 0, 7, z, z, TRIM)
+    b.box(x1, x1, 9, 11, -11, -6, None)
+    town_house(b, 14, 33, -20, -1, 9, 18, 7)
+    b.box(14, 14, 9, 12, -12, -5, TRIM)
+    b.door("Door_Tudor_Double", 14, 9, -8, WEST)
+    for x in (18, 23, 28):
+        for z, yaw in ((-20, NORTH), (-1, SOUTH)):
+            b.door("Window_Metal_2x3x1", x, 14, z, yaw)
+    for z in (-16, -10, -4):
+        b.door("Window_Metal_2x3x1", 33, 14, z, EAST)
+    b.prop("Bed_Tudor", 30, 9, -17, SOUTH)
+    b.prop("Table_Tudor_2x2", 23, 9, -10)
+    b.prop("Chair_Tudor", 21, 9, -10)
+    b.prop("BookShelf_Tudor", 20, 9, -19)
+    b.prop("Rug_Large_A", 27, 9, -6)
+    b.prop("Chest_Major_Cotton", 31, 9, -4, WEST)
+    b.prop("Light_Hanging_Chandelier_3x3x3", 23, 17, -10)
+    b.box(15, 32, 18, 18, -10, -10, BARK)
+
+    b.box(-65, -52, -1, 12, -10, 2, WALL)
+    crenels(b, [(x, z) for x, z in ring(-65, -52, -10, 2) if x != -52], 13)
+    for x, z in ((-65, -10), (-65, 2)):
+        b.box(x, x, 0, 12, z, z, TRIM)
+    b.box(x0, x0, 13, 14, -9, -5, None)
+    for x, z in ((-49, -2), (-48, -20), (-47, -30), (-12, 2), (-25, 3), (-40, 2), (-7, -14), (-8, -25), (-60, -8), (-62, 0)):
+        high = 13 if z <= z0 + 5 or x <= x0 + 5 and z <= z1 - 7 else 9
+        if (x, high, z) not in b.blocks:
+            b.prop(rng.choice(("Shrub_A", "Shrub_B", "Light_Candle_Cluster_A")), x, high, z)
+    for x, y, z, yaw in ((-20, 12, 0, SOUTH), (-36, 12, 0, SOUTH), (-10, 12, -8, EAST), (-10, 12, -20, EAST), (-46, 16, -12, WEST), (-46, 16, -26, WEST), (-33, 16, -36, NORTH), (-22, 16, -36, NORTH)):
+        b.prop("Light_Wall_Candle", x, y, z, yaw)
+
+    b.spot("Creatures", (27, 3, 29), (0, 3, 28), (-15, 3, 28), (-36, 3, 27), (-25, 9, 2))
+    b.spot("PropSpots", (24, 3, 32))
+    b.spot("Npcs", (36, 3, 32))
+    b.grow_ivy(44, 26, 602, (WALL,), 0)
+    return b
+
+
 BUILDINGS = [woodcutter_hut, tavern_inn, tree_stump, titan_ruins_3, cathedral_pristine, library_tower, titan_temple, titan_shrine, cathedral_vault,
              arrival_camp, built_camp, settled_camp, smithy, windmill, destroyed_smithy, destroyed_windmill, ransacked_camp,
-             graveyard, titan_ruins_1]
+             graveyard, titan_ruins_1, castle_town]
 
 
 def main():

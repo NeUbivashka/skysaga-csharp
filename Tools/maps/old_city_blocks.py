@@ -9,7 +9,7 @@ OUT = os.path.join(GAME, "Data", "FtueOldCityStargazer.json")
 WHITE = 9
 STONE_GREY = 26
 COLUMN = 62
-INVISIBLE_WALL = 125
+ENTITY_CELL = 39
 CRACKED_HEALTH = 40
 BUNTING_PLACEHOLDER = 7
 PLACEHOLDER = 6
@@ -144,10 +144,10 @@ FILL = [
     (93, 93, 12, 12, 119, 121, WHITE, True),
     (95, 99, 11, 11, 102, 106, WHITE, True),
 ]
-# solid cells of the fallen tower: the model has no collision, the voxel is not drawn
+# solid cells of the fallen tower: the model has no collision; the voxel "Entity" is solid, not drawn and gets no selection box
 FALLEN_TOWER = [
-    (94, 104, 10, 20, 83, 86),
-    (97, 103, 11, 20, 87, 87),
+    (94, 104, 10, 20, 83, 85),
+    (97, 101, 11, 13, 86, 86),
 ]
 PROPS = [
     {"name": "Rubble_1x1x1_B", "x": 97, "y": 15, "z": 155, "materials": STONE},
@@ -542,10 +542,12 @@ def main():
     PROPS.append(ivy(voxels))
     world["entities"] = [e for e in world["entities"] if e["name"] != "SparseTreeIvy"]
     taken = {(p["x"], p["y"], p["z"]) for p in PROPS}
+    for cell in [cell for cell, voxel in voxels.items() if voxel["block"] == ENTITY_CELL]:
+        voxels.pop(cell)
     for box in FALLEN_TOWER:
         for x, y, z in cells(*box):
             if (x, y, z) not in voxels and (x, y, z) not in taken:
-                voxels[(x, y, z)] = {"x": x, "y": y, "z": z, "block": INVISIBLE_WALL, "meta": 0}
+                voxels[(x, y, z)] = {"x": x, "y": y, "z": z, "block": ENTITY_CELL, "meta": 0}
     world["entities"] = [e for e in world["entities"] if e not in PROPS] + PROPS
     world["voxels"] = list(voxels.values())
     with open(path, "w", encoding="utf-8", newline="\n") as f:

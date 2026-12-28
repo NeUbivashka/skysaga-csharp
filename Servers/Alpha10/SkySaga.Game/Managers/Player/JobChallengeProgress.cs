@@ -1088,9 +1088,13 @@ public static class JobChallengeProgress
         inventory.InventoryEntityList = list;
     }
 
+    private static readonly string[] StorageProps = ["Barrel_", "Crate_"];
+
+    public static bool IsStorageProp(string name) => StorageProps.Any(prefix => name.StartsWith(prefix, StringComparison.Ordinal));
+
     private static bool HasTag(Entity target, string tag)
         => target.TextListParameter("taglist").Contains(tag, StringComparer.OrdinalIgnoreCase)
-            || tag == "GenericStorageProp" && target.Name.StartsWith("Crate_", StringComparison.Ordinal);
+            || tag == "GenericStorageProp" && IsStorageProp(target.Name);
 
     private static bool EntityMatches(JsonElement filter, Entity target)
         => Text(filter, "SelectionType") switch

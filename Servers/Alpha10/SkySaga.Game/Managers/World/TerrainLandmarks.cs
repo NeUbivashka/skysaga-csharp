@@ -15,7 +15,7 @@ public static partial class TerrainGenerator
     private const int PropCopies = 4;
     private const int SiteMargin = 6;
     private const int SiteDistance = 62;
-    private const int SiteSpacing = 40;
+    private const int SiteGap = 16;
     private const int SiteAttempts = 4000;
     private const int LandmarkHeight = 14;
     private const int NestedRadius = 4;
@@ -37,11 +37,23 @@ public static partial class TerrainGenerator
     private static readonly (int U, int V)[] EntranceSpots = [(-3, 4), (2, -4), (3, 4), (-2, -4)];
     private static readonly (int U, int V)[] PropSpots = [(5, 2), (5, -2), (-5, 2), (-5, -2), (2, 5), (-2, 5), (2, -5), (-2, -5)];
 
+    private static (int X, int Z) RadiiOf(AdventureLandmark landmark)
+    {
+        if (AdventureBuildingTable.Of(landmark.Name) is not { } building)
+            return (SiteRadius, SiteRadius);
+
+        var longest = Math.Max(building.RadiusX, building.RadiusZ);
+
+        return landmark.Kind is "Arrival" or "Entrance" ? (longest, longest) : (building.RadiusX, building.RadiusZ);
+    }
+
+    private static float Gap(int x, int z) => x < 0 && z < 0 ? Math.Max(x, z) : MathF.Sqrt(Math.Max(x, 0) * Math.Max(x, 0) + Math.Max(z, 0) * Math.Max(z, 0));
+
     private sealed record Site(AdventureLandmark Landmark, int X, int Z, int Floor, int TurnU, int TurnV)
     {
         public AdventureBuilding? Building { get; } = AdventureBuildingTable.Of(Landmark.Name);
 
-        public int Radius => Building is null ? SiteRadius : Math.Max(Building.RadiusX, Building.RadiusZ);
+        public (int X, int Z) Radii => RadiiOf(Landmark);
 
         public bool Underground { get; init; }
 
@@ -55,7 +67,7 @@ public static partial class TerrainGenerator
         private readonly List<Site> _sites = [];
 
         private bool OnSite(int x, int z, int margin)
-            => _sites.Any(site => (site.Building is not null || site.Landmark.Kind is not ("Arrival" or "Nested")) && Math.Abs(x - site.X) <= site.Radius + margin && Math.Abs(z - site.Z) <= site.Radius + margin);
+            => _sites.Any(site => (site.Building is not null || site.Landmark.Kind is not ("Arrival" or "Nested")) && Math.Abs(x - site.X) <= site.Radii.X + margin && Math.Abs(z - site.Z) <= site.Radii.Z + margin);
 
         public void PlaceLandmarks(AdventurePlan? plan, Vector3Int arrival)
         {
@@ -69,7 +81,7 @@ public static partial class TerrainGenerator
                 if (landmark.Kind == "Arrival")
                 {
                     if (AdventureBuildingTable.Of(landmark.Name) is not null)
-                        Flatten(arrival.X, arrival.Z, arrival.Y, RadiusOf(landmark.Name));
+                        Flatten(arrival.X, arrival.Z, arrival.Y, RadiiOf(landmark));
 
                     _sites.Add(new Site(landmark, arrival.X, arrival.Z, arrival.Y, 1, 0));
                     continue;
@@ -106,10 +118,10 @@ public static partial class TerrainGenerator
                 var below = isEntrance ? landmark.Name : way?.Key;
                 var tunnel = below is null ? 0 : EntranceDepth + plan.Landmarks.Where(other => other.Kind == "Room" && other.Parent == below).Sum(other => RoomLength(other.Name));
                 (int, int)[] turns = tunnel == 0 ? [(1, 0)] : way?.Value is [_, _, _, var wayU, var wayV] ? [(wayU, wayV)] : [(1, 0), (0, 1), (-1, 0), (0, -1)];
-                var (x, z, turnU, turnV) = FindSite(from, arrival, tunnel, RadiusOf(landmark.Name), turns);
+                var (x, z, turnU, turnV) = FindSite(from, arrival, tunnel, RadiiOf(landmark), HeightOf(landmark.Name), turns);
                 var level = Math.Max(HeightAt(x, z), Math.Max(_seaLevel + 2, isEntrance || AdventureBuildingTable.Of(landmark.Name) is { Entrances.Count: > 0 } ? EntranceLevel : 2 + (AdventureBuildingTable.Of(landmark.Name)?.Depth ?? 0)));
 
-                Flatten(x, z, level, RadiusOf(landmark.Name));
+                Flatten(x, z, level, RadiiOf(landmark));
                 _sites.Add(isEntrance ? new Site(landmark, x, z, level, turnU, turnV) : new Site(landmark, x, z, level, 1, 0));
                 from = (x, z);
             }
@@ -127,7 +139,7 @@ public static partial class TerrainGenerator
 
         private static int RoomLength(string landmark) => 2 * RoomRadiusOf(landmark) + RoomGap;
 
-        private static int RadiusOf(string landmark) => AdventureBuildingTable.Of(landmark) is { } building ? Math.Max(building.RadiusX, building.RadiusZ) : SiteRadius;
+        private static int HeightOf(string landmark) => Math.Max(LandmarkHeight, AdventureBuildingTable.Of(landmark)?.Height ?? 0);
 
         public void PlaceQuestVendors(Vector3Int arrival)
         {
@@ -136,11 +148,12 @@ public static partial class TerrainGenerator
                 if (vendor.Camps.Find(camp => _sites.TrueForAll(site => site.Landmark.Name != camp.Landmark)) is not { } camp)
                     continue;
 
-                var (x, z, _, _) = FindSite((arrival.X, arrival.Z), arrival, 0, RadiusOf(camp.Landmark), [(1, 0)]);
+                var place = new AdventureLandmark(camp.Landmark, "Surface", null, camp.Style, [], [vendor.Entity], [], [], [], 0) { Devices = vendor.Devices };
+                var (x, z, _, _) = FindSite((arrival.X, arrival.Z), arrival, 0, RadiiOf(place), HeightOf(place.Name), [(1, 0)]);
                 var level = Math.Max(HeightAt(x, z), Math.Max(_seaLevel + 2, 2));
 
-                Flatten(x, z, level, RadiusOf(camp.Landmark));
-                _sites.Add(new Site(new AdventureLandmark(camp.Landmark, "Surface", null, camp.Style, [], [vendor.Entity], [], [], [], 0) { Devices = vendor.Devices }, x, z, level, 1, 0));
+                Flatten(x, z, level, RadiiOf(place));
+                _sites.Add(new Site(place, x, z, level, 1, 0));
             }
         }
 
@@ -149,26 +162,25 @@ public static partial class TerrainGenerator
             if (new Random(worldSeed).Next(FactoryOdds) != 0 || _sites.Exists(site => site.Landmark.Name == FactoryLandmark))
                 return;
 
-            var (x, z, _, _) = FindSite((arrival.X, arrival.Z), arrival, 0, SiteRadius, [(1, 0)]);
+            var (x, z, _, _) = FindSite((arrival.X, arrival.Z), arrival, 0, (SiteRadius, SiteRadius), LandmarkHeight, [(1, 0)]);
             var level = Math.Max(HeightAt(x, z), Math.Max(_seaLevel + 2, 2));
 
-            Flatten(x, z, level, SiteRadius);
+            Flatten(x, z, level, (SiteRadius, SiteRadius));
             _sites.Add(new Site(new AdventureLandmark(FactoryFeature, "Surface", null, "Factory", [], [], [], [], [], 0), x, z, level, 1, 0));
             _sites.Add(new Site(new AdventureLandmark(FactoryLandmark, "Nested", FactoryFeature, "", [], [], [], [], [LandmarkLight], 0) { Devices = [FactoryDevice] }, x, z, level, 1, 0));
         }
 
         private static int Depth(int level) => Math.Clamp(level - 3, 8, EntranceDepth);
 
-        private (int X, int Z, int TurnU, int TurnV) FindSite((int X, int Z) from, Vector3Int arrival, int tunnel, int radius, (int U, int V)[] turns)
+        private (int X, int Z, int TurnU, int TurnV) FindSite((int X, int Z) from, Vector3Int arrival, int tunnel, (int X, int Z) radius, int tall, (int U, int V)[] turns)
         {
             var best = (Score: float.MaxValue, X: _sizeX / 2, Z: _sizeZ / 2, TurnU: 1, TurnV: 0);
 
             for (var attempt = 0; attempt < SiteAttempts; attempt++)
             {
-                var margin = radius + 4;
-                var (x, z) = (_random.Next(margin, _sizeX - margin), _random.Next(margin, _sizeZ - margin));
-                var crowd = _sites.Where(site => site.Landmark.Kind is not ("Nested" or "Arrival")).Select(site => (site.X, site.Z, site.Radius)).Append((arrival.X, arrival.Z, _sites.Find(site => site.Landmark.Kind == "Arrival")?.Radius ?? SiteRadius))
-                    .Sum(other => Math.Max(0f, SiteSpacing + other.Item3 + radius - 2 * SiteRadius - MathF.Sqrt((x - other.Item1) * (x - other.Item1) + (z - other.Item2) * (z - other.Item2))));
+                var (x, z) = (_random.Next(radius.X + 4, _sizeX - radius.X - 4), _random.Next(radius.Z + 4, _sizeZ - radius.Z - 4));
+                var crowd = _sites.Where(site => site.Landmark.Kind is not ("Nested" or "Arrival")).Select(site => (site.X, site.Z, site.Radii)).Append((arrival.X, arrival.Z, _sites.Find(site => site.Landmark.Kind == "Arrival")?.Radii ?? (SiteRadius, SiteRadius)))
+                    .Sum(other => Math.Max(0f, SiteGap - Gap(Math.Abs(x - other.Item1) - radius.X - other.Item3.X, Math.Abs(z - other.Item2) - radius.Z - other.Item3.Z)));
                 var distance = MathF.Sqrt((x - from.X) * (x - from.X) + (z - from.Z) * (z - from.Z));
                 var score = crowd * 50f + Math.Abs(distance - SiteDistance);
 
@@ -177,14 +189,14 @@ public static partial class TerrainGenerator
 
                 var (low, high) = (int.MaxValue, 0);
 
-                for (var dz = -radius; dz <= radius; dz += 4)
-                    for (var dx = -radius; dx <= radius; dx += 4)
+                for (var dz = -radius.Z; dz <= radius.Z; dz += 4)
+                    for (var dx = -radius.X; dx <= radius.X; dx += 4)
                     {
                         var height = HeightAt(x + dx, z + dz);
                         (low, high) = (Math.Min(low, height), Math.Max(high, height));
                     }
 
-                score += (high - low) * 6f + (low <= _seaLevel + 1 ? 400f : 0f) + (high > _sizeY - Math.Max(LandmarkHeight, radius) - 4 ? 400f : 0f);
+                score += (high - low) * 6f + (low <= _seaLevel + 1 ? 400f : 0f) + (high > _sizeY - tall - 4 ? 400f : 0f);
 
                 foreach (var (turnU, turnV) in turns)
                 {
@@ -209,17 +221,17 @@ public static partial class TerrainGenerator
             return (best.X, best.Z, best.TurnU, best.TurnV);
         }
 
-        private void Flatten(int centreX, int centreZ, int level, int radius)
+        private void Flatten(int centreX, int centreZ, int level, (int X, int Z) radius)
         {
-            for (var dz = -radius - SiteBlend; dz <= radius + SiteBlend; dz++)
-                for (var dx = -radius - SiteBlend; dx <= radius + SiteBlend; dx++)
+            for (var dz = -radius.Z - SiteBlend; dz <= radius.Z + SiteBlend; dz++)
+                for (var dx = -radius.X - SiteBlend; dx <= radius.X + SiteBlend; dx++)
                 {
                     var (x, z) = (centreX + dx, centreZ + dz);
 
                     if (x < 0 || z < 0 || x >= _sizeX || z >= _sizeZ)
                         continue;
 
-                    var outside = Math.Max(Math.Abs(dx), Math.Abs(dz)) - radius;
+                    var outside = Math.Max(Math.Abs(dx) - radius.X, Math.Abs(dz) - radius.Z);
                     var index = z * _sizeX + x;
 
                     if (outside <= 0)
@@ -424,7 +436,13 @@ public static partial class TerrainGenerator
             foreach (var prop in building.Props)
             {
                 var (x, z) = prop.Turned is { } turned ? (turned[turn][0], turned[turn][1]) : (prop.X, prop.Z);
-                yield return new WorldMapEntityData { Name = prop.Name, X = site.X + x, Y = site.Floor + prop.Y, Z = site.Z + z, Yaw = (prop.Yaw + turn * 90) % 360, Materials = prop.Materials };
+                var isSearched = landmark.Kind == "Room" && JobChallengeProgress.IsStorageProp(prop.Name);
+
+                yield return new WorldMapEntityData
+                {
+                    Name = prop.Name, X = site.X + x, Y = site.Floor + prop.Y, Z = site.Z + z, Yaw = (prop.Yaw + turn * 90) % 360, Materials = prop.Materials,
+                    LandmarkOf = isSearched ? landmark.Name : null, SpawnParams = isSearched ? QuestSpawnParams : null
+                };
             }
 
             foreach (var ivy in building.Ivy)

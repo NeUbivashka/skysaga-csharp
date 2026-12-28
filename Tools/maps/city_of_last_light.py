@@ -939,13 +939,15 @@ def residents(city):
     """Traders whose place is not seen in the videos, on free ground near the plaza."""
     for npc, x, y, z, yaw in (("HUB_NPC_GuildManager", 148, 50, 183, 90), ("HUB_NPC_GuildShop", 148, 50, 187, 90),
                               ("HUB_NPC_PlayerTitleShop", 148, 50, 191, 90), ("HUB_NPC_PropSeller", 183, 48, 187, 180),
-                              ("HUB_NPC_Trader", 189, 48, 187, 180), ("HUB_NPC_CommunityQuests", 177, 48, 176, 270),
-                              ("HUB_NPC_LoreInfo", 153, 53, 235, 90), ("ReturnTeleporter", 173, 48, 179, 270)):
+                              ("HUB_NPC_Trader", 189, 48, 187, 180), ("HUB_NPC_CommunityQuests", 177, 49, 176, 270),
+                              ("HUB_NPC_LoreInfo", 153, 53, 235, 90)):
         city.prop(npc, x, y, z, yaw)
         if yaw == 90 and y == 50:
             for side in (-1, 0, 1):
                 city.prop("Hanging_Awning_Tudor_1x2x2", 145, 54, z + side, 90, materials=["Fabric_Purple", "Wood_Brown"])
             city.prop("Crate_B", 146, 50, z + 2, 90)
+        if npc == "HUB_NPC_CommunityQuests":
+            city.prop("Crate_A", x, y - 1, z)
         if npc in ("HUB_NPC_PropSeller", "HUB_NPC_Trader"):
             city.prop("Crate_A", x - 2, y, z + 1)
             city.prop("Barrel_A", x + 2, y, z + 1)
@@ -1489,6 +1491,11 @@ def tidy(city):
     for entity in known:
         for cell in prop_cells(entity):
             used.setdefault(cell, []).append(entity)
+    persons = [e for e in city.entities if e["name"].startswith("HUB_NPC") or e["name"] == "ReturnTeleporter"]
+    for person in persons:
+        for up in (0, 1):
+            used.setdefault((person["x"], person["y"] + up, person["z"]), []).append(person)
+    beside = {(p["x"] + x, p["y"] + y, p["z"] + z) for p in persons for x in (-1, 0, 1) for y in (0, 1) for z in (-1, 0, 1)}
     for entity in known:
         if not entity["name"].startswith(ramps):
             continue
@@ -1514,7 +1521,7 @@ def tidy(city):
         front = {0: (0, 1), 90: (1, 0), 180: (0, -1), 270: (-1, 0)}[round(entity.get("yaw", 0) / 90) * 90 % 360]
         for x, y, z in sorted(moves, key=lambda m: (abs(m[0]) + abs(m[1]) + abs(m[2]), -(m[0] * front[0] + m[2] * front[1]))):
             target = list(prop_cells(entity, x, y, z))
-            if any(solid(c) or any(o is not entity and not o["name"].startswith(loose) for o in used.get(c, [])) for c in target):
+            if any(solid(c) or c in beside or any(o is not entity and not o["name"].startswith(loose) for o in used.get(c, [])) for c in target):
                 continue
             inside = set(target)
             near = max(sum(solid((a + i, b + j, c + k)) and (a + i, b + j, c + k) not in inside for a, b, c in target)

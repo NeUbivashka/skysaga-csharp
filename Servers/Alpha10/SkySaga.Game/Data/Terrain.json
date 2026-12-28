@@ -4437,6 +4437,14 @@
    "Wood",
    "Metal"
   ],
+  "Barrel_B": [
+   "Wood",
+   "Metal"
+  ],
+  "Barrel_Large_A": [
+   "Wood",
+   "Metal"
+  ],
   "Barrel_With_Tap": [
    "Wood",
    "Metal",
@@ -4537,6 +4545,12 @@
    "Wood",
    "Wood"
   ],
+  "Chest_Major_Cotton": [
+   "Wood"
+  ],
+  "Chest_Major_Wood": [
+   "Wood"
+  ],
   "Cornice_Stone_A": [
    "Stone"
   ],
@@ -4624,6 +4638,9 @@
   "Fence_Stone_A": [
    "Stone"
   ],
+  "Fence_Wood_A": [
+   "Wood"
+  ],
   "Grass_Clump_Dead_A": [
    "Plant"
   ],
@@ -4673,6 +4690,11 @@
    "Metal",
    "Wood"
   ],
+  "Light_CandleStick_Small": [
+   "Metal",
+   "Wood",
+   "Wax"
+  ],
   "Light_CandleStick_Tall": [
    "Metal",
    "Wood",
@@ -4719,6 +4741,9 @@
   "Light_Wall_Candle": [
    "Metal",
    "Wax"
+  ],
+  "Link_Chain": [
+   "Metal"
   ],
   "Log_Pile_A": [
    "Wood"
@@ -4795,6 +4820,9 @@
   "Scroll_Stand_1x2x1": [
    "Wood",
    "Wood",
+   "Metal"
+  ],
+  "Sewer_Grate_A": [
    "Metal"
   ],
   "Shelf_A": [
