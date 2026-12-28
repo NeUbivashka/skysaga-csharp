@@ -24,7 +24,7 @@ public static class AbilitySelection
     public static List<CreatureAbility> Select(CreatureAi ai, SelectionContext context)
     {
         if (ai.Selection is null || !CreatureAiTable.TryGetSelectionTable(ai.Selection, out var table))
-            return [.. ai.Tagged(MeleeTag)];
+            return [.. ai.Selectable.Where(ability => ability.HasTag(MeleeTag))];
 
         var selected = new List<CreatureAbility>();
 
@@ -69,5 +69,5 @@ public static class AbilitySelection
     }
 
     private static IEnumerable<CreatureAbility> WithAnyTag(CreatureAi ai, string[] tags)
-        => ai.Abilities.Where(ability => tags.Any(ability.HasTag));
+        => ai.Selectable.Where(ability => tags.Any(ability.HasTag));
 }

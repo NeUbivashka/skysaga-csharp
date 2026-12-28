@@ -192,6 +192,7 @@ def main():
     descriptions = by_name(geo["AIRelationshipDescriptions"])
     abilities = by_name(geo["Abilities"])
     actions = by_name(geo["EquippedActions"])
+    combos = by_name(geo["SequentialCombos"])
     windows = by_name(geo["ActiveWindows"])
     anim_states = by_name(geo["AIAnimStates"])
     hearings = by_name(geo["AIHearingTraits"])
@@ -318,6 +319,15 @@ def main():
                 *(f"{t:g}" for t in times),
                 f"{window['BeginFactor']:g}", f"{window['EndFactor']:g}",
                 ",".join(tags) or "-",
+            ]))
+
+        for entry in (ability or {}).get("SequentialCombos", []):
+            combo = combos.get(entry["SequentialCombo"].lower())
+            if not combo:
+                continue
+            rows.append(" ".join([
+                "combo", name, combo["Name"], ",".join(t["Value"] for t in combo["Tags"]["Values"]) or "-",
+                *(f"{step['Action']}:{step['TransitionState']}" for step in combo["SequentialComboData"]),
             ]))
 
     rows += selection_rows(geo)

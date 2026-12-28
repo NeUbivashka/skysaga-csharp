@@ -5,6 +5,7 @@ namespace SkySaga.Game.Managers.Entities;
 public class AiManager
 {
     private static readonly TimeSpan UpdateInterval = TimeSpan.FromMilliseconds(100);
+    private const float ReachTolerance = 0.01f;
     private static readonly uint DefaultPerformerKey = Util.ComputeCrc32("Default Performer");
 
     private const byte StateIdle = 0;
@@ -172,6 +173,13 @@ public class AiManager
         public float Travelled;
         public bool ReachedRange;
         public bool Interrupted;
+        public CreatureCombo? Combo;
+        public int Step;
+
+        public ComboStep? Next => Combo is not null && Step + 1 < Combo.Steps.Count ? Combo.Steps[Step + 1] : null;
+
+        public DateTime NextAt => Combo is not null && Combo.Steps[Step].NextOnRecover && Resolved
+            ? StartedAt.AddSeconds(Ability.ChargeTime + Ability.ActiveTime) : EndsAt;
     }
 
     public AiManager(IWorldManager worldManager, PlayerConnectionManager playerConnectionManager)
@@ -600,6 +608,14 @@ public class AiManager
                         + $"distance {Vector3.Distance(Combat.NearestBodyPoint(aimed, transform.Position), transform.Position):0.##} (reach {attack.Ability.HitReach:0.##}), "
                         + $"height {aimed.Y - transform.Position.Y:0.##}, angle {missAngle:0} (arc {attack.Ability.Motion.Arc:0}), lunge {attack.Travelled:0.##}");
                 }
+            }
+
+            if (attack.Next is { } next && now >= attack.NextAt && TargetPosition(brain) is Vector3 following)
+            {
+                var toFollowing = Horizontal(following - transform.Position);
+                Face(transform, toFollowing);
+                Perform(entity, transform, brain, next.Ability, toFollowing, 0, now, attack.Combo, attack.Step + 1);
+                return;
             }
 
             if (now < attack.EndsAt)
@@ -1353,7 +1369,7 @@ public class AiManager
 
     private static bool InHitArea(TransformComponent transform, CreatureAbility ability, Vector3 target, bool reachedRange)
     {
-        if (!reachedRange && Vector3.Distance(Combat.NearestBodyPoint(target, transform.Position), transform.Position) > ability.HitReach)
+        if (!reachedRange && Vector3.Distance(Combat.NearestBodyPoint(target, transform.Position), transform.Position) > ability.HitReach + ReachTolerance)
             return false;
 
         var offset = Horizontal(target - transform.Position);
@@ -1631,10 +1647,17 @@ public class AiManager
         return true;
     }
 
-    private void Perform(Entity entity, TransformComponent transform, Brain brain, CreatureAbility ability, Vector3 direction, float time, DateTime now)
+    private void Perform(Entity entity, TransformComponent transform, Brain brain, CreatureAbility ability, Vector3 direction, float time, DateTime now, CreatureCombo? running = null, int step = 0)
     {
+        var combo = running ?? ability.Combo;
+
+        if (running is null && combo is not null)
+            ability = combo.Steps[0].Ability;
+
         brain.Current = new Attack
         {
+            Combo = combo,
+            Step = step,
             Ability = ability,
             StartedAt = now,
             HitAt = now.AddSeconds(ability.HitTime),
@@ -1657,7 +1680,7 @@ public class AiManager
             Flag = true
         });
 
-        Console.WriteLine($"[AiManager] {entity.Name}#{entity.Id} performs {ability.Action} ({string.Join(",", ability.Tags)}) target {brain.TargetId}");
+        Console.WriteLine($"[AiManager] {entity.Name}#{entity.Id} performs {ability.Action} ({string.Join(",", ability.Tags)}) target {brain.TargetId}{(combo is null ? "" : $", step {step + 1} of {combo.Name}")}");
     }
 
     private static uint? AudioOf(CreatureAbility ability)

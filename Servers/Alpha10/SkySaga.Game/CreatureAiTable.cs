@@ -22,8 +22,17 @@ public enum AiLoudness
     Loud
 }
 
+public sealed record ComboStep(CreatureAbility Ability, bool NextOnRecover);
+
+public sealed class CreatureCombo(string name, string[] tags, List<ComboStep> steps)
+{
+    public string Name { get; } = name;
+    public string[] Tags { get; } = tags;
+    public List<ComboStep> Steps { get; } = steps;
+}
+
 public readonly record struct CreatureAbility(string Action, uint ActionCrc, uint PropertiesCrc, float Reach,
-    float ChargeTime, float ActiveTime, float RecoverTime, float BeginFactor, float EndFactor, string[] Tags)
+    float ChargeTime, float ActiveTime, float RecoverTime, float BeginFactor, float EndFactor, string[] Tags, CreatureCombo? Combo = null)
 {
     public bool HasTag(string tag) => Array.Exists(Tags, t => t.Equals(tag, StringComparison.OrdinalIgnoreCase));
 
@@ -311,6 +320,21 @@ public sealed class CreatureAi
     public SleepTimes Sleep { get; }
     public SleepSegment[] Segments { get; }
     public List<CreatureAbility> Abilities { get; } = [];
+    public List<CreatureCombo> Combos { get; } = [];
+
+    public IReadOnlyList<CreatureAbility> Selectable => _selectable ??=
+    [
+        .. Abilities.Where(ability => !Combos.Any(combo => combo.Tags.Length > 0 && combo.Steps.Any(step => step.Ability.Action == ability.Action))),
+        .. Combos.Where(combo => combo.Tags.Length > 0).Select(OpeningOf)
+    ];
+
+    private List<CreatureAbility>? _selectable;
+
+    private static CreatureAbility OpeningOf(CreatureCombo combo)
+    {
+        var opening = combo.Steps.Select(step => step.Ability).FirstOrDefault(ability => !ability.HasTag("ActionBlock"), combo.Steps[0].Ability);
+        return opening with { Tags = combo.Tags, Combo = combo };
+    }
 
     public IEnumerable<CreatureAbility> Tagged(string tag) => Abilities.Where(ability => ability.HasTag(tag));
 
@@ -476,6 +500,14 @@ public static class CreatureAiTable
                         properties == "-" ? 0 : Util.ComputeCrc32(properties),
                         Number(parts[4]), Number(parts[5]), Number(parts[6]), Number(parts[7]), Number(parts[8]), Number(parts[9]),
                         parts[10] == "-" ? [] : parts[10].Split(',')));
+                    break;
+                case ["combo", var owner, var name, var tags, ..] when parts.Length > 4
+                    && data.Creatures.TryGetValue(Util.ComputeCrc32(owner), out var creature):
+                    var steps = parts[4..].Select(part => part.Split(':'))
+                        .Select(step => new ComboStep(creature.Abilities.Find(ability => ability.Action == step[0]), step[1] == "Recover")).ToList();
+
+                    if (steps.TrueForAll(step => step.Ability.Action is not null))
+                        creature.Combos.Add(new CreatureCombo(name, tags == "-" ? [] : tags.Split(','), steps));
                     break;
             }
         }
