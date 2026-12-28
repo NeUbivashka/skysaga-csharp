@@ -144,10 +144,13 @@ FILL = [
     (93, 93, 12, 12, 119, 121, WHITE, True),
     (95, 99, 11, 11, 102, 106, WHITE, True),
 ]
-# solid cells of the fallen tower: the model has no collision; the voxel "Entity" is solid, not drawn and gets no selection box
+# solid cells of the fallen tower: the model has no collision, the voxel "Entity" is solid and not drawn. One layer, stepped along
+# the slanting face of the model. The client can still draw its white selection box on these cells
 FALLEN_TOWER = [
-    (94, 104, 10, 20, 83, 85),
-    (97, 101, 11, 13, 86, 86),
+    (94, 96, 10, 20, 84, 84),
+    (97, 99, 10, 20, 85, 85),
+    (100, 101, 10, 20, 84, 84),
+    (102, 104, 10, 20, 83, 83),
 ]
 PROPS = [
     {"name": "Rubble_1x1x1_B", "x": 97, "y": 15, "z": 155, "materials": STONE},
