@@ -4,9 +4,9 @@ namespace SkySaga.Data;
 
 public static class PlayerSigils
 {
-    public const uint Default = 1;
+    public const uint Default = 16;
 
-    private static readonly uint[] NewPlayers = [Default, 16];
+    private static readonly uint[] NewPlayers = [1, Default];
     private static readonly ConcurrentDictionary<string, Dictionary<string, uint>> Awards = new();
     private static readonly ConcurrentDictionary<string, Dictionary<string, uint>> Names = new();
     private static readonly ConcurrentDictionary<string, Dictionary<string, uint>> Values = new();

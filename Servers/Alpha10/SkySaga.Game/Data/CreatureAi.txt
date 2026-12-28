@@ -2,6 +2,7 @@ damage -100:5,-40:50,-10:80,0:125,10:290,20:1050
 damagecreature -20:65,-10:80,0:125,10:290,20:1050
 immobilisetags ActionImmobilise
 teleporttags ActionTeleport
+aggro 1.5 0.5 500 1 5
 invisibility spawn=10 respawn=5
 spawnparams CustomSpawner_Cage home=20 roam=2 respawn=0
 spawnparams DebugAIFightingSpawner home=20 roam=5 respawn=0

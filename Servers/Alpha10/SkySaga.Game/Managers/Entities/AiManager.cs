@@ -151,6 +151,8 @@ public class AiManager
         public SquadZone Zone;
         public float HoldBearing;
         public DateTime HitAt;
+        public DateTime NextAggro;
+        public readonly System.Collections.Concurrent.ConcurrentDictionary<int, (float Amount, DateTime At)> Damage = [];
         public int SquadNear;
         public float CircleSide = 1f;
         public DateTime LastSummon = DateTime.MinValue;
@@ -199,7 +201,7 @@ public class AiManager
             Wake(creature, brain, DateTime.UtcNow);
     }
 
-    public void Hit(Entity creature, Entity attacker)
+    public void Hit(Entity creature, Entity attacker, int damage = 0)
     {
         if (!Brains.TryGetValue(creature.Id, out var brain) || !CreatureAiTable.TryGet(creature.Name, out var ai))
             return;
@@ -216,12 +218,58 @@ public class AiManager
         if (reaction is not (AiReaction.Aggressive or AiReaction.Scared))
             return;
 
+        var now = DateTime.UtcNow;
+
+        brain.HitAt = now;
+
+        if (damage > 0)
+            brain.Damage.AddOrUpdate(attacker.Id, (damage, now), (_, old) => (CreatureAiTable.Aggro.Remaining(old.Amount, now - old.At) + damage, now));
+
+        if (reaction == AiReaction.Aggressive && brain.Mode == AiReaction.Aggressive && brain.TargetId != attacker.Id
+            && creature.TryGetComponent<SmoothedTransformComponent>(out var transform)
+            && _targets.GetValueOrDefault(brain.TargetId) is { } current
+            && Aggro(transform, ai, brain, current, now) >= Aggro(transform, ai, brain, attacker, now))
+        {
+            brain.HuntUntil = now.AddSeconds(ai.HuntTimeAfterHit);
+            return;
+        }
+
         brain.TargetId = attacker.Id;
-        brain.HitAt = DateTime.UtcNow;
         brain.ReturningHome = false;
         brain.IgnoredTargetId = 0;
         brain.Mode = reaction;
         brain.HuntUntil = DateTime.UtcNow.AddSeconds(ai.HuntTimeAfterHit);
+    }
+
+    private float Aggro(TransformComponent transform, CreatureAi ai, Brain brain, Entity candidate, DateTime now)
+    {
+        if (Combat.PositionOf(candidate) is not Vector3 position)
+            return 0f;
+
+        var damage = brain.Damage.TryGetValue(candidate.Id, out var dealt) ? CreatureAiTable.Aggro.Remaining(dealt.Amount, now - dealt.At) : 0f;
+
+        return CreatureAiTable.Aggro.Score(damage, Sees(transform.Position, position), Vector3.Distance(position, transform.Position), ai.SeenDistance);
+    }
+
+    private Entity MostThreatening(Entity self, TransformComponent transform, CreatureAi ai, Brain brain, Entity current, DateTime now)
+    {
+        if (now < brain.NextAggro || brain.Damage.IsEmpty)
+            return current;
+
+        brain.NextAggro = now.AddSeconds(1);
+
+        var best = brain.Damage.Keys.Where(id => id != current.Id && !(id == brain.IgnoredTargetId && now < brain.IgnoreUntil))
+            .Select(id => _targets.GetValueOrDefault(id)).OfType<Entity>()
+            .Where(candidate => Combat.PositionOf(candidate) is Vector3 position
+                && Vector3.Distance(position, transform.Position) <= MathF.Max(ai.SeenDistance, brain.KeepRange))
+            .MaxBy(candidate => Aggro(transform, ai, brain, candidate, now));
+
+        if (best is null || Aggro(transform, ai, brain, best, now) <= Aggro(transform, ai, brain, current, now))
+            return current;
+
+        Console.WriteLine($"[AiManager] {self.Name}#{self.Id} turns from {current.Id} to {best.Id}");
+        brain.TargetId = best.Id;
+        return best;
     }
 
     public bool TryDodge(Entity creature, Entity attacker)
@@ -1583,7 +1631,7 @@ public class AiManager
 
             if (current is not null && Combat.PositionOf(current) is Vector3 position
                 && (now < brain.HuntUntil || Vector3.Distance(position, transform.Position) <= MathF.Max(ai.SeenDistance, brain.KeepRange)))
-                return current;
+                return brain.Mode == AiReaction.Aggressive ? MostThreatening(self, transform, ai, brain, current, now) : current;
 
             brain.TargetId = 0;
             brain.Mode = AiReaction.Ignore;

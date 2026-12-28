@@ -114,6 +114,14 @@ public sealed record SelectionTableRule(string List, string Condition);
 
 public sealed record SelectionListRule(string[] Tags, string Condition, bool SelectIfTrue);
 
+public readonly record struct AggroFactors(float CanSee, float Damage, float MaxDamage, float DropOffPerSecond, float Distance)
+{
+    public float Remaining(float damage, TimeSpan age) => MathF.Max(0f, damage - DropOffPerSecond * (float)age.TotalSeconds);
+
+    public float Score(float damage, bool seen, float distance, float range)
+        => Damage * MathF.Min(damage, MaxDamage) + (seen ? CanSee : 0f) + Distance * Math.Clamp(1f - distance / MathF.Max(range, 1f), 0f, 1f);
+}
+
 public sealed record RelationRule(string Matcher, AiReaction OnSight, AiReaction OnCloseRange, AiReaction OnHit)
 {
     public bool Matches(CreatureAi other) => Matcher switch
@@ -362,7 +370,7 @@ public static class CreatureAiTable
         (float Input, float Output)[] CreatureDamageLut, Dictionary<string, List<RelationRule>> Relations, (float Spawn, float Respawn) Invisibility,
         Dictionary<string, SelectionTableRule[]> SelectionTables, Dictionary<string, SelectionListRule[]> SelectionLists,
         Dictionary<string, AiCondition> Conditions, Dictionary<string, float> BlockAngles, Dictionary<string, AttackMotion> Motions,
-        Dictionary<string, CreatureList> CreatureLists, Dictionary<string, MinionSpawn> MinionSpawns, Dictionary<string, Summon> Summons, string[]? ImmobiliseTags = null, string[]? TeleportTags = null)
+        Dictionary<string, CreatureList> CreatureLists, Dictionary<string, MinionSpawn> MinionSpawns, Dictionary<string, Summon> Summons, string[]? ImmobiliseTags = null, string[]? TeleportTags = null, AggroFactors Aggro = default)
     {
         public Dictionary<string, List<WornReactions>> Worn { get; } = [];
     }
@@ -425,6 +433,9 @@ public static class CreatureAiTable
                     break;
                 case ["teleporttags", var teleportTags]:
                     data = data with { TeleportTags = teleportTags.Split(',') };
+                    break;
+                case ["aggro", var canSee, var damage, var maxDamage, var dropOff, var distance]:
+                    data = data with { Aggro = new AggroFactors(Number(canSee), Number(damage), Number(maxDamage), Number(dropOff), Number(distance)) };
                     break;
                 case ["invisibility", var onSpawn, var onRespawn]:
                     data = data with { Invisibility = (Number(onSpawn.Split('=')[1]), Number(onRespawn.Split('=')[1])) };
@@ -535,6 +546,8 @@ public static class CreatureAiTable
     public static (float Input, float Output)[] DamageLut => Table.Value.DamageLut;
 
     public static (float Input, float Output)[] CreatureDamageLut => Table.Value.CreatureDamageLut;
+
+    public static AggroFactors Aggro => Table.Value.Aggro;
 
     public static (float Spawn, float Respawn) Invisibility => Table.Value.Invisibility;
 

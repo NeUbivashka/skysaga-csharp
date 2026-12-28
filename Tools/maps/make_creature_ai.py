@@ -214,6 +214,8 @@ def main():
     constants = geo["GlobalConstants"][0]
     rows.append("immobilisetags " + ",".join(v["Value"] for v in constants["AIAbilityConstants"]["ImmobiliseAbilityTags"]["Values"]))
     rows.append("teleporttags " + ",".join(v["Value"] for v in constants["AIAbilityConstants"]["TeleportAbilityTags"]["Values"]))
+    aggro = constants['Combat']['AggroFactors']
+    rows.append(f"aggro {aggro['CanSeeFactor']:g} {aggro['DamageFactor']:g} {aggro['MaxDamage']:g} {aggro['DamageDropOffPerSecond']:g} {aggro['DistanceFactor']:g}")
     rows.append(f"invisibility spawn={constants['AIInvisibilityOnSpawnTime']:g} respawn={constants['AIInvisibilityOnRespawnTime']:g}")
     rows += [f"spawnparams {spawn['Name']} home={spawn['HomeRange']:g} roam={spawn['MaxDistanceFromSpawnPosition']:g} respawn={respawn_delay(spawn)}"
              for spawn in geo["SpawnParams"]]

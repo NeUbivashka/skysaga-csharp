@@ -30,6 +30,11 @@ public static class Combat
 
     private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<Entity, ConcurrentDictionary<Guid, (DateTime At, uint? Weapon)>> Hits = [];
 
+    private const float LootWitnessRange = 16f;
+
+    private static bool IsNear(Entity? player, Entity target, float range)
+        => player is not null && PositionOf(player) is Vector3 from && PositionOf(target) is Vector3 to && Vector3.Distance(from, to) <= range;
+
     private static List<PlayerConnection> Killers(PlayerConnection killer, Entity creature)
     {
         var now = DateTime.UtcNow;
@@ -175,7 +180,7 @@ public static class Combat
         if (!health.IsDead && target.TryGetComponent<ClientEnemyAiComponent>(out _))
         {
             KnockBack(connection, player, target, attacks, knockbackItemCrc, blast);
-            connection.Ai.Hit(target, player);
+            connection.Ai.Hit(target, player, damage);
         }
         else if (isPlayer && !health.IsDead)
             KnockBack(connection, player, target, attacks, knockbackItemCrc, blast);
@@ -233,8 +238,8 @@ public static class Combat
 
         JobExperience.Killed(target, killers);
 
-        foreach (var killer in killers)
-            ResourcePickups.SpawnCreatureLoot(killer, target);
+        foreach (var witness in killers.Union(connection.PlayerConnectionManager.GetAllConnections().Where(other => !other.IsDown && IsNear(other.PlayerEntity, target, LootWitnessRange))))
+            ResourcePickups.SpawnCreatureLoot(witness, target);
     }
 
     public static void CreatureProjectileHit(AiManager ai, PlayerConnectionManager connections, IWorldManager worldManager, Entity creature, Entity player, CreatureAbility ability, ProjectileLaunch launch)
@@ -320,7 +325,7 @@ public static class Combat
 
         if (!health.IsDead)
         {
-            ai.Hit(player, creature);
+            ai.Hit(player, creature, damage);
             return;
         }
 
