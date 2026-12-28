@@ -319,7 +319,7 @@ public static class ResourcePickups
             start.Z + (placed ? 0f : RandomOffset()));
 
         component.InventoryItemEntity = item.Id;
-        component.OwningEntity = owner != 0 && !HasRoom(connection, item, itemCrc, count) ? 0 : owner;
+        component.OwningEntity = owner != 0 && !HasRoom(connection, item, itemCrc) ? 0 : owner;
         component.StartPosition = start;
         component.StartVelocity = new Vector3(RandomOffset(), PopSpeed, RandomOffset());
         component.TargetPosition = target;
@@ -375,21 +375,24 @@ public static class ResourcePickups
             collected = true;
             Console.WriteLine($"[Pickup] {pickupId} added to the wallet");
         }
-        else if (TryFindStack(entityManager, inventory, slotData.Name, MaterialsOf(item), itemComponent.TeachItemCrc, IslandPromoters.IslandOf(item), slotData.Count, out var stack))
+        else if (FillStacks(entityManager, inventory, item, slotData.Count) is var stacked && stacked == slotData.Count)
         {
-            stack.InventorySlotData = stack.InventorySlotData.WithCount(stack.InventorySlotData.Count + slotData.Count);
             RemoveAfterSync(connection, item.Id);
             collected = true;
-            Console.WriteLine($"[Pickup] {pickupId} stacked, now {stack.InventorySlotData.Count}");
+            Console.WriteLine($"[Pickup] {pickupId} stacked");
         }
         else
         {
             var free = inventory.InventoryEntityList.IndexOf(0, (int)ClientEquippedItemComponent.SlotCount);
 
+            if (stacked > 0)
+                itemComponent.InventorySlotData = slotData.WithCount(slotData.Count - stacked);
+
             if (free < 0)
             {
                 component.OwningEntity = 0;
-                Console.WriteLine($"[Pickup] {pickupId} not collected, inventory full");
+                Console.WriteLine($"[Pickup] {pickupId} not collected, inventory full, {stacked} stacked");
+                CountCollected(connection, item, stacked);
                 return;
             }
 
@@ -402,46 +405,74 @@ public static class ResourcePickups
 
         RemoveAfterSync(connection, pickup.Id);
 
-        if (collected && !connection.WorldManager.Info.HasTemporaryInventory && slotData.Name is uint itemCrc)
-        {
-            JobChallengeProgress.Harvested(connection, itemCrc, slotData.Count);
-            JobExperience.Harvested(connection, itemCrc, slotData.Count, new InventoryItemRef { Kind = ItemTable.IndexOf(itemCrc), Amounts = [.. MaterialsOf(item)] });
-        }
+        if (collected)
+            CountCollected(connection, item, slotData.Count);
+    }
+
+    private static void CountCollected(PlayerConnection connection, Entity item, int count)
+    {
+        if (count <= 0 || connection.WorldManager.Info.HasTemporaryInventory
+            || !item.TryGetComponent<InventoryItemComponent>(out var component) || component.InventorySlotData.Name is not uint itemCrc)
+            return;
+
+        JobChallengeProgress.Harvested(connection, itemCrc, count);
+        JobExperience.Harvested(connection, itemCrc, count, new InventoryItemRef { Kind = ItemTable.IndexOf(itemCrc), Amounts = [.. MaterialsOf(item)] });
     }
 
     internal static uint?[] MaterialsOf(Entity item)
         => item.TryGetComponent<MaterialCompositionComponent>(out var composition) ? composition.MaterialList : [];
 
-    private static bool HasRoom(PlayerConnection connection, Entity item, uint itemCrc, int count)
+    private static bool HasRoom(PlayerConnection connection, Entity item, uint itemCrc)
     {
         if (!connection.PlayerEntity.TryGetComponent<ClientInventoryComponent>(out var inventory))
             return false;
 
         return inventory.InventoryEntityList.IndexOf(0, (int)ClientEquippedItemComponent.SlotCount) >= 0
             || InventoryItems.IsWalletCurrency(connection, itemCrc)
-            || TryFindStack(connection.WorldManager.EntityManager, inventory, itemCrc, MaterialsOf(item), TeacherItems.TeachItemOf(item), IslandPromoters.IslandOf(item), count, out _);
+            || StacksFor(connection.WorldManager.EntityManager, inventory, item).Count > 0;
     }
 
-    internal static bool TryFindStack(IMapEntityManager entityManager, ClientInventoryComponent inventory, uint? name, uint?[] materials, uint? teachItem, Guid? islandId, int count, [NotNullWhen(true)] out InventoryItemComponent? stack)
+    internal static int FillStacks(IMapEntityManager entityManager, ClientInventoryComponent inventory, Entity item, int count)
     {
-        foreach (var entityId in inventory.InventoryEntityList)
+        var left = count;
+
+        foreach (var stack in StacksFor(entityManager, inventory, item))
         {
-            if (entityId != 0
-                && entityManager.TryGetEntity(entityId, out var entity)
-                && entity.TryGetComponent<InventoryItemComponent>(out var candidate)
-                && candidate.InventorySlotData.Name == name
-                && candidate.TeachItemCrc == teachItem
-                && IslandPromoters.IslandOf(entity) == islandId
-                && MaterialsOf(entity).SequenceEqual(materials)
-                && (candidate.InventorySlotData.IsUnlimited || candidate.InventorySlotData.Count + count <= StackLimitTable.Get(name)))
-            {
-                stack = candidate;
-                return true;
-            }
+            if (left <= 0)
+                break;
+
+            var part = Math.Min(left, RoomIn(stack));
+            stack.InventorySlotData = stack.InventorySlotData.WithCount(stack.InventorySlotData.Count + part);
+            left -= part;
         }
 
-        stack = null;
-        return false;
+        return count - left;
+    }
+
+    internal static int RoomIn(InventoryItemComponent stack)
+        => stack.InventorySlotData.IsUnlimited ? int.MaxValue : Math.Max(0, StackLimitTable.Get(stack.InventorySlotData.Name) - stack.InventorySlotData.Count);
+
+    internal static List<InventoryItemComponent> StacksFor(IMapEntityManager entityManager, ClientInventoryComponent inventory, Entity item)
+    {
+        if (!item.TryGetComponent<InventoryItemComponent>(out var component))
+            return [];
+
+        List<InventoryItemComponent> stacks = [];
+
+        foreach (var entityId in inventory.InventoryEntityList)
+            if (entityId != 0
+                && entityId != item.Id
+                && entityManager.TryGetEntity(entityId, out var entity)
+                && entity.TryGetComponent<InventoryItemComponent>(out var candidate)
+                && candidate.InventorySlotData.Name == component.InventorySlotData.Name
+                && (candidate.InventorySlotData.IsUnlimited || !component.InventorySlotData.IsUnlimited)
+                && candidate.TeachItemCrc == component.TeachItemCrc
+                && IslandPromoters.IslandOf(entity) == IslandPromoters.IslandOf(item)
+                && MaterialsOf(entity).SequenceEqual(MaterialsOf(item))
+                && RoomIn(candidate) > 0)
+                stacks.Add(candidate);
+
+        return stacks;
     }
 
     private static bool TryGetPickup(PlayerConnection connection, int pickupId, [NotNullWhen(true)] out Entity? pickup, [NotNullWhen(true)] out ClientResourcePickupComponent? component)

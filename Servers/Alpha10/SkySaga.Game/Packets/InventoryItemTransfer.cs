@@ -142,15 +142,20 @@ public static class InventoryItemTransfer
             (moved, targetSlot) = (1, (int)ClientEquippedItemComponent.SlotCount);
         }
 
-        if (targetSlot < 0 && ResourcePickups.TryFindStack(entityManager, to, name, materials, itemComponent.TeachItemCrc, IslandPromoters.IslandOf(item), moved, out var stack))
+        if (targetSlot < 0 && ResourcePickups.FillStacks(entityManager, to, item, moved) is var filled and > 0)
         {
-            stack.InventorySlotData = stack.InventorySlotData.WithCount(stack.InventorySlotData.Count + moved);
-            TakeFromSource(connection, from, slot, item, itemComponent, moved);
+            TakeFromSource(connection, from, slot, item, itemComponent, filled);
 
-            if (fromMail && name is uint stacked)
-                Mailbox.AttachmentTaken(connection, source, stacked);
+            if (filled == moved)
+            {
+                if (fromMail && name is uint stacked)
+                    Mailbox.AttachmentTaken(connection, source, stacked);
 
-            return;
+                return;
+            }
+
+            moved -= filled;
+            count -= filled;
         }
 
         var free = targetSlot >= 0

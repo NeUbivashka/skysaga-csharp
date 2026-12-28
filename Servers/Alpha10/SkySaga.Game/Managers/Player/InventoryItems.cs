@@ -150,31 +150,57 @@ public static class InventoryItems
         if (PlayerInitializer.CreateInventoryItem(entityManager, nameCrc, count, materialOverrides: materials, teachItem: teachItem, islandId: islandId, unlimited: unlimited, perks: perks) is not { } item)
             return false;
 
-        if (ResourcePickups.TryFindStack(entityManager, inventory, nameCrc, ResourcePickups.MaterialsOf(item), TeacherItems.TeachItemOf(item), IslandPromoters.IslandOf(item), count, out var stack))
-        {
-            entityManager.RemoveEntity(item.Id);
-            stack.InventorySlotData = stack.InventorySlotData.WithCount(stack.InventorySlotData.Count + count);
-            return true;
-        }
+        var limit = unlimited ? int.MaxValue : Math.Max(1, StackLimitTable.Get(nameCrc));
+        var spare = ResourcePickups.StacksFor(entityManager, inventory, item).Sum(stack => (long)ResourcePickups.RoomIn(stack));
+        var cells = inventory.InventoryEntityList.Select((id, slot) => (id, slot))
+            .Where(cell => cell.id == 0 && cell.slot >= (int)ClientEquippedItemComponent.SlotCount).Select(cell => cell.slot).ToList();
 
-        var free = inventory.InventoryEntityList.IndexOf(0, (int)ClientEquippedItemComponent.SlotCount);
-
-        if (free < 0)
+        if (spare + (long)cells.Count * limit < count)
         {
             entityManager.RemoveEntity(item.Id);
             return false;
         }
 
+        var left = count - ResourcePickups.FillStacks(entityManager, inventory, item, count);
+
+        if (left <= 0)
+        {
+            entityManager.RemoveEntity(item.Id);
+            return true;
+        }
+
         List<int> list = [.. inventory.InventoryEntityList];
-        list[free] = item.Id;
+        List<Entity> placed = [];
+
+        foreach (var cell in cells)
+        {
+            if (left <= 0)
+                break;
+
+            var part = Math.Min(left, limit);
+
+            if (placed.Count > 0)
+                item = PlayerInitializer.CreateInventoryItem(entityManager, nameCrc, part, materialOverrides: materials, teachItem: teachItem, islandId: islandId, perks: perks);
+            else if (part != count && item.TryGetComponent<InventoryItemComponent>(out var component))
+                component.InventorySlotData = component.InventorySlotData.WithCount(part);
+
+            if (item is null)
+                break;
+
+            list[cell] = item.Id;
+            placed.Add(item);
+            left -= part;
+        }
+
         inventory.InventoryEntityList = list;
 
-        connection.PlayerConnectionManager.BroadcastToAll(new EntityAdd
-        {
-            Id = item.Id,
-            NameHash = Util.ComputeCrc32(item.Name),
-            SyncData = item.GetSyncData(newEntity: true)
-        });
+        foreach (var entity in placed)
+            connection.PlayerConnectionManager.BroadcastToAll(new EntityAdd
+            {
+                Id = entity.Id,
+                NameHash = Util.ComputeCrc32(entity.Name),
+                SyncData = entity.GetSyncData(newEntity: true)
+            });
 
         return true;
     }
