@@ -2,6 +2,7 @@ import json
 import os
 import re
 
+from adventure_buildings import CELLS as DEVICE_CELLS, anchor, turned
 from targets import GAME
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -378,8 +379,9 @@ def shop(city, x0, x1, feet, at, yaw, npc, npc_x):
     for x in range(x0, x1 + 1):
         if abs(x - npc_x) > 1:
             city.prop("Table_1x1_A", x, feet, at(17))
-    for x in range(x0 + 1, x1 + 1, 2):
+    for x in range(x0 + 2, x1 + 1, 3):
         city.prop("Shelf_A", x, feet + 2, at(22), yaw)
+    for x in range(x0 + 1, x1 + 1, 2):
         city.prop("Books_Shelf_A", x, feet + 3, at(22), yaw, materials=[("Fabric_Red", "Fabric_Green")[x // 2 % 2], "Wood_Brown"])
         city.prop("BookShelf_Tudor" if x % 4 < 2 else "Scroll_Holder_A", x, feet, at(21), yaw)
     for x in (x0, x1):
@@ -487,13 +489,13 @@ def upper_shop(city, top, x0, x1, wall, inward, npc, goods):
         return
     for x in range(x0 + 1, x1):
         city.prop("Table_1x1_A", x, top + 1, at(5))
-        if goods:
+        if goods and (x - x0) % 2 == 0:
             for up in (1, 3):
                 city.prop(goods, x, top + up, at(1), face)
     if not goods:
         a, b = sorted((at(0), at(0)))
         city.box(x0, x1, top + 1, top + 6, a, b, STONE_CYAN)
-        city.prop("Billboard_6x4x1", middle, top + 6, at(1), face)
+        city.prop("Billboard_6x4x1", middle, top + 5, at(1), face)
     city.prop("Light_Table_Jungle_Lizard", x1 - 1, top + 2, at(5))
     for x in (x0 + 1, x1 - 1):
         city.put(x, top + 1, at(7), GLYPH)
@@ -937,7 +939,7 @@ def residents(city):
     """Traders whose place is not seen in the videos, on free ground near the plaza."""
     for npc, x, y, z, yaw in (("HUB_NPC_GuildManager", 148, 50, 183, 90), ("HUB_NPC_GuildShop", 148, 50, 187, 90),
                               ("HUB_NPC_PlayerTitleShop", 148, 50, 191, 90), ("HUB_NPC_PropSeller", 183, 48, 187, 180),
-                              ("HUB_NPC_Trader", 189, 48, 187, 180), ("HUB_NPC_CommunityQuests", 178, 49, 165, 270),
+                              ("HUB_NPC_Trader", 189, 48, 187, 180), ("HUB_NPC_CommunityQuests", 177, 48, 176, 270),
                               ("HUB_NPC_LoreInfo", 153, 53, 235, 90), ("ReturnTeleporter", 173, 48, 179, 270)):
         city.prop(npc, x, y, z, yaw)
         if yaw == 90 and y == 50:
@@ -983,8 +985,8 @@ def island_ship(city):
                 city.prop("Fence_Metal_A", x, deck + 1, z, 90 if along_x else 0, materials=["Metal_Blue"])
     for x in range(184, 212):
         city.put(x, deck, middle, METAL_YELLOW)
-    for x, z in ((187, 179), (189, 181), (191, 183)):
-        city.prop("Rope_Sandbags_A", x, deck - 3, z)
+    for x, z in ((187, 178), (189, 180), (191, 182)):
+        city.prop("Rope_Sandbags_A", x, deck - 2, z)
     cabin(city, 188, 201, 168, 179, deck)
     city.box(214, 222, deck, deck, 171, 172, WOOD)
     city.prop("Social_Ship_Wheel", 205, deck + 1, middle, 270)
@@ -1009,10 +1011,14 @@ def cabin(city, x0, x1, z0, z1, deck):
                    METAL_YELLOW if step == 0 else WOOD_BLUE)
     for x in range(x0 + 1, x1 - 1, 2):
         cabinet = x > x0 + 6
-        city.prop("Scroll_Holder_A" if cabinet else "Shelf_A", x, deck + 1 if cabinet else deck + 2, z0 + 1, 0)
+        if cabinet:
+            city.prop("Scroll_Holder_A", x, deck + 1, z0 + 1, 0)
         city.prop("Books_Shelf_A", x, deck + 3, z0 + 1, 0, materials=[("Fabric_Red", "Fabric_Blue")[x // 2 % 2], "Fabric_Yellow"])
-        city.prop("Shelf_A", x, deck + 4, z0 + 1, 0)
         city.prop("Books_Shelf_A", x, deck + 5, z0 + 1, 0, materials=[("Fabric_Green", "Fabric_Red")[x // 2 % 2], "Fabric_Yellow"])
+    for x in range(x0 + 2, x1 - 1, 3):
+        if x <= x0 + 5:
+            city.prop("Shelf_A", x, deck + 2, z0 + 1, 0)
+        city.prop("Shelf_A", x, deck + 4, z0 + 1, 0)
     for x, z in ((x0 + 1, z1), (x1 - 2, z1)):
         city.prop("Crate_A", x, deck + 1, z + 1, 0)
         city.prop("Social_Sign_Large", x, deck + 4, z, 0)
@@ -1075,7 +1081,7 @@ def dock(city):
     city.box(177, 179, GROUND - 2, ground, 168, 181, WOOD)
     for z in (152, 159, 168, 180):
         lantern(city, 175, GROUND, z)
-    for x, z in ((183, 168), (185, 188), (193, 188)):
+    for x, z in ((185, 188), (193, 188)):
         lantern(city, x, GROUND, z)
     city.prop("River_Lily_Flower_A", 168, GROUND, 167, materials=["Plant_Green", "Plant_Purple"])
     city.prop("River_Lily_Flower_A", 168, GROUND, 160, materials=["Plant_Green", "Plant_Purple"])
@@ -1083,11 +1089,11 @@ def dock(city):
     city.prop("Shrub_Large_Flower_A", 168, GROUND, 176, materials=["Plant_Green", "Plant_Orange", "Plant_Orange"])
     for z in (161, 166):
         city.prop("Airship_Dock", 183, GROUND + 1, z, 90)
-    city.prop("Airship", 187, GROUND + 1, 158, 270, tags=["Moored"])
-    for z in (154, 157):
-        city.prop("Boat_Upsidedown", 176, GROUND, z, 90)
+    city.prop("Airship", 185, GROUND + 1, 160, 270, tags=["Moored"])
+    for z in (152, 157):
+        city.prop("Boat_Upsidedown", 177, GROUND, z, 90)
     for x, y, z, name in ((177, 48, 170, "Crate_A"), (178, 48, 171, "Crate_B"), (177, 49, 170, "Crate_B"),
-                          (176, 48, 173, "Parcel_A"), (178, 48, 175, "Boat_Vertical"), (177, 48, 178, "Barrel_A"),
+                          (177, 48, 172, "Parcel_A"), (178, 48, 179, "Boat_Vertical"), (177, 48, 178, "Barrel_A"),
                           (178, 48, 178, "Barrel_B"), (177, 49, 178, "Crate_A"), (178, 49, 178, "Barrel_A"),
                           (173, 48, 184, "Lobster_Pot_Small_A"), (174, 48, 186, "Crate_A")):
         city.prop(name, x, y, z)
@@ -1106,27 +1112,35 @@ def dock(city):
 
 
 def lamp_shop(city):
-    """Open stage with paper lamps between the stairs to the gladiators and the wooden stairs, front at z 147."""
-    x0, x1, z0, z1 = 162, 175, 136, 147
+    """Treasure Amber Shrine: open stage with paper lamps between the stairs to the gladiators and the wooden stairs, front at z 147."""
+    x0, x1, z0, z1, middle = 162, 174, 136, 147, 168
+    floor, back = GROUND + 1, z0 + 3
     city.box(155, 182, GROUND, GROUND + 14, z0 - 2, z1 + 1, None)
-    city.box(x0, x1, GROUND - 1, GROUND, z0, z1 - 1, WOOD_BLACK)
+    city.box(x0, x1, GROUND - 1, GROUND, z0, z1 - 1, STONE_BLACK)
     for x in range(x0 + 1, x1):
-        city.prop("Steps_Wood_A", x, GROUND, z1, 0, materials=["Wood_Black", "Wood_Black"])
-    city.box(x0, x1, GROUND + 1, GROUND + 6, z0 + 3, z0 + 3, STONE_GREY)
+        city.prop("Steps_Stone_A", x, GROUND, z1, 0, materials=["Stone_Black"])
+    city.box(x0, x1, floor, floor + 5, back - 1, back, STONE_BLACK)
+    city.box(x0, x1, floor + 4, floor + 5, back + 1, back + 1, STONE_BLACK)
     for x in (x0, x1):
-        city.box(x, x, GROUND + 1, GROUND + 6, z0, z1 - 1, WOOD_BLACK)
-    city.box(x0, x1, GROUND + 7, GROUND + 7, z0, z1 + 1, WOOD_BLACK)
-    city.box(x0 + 1, x1 - 1, GROUND + 6, GROUND + 6, z0 + 3, z1 - 2, STONE_PURPLE)
-    for x in (x0 + 1, x0 + 5, x1 - 5, x1 - 1):
-        z = z1 - 1 if x in (x0 + 1, x1 - 1) else z0 + 4
-        for y in range(GROUND + 1, GROUND + 6):
-            city.put(x, y, z, STONE_BLACK if y % 2 else STONE_WHITE)
-    middle = (x0 + x1) // 2
-    city.prop("Light_Stone_Wall_3x3x1", middle, GROUND + 3, z0 + 4, 0)
-    city.prop("HUB_NPC_MysteryBoxShop", middle, GROUND + 1, z1 - 4, 0)
+        city.box(x, x, floor, floor + 5, z0, back + 1, WOOD_BLACK)
+    city.box(x0, x1, floor + 6, floor + 6, z0, z1, WOOD_BLACK)
+    city.box(x0, x1, floor + 7, floor + 7, z1, z1, WOOD_BLACK)
+    city.box(x0 + 1, x1 - 1, floor + 6, floor + 6, back + 1, z1 - 1, STONE_PURPLE)
+    stripes = ["Stone_Black", "Stone_White"]
+    for x, z, high in ((middle - 5, z1 - 1, 6), (middle + 5, z1 - 1, 6), (middle - 2, back + 1, 4), (middle + 2, back + 1, 4)):
+        for y in range(high):
+            city.prop("Pillar_Stone_Desert", x, floor + y, z, 0, materials=stripes)
+    for x in (middle - 4, middle + 4):
+        city.prop("Pillar_Stone_Desert", x, floor, back + 1, 0, materials=stripes)
+        city.prop("Statue_Stone_B", x, floor + 1, back + 1, 0, materials=["Stone_Grey"])
+    city.box(middle - 1, middle + 1, floor + 1, floor + 3, back, back, None)
+    city.prop("Light_Stone_Wall_3x3x1", middle, floor + 3, back, 0, materials=["Stone_Black", "Stone_Black", "Jewel_Blue"])
+    city.prop("HUB_NPC_MysteryBoxShop", middle, floor, z1 - 4, 0)
     for x in range(x0, x1 + 1, 3):
-        city.prop("Light_Hanging_Jungle_Lizard_1x2x1", x, GROUND + 5, z1 + 1, materials=["Metal_Grey", "Fabric_White", "Fabric_White"])
-    city.prop("Social_Sign_Large_B", x1 + 1, GROUND + 4, z1, 0, materials=["Wood_Purple", "Metal_Grey", "Metal_Grey"])
+        city.prop("Light_Hanging_Jungle_Lizard_1x2x1", x, floor + 5, z1 + 1, materials=["Metal_Grey", "Fabric_Pink", "Fabric_Pink"])
+        city.put(x, floor + 6, z1 + 1, WOOD_BLACK)
+    for x in (x0 - 1, x1 + 1):
+        city.prop("Social_Sign_Large_B", x, floor + 3, z1 + 1, 0, materials=["Wood_Purple", "Metal_Grey", "Metal_Grey"])
     for x, seed in ((168, 11), (179, 23), (150, 37)):
         city.prop("Tree", x, GROUND + 10, 130 if x > 150 else 128, treeType="ForestTree", seed=seed, materials=["Wood_Brown", "Plant_Red"])
 
@@ -1385,7 +1399,8 @@ LANDMARKS = (("City_Social_GuildHall_Settler", 82, 136, 50, 80, 140, 184, None),
              ("City_Social_GuildHall_Explorer_Centre", 124, 196, 50, 80, 197, 222, None),
              ("City_Social_Wooded_Area_Monument", 146, 174, 50, 80, 226, 258, None),
              ("City_Social_Ship_IslandVendor", 184, 212, 52, 70, 162, 182, None),
-             ("City_Social_Ship_CommunityQuest", 175, 181, 47, 56, 162, 168, None),
+             ("City_Social_Ship_CommunityQuest", 175, 180, 47, 56, 171, 178, None),
+             ("City_Social_Treasure_Amber", 162, 174, 48, 56, 138, 148, None),
              ("City_Social_Guilds", 144, 153, 48, 58, 181, 193, None))
 
 
@@ -1400,7 +1415,7 @@ def landmarks(city):
 def crafting_devices(city):
     """Places of the gear icons on the minimap of the videos; the one beside Pellam stands in the hall already."""
     for x, z, low, yaw in ((72, 166, 54, 90), (93, 171, 54, 270), (93, 159, 54, 270), (150, 231, 52, 0), (170, 231, 52, 0),
-                           (177, 164, 47, 270), (184, 139, 54, 0), (207, 115, 54, 0), (228, 130, 54, 270), (211, 148, 54, 180), (208, 81, 54, 0)):
+                           (178, 174, 47, 270), (184, 139, 54, 0), (207, 115, 54, 0), (228, 130, 54, 270), (211, 148, 54, 180), (208, 81, 54, 0)):
         feet = next((y for y in range(low, 80) if city.has(x, y - 1, z) and not any(city.has(x, y + i, z) for i in range(3))), None)
         if feet:
             city.prop("Crafting_Device", x, feet, z, yaw)
@@ -1447,11 +1462,77 @@ def build():
     far_trees(city, land)
     city.entities += [
         {"name": "Player", "x": 172, "y": GROUND + 1, "z": 172, "yaw": 270},
-        {"name": "Airship", "x": 182, "y": GROUND + 1, "z": 164, "yaw": 270, "tags": ["AnimSequenceEntity"]},
+        {"name": "Airship", "x": 181, "y": GROUND + 1, "z": 165, "yaw": 270, "tags": ["AnimSequenceEntity"]},
     ]
     city.prop("HUB_NPC_RecipeBuyerShop", 161, GROUND + 1, 163, 90)
     city.prop("HUB_NPC_IslandDeedShop", 194, 54, 170, 0)
+    tidy(city)
     return city.blocks, city.entities
+
+
+def prop_cells(entity, x=0, y=0, z=0):
+    name, yaw = entity["name"], round(entity.get("yaw", 0) / 90) * 90
+    shift = anchor(name, 0, 0, yaw)
+    for cell in DEVICE_CELLS[name]:
+        dx, dy, dz = turned(cell, yaw)
+        yield entity["x"] + dx - shift[0] + x, entity["y"] + dy + y, entity["z"] + dz - shift[1] + z
+
+
+def tidy(city):
+    """Two things in one cell flicker in the client. Slopes and steps replace the block of their cell,
+    everything else moves to the nearest free cells that keep it on its wall or floor."""
+    ramps = ("Steps_", "Sloped_")
+    loose = ("Billboard", "River_Lily_Pad", "Link_Chain", "Light_Hanging")
+    solid = lambda cell: cell in city.blocks and city.blocks[cell] != WATER
+    known = [e for e in city.entities if e["name"] in DEVICE_CELLS]
+    used, dropped = {}, []
+    for entity in known:
+        for cell in prop_cells(entity):
+            used.setdefault(cell, []).append(entity)
+    for entity in known:
+        if not entity["name"].startswith(ramps):
+            continue
+        cell = next(prop_cells(entity))
+        above = (cell[0], cell[1] + 1, cell[2])
+        twin = any(other is not entity and other["name"].startswith(ramps) and other not in dropped for other in used[cell])
+        if solid(cell) and (above in used or solid(above)) or twin:
+            dropped.append(entity)
+            print("dropped", entity["name"], cell, "twin" if twin else [o["name"] for o in used.get(above, [])] or "block above")
+            used[cell].remove(entity)
+        elif solid(cell):
+            del city.blocks[cell]
+    moves = sorted(((x, y, z) for x in range(-4, 5) for y in range(-2, 5) for z in range(-4, 5)),
+                   key=lambda m: (abs(m[0]) + abs(m[1]) + abs(m[2]), m[1] < 0, m))
+    for entity in known:
+        if entity["name"].startswith(ramps + loose) or entity in dropped:
+            continue
+        hangs = any(word in entity["name"] for word in ("Banner", "Hanging", "Paperscreen", "Social_Sign", "Wall", "Window", "Sandbags", "Airship", "Rail", "Shelf", "Curtain"))
+        cells = list(prop_cells(entity))
+        if not any(solid(c) or any(o is not entity and not o["name"].startswith(loose) for o in used[c]) for c in cells) \
+                and (hangs or any((a, b - 1, c) in city.blocks or (a, b - 1, c) in used and (a, b - 1, c) not in cells for a, b, c in cells)):
+            continue
+        front = {0: (0, 1), 90: (1, 0), 180: (0, -1), 270: (-1, 0)}[round(entity.get("yaw", 0) / 90) * 90 % 360]
+        for x, y, z in sorted(moves, key=lambda m: (abs(m[0]) + abs(m[1]) + abs(m[2]), -(m[0] * front[0] + m[2] * front[1]))):
+            target = list(prop_cells(entity, x, y, z))
+            if any(solid(c) or any(o is not entity and not o["name"].startswith(loose) for o in used.get(c, [])) for c in target):
+                continue
+            inside = set(target)
+            near = max(sum(solid((a + i, b + j, c + k)) and (a + i, b + j, c + k) not in inside for a, b, c in target)
+                       for i, j, k in (((1, 0, 0), (-1, 0, 0), (0, 0, 1), (0, 0, -1), (0, 1, 0)) if hangs else ((0, -1, 0),)))
+            faces = len({(a, c) for a, b, c in target})
+            if near >= max(1, min(faces, len(target) // 2)):
+                break
+        else:
+            print("no free place", entity)
+            continue
+        print("moved", entity["name"], (entity["x"], entity["y"], entity["z"]), (x, y, z))
+        for cell in cells:
+            used[cell].remove(entity)
+        entity["x"], entity["y"], entity["z"] = entity["x"] + x, entity["y"] + y, entity["z"] + z
+        for cell in target:
+            used.setdefault(cell, []).append(entity)
+    city.entities = [e for e in city.entities if not any(e is d for d in dropped)]
+    print("dropped", len(dropped), "steps")
 
 
 def main():
