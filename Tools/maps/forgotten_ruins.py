@@ -342,12 +342,12 @@ def nature(island):
         if any((x + a, island.feet(x, z), z + b) in island.blocks for a in (0, 1) for b in (0, 1)) or not free(x, z, 2.2) or z > 104 and 36 < x < 78:
             continue
         taken.append((x, z))
-        kind = random.choice(["Shrub_A", "Shrub_Fern_A", "Grass_Clump_Green_A", "Grass_Clump_Green_A", "Grass_Clump_Wild_A", "Grass_Clump_Wild_B"])
+        kind = random.choice(["Shrub_A", "Shrub_Fern_Large_A", "Shrub_B", "Grass_Clump_Green_A", "Grass_Clump_Wild_A", "Grass_Clump_Wild_B"])
         island.prop(kind, x, island.feet(x, z), z, random.randrange(360))
         if len(taken) - len(trees) >= 170:
             break
     for x, z in ((55, 118), (64, 113), (70, 128), (49, 137), (62, 121)):
-        island.prop(random.choice(["Shrub_Fern_A", "Grass_Clump_Wild_A"]), x, island.feet(x, z), z)
+        island.prop(random.choice(["Shrub_Fern_Large_A", "Grass_Clump_Wild_A"]), x, island.feet(x, z), z)
     for x, z in ((66, 61), (51, 57), (62, 79), (51, 90), (64, 101), (52, 104)):
         if island.feet(x, z):
             island.prop("Light_Lantern_A", x, island.feet(x, z), z, materials=["Metal_Black", "Wax_Orange"])
@@ -387,7 +387,7 @@ def ivy(island):
     for group in groups.values():
         first = group[0]
         island.entities.append({"name": "SparseTreeIvy", "x": first["x"], "y": first["y"], "z": first["z"], "treeType": "Ivy",
-                                "materials": ["Plant_Green"], "sparseParts": group})
+                                "sparseParts": group})
     print(len(parts), "ivy parts in", len(groups))
 
 

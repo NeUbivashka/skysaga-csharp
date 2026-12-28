@@ -326,11 +326,14 @@ def main():
 
     def filters(entry):
         fields = entry.get("Filter", {})
-        difficulties = fields.get("ValidDifficulties", {})
-        world_types = fields.get("ValidWorldTypes", {})
-        names = ",".join(v["Difficulty"] for v in difficulties.get("Values", [])) or "*"
-        worlds = ",".join(v["WorldType"] for v in world_types.get("Values", [])) or "*"
-        return f"{'!' if difficulties.get('Invert') and names != '*' else ''}{names}:{'!' if world_types.get('Invert') and worlds != '*' else ''}{worlds}"
+
+        def field(name, key):
+            values = fields.get(name, {})
+            names = ",".join(v[key] for v in values.get("Values", []))
+            return f"{'!' if values.get('Invert') else ''}{names}" if names else "*"
+
+        return ":".join((field("ValidDifficulties", "Difficulty"), field("ValidWorldTypes", "WorldType"),
+                         field("ValidBiomes", "Biome"), field("ValidAdventures", "Adventure")))
 
     for creature_list in geo["CreatureLists"]:
         entries = [f"{e.get('SpawnFrequency', 1):g}:{'list' if e.get('SubList') else 'bp'}:{e.get('SubList') or e.get('Name')}:{filters(e)}"

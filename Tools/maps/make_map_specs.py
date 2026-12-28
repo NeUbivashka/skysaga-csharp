@@ -15,6 +15,7 @@ def main():
     with open(GEODATA, encoding="utf-8") as f:
         geo = json.load(f)
     adventures = {a["Name"]: a for a in geo["Adventures"]}
+    home_palettes = {b["Name"]: b["HomeIslandPalette"] for b in geo["Biomes"] if b.get("HomeIslandPalette")}
     rows = []
     for entry in sorted(geo["MapSpecs"], key=lambda e: e["Index"]):
         spec = entry["Data"]
@@ -22,9 +23,11 @@ def main():
         if adventure is None:
             continue
         time_of_day = spec["TimeOfDay"] if spec["TimeOfDay"]["TimeOfDayPreset"] or spec["TimeOfDay"]["TimeOfDayPresetList"] else adventure["TimeOfDay"]
+        is_built_home = adventure.get("WorldType") == "HomeIsland" and "_Flat_" not in spec["Adventure"]
+        palette = home_palettes.get(spec["Biome"], spec["Palette"]) if is_built_home else spec["Palette"]
         fields = [
             entry["Name"], entry["TotalValue"], adventure["RootFeature"],
-            spec["Biome"], spec["Region"], spec["Adventure"], spec["Difficulty"], spec["Palette"],
+            spec["Biome"], spec["Region"], spec["Adventure"], spec["Difficulty"], palette,
             spec["FeatureCreatureSet"], spec["TerrainCreatureSet"], spec["CaveCreatureSet"],
             time_of_day["TimeOfDayPreset"], time_of_day["TimeOfDayPresetList"],
             spec["MapSizeCategory"], spec["MapSize"], spec["TerrainGenerator"], spec["ActiveEvent"],

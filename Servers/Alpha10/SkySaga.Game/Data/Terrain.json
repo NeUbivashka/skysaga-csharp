@@ -3295,283 +3295,1118 @@
    {
     "Set": "CreatureSet_Forest_Rabbits",
     "Difficulties": [],
-    "Creatures": [
-     "Arctic_Rabbit",
-     "Desert_Rabbit",
-     "Forest_Rabbit"
-    ]
+    "Creatures": []
    }
   ]
  },
  "CreatureSets": {
-  "CreatureSet_Arctic_Bears": [
-   "Arctic_Bear_ArmouredIce_0",
-   "Arctic_Bear_Fighter_0",
-   "Arctic_Bear_Whelp_0"
-  ],
-  "CreatureSet_Arctic_BigCats": [
-   "Arctic_BigCat_Fighter_0",
-   "Arctic_BigCat_Sabretooth_0",
-   "Arctic_BigCat_Whelp_0"
-  ],
-  "CreatureSet_Arctic_Foxes": [
-   "Arctic_FennecFox",
-   "Desert_FennecFox"
-  ],
-  "CreatureSet_Arctic_Goats": [
-   "Arctic_Goat"
-  ],
-  "CreatureSet_Arctic_Humans": [
-   "Arctic_Human_Archer_0",
-   "Arctic_Human_Beast_0",
-   "Arctic_Human_Beastmaster_0",
-   "Arctic_Human_Bombardier_0",
-   "Arctic_Human_Champion_0",
-   "Arctic_Human_Fighter_0",
-   "Arctic_Human_Guardian_0",
-   "Arctic_Human_Rogue_0",
-   "Arctic_Human_Warbeast_0"
-  ],
-  "CreatureSet_Arctic_HumansA": [
-   "Arctic_HumanA_Blademaster_0",
-   "Arctic_HumanA_Brute_0",
-   "Arctic_HumanA_Defender_0",
-   "Arctic_HumanA_Fighter_0",
-   "Arctic_HumanA_Pikeman_0",
-   "Arctic_HumanA_Rogue_0"
-  ],
-  "CreatureSet_Arctic_Penguins": [
-   "Arctic_Penguin"
-  ],
-  "CreatureSet_Arctic_Rabbits": [
-   "Arctic_Rabbit",
-   "Desert_Rabbit",
-   "Forest_Rabbit"
-  ],
-  "CreatureSet_Arctic_TreasureGoblin": [
-   "Arctic_TreasureGoblin"
-  ],
-  "CreatureSet_Arctic_Wolves": [
-   "Arctic_Wolf_Fighter_0",
-   "Arctic_Wolf_IceFang_0",
-   "Arctic_Wolf_Leader_0",
-   "Arctic_Wolf_Whelp_0"
-  ],
-  "CreatureSet_Arctic_Yeti": [
-   "Arctic_Wolf_Whelp_0",
-   "Arctic_Yeti_Brute_0",
-   "Arctic_Yeti_Fighter_0",
-   "Arctic_Yeti_Runt_0"
-  ],
-  "CreatureSet_Desert_BigCats": [
-   "Desert_BigCat_Fighter_0",
-   "Desert_BigCat_Leader_0",
-   "Desert_BigCat_Veteran_0",
-   "Desert_BigCat_Whelp_0"
-  ],
-  "CreatureSet_Desert_CatPeople": [
-   "Desert_Cat_Archer_0",
-   "Desert_Cat_Beast_0",
-   "Desert_Cat_Beastmaster_0",
-   "Desert_Cat_Blademaster_0",
-   "Desert_Cat_Bombardier_0",
-   "Desert_Cat_Brute_0",
-   "Desert_Cat_Defender_0",
-   "Desert_Cat_Fighter_0",
-   "Desert_Cat_Hunter_0",
-   "Desert_Cat_Pikeman_0",
-   "Desert_Cat_Rogue_0"
-  ],
-  "CreatureSet_Desert_Chickens": [
-   "Desert_Chicken",
-   "Forest_Chicken",
-   "Jungle_Chicken"
-  ],
-  "CreatureSet_Desert_Foxes": [
-   "Arctic_FennecFox",
-   "Desert_FennecFox"
-  ],
-  "CreatureSet_Desert_Rabbits": [
-   "Arctic_Rabbit",
-   "Desert_Rabbit",
-   "Forest_Rabbit"
-  ],
-  "CreatureSet_Desert_Scarabs": [
-   "Desert_Scarab_Fighter_0",
-   "Desert_Scarab_Flyer_0",
-   "Desert_Scarab_Rhino_0",
-   "Desert_Scarab_Soldier_0",
-   "Desert_Scarab_Spitter_0"
-  ],
-  "CreatureSet_Desert_TreasureGoblin": [
-   "Desert_TreasureGoblin"
-  ],
-  "CreatureSet_Forest_Bears": [
-   "Forest_Bear_Fighter_0",
-   "Forest_Bear_Leader_0",
-   "Forest_Bear_Whelp_0"
-  ],
-  "CreatureSet_Forest_Chickens": [
-   "Desert_Chicken",
-   "Forest_Chicken",
-   "Jungle_Chicken"
-  ],
-  "CreatureSet_Forest_DemoCreatures": [
-   "Arctic_FennecFox",
-   "Arctic_Rabbit",
-   "Desert_FennecFox",
-   "Desert_Rabbit",
-   "Forest_Pig",
-   "Forest_Rabbit",
-   "Jungle_Pig"
-  ],
-  "CreatureSet_Forest_Humans": [
-   "Forest_Human_Archer_0",
-   "Forest_Human_Brute_0",
-   "Forest_Human_Champion_0",
-   "Forest_Human_Defender_0",
-   "Forest_Human_Fighter_0",
-   "Forest_Human_Guardian_0",
-   "Forest_Human_Pikeman_0"
-  ],
-  "CreatureSet_Forest_HumansA": [
-   "Forest_HumanA_Archer_0",
-   "Forest_HumanA_Beast_0",
-   "Forest_HumanA_Beastmaster_0",
-   "Forest_HumanA_Blademaster_0",
-   "Forest_HumanA_Bombardier_0",
-   "Forest_HumanA_Fighter_0",
-   "Forest_HumanA_Hunter_0",
-   "Forest_HumanA_Rogue_0"
-  ],
-  "CreatureSet_Forest_Rabbits": [
-   "Arctic_Rabbit",
-   "Desert_Rabbit",
-   "Forest_Rabbit"
-  ],
-  "CreatureSet_Forest_Sheep": [
-   "Forest_Sheep"
-  ],
-  "CreatureSet_Forest_Skitterlings": [
-   "Forest_Skitterling_Bomber_0",
-   "Forest_Skitterling_Fighter_0",
-   "Forest_Skitterling_Leader_0",
-   "Forest_Skitterling_Spitter_0"
-  ],
-  "CreatureSet_Forest_TreasureGoblin": [
-   "Forest_TreasureGoblin"
-  ],
-  "CreatureSet_Forest_Wolves": [
-   "Forest_Wolf_Fighter_0",
-   "Forest_Wolf_Leader_0",
-   "Forest_Wolf_ShadowFang_0",
-   "Forest_Wolf_Whelp_0"
-  ],
-  "CreatureSet_HomeIsland_Arctic": [
-   "Arctic_FennecFox",
-   "Arctic_Penguin",
-   "Arctic_Rabbit",
-   "Desert_FennecFox",
-   "Desert_Rabbit",
-   "Forest_Rabbit"
-  ],
-  "CreatureSet_HomeIsland_Desert": [
-   "Arctic_FennecFox",
-   "Desert_Chicken",
-   "Desert_FennecFox",
-   "Forest_Chicken",
-   "Jungle_Chicken"
-  ],
-  "CreatureSet_HomeIsland_Forest": [
-   "Arctic_Rabbit",
-   "Desert_Chicken",
-   "Desert_Rabbit",
-   "Forest_Chicken",
-   "Forest_Rabbit",
-   "Forest_Sheep",
-   "Jungle_Chicken"
-  ],
-  "CreatureSet_HomeIsland_Jungle": [
-   "Desert_Chicken",
-   "Forest_Chicken",
-   "Forest_Pig",
-   "Jungle_Chicken",
-   "Jungle_Frog",
-   "Jungle_Pig"
-  ],
-  "CreatureSet_Jungle_Bears": [
-   "Jungle_Bear_Poison_0",
-   "Jungle_ExplodingFrog_0"
-  ],
-  "CreatureSet_Jungle_BigCats": [
-   "Jungle_BigCat_Fighter_0",
-   "Jungle_BigCat_Leader_0"
-  ],
-  "CreatureSet_Jungle_Boars": [
-   "Desert_Boar",
-   "Jungle_Boar"
-  ],
-  "CreatureSet_Jungle_Chickens": [
-   "Desert_Chicken",
-   "Forest_Chicken",
-   "Jungle_Chicken"
-  ],
-  "CreatureSet_Jungle_Colossaurs": [
-   "Jungle_Colossaur_Brute_0",
-   "Jungle_Colossaur_Fighter_0",
-   "Jungle_Colossaur_Whelp_0"
-  ],
-  "CreatureSet_Jungle_Frogs": [
-   "Jungle_ExplodingFrog_0"
-  ],
-  "CreatureSet_Jungle_LizardPeople": [
-   "Jungle_Lizard_Archer_0",
-   "Jungle_Lizard_Blademaster_0",
-   "Jungle_Lizard_Bombardier_0",
-   "Jungle_Lizard_Brute_0",
-   "Jungle_Lizard_Champion_0",
-   "Jungle_Lizard_Defender_0",
-   "Jungle_Lizard_Fighter_0",
-   "Jungle_Lizard_Hunter_0",
-   "Jungle_Lizard_Rogue_0"
-  ],
-  "CreatureSet_Jungle_Pigs": [
-   "Forest_Pig",
-   "Jungle_Pig"
-  ],
-  "CreatureSet_Jungle_Raptors": [
-   "Jungle_Raptor_Fighter_0",
-   "Jungle_Raptor_Hunter_0",
-   "Jungle_Raptor_Leader_0",
-   "Jungle_Raptor_Spitter_0"
-  ],
-  "CreatureSet_Jungle_TreasureGoblin": [
-   "Jungle_TreasureGoblin"
-  ],
-  "CreatureSet_MineCritters": [
-   "Arctic_MineCritter",
-   "Desert_MineCritter",
-   "Forest_MineCritter",
-   "Jungle_MineCritter"
-  ],
-  "CreatureSet_NightThreats": [
-   "SpittingPlant_1",
-   "SpittingPlant_2",
-   "SpittingPlant_3",
-   "SpittingPlant_4"
-  ],
-  "CreatureSet_Rawbones": [
-   "Rawbone_Archer_0",
-   "Rawbone_Blademaster_0",
-   "Rawbone_Bombardier_0",
-   "Rawbone_Brute_0",
-   "Rawbone_Champion_0",
-   "Rawbone_Defender_0",
-   "Rawbone_Fighter_0",
-   "Rawbone_Pikeman_0",
-   "Rawbone_Rogue_0",
-   "Rawbone_Summoner_0"
-  ]
+  "CreatureSet_Arctic_Bears": {
+   "Desert": [
+    "Arctic_Bear_ArmouredIce_0",
+    "Arctic_Bear_Fighter_0",
+    "Arctic_Bear_Whelp_0"
+   ],
+   "Forest": [
+    "Arctic_Bear_ArmouredIce_0",
+    "Arctic_Bear_Fighter_0",
+    "Arctic_Bear_Whelp_0"
+   ],
+   "Jungle": [
+    "Arctic_Bear_ArmouredIce_0",
+    "Arctic_Bear_Fighter_0",
+    "Arctic_Bear_Whelp_0"
+   ],
+   "Mountain": [
+    "Arctic_Bear_ArmouredIce_0",
+    "Arctic_Bear_Fighter_0",
+    "Arctic_Bear_Whelp_0"
+   ],
+   "NPCfriend": [
+    "Arctic_Bear_ArmouredIce_0",
+    "Arctic_Bear_Fighter_0",
+    "Arctic_Bear_Whelp_0"
+   ]
+  },
+  "CreatureSet_Arctic_BigCats": {
+   "Desert": [
+    "Arctic_BigCat_Fighter_0",
+    "Arctic_BigCat_Sabretooth_0",
+    "Arctic_BigCat_Whelp_0"
+   ],
+   "Forest": [
+    "Arctic_BigCat_Fighter_0",
+    "Arctic_BigCat_Sabretooth_0",
+    "Arctic_BigCat_Whelp_0"
+   ],
+   "Jungle": [
+    "Arctic_BigCat_Fighter_0",
+    "Arctic_BigCat_Sabretooth_0",
+    "Arctic_BigCat_Whelp_0"
+   ],
+   "Mountain": [
+    "Arctic_BigCat_Fighter_0",
+    "Arctic_BigCat_Sabretooth_0",
+    "Arctic_BigCat_Whelp_0"
+   ],
+   "NPCfriend": [
+    "Arctic_BigCat_Fighter_0",
+    "Arctic_BigCat_Sabretooth_0",
+    "Arctic_BigCat_Whelp_0"
+   ]
+  },
+  "CreatureSet_Arctic_Foxes": {
+   "Desert": [
+    "Desert_FennecFox"
+   ],
+   "Forest": [],
+   "Jungle": [],
+   "Mountain": [
+    "Arctic_FennecFox"
+   ],
+   "NPCfriend": []
+  },
+  "CreatureSet_Arctic_Goats": {
+   "Desert": [],
+   "Forest": [],
+   "Jungle": [],
+   "Mountain": [
+    "Arctic_Goat"
+   ],
+   "NPCfriend": []
+  },
+  "CreatureSet_Arctic_Humans": {
+   "Desert": [
+    "Arctic_Human_Archer_0",
+    "Arctic_Human_Beast_0",
+    "Arctic_Human_Beastmaster_0",
+    "Arctic_Human_Bombardier_0",
+    "Arctic_Human_Champion_0",
+    "Arctic_Human_Fighter_0",
+    "Arctic_Human_Guardian_0",
+    "Arctic_Human_Rogue_0",
+    "Arctic_Human_Warbeast_0"
+   ],
+   "Forest": [
+    "Arctic_Human_Archer_0",
+    "Arctic_Human_Beast_0",
+    "Arctic_Human_Beastmaster_0",
+    "Arctic_Human_Bombardier_0",
+    "Arctic_Human_Champion_0",
+    "Arctic_Human_Fighter_0",
+    "Arctic_Human_Guardian_0",
+    "Arctic_Human_Rogue_0",
+    "Arctic_Human_Warbeast_0"
+   ],
+   "Jungle": [
+    "Arctic_Human_Archer_0",
+    "Arctic_Human_Beast_0",
+    "Arctic_Human_Beastmaster_0",
+    "Arctic_Human_Bombardier_0",
+    "Arctic_Human_Champion_0",
+    "Arctic_Human_Fighter_0",
+    "Arctic_Human_Guardian_0",
+    "Arctic_Human_Rogue_0",
+    "Arctic_Human_Warbeast_0"
+   ],
+   "Mountain": [
+    "Arctic_Human_Archer_0",
+    "Arctic_Human_Beast_0",
+    "Arctic_Human_Beastmaster_0",
+    "Arctic_Human_Bombardier_0",
+    "Arctic_Human_Champion_0",
+    "Arctic_Human_Fighter_0",
+    "Arctic_Human_Guardian_0",
+    "Arctic_Human_Rogue_0",
+    "Arctic_Human_Warbeast_0"
+   ],
+   "NPCfriend": [
+    "Arctic_Human_Archer_0",
+    "Arctic_Human_Beast_0",
+    "Arctic_Human_Beastmaster_0",
+    "Arctic_Human_Bombardier_0",
+    "Arctic_Human_Champion_0",
+    "Arctic_Human_Fighter_0",
+    "Arctic_Human_Guardian_0",
+    "Arctic_Human_Rogue_0",
+    "Arctic_Human_Warbeast_0"
+   ]
+  },
+  "CreatureSet_Arctic_HumansA": {
+   "Desert": [
+    "Arctic_HumanA_Blademaster_0",
+    "Arctic_HumanA_Brute_0",
+    "Arctic_HumanA_Defender_0",
+    "Arctic_HumanA_Fighter_0",
+    "Arctic_HumanA_Pikeman_0",
+    "Arctic_HumanA_Rogue_0"
+   ],
+   "Forest": [
+    "Arctic_HumanA_Blademaster_0",
+    "Arctic_HumanA_Brute_0",
+    "Arctic_HumanA_Defender_0",
+    "Arctic_HumanA_Fighter_0",
+    "Arctic_HumanA_Pikeman_0",
+    "Arctic_HumanA_Rogue_0"
+   ],
+   "Jungle": [
+    "Arctic_HumanA_Blademaster_0",
+    "Arctic_HumanA_Brute_0",
+    "Arctic_HumanA_Defender_0",
+    "Arctic_HumanA_Fighter_0",
+    "Arctic_HumanA_Pikeman_0",
+    "Arctic_HumanA_Rogue_0"
+   ],
+   "Mountain": [
+    "Arctic_HumanA_Blademaster_0",
+    "Arctic_HumanA_Brute_0",
+    "Arctic_HumanA_Defender_0",
+    "Arctic_HumanA_Fighter_0",
+    "Arctic_HumanA_Pikeman_0",
+    "Arctic_HumanA_Rogue_0"
+   ],
+   "NPCfriend": [
+    "Arctic_HumanA_Blademaster_0",
+    "Arctic_HumanA_Brute_0",
+    "Arctic_HumanA_Defender_0",
+    "Arctic_HumanA_Fighter_0",
+    "Arctic_HumanA_Pikeman_0",
+    "Arctic_HumanA_Rogue_0"
+   ]
+  },
+  "CreatureSet_Arctic_Penguins": {
+   "Desert": [],
+   "Forest": [],
+   "Jungle": [],
+   "Mountain": [
+    "Arctic_Penguin"
+   ],
+   "NPCfriend": []
+  },
+  "CreatureSet_Arctic_Rabbits": {
+   "Desert": [
+    "Desert_Rabbit"
+   ],
+   "Forest": [
+    "Forest_Rabbit"
+   ],
+   "Jungle": [],
+   "Mountain": [
+    "Arctic_Rabbit"
+   ],
+   "NPCfriend": []
+  },
+  "CreatureSet_Arctic_TreasureGoblin": {
+   "Desert": [],
+   "Forest": [],
+   "Jungle": [],
+   "Mountain": [
+    "Arctic_TreasureGoblin"
+   ],
+   "NPCfriend": []
+  },
+  "CreatureSet_Arctic_Wolves": {
+   "Desert": [
+    "Arctic_Wolf_Fighter_0",
+    "Arctic_Wolf_IceFang_0",
+    "Arctic_Wolf_Leader_0",
+    "Arctic_Wolf_Whelp_0"
+   ],
+   "Forest": [
+    "Arctic_Wolf_Fighter_0",
+    "Arctic_Wolf_IceFang_0",
+    "Arctic_Wolf_Leader_0",
+    "Arctic_Wolf_Whelp_0"
+   ],
+   "Jungle": [
+    "Arctic_Wolf_Fighter_0",
+    "Arctic_Wolf_IceFang_0",
+    "Arctic_Wolf_Leader_0",
+    "Arctic_Wolf_Whelp_0"
+   ],
+   "Mountain": [
+    "Arctic_Wolf_Fighter_0",
+    "Arctic_Wolf_IceFang_0",
+    "Arctic_Wolf_Leader_0",
+    "Arctic_Wolf_Whelp_0"
+   ],
+   "NPCfriend": [
+    "Arctic_Wolf_Fighter_0",
+    "Arctic_Wolf_IceFang_0",
+    "Arctic_Wolf_Leader_0",
+    "Arctic_Wolf_Whelp_0"
+   ]
+  },
+  "CreatureSet_Arctic_Yeti": {
+   "Desert": [
+    "Arctic_Wolf_Whelp_0",
+    "Arctic_Yeti_Brute_0",
+    "Arctic_Yeti_Fighter_0",
+    "Arctic_Yeti_Runt_0"
+   ],
+   "Forest": [
+    "Arctic_Wolf_Whelp_0",
+    "Arctic_Yeti_Brute_0",
+    "Arctic_Yeti_Fighter_0",
+    "Arctic_Yeti_Runt_0"
+   ],
+   "Jungle": [
+    "Arctic_Wolf_Whelp_0",
+    "Arctic_Yeti_Brute_0",
+    "Arctic_Yeti_Fighter_0",
+    "Arctic_Yeti_Runt_0"
+   ],
+   "Mountain": [
+    "Arctic_Wolf_Whelp_0",
+    "Arctic_Yeti_Brute_0",
+    "Arctic_Yeti_Fighter_0",
+    "Arctic_Yeti_Runt_0"
+   ],
+   "NPCfriend": [
+    "Arctic_Wolf_Whelp_0",
+    "Arctic_Yeti_Brute_0",
+    "Arctic_Yeti_Fighter_0",
+    "Arctic_Yeti_Runt_0"
+   ]
+  },
+  "CreatureSet_Desert_BigCats": {
+   "Desert": [
+    "Desert_BigCat_Fighter_0",
+    "Desert_BigCat_Leader_0",
+    "Desert_BigCat_Veteran_0",
+    "Desert_BigCat_Whelp_0"
+   ],
+   "Forest": [
+    "Desert_BigCat_Fighter_0",
+    "Desert_BigCat_Leader_0",
+    "Desert_BigCat_Veteran_0",
+    "Desert_BigCat_Whelp_0"
+   ],
+   "Jungle": [
+    "Desert_BigCat_Fighter_0",
+    "Desert_BigCat_Leader_0",
+    "Desert_BigCat_Veteran_0",
+    "Desert_BigCat_Whelp_0"
+   ],
+   "Mountain": [
+    "Desert_BigCat_Fighter_0",
+    "Desert_BigCat_Leader_0",
+    "Desert_BigCat_Veteran_0",
+    "Desert_BigCat_Whelp_0"
+   ],
+   "NPCfriend": [
+    "Desert_BigCat_Fighter_0",
+    "Desert_BigCat_Leader_0",
+    "Desert_BigCat_Veteran_0",
+    "Desert_BigCat_Whelp_0"
+   ]
+  },
+  "CreatureSet_Desert_CatPeople": {
+   "Desert": [
+    "Desert_Cat_Archer_0",
+    "Desert_Cat_Beast_0",
+    "Desert_Cat_Beastmaster_0",
+    "Desert_Cat_Blademaster_0",
+    "Desert_Cat_Bombardier_0",
+    "Desert_Cat_Brute_0",
+    "Desert_Cat_Defender_0",
+    "Desert_Cat_Fighter_0",
+    "Desert_Cat_Hunter_0",
+    "Desert_Cat_Pikeman_0",
+    "Desert_Cat_Rogue_0"
+   ],
+   "Forest": [
+    "Desert_Cat_Archer_0",
+    "Desert_Cat_Beast_0",
+    "Desert_Cat_Beastmaster_0",
+    "Desert_Cat_Blademaster_0",
+    "Desert_Cat_Bombardier_0",
+    "Desert_Cat_Brute_0",
+    "Desert_Cat_Defender_0",
+    "Desert_Cat_Fighter_0",
+    "Desert_Cat_Hunter_0",
+    "Desert_Cat_Pikeman_0",
+    "Desert_Cat_Rogue_0"
+   ],
+   "Jungle": [
+    "Desert_Cat_Archer_0",
+    "Desert_Cat_Beast_0",
+    "Desert_Cat_Beastmaster_0",
+    "Desert_Cat_Blademaster_0",
+    "Desert_Cat_Bombardier_0",
+    "Desert_Cat_Brute_0",
+    "Desert_Cat_Defender_0",
+    "Desert_Cat_Fighter_0",
+    "Desert_Cat_Hunter_0",
+    "Desert_Cat_Pikeman_0",
+    "Desert_Cat_Rogue_0"
+   ],
+   "Mountain": [
+    "Desert_Cat_Archer_0",
+    "Desert_Cat_Beast_0",
+    "Desert_Cat_Beastmaster_0",
+    "Desert_Cat_Blademaster_0",
+    "Desert_Cat_Bombardier_0",
+    "Desert_Cat_Brute_0",
+    "Desert_Cat_Defender_0",
+    "Desert_Cat_Fighter_0",
+    "Desert_Cat_Hunter_0",
+    "Desert_Cat_Pikeman_0",
+    "Desert_Cat_Rogue_0"
+   ],
+   "NPCfriend": [
+    "Desert_Cat_Archer_0",
+    "Desert_Cat_Beast_0",
+    "Desert_Cat_Beastmaster_0",
+    "Desert_Cat_Blademaster_0",
+    "Desert_Cat_Bombardier_0",
+    "Desert_Cat_Brute_0",
+    "Desert_Cat_Defender_0",
+    "Desert_Cat_Fighter_0",
+    "Desert_Cat_Hunter_0",
+    "Desert_Cat_Pikeman_0",
+    "Desert_Cat_Rogue_0"
+   ]
+  },
+  "CreatureSet_Desert_Chickens": {
+   "Desert": [
+    "Desert_Chicken"
+   ],
+   "Forest": [
+    "Forest_Chicken"
+   ],
+   "Jungle": [
+    "Jungle_Chicken"
+   ],
+   "Mountain": [],
+   "NPCfriend": []
+  },
+  "CreatureSet_Desert_Foxes": {
+   "Desert": [
+    "Desert_FennecFox"
+   ],
+   "Forest": [],
+   "Jungle": [],
+   "Mountain": [
+    "Arctic_FennecFox"
+   ],
+   "NPCfriend": []
+  },
+  "CreatureSet_Desert_Rabbits": {
+   "Desert": [
+    "Desert_Rabbit"
+   ],
+   "Forest": [
+    "Forest_Rabbit"
+   ],
+   "Jungle": [],
+   "Mountain": [
+    "Arctic_Rabbit"
+   ],
+   "NPCfriend": []
+  },
+  "CreatureSet_Desert_Scarabs": {
+   "Desert": [
+    "Desert_Scarab_Fighter_0",
+    "Desert_Scarab_Flyer_0",
+    "Desert_Scarab_Rhino_0",
+    "Desert_Scarab_Soldier_0",
+    "Desert_Scarab_Spitter_0"
+   ],
+   "Forest": [
+    "Desert_Scarab_Fighter_0",
+    "Desert_Scarab_Flyer_0",
+    "Desert_Scarab_Rhino_0",
+    "Desert_Scarab_Soldier_0",
+    "Desert_Scarab_Spitter_0"
+   ],
+   "Jungle": [
+    "Desert_Scarab_Fighter_0",
+    "Desert_Scarab_Flyer_0",
+    "Desert_Scarab_Rhino_0",
+    "Desert_Scarab_Soldier_0",
+    "Desert_Scarab_Spitter_0"
+   ],
+   "Mountain": [
+    "Desert_Scarab_Fighter_0",
+    "Desert_Scarab_Flyer_0",
+    "Desert_Scarab_Rhino_0",
+    "Desert_Scarab_Soldier_0",
+    "Desert_Scarab_Spitter_0"
+   ],
+   "NPCfriend": [
+    "Desert_Scarab_Fighter_0",
+    "Desert_Scarab_Flyer_0",
+    "Desert_Scarab_Rhino_0",
+    "Desert_Scarab_Soldier_0",
+    "Desert_Scarab_Spitter_0"
+   ]
+  },
+  "CreatureSet_Desert_TreasureGoblin": {
+   "Desert": [
+    "Desert_TreasureGoblin"
+   ],
+   "Forest": [],
+   "Jungle": [],
+   "Mountain": [],
+   "NPCfriend": []
+  },
+  "CreatureSet_Forest_Bears": {
+   "Desert": [
+    "Forest_Bear_Fighter_0",
+    "Forest_Bear_Leader_0",
+    "Forest_Bear_Whelp_0"
+   ],
+   "Forest": [
+    "Forest_Bear_Fighter_0",
+    "Forest_Bear_Leader_0",
+    "Forest_Bear_Whelp_0"
+   ],
+   "Jungle": [
+    "Forest_Bear_Fighter_0",
+    "Forest_Bear_Leader_0",
+    "Forest_Bear_Whelp_0"
+   ],
+   "Mountain": [
+    "Forest_Bear_Fighter_0",
+    "Forest_Bear_Leader_0",
+    "Forest_Bear_Whelp_0"
+   ],
+   "NPCfriend": [
+    "Forest_Bear_Fighter_0",
+    "Forest_Bear_Leader_0",
+    "Forest_Bear_Whelp_0"
+   ]
+  },
+  "CreatureSet_Forest_Chickens": {
+   "Desert": [
+    "Desert_Chicken"
+   ],
+   "Forest": [
+    "Forest_Chicken"
+   ],
+   "Jungle": [
+    "Jungle_Chicken"
+   ],
+   "Mountain": [],
+   "NPCfriend": []
+  },
+  "CreatureSet_Forest_DemoCreatures": {
+   "Desert": [
+    "Desert_FennecFox",
+    "Desert_Rabbit"
+   ],
+   "Forest": [
+    "Forest_Rabbit"
+   ],
+   "Jungle": [
+    "Jungle_Pig"
+   ],
+   "Mountain": [
+    "Arctic_FennecFox",
+    "Arctic_Rabbit"
+   ],
+   "NPCfriend": []
+  },
+  "CreatureSet_Forest_Humans": {
+   "Desert": [
+    "Forest_Human_Archer_0",
+    "Forest_Human_Brute_0",
+    "Forest_Human_Champion_0",
+    "Forest_Human_Defender_0",
+    "Forest_Human_Fighter_0",
+    "Forest_Human_Guardian_0",
+    "Forest_Human_Pikeman_0"
+   ],
+   "Forest": [
+    "Forest_Human_Archer_0",
+    "Forest_Human_Brute_0",
+    "Forest_Human_Champion_0",
+    "Forest_Human_Defender_0",
+    "Forest_Human_Fighter_0",
+    "Forest_Human_Guardian_0",
+    "Forest_Human_Pikeman_0"
+   ],
+   "Jungle": [
+    "Forest_Human_Archer_0",
+    "Forest_Human_Brute_0",
+    "Forest_Human_Champion_0",
+    "Forest_Human_Defender_0",
+    "Forest_Human_Fighter_0",
+    "Forest_Human_Guardian_0",
+    "Forest_Human_Pikeman_0"
+   ],
+   "Mountain": [
+    "Forest_Human_Archer_0",
+    "Forest_Human_Brute_0",
+    "Forest_Human_Champion_0",
+    "Forest_Human_Defender_0",
+    "Forest_Human_Fighter_0",
+    "Forest_Human_Guardian_0",
+    "Forest_Human_Pikeman_0"
+   ],
+   "NPCfriend": [
+    "Forest_Human_Archer_0",
+    "Forest_Human_Brute_0",
+    "Forest_Human_Champion_0",
+    "Forest_Human_Defender_0",
+    "Forest_Human_Fighter_0",
+    "Forest_Human_Guardian_0",
+    "Forest_Human_Pikeman_0"
+   ]
+  },
+  "CreatureSet_Forest_HumansA": {
+   "Desert": [
+    "Forest_HumanA_Archer_0",
+    "Forest_HumanA_Beast_0",
+    "Forest_HumanA_Beastmaster_0",
+    "Forest_HumanA_Blademaster_0",
+    "Forest_HumanA_Bombardier_0",
+    "Forest_HumanA_Fighter_0",
+    "Forest_HumanA_Hunter_0",
+    "Forest_HumanA_Rogue_0"
+   ],
+   "Forest": [
+    "Forest_HumanA_Archer_0",
+    "Forest_HumanA_Beast_0",
+    "Forest_HumanA_Beastmaster_0",
+    "Forest_HumanA_Blademaster_0",
+    "Forest_HumanA_Bombardier_0",
+    "Forest_HumanA_Fighter_0",
+    "Forest_HumanA_Hunter_0",
+    "Forest_HumanA_Rogue_0"
+   ],
+   "Jungle": [
+    "Forest_HumanA_Archer_0",
+    "Forest_HumanA_Beast_0",
+    "Forest_HumanA_Beastmaster_0",
+    "Forest_HumanA_Blademaster_0",
+    "Forest_HumanA_Bombardier_0",
+    "Forest_HumanA_Fighter_0",
+    "Forest_HumanA_Hunter_0",
+    "Forest_HumanA_Rogue_0"
+   ],
+   "Mountain": [
+    "Forest_HumanA_Archer_0",
+    "Forest_HumanA_Beast_0",
+    "Forest_HumanA_Beastmaster_0",
+    "Forest_HumanA_Blademaster_0",
+    "Forest_HumanA_Bombardier_0",
+    "Forest_HumanA_Fighter_0",
+    "Forest_HumanA_Hunter_0",
+    "Forest_HumanA_Rogue_0"
+   ],
+   "NPCfriend": [
+    "Forest_HumanA_Archer_0",
+    "Forest_HumanA_Beast_0",
+    "Forest_HumanA_Beastmaster_0",
+    "Forest_HumanA_Blademaster_0",
+    "Forest_HumanA_Bombardier_0",
+    "Forest_HumanA_Fighter_0",
+    "Forest_HumanA_Hunter_0",
+    "Forest_HumanA_Rogue_0"
+   ]
+  },
+  "CreatureSet_Forest_Rabbits": {
+   "Desert": [
+    "Desert_Rabbit"
+   ],
+   "Forest": [
+    "Forest_Rabbit"
+   ],
+   "Jungle": [],
+   "Mountain": [
+    "Arctic_Rabbit"
+   ],
+   "NPCfriend": []
+  },
+  "CreatureSet_Forest_Sheep": {
+   "Desert": [
+    "Forest_Sheep"
+   ],
+   "Forest": [
+    "Forest_Sheep"
+   ],
+   "Jungle": [
+    "Forest_Sheep"
+   ],
+   "Mountain": [
+    "Forest_Sheep"
+   ],
+   "NPCfriend": [
+    "Forest_Sheep"
+   ]
+  },
+  "CreatureSet_Forest_Skitterlings": {
+   "Desert": [
+    "Forest_Skitterling_Bomber_0",
+    "Forest_Skitterling_Fighter_0",
+    "Forest_Skitterling_Leader_0",
+    "Forest_Skitterling_Spitter_0"
+   ],
+   "Forest": [
+    "Forest_Skitterling_Bomber_0",
+    "Forest_Skitterling_Fighter_0",
+    "Forest_Skitterling_Leader_0",
+    "Forest_Skitterling_Spitter_0"
+   ],
+   "Jungle": [
+    "Forest_Skitterling_Bomber_0",
+    "Forest_Skitterling_Fighter_0",
+    "Forest_Skitterling_Leader_0",
+    "Forest_Skitterling_Spitter_0"
+   ],
+   "Mountain": [
+    "Forest_Skitterling_Bomber_0",
+    "Forest_Skitterling_Fighter_0",
+    "Forest_Skitterling_Leader_0",
+    "Forest_Skitterling_Spitter_0"
+   ],
+   "NPCfriend": [
+    "Forest_Skitterling_Bomber_0",
+    "Forest_Skitterling_Fighter_0",
+    "Forest_Skitterling_Leader_0",
+    "Forest_Skitterling_Spitter_0"
+   ]
+  },
+  "CreatureSet_Forest_TreasureGoblin": {
+   "Desert": [],
+   "Forest": [
+    "Forest_TreasureGoblin"
+   ],
+   "Jungle": [],
+   "Mountain": [],
+   "NPCfriend": []
+  },
+  "CreatureSet_Forest_Wolves": {
+   "Desert": [
+    "Forest_Wolf_Fighter_0",
+    "Forest_Wolf_Leader_0",
+    "Forest_Wolf_ShadowFang_0",
+    "Forest_Wolf_Whelp_0"
+   ],
+   "Forest": [
+    "Forest_Wolf_Fighter_0",
+    "Forest_Wolf_Leader_0",
+    "Forest_Wolf_ShadowFang_0",
+    "Forest_Wolf_Whelp_0"
+   ],
+   "Jungle": [
+    "Forest_Wolf_Fighter_0",
+    "Forest_Wolf_Leader_0",
+    "Forest_Wolf_ShadowFang_0",
+    "Forest_Wolf_Whelp_0"
+   ],
+   "Mountain": [
+    "Forest_Wolf_Fighter_0",
+    "Forest_Wolf_Leader_0",
+    "Forest_Wolf_ShadowFang_0",
+    "Forest_Wolf_Whelp_0"
+   ],
+   "NPCfriend": [
+    "Forest_Wolf_Fighter_0",
+    "Forest_Wolf_Leader_0",
+    "Forest_Wolf_ShadowFang_0",
+    "Forest_Wolf_Whelp_0"
+   ]
+  },
+  "CreatureSet_HomeIsland_Arctic": {
+   "Desert": [
+    "Desert_FennecFox",
+    "Desert_Rabbit"
+   ],
+   "Forest": [
+    "Forest_Rabbit"
+   ],
+   "Jungle": [],
+   "Mountain": [
+    "Arctic_FennecFox",
+    "Arctic_Penguin",
+    "Arctic_Rabbit"
+   ],
+   "NPCfriend": []
+  },
+  "CreatureSet_HomeIsland_Desert": {
+   "Desert": [
+    "Desert_Chicken",
+    "Desert_FennecFox"
+   ],
+   "Forest": [
+    "Forest_Chicken"
+   ],
+   "Jungle": [
+    "Jungle_Chicken"
+   ],
+   "Mountain": [
+    "Arctic_FennecFox"
+   ],
+   "NPCfriend": []
+  },
+  "CreatureSet_HomeIsland_Forest": {
+   "Desert": [
+    "Desert_Chicken",
+    "Desert_Rabbit",
+    "Forest_Sheep"
+   ],
+   "Forest": [
+    "Forest_Chicken",
+    "Forest_Rabbit",
+    "Forest_Sheep"
+   ],
+   "Jungle": [
+    "Forest_Sheep",
+    "Jungle_Chicken"
+   ],
+   "Mountain": [
+    "Arctic_Rabbit",
+    "Forest_Sheep"
+   ],
+   "NPCfriend": [
+    "Forest_Sheep"
+   ]
+  },
+  "CreatureSet_HomeIsland_Jungle": {
+   "Desert": [
+    "Desert_Chicken"
+   ],
+   "Forest": [
+    "Forest_Chicken"
+   ],
+   "Jungle": [
+    "Jungle_Chicken",
+    "Jungle_Frog",
+    "Jungle_Pig"
+   ],
+   "Mountain": [],
+   "NPCfriend": []
+  },
+  "CreatureSet_Jungle_Bears": {
+   "Desert": [
+    "Jungle_Bear_Poison_0",
+    "Jungle_ExplodingFrog_0"
+   ],
+   "Forest": [
+    "Jungle_Bear_Poison_0",
+    "Jungle_ExplodingFrog_0"
+   ],
+   "Jungle": [
+    "Jungle_Bear_Poison_0",
+    "Jungle_ExplodingFrog_0"
+   ],
+   "Mountain": [
+    "Jungle_Bear_Poison_0",
+    "Jungle_ExplodingFrog_0"
+   ],
+   "NPCfriend": [
+    "Jungle_Bear_Poison_0",
+    "Jungle_ExplodingFrog_0"
+   ]
+  },
+  "CreatureSet_Jungle_BigCats": {
+   "Desert": [
+    "Jungle_BigCat_Fighter_0",
+    "Jungle_BigCat_Leader_0"
+   ],
+   "Forest": [
+    "Jungle_BigCat_Fighter_0",
+    "Jungle_BigCat_Leader_0"
+   ],
+   "Jungle": [
+    "Jungle_BigCat_Fighter_0",
+    "Jungle_BigCat_Leader_0"
+   ],
+   "Mountain": [
+    "Jungle_BigCat_Fighter_0",
+    "Jungle_BigCat_Leader_0"
+   ],
+   "NPCfriend": [
+    "Jungle_BigCat_Fighter_0",
+    "Jungle_BigCat_Leader_0"
+   ]
+  },
+  "CreatureSet_Jungle_Boars": {
+   "Desert": [
+    "Desert_Boar"
+   ],
+   "Forest": [],
+   "Jungle": [
+    "Jungle_Boar"
+   ],
+   "Mountain": [],
+   "NPCfriend": []
+  },
+  "CreatureSet_Jungle_Chickens": {
+   "Desert": [
+    "Desert_Chicken"
+   ],
+   "Forest": [
+    "Forest_Chicken"
+   ],
+   "Jungle": [
+    "Jungle_Chicken"
+   ],
+   "Mountain": [],
+   "NPCfriend": []
+  },
+  "CreatureSet_Jungle_Colossaurs": {
+   "Desert": [
+    "Jungle_Colossaur_Brute_0",
+    "Jungle_Colossaur_Fighter_0",
+    "Jungle_Colossaur_Whelp_0"
+   ],
+   "Forest": [
+    "Jungle_Colossaur_Brute_0",
+    "Jungle_Colossaur_Fighter_0",
+    "Jungle_Colossaur_Whelp_0"
+   ],
+   "Jungle": [
+    "Jungle_Colossaur_Brute_0",
+    "Jungle_Colossaur_Fighter_0",
+    "Jungle_Colossaur_Whelp_0"
+   ],
+   "Mountain": [
+    "Jungle_Colossaur_Brute_0",
+    "Jungle_Colossaur_Fighter_0",
+    "Jungle_Colossaur_Whelp_0"
+   ],
+   "NPCfriend": [
+    "Jungle_Colossaur_Brute_0",
+    "Jungle_Colossaur_Fighter_0",
+    "Jungle_Colossaur_Whelp_0"
+   ]
+  },
+  "CreatureSet_Jungle_Frogs": {
+   "Desert": [
+    "Jungle_ExplodingFrog_0"
+   ],
+   "Forest": [
+    "Jungle_ExplodingFrog_0"
+   ],
+   "Jungle": [
+    "Jungle_ExplodingFrog_0"
+   ],
+   "Mountain": [
+    "Jungle_ExplodingFrog_0"
+   ],
+   "NPCfriend": [
+    "Jungle_ExplodingFrog_0"
+   ]
+  },
+  "CreatureSet_Jungle_LizardPeople": {
+   "Desert": [
+    "Jungle_Lizard_Archer_0",
+    "Jungle_Lizard_Blademaster_0",
+    "Jungle_Lizard_Bombardier_0",
+    "Jungle_Lizard_Brute_0",
+    "Jungle_Lizard_Champion_0",
+    "Jungle_Lizard_Defender_0",
+    "Jungle_Lizard_Fighter_0",
+    "Jungle_Lizard_Hunter_0",
+    "Jungle_Lizard_Rogue_0"
+   ],
+   "Forest": [
+    "Jungle_Lizard_Archer_0",
+    "Jungle_Lizard_Blademaster_0",
+    "Jungle_Lizard_Bombardier_0",
+    "Jungle_Lizard_Brute_0",
+    "Jungle_Lizard_Champion_0",
+    "Jungle_Lizard_Defender_0",
+    "Jungle_Lizard_Fighter_0",
+    "Jungle_Lizard_Hunter_0",
+    "Jungle_Lizard_Rogue_0"
+   ],
+   "Jungle": [
+    "Jungle_Lizard_Archer_0",
+    "Jungle_Lizard_Blademaster_0",
+    "Jungle_Lizard_Bombardier_0",
+    "Jungle_Lizard_Brute_0",
+    "Jungle_Lizard_Champion_0",
+    "Jungle_Lizard_Defender_0",
+    "Jungle_Lizard_Fighter_0",
+    "Jungle_Lizard_Hunter_0",
+    "Jungle_Lizard_Rogue_0"
+   ],
+   "Mountain": [
+    "Jungle_Lizard_Archer_0",
+    "Jungle_Lizard_Blademaster_0",
+    "Jungle_Lizard_Bombardier_0",
+    "Jungle_Lizard_Brute_0",
+    "Jungle_Lizard_Champion_0",
+    "Jungle_Lizard_Defender_0",
+    "Jungle_Lizard_Fighter_0",
+    "Jungle_Lizard_Hunter_0",
+    "Jungle_Lizard_Rogue_0"
+   ],
+   "NPCfriend": [
+    "Jungle_Lizard_Archer_0",
+    "Jungle_Lizard_Blademaster_0",
+    "Jungle_Lizard_Bombardier_0",
+    "Jungle_Lizard_Brute_0",
+    "Jungle_Lizard_Champion_0",
+    "Jungle_Lizard_Defender_0",
+    "Jungle_Lizard_Fighter_0",
+    "Jungle_Lizard_Hunter_0",
+    "Jungle_Lizard_Rogue_0"
+   ]
+  },
+  "CreatureSet_Jungle_Pigs": {
+   "Desert": [],
+   "Forest": [],
+   "Jungle": [
+    "Jungle_Pig"
+   ],
+   "Mountain": [],
+   "NPCfriend": []
+  },
+  "CreatureSet_Jungle_Raptors": {
+   "Desert": [
+    "Jungle_Raptor_Fighter_0",
+    "Jungle_Raptor_Hunter_0",
+    "Jungle_Raptor_Leader_0",
+    "Jungle_Raptor_Spitter_0"
+   ],
+   "Forest": [
+    "Jungle_Raptor_Fighter_0",
+    "Jungle_Raptor_Hunter_0",
+    "Jungle_Raptor_Leader_0",
+    "Jungle_Raptor_Spitter_0"
+   ],
+   "Jungle": [
+    "Jungle_Raptor_Fighter_0",
+    "Jungle_Raptor_Hunter_0",
+    "Jungle_Raptor_Leader_0",
+    "Jungle_Raptor_Spitter_0"
+   ],
+   "Mountain": [
+    "Jungle_Raptor_Fighter_0",
+    "Jungle_Raptor_Hunter_0",
+    "Jungle_Raptor_Leader_0",
+    "Jungle_Raptor_Spitter_0"
+   ],
+   "NPCfriend": [
+    "Jungle_Raptor_Fighter_0",
+    "Jungle_Raptor_Hunter_0",
+    "Jungle_Raptor_Leader_0",
+    "Jungle_Raptor_Spitter_0"
+   ]
+  },
+  "CreatureSet_Jungle_TreasureGoblin": {
+   "Desert": [],
+   "Forest": [],
+   "Jungle": [
+    "Jungle_TreasureGoblin"
+   ],
+   "Mountain": [],
+   "NPCfriend": []
+  },
+  "CreatureSet_MineCritters": {
+   "Desert": [
+    "Desert_MineCritter"
+   ],
+   "Forest": [
+    "Forest_MineCritter"
+   ],
+   "Jungle": [
+    "Jungle_MineCritter"
+   ],
+   "Mountain": [
+    "Arctic_MineCritter"
+   ],
+   "NPCfriend": []
+  },
+  "CreatureSet_NightThreats": {
+   "Desert": [
+    "SpittingPlant_1",
+    "SpittingPlant_2",
+    "SpittingPlant_3",
+    "SpittingPlant_4"
+   ],
+   "Forest": [
+    "SpittingPlant_1",
+    "SpittingPlant_2",
+    "SpittingPlant_3",
+    "SpittingPlant_4"
+   ],
+   "Jungle": [
+    "SpittingPlant_1",
+    "SpittingPlant_2",
+    "SpittingPlant_3",
+    "SpittingPlant_4"
+   ],
+   "Mountain": [
+    "SpittingPlant_1",
+    "SpittingPlant_2",
+    "SpittingPlant_3",
+    "SpittingPlant_4"
+   ],
+   "NPCfriend": [
+    "SpittingPlant_1",
+    "SpittingPlant_2",
+    "SpittingPlant_3",
+    "SpittingPlant_4"
+   ]
+  },
+  "CreatureSet_Rawbones": {
+   "Desert": [
+    "Rawbone_Archer_0",
+    "Rawbone_Blademaster_0",
+    "Rawbone_Bombardier_0",
+    "Rawbone_Brute_0",
+    "Rawbone_Champion_0",
+    "Rawbone_Defender_0",
+    "Rawbone_Fighter_0",
+    "Rawbone_Pikeman_0",
+    "Rawbone_Rogue_0",
+    "Rawbone_Summoner_0"
+   ],
+   "Forest": [
+    "Rawbone_Archer_0",
+    "Rawbone_Blademaster_0",
+    "Rawbone_Bombardier_0",
+    "Rawbone_Brute_0",
+    "Rawbone_Champion_0",
+    "Rawbone_Defender_0",
+    "Rawbone_Fighter_0",
+    "Rawbone_Pikeman_0",
+    "Rawbone_Rogue_0",
+    "Rawbone_Summoner_0"
+   ],
+   "Jungle": [
+    "Rawbone_Archer_0",
+    "Rawbone_Blademaster_0",
+    "Rawbone_Bombardier_0",
+    "Rawbone_Brute_0",
+    "Rawbone_Champion_0",
+    "Rawbone_Defender_0",
+    "Rawbone_Fighter_0",
+    "Rawbone_Pikeman_0",
+    "Rawbone_Rogue_0",
+    "Rawbone_Summoner_0"
+   ],
+   "Mountain": [
+    "Rawbone_Archer_0",
+    "Rawbone_Blademaster_0",
+    "Rawbone_Bombardier_0",
+    "Rawbone_Brute_0",
+    "Rawbone_Champion_0",
+    "Rawbone_Defender_0",
+    "Rawbone_Fighter_0",
+    "Rawbone_Pikeman_0",
+    "Rawbone_Rogue_0",
+    "Rawbone_Summoner_0"
+   ],
+   "NPCfriend": [
+    "Rawbone_Archer_0",
+    "Rawbone_Blademaster_0",
+    "Rawbone_Bombardier_0",
+    "Rawbone_Brute_0",
+    "Rawbone_Champion_0",
+    "Rawbone_Defender_0",
+    "Rawbone_Fighter_0",
+    "Rawbone_Pikeman_0",
+    "Rawbone_Rogue_0",
+    "Rawbone_Summoner_0"
+   ]
+  }
  },
  "CaveRooms": {
   "Easy": 1,

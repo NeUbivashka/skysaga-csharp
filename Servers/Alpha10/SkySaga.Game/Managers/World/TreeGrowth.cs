@@ -25,9 +25,9 @@ public static class TreeGrowth
         LeavesTopMesh = 12, LeavesMidMesh = 13, LeavesMidBMesh = 14, LeavesBranchMesh = 15;
 
     private const int FirstJunctionMesh = 3, JunctionMeshes = 5;
-    private const int ForestMinHeight = 6, ForestMaxHeight = 20, SmallTree = 9, LowestBranch = 3, MountainMinHeight = 7, MountainMaxHeight = 15;
+    private const int ForestMinHeight = 6, ForestMaxHeight = 20, SmallTree = 9, LowestBranch = 2, HighestLowestBranch = 5, MountainMinHeight = 7, MountainMaxHeight = 15;
     private const int PalmMinHeight = 5, PalmMaxHeight = 13, BambooMinHeight = 6, BambooMaxHeight = 14;
-    private const int BranchChance = 15, RingChance = 35, SideChance = 30;
+    private const int BranchChance = 8, RingChance = 45, SideChance = 27;
 
     public readonly record struct Placed(TreePart Part, Vector3Int Block);
 
@@ -229,7 +229,7 @@ public static class TreeGrowth
     {
         var tree = new Builder(type, random);
 
-        if (tree.OfMesh(random.Next(2) == 0 ? BaseMesh0 : BaseMesh1) is not { } basePart || tree.OfMesh(TrunkMesh) is not { } trunk)
+        if (tree.OfMesh(BaseMesh0) is not { } basePart || tree.OfMesh(BaseMesh1) is not { } neck || tree.OfMesh(TrunkMesh) is not { } trunk)
             return tree.Parts;
 
         var current = tree.Add(basePart, -1, 0);
@@ -238,7 +238,7 @@ public static class TreeGrowth
 
         for (var level = 1; level < height; level++)
         {
-            current = tree.Add(trunk, current, Up);
+            current = tree.Add(level == 1 ? neck : trunk, current, Up);
 
             if (level > bare && tree.OfMesh(level % 2 == 0 ? LeavesMidMesh : LeavesMidBMesh) is { } ring)
                 tree.Add(ring, current, Same, true);
@@ -253,12 +253,12 @@ public static class TreeGrowth
     {
         var tree = new Builder(type, random);
 
-        if (tree.OfMesh(random.Next(2) == 0 ? BaseMesh0 : BaseMesh1) is not { } basePart || tree.OfMesh(TrunkMesh) is not { } trunk)
+        if (tree.OfMesh(BaseMesh0) is not { } basePart || tree.OfMesh(BaseMesh1) is not { } neck || tree.OfMesh(TrunkMesh) is not { } trunk)
             return tree.Parts;
 
         var current = tree.Add(basePart, -1, 0);
         var height = Height(random, ForestMinHeight, ForestMaxHeight, room);
-        var bare = height < SmallTree ? 1 + random.Next(2) : LowestBranch + random.Next(Math.Max(1, height / 3));
+        var bare = height < SmallTree ? 1 + random.Next(2) : random.Next(LowestBranch, HighestLowestBranch + 1);
         var isGap = true;
 
         for (var level = 1; level < height; level++)
@@ -277,7 +277,7 @@ public static class TreeGrowth
                 continue;
             }
 
-            current = tree.Add(trunk, current, Up);
+            current = tree.Add(level == 1 ? neck : trunk, current, Up);
 
             if (level <= bare)
                 continue;

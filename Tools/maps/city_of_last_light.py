@@ -819,8 +819,8 @@ def explorer_shrine(city):
         for n, z, top in ((12, 250, 74), (9, 259, 70), (12, 241, 66)):
             x = middle + sign * n
             city.box(x - 1, x + 1, floor + 1, top - (sign + 1) * 2, z - 1, z + 1, GLYPH)
-        city.prop("Tree", middle + sign * 8, floor + 1, 237, treeType="PineTree", seed=40 + sign)
-        city.prop("Tree", middle + sign * 10, floor + 1, 254 + sign, treeType="PineTree", seed=50 + sign)
+        city.prop("Tree", middle + sign * 8, floor + 1, 237, treeType="ForestTree", seed=40 + sign)
+        city.prop("Tree", middle + sign * 10, floor + 1, 254 + sign, treeType="ForestTree", seed=50 + sign)
     city.prop("HUB_NPC_ExpertQuests", middle, floor + 3, 252, 180)
 
 
@@ -1213,11 +1213,11 @@ def upper_garden(city, land):
     for x, z in ((151, 130), (150, 128), (149, 127), (148, 126), (147, 125), (151, 127), (133, 131), (143, 124), (144, 122), (133, 126)):
         city.prop("Shrub_Large_Flower_A", x, 56, z, materials=["Plant_Green", "Plant_Purple", "Plant_Purple"])
     lantern(city, 151, 56, 139)
-    for x, z, kind, seed in ((131, 128, "PineTree", 61), (130, 133, "PineTree", 62), (131, 138, "PineTree", 63), (166, 131, "PineTree", 65),
-                                (177, 124, "PineTree", 66), (174, 123, "PineTree", 67), (182, 127, "PineTree", 68), (167, 123, "PineTree", 70)):
+    for x, z, seed in ((131, 128, 61), (130, 133, 62), (131, 138, 63), (166, 131, 65),
+                                (177, 124, 66), (174, 123, 67), (182, 127, 68), (167, 123, 70)):
         if (x, z) in land:
             feet = next(level for level in range(64, 50, -1) if (x, level - 1, z) in city.blocks)
-            city.prop("Tree", x, feet, z, treeType=kind, seed=seed, **({"materials": ["Wood_Brown", "Plant_Red"]} if kind == "ForestTree" else {}))
+            city.prop("Tree", x, feet, z, treeType="ForestTree", seed=seed)
     for x, y, z in ((165, 56, 137), (164, 58, 133), (167, 58, 132), (166, 56, 139), (152, 58, 132)):
         city.prop("Shrub_Large_Flower_A", x, y, z, materials=["Plant_Green", "Plant_Orange", "Plant_Orange"])
     city.prop("Billboard_6x4x1", 172, 60, 132, 0)
@@ -1257,7 +1257,7 @@ def guild_island(city):
     for x, z, seed in ((126, 108, 81), (147, 109, 82), (124, 100, 83), (118, 93, 84), (130, 96, 85), (150, 72, 86), (170, 66, 87), (176, 78, 88)):
         feet = next((level for level in range(76, 56, -1) if (x, level - 1, z) in city.blocks), None)
         if feet:
-            city.prop("Tree", x, feet, z, treeType="PineTree", seed=seed)
+            city.prop("Tree", x, feet, z, treeType="ForestTree", seed=seed)
 
 
 def harana_tent(city):
@@ -1377,7 +1377,7 @@ def far_trees(city, land):
                 continue
             if any(abs(e["x"] - px) < 5 and abs(e["z"] - pz) < 5 for e in city.entities):
                 continue
-            city.prop("Tree", px, top + 1, pz, treeType="PineTree", seed=px * 300 + pz)
+            city.prop("Tree", px, top + 1, pz, treeType="ForestTree", seed=px * 300 + pz)
 
 
 LANDMARKS = (("City_Social_GuildHall_Settler", 82, 136, 50, 80, 140, 184, None),

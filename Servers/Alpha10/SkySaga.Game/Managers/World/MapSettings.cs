@@ -166,7 +166,7 @@ public static class MapSettings
         uint? BlockMaterial(string slot)
             => Names.Value.TryGetValue(($"Palette{spec.Palette}", slot), out var voxel) ? BlockCrcMapping.GetMaterial((int)voxel) : null;
 
-        return (BlockMaterial($"Wood_{kind + 1}") ?? Util.ComputeCrc32("Wood_Brown"),
+        return (Util.ComputeCrc32(TerrainGenerator.MaterialOf(spec, "Wood", kind) ?? "Wood_Brown"),
             BlockMaterial("Biome_2") ?? Util.ComputeCrc32("Plant_Green"),
             Names.Value.TryGetValue(($"Palette{spec.Palette}", "Plant_1"), out var flower) ? flower : Util.ComputeCrc32("Plant_Pink"));
     }

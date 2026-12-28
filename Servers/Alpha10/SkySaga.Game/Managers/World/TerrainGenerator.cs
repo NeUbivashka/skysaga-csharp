@@ -87,8 +87,37 @@ public static partial class TerrainGenerator
         return new Result(size, [.. map.Entities(chunks, arrival, CreaturesOf(spec, TerrainCreatureSlot) ?? creatures)], blocks);
     }
 
+    public static List<string>? PaletteMaterials(MapSpec spec, string? name, int seed)
+    {
+        if (name is null || !Tables.Value.GetProperty("SceneryMaterials").TryGetProperty(name, out var categories)
+            || !Tables.Value.GetProperty("PaletteMaterials").TryGetProperty(spec.Palette.ToString(), out var palette))
+            return null;
+
+        var used = new Dictionary<string, int>();
+        var materials = new List<string>();
+        var slots = categories.EnumerateArray().Select(value => value.GetString()!).ToList();
+        var random = new Random(seed);
+
+        foreach (var category in slots)
+        {
+            var index = used.GetValueOrDefault(category);
+            var colour = index == 1 && slots.Count(slot => slot == category) == 2 && random.Next(3) > 0 ? 2 : Math.Min(index, 2);
+            materials.Add(palette.GetProperty(category)[colour].GetString()!);
+            used[category] = index + 1;
+        }
+
+        return materials;
+    }
+
+    public static int HashCode(int x, int y, int z) => (x * 73856093) ^ (y * 19349663) ^ (z * 83492791);
+
+    public static string? MaterialOf(MapSpec spec, string category, int index)
+        => Tables.Value.GetProperty("PaletteMaterials").TryGetProperty(spec.Palette.ToString(), out var palette)
+            && palette.TryGetProperty(category, out var materials) && materials[index].GetString() is { Length: > 0 } name ? name : null;
+
     private static string[]? CreaturesOf(MapSpec spec, int slot)
-        => MapSettings.CreatureSetOf(spec, slot) is { } set && Tables.Value.GetProperty("CreatureSets").TryGetProperty(set, out var names)
+        => MapSettings.CreatureSetOf(spec, slot) is { } set && Tables.Value.GetProperty("CreatureSets").TryGetProperty(set, out var biomes) && biomes.TryGetProperty(MapSettings.BiomeOf(spec), out var names)
+                && names.GetArrayLength() > 0
             ? [.. names.EnumerateArray().Select(name => name.GetString()!)] : null;
 
     private sealed partial class Map
@@ -476,33 +505,13 @@ public static partial class TerrainGenerator
             foreach (var entity in placed.Concat(CliffIvy(chunks, placed)).Concat(CaveEntities()).Concat(Plants(arrival, placed)))
             {
                 if (entity.Materials is null or { Count: 0 })
-                    entity.Materials = PaletteMaterials(entity.Name);
+                    entity.Materials = PaletteMaterials(_spec, entity.Name, HashCode(entity.X, entity.Y, entity.Z));
 
                 yield return entity;
             }
         }
 
-        private List<string>? PaletteMaterials(string? name)
-        {
-            if (name is null || !Tables.Value.GetProperty("SceneryMaterials").TryGetProperty(name, out var categories)
-                || !Tables.Value.GetProperty("PaletteMaterials").TryGetProperty(_spec.Palette.ToString(), out var palette))
-                return null;
-
-            var used = new Dictionary<string, int>();
-            var materials = new List<string>();
-
-            foreach (var category in categories.EnumerateArray().Select(value => value.GetString()!))
-            {
-                var index = used.GetValueOrDefault(category);
-                materials.Add(palette.GetProperty(category)[Math.Min(index, 2)].GetString()!);
-                used[category] = index + 1;
-            }
-
-            return materials;
-        }
-
-        private string PaletteMaterial(string category, int index)
-            => Tables.Value.GetProperty("PaletteMaterials").TryGetProperty(_spec.Palette.ToString(), out var palette) ? palette.GetProperty(category)[index].GetString()! : $"{category}_Green";
+        private string PaletteMaterial(string category, int index) => MaterialOf(_spec, category, index) ?? $"{category}_Green";
 
         private static bool Near(int x, int z, int otherX, int otherZ, int distance)
             => (x - otherX) * (x - otherX) + (z - otherZ) * (z - otherZ) < distance * distance;

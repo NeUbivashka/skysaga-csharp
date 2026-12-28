@@ -22,9 +22,9 @@ def main():
 
     sets, lists = {s["Name"]: s for s in geo["CreatureSets"]}, creature_lists()
     out["CaveCreatures"] = {b["Name"]: [
-        {"Set": entry["Value"], "Difficulties": [d["Difficulty"] for d in entry["Difficulty"]["Values"]], "Creatures": set_creatures(sets, lists, entry["Value"])}
+        {"Set": entry["Value"], "Difficulties": [d["Difficulty"] for d in entry["Difficulty"]["Values"]], "Creatures": set_creatures(sets, lists, entry["Value"], b["Name"])}
         for entry in b["CreatureSets"]["ValidCreatureSetsForType"]["Cave"]["ValidCreatureSets"]] for b in geo["Biomes"]}
-    out["CreatureSets"] = {name: set_creatures(sets, lists, name) for name in sets}
+    out["CreatureSets"] = {name: {b["Name"]: set_creatures(sets, lists, name, b["Name"]) for b in geo["Biomes"]} for name in sets}
     dungeons = geo["MapGeneratorGlobalConstants"][0]["MapGeneration"]["Dungeons"]
     out["CaveRooms"] = {difficulty: entry["Value"] for difficulty, entry in dungeons["NumberOfLandmarkRooms"].items()}
     out["RoomDistance"] = dungeons["PreferredDistanceBetweenRooms"]

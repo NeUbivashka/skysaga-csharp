@@ -1196,12 +1196,12 @@ public class AiManager
             || !CreatureAiTable.TryGetCreatureList(summon.List, out var list))
             return;
 
-        var (difficulty, worldType) = Tier(entity.Name);
+        var tier = PlaceOf(entity.Name);
         var count = Math.Min(_random.Next(spawn.MinCount, spawn.MaxCount + 1), spawn.MaxCount - LiveMinions(entity.Id));
         var source = list;
         string? single = null;
 
-        if (list.Category == "Random" && Pick(list, difficulty, worldType) is CreatureListEntry squad)
+        if (list.Category == "Random" && Pick(list, tier) is CreatureListEntry squad)
         {
             if (squad.IsList)
                 CreatureAiTable.TryGetCreatureList(squad.Name, out source!);
@@ -1213,7 +1213,7 @@ public class AiManager
 
         for (var i = 0; i < count; i++)
         {
-            var name = single ?? Draw(source, difficulty, worldType);
+            var name = single ?? Draw(source, tier);
 
             if (name is null)
                 continue;
@@ -1250,9 +1250,17 @@ public class AiManager
                     JustHeard = brain.TargetId != 0
                 };
 
-                Console.WriteLine($"[AiManager] {entity.Name}#{entity.Id} summons {minion.Name}#{minion.Id} ({summon.Type}, {summon.List}, {difficulty}) for {brain.TargetId}");
+                Console.WriteLine($"[AiManager] {entity.Name}#{entity.Id} summons {minion.Name}#{minion.Id} ({summon.Type}, {summon.List}, {tier.Difficulty}) for {brain.TargetId}");
             }
         }
+    }
+
+    private SpawnPlace PlaceOf(string name)
+    {
+        var (difficulty, worldType) = Tier(name);
+        var spec = _worldManager.Definition.Spec;
+
+        return new SpawnPlace(difficulty, worldType, MapSettings.BiomeOf(spec), MapSettings.AdventureOf(spec) ?? "");
     }
 
     private static (string Difficulty, string WorldType) Tier(string name)
@@ -1264,9 +1272,9 @@ public class AiManager
             : ("Medium", "-");
     }
 
-    private CreatureListEntry? Pick(CreatureList list, string difficulty, string worldType)
+    private CreatureListEntry? Pick(CreatureList list, SpawnPlace place)
     {
-        var entries = list.Entries.Where(entry => entry.Matches(difficulty, worldType)).ToList();
+        var entries = list.Entries.Where(entry => entry.Matches(place)).ToList();
         var total = entries.Sum(entry => entry.Weight);
 
         if (total <= 0)
@@ -1285,10 +1293,10 @@ public class AiManager
         return entries[^1];
     }
 
-    private string? Draw(CreatureList list, string difficulty, string worldType)
-        => Pick(list, difficulty, worldType) switch
+    private string? Draw(CreatureList list, SpawnPlace place)
+        => Pick(list, place) switch
         {
-            { IsList: true } entry => CreatureAiTable.TryGetCreatureList(entry.Name, out var sub) ? Draw(sub, difficulty, worldType) : null,
+            { IsList: true } entry => CreatureAiTable.TryGetCreatureList(entry.Name, out var sub) ? Draw(sub, place) : null,
             { } entry => entry.Name,
             null => null
         };

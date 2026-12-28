@@ -35,24 +35,30 @@ def creature_lists():
     return lists
 
 
-def expand(lists, name, seen):
+def allows(field, value):
+    return field == "*" or (value in field.lstrip("!").split(",")) != field.startswith("!")
+
+
+def expand(lists, name, seen, biome):
     names = []
     if name in seen:
         return names
     seen.add(name)
     for entry in lists.get(name, []):
         fields = entry.split(":")
+        if not allows(fields[5], biome) or not allows(fields[6], ""):
+            continue
         if fields[1] == "bp":
             names.append(fields[2])
         elif fields[1] == "list":
-            names += expand(lists, fields[2], seen)
+            names += expand(lists, fields[2], seen, biome)
     return names
 
 
-def set_creatures(sets, lists, name):
+def set_creatures(sets, lists, name, biome):
     found = set()
     for entry in sets[name]["CreatureSetTypes"]["Creatures"]["CreatureSetEntries"]:
-        found.update(expand(lists, entry["CreatureList"], set()))
+        found.update(expand(lists, entry["CreatureList"], set(), biome))
     return sorted({n for n in found if n.endswith("_0")} or found)
 
 
@@ -61,10 +67,10 @@ def creatures(geo, lists, region, biome, rng):
     terrain = region["CreatureSetSelections"]["Terrain"]
     selection = terrain.get("SelectionData") or terrain["SelectionPerDifficulty"]["Hard"]["SelectionData"]
     if selection.get("PermanentCreatures"):
-        return set_creatures(sets, lists, selection["PermanentCreatures"])[:CREATURE_NAMES]
+        return set_creatures(sets, lists, selection["PermanentCreatures"], region["Biome"])[:CREATURE_NAMES]
     native = []
     for entry in biome["CreatureSets"]["ValidCreatureSetsForType"]["Terrain"]["ValidCreatureSets"]:
-        names = [n for n in set_creatures(sets, lists, entry["Value"]) if n.startswith(PREFIXES[region["Biome"]])]
+        names = [n for n in set_creatures(sets, lists, entry["Value"], region["Biome"]) if n.startswith(PREFIXES[region["Biome"]])]
         if names:
             native.append(names)
     return rng.choice(native)[:CREATURE_NAMES]

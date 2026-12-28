@@ -995,8 +995,13 @@ public sealed class WorldManager : IWorldManager, IDisposable
                 covers.Add((entity.Id, index));
             }
 
-        material.MaterialList = [.. (spec.Materials ?? []).Select(name => Util.ComputeCrc32(name))];
+        var materials = spec.Materials ?? (spec.TreeType?.StartsWith("Ivy", StringComparison.OrdinalIgnoreCase) == true
+            ? [TerrainGenerator.MaterialOf(Definition.Spec, "Plant", 0) ?? "Plant_Green"] : []);
+        material.MaterialList = [.. materials.Select(name => Util.ComputeCrc32(name))];
     }
+
+    private List<string>? SceneryMaterials(WorldMapEntityData spec) => spec.Materials is { Count: > 0 }
+        ? spec.Materials : TerrainGenerator.PaletteMaterials(Definition.Spec, spec.Name, TerrainGenerator.HashCode(spec.X, spec.Y, spec.Z));
 
     private void SpawnSea(int level, int floor)
     {
@@ -1302,17 +1307,18 @@ public sealed class WorldManager : IWorldManager, IDisposable
                 FillLinkedVoxels(creature[^1], linkedDevice);
 
                 var nameHash = Util.ComputeCrc32(spec.Name);
-                SetDeviceItemSpec(creature[^1], nameHash, spec.Materials is { Count: > 0 }
-                    ? [.. spec.Materials.Select(name => (uint?)Util.ComputeCrc32(name))]
+                SetDeviceItemSpec(creature[^1], nameHash, SceneryMaterials(spec) is { Count: > 0 } deviceMaterials
+                    ? [.. deviceMaterials.Select(name => (uint?)Util.ComputeCrc32(name))]
                     : MaterialTable.TryGet(nameHash, out var mapMaterials) ? mapMaterials : []);
 
                 if (Info.IsIsland)
                     _islandMapDevices[creature[^1].Id] = (nameHash, spec.X, spec.Y, spec.Z);
             }
             else if (creature.Count > 0 && MaterialTable.TryGet(Util.ComputeCrc32(spec.Name), out var generatedMaterials))
-                SetItemSpec(creature[^1], Util.ComputeCrc32(spec.Name), spec.Materials is { Count: > 0 }
-                    ? [.. spec.Materials.Select(name => (uint?)Util.ComputeCrc32(name))]
-                    : generatedMaterials);
+            {
+                var materials = SceneryMaterials(spec);
+                SetItemSpec(creature[^1], Util.ComputeCrc32(spec.Name), materials is null ? generatedMaterials : [.. materials.Select(name => (uint?)Util.ComputeCrc32(name))]);
+            }
 
             if (creature.Count == 0)
             {
@@ -1446,7 +1452,10 @@ public sealed class WorldManager : IWorldManager, IDisposable
     public Entity? SpawnTree(string typeName, Vector3Int root, int seed, bool fromMap, IReadOnlyList<string>? materials = null, int? length = null)
     {
         if (!TreeTable.TryGet(typeName, out var type))
+        {
+            Console.WriteLine($"[Trees] Unknown tree type '{typeName}' at {root}, skipped.");
             return null;
+        }
 
         var room = 1;
 

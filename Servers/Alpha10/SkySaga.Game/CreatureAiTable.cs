@@ -72,14 +72,17 @@ public readonly record struct CreatureAbility(string Action, uint ActionCrc, uin
 }
 
 public sealed record CreatureListEntry(float Weight, bool IsList, string Name, string[] Difficulties, bool InvertDifficulties,
-    string[] WorldTypes, bool InvertWorldTypes)
+    string[] WorldTypes, bool InvertWorldTypes, string[] Biomes, bool InvertBiomes, string[] Adventures, bool InvertAdventures)
 {
-    public bool Matches(string difficulty, string worldType)
-        => Allows(Difficulties, InvertDifficulties, difficulty) && Allows(WorldTypes, InvertWorldTypes, worldType);
+    public bool Matches(SpawnPlace place)
+        => Allows(Difficulties, InvertDifficulties, place.Difficulty) && Allows(WorldTypes, InvertWorldTypes, place.WorldType)
+            && Allows(Biomes, InvertBiomes, place.Biome) && Allows(Adventures, InvertAdventures, place.Adventure);
 
     private static bool Allows(string[] values, bool invert, string value)
         => values.Length == 0 || values.Contains(value, StringComparer.OrdinalIgnoreCase) != invert;
 }
+
+public readonly record struct SpawnPlace(string Difficulty, string WorldType, string Biome, string Adventure);
 
 public sealed record CreatureList(string Category, CreatureListEntry[] Entries);
 
@@ -370,8 +373,10 @@ public static class CreatureAiTable
             var entry = field.Split(':');
             var difficulties = Filter(entry[3]);
             var worldTypes = Filter(entry[4]);
+            var biomes = Filter(entry[5]);
+            var adventures = Filter(entry[6]);
             return new CreatureListEntry(Number(entry[0]), entry[1] == "list", entry[2], difficulties.Values, difficulties.Invert,
-                worldTypes.Values, worldTypes.Invert);
+                worldTypes.Values, worldTypes.Invert, biomes.Values, biomes.Invert, adventures.Values, adventures.Invert);
         }
 
         static ChargeStage Stage(string field)

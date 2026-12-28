@@ -12,10 +12,12 @@ WIDTH, HEIGHT, LENGTH = (c * 32 for c in CHUNKS)
 EAST, GROUND, NORTH = 97, 42, 84
 SOIL, GRASS, ROCK, SAND, STONE, WOOD, PATH = 201, 202, 203, 204, 205, 206, 207
 GENERIC = {SOIL: "TopLayer", GRASS: "ExposedTopLayer", ROCK: "Rock_1", SAND: "CoastFloor", STONE: "Stone_2", WOOD: "Wood_1", PATH: "Path"}
-VARIANTS = {"RuinIsland": ("ForestTree", "Ivy", ("Shrub_Fern_A", "Grass_Clump_Wild_A", "Grass_Clump_Wild_B", "Grass_Clump_Wild_A", "Grass_Clump_Wild_A", "Grass_Clump_Wild_B", "Grass_Clump_Wild_B"), "Shrub_B", "Forest_Rabbit"),
+VARIANTS = {"RuinIsland": ("ForestTree", "Ivy", ("Shrub_B", "Grass_Clump_Wild_B", "Grass_Clump_Wild_B"), "Shrub_B", "Forest_Rabbit"),
             "RuinIslandArctic": ("MountainTree", "Ivy_Arctic", ("Shrub_B",), "Shrub_B", "Arctic_Rabbit"),
             "RuinIslandDesert": ("DesertCactus", "Ivy_Desert", ("Shrub_CottonPlant_A",), "Shrub_CottonPlant_A", "Desert_Rabbit"),
             "RuinIslandJungle": ("PalmTree", "Ivy_Jungle", ("Shrub_Broadleaf_Plant_A", "Shrub_Fern_A"), "Shrub_Large_Flower_B", "Forest_Rabbit")}
+COURT_TREE, COURT_TREE_SEED = (106, 104), 19
+PLANTS, OPEN_GAP, WALL_PLANT = 55, .85, "Shrub_Fern_Large_A"
 OUTLINE = ((-4, 9), (-6, 12), (-9, 16), (-11, 17), (-13, 19), (-14, 20), (-14, 22), (-15, 23), (-16, 23), (-16, 24), (-17, 25), (-18, 26), (-18, 27),
            (-18, 28), (-19, 33), (-19, 35), (-20, 37), (-20, 38), (-20, 39), (-20, 40), (-21, 40), (-21, 41), (-21, 41), (-21, 41), (-22, 41), (-22, 41),
            (-22, 41), (-22, 41), (-22, 41), (-22, 40), (-22, 40), (-22, 39), (-22, 38), (-22, 37), (-22, 35), (-21, 32), (-21, 29), (-20, 28), (-20, 28),
@@ -78,7 +80,8 @@ class Archipelago:
         self.prop("Rubble_1x1x1_" + self.random.choice("ABCD"), e, h, n, self.random.choice((0, 90, 180, 270)), materials=["Stone_White"] * 3)
 
     def grow(self, e, h, n):
-        self.prop("Tree", e, h, n, treeType=self.tree, seed=self.random.randrange(1, 1000))
+        seed = self.random.randrange(1, 1000)
+        self.prop("Tree", e, h, n, treeType=self.tree, seed=COURT_TREE_SEED if (e + EAST, n + NORTH) == COURT_TREE else seed)
 
 
 def land(island, cells, height):
@@ -212,14 +215,18 @@ def plants(island, depth):
         taken.append((e, n))
         island.grow(e, 0, n)
     for e, n in ((0, 38), (6, 37), (-3, 37), (-2, 13), (5, 13), (12, 30)):
-        island.prop(island.flower, e, 0, n, island.random.randrange(4) * 90, **({"materials": ["Plant_Lime", "Plant_Yellow"]} if island.flower == "Shrub_B" else {}))
+        island.prop(island.flower, e, 0, n, island.random.randrange(4) * 90)
         taken.append((e, n))
     cells = sorted((e, n) for (e, n), d in depth.items() if d > 1 and not (-5 <= e <= 9 and 0 <= n <= 10))
     island.random.shuffle(cells)
     grown = 0
     for e, n in cells:
-        if grown < 95 and free(e, n, 1.6) and all(island.at(e + a, 0, n + b) is None for a in (-1, 0, 1) for b in (-1, 0, 1)):
-            island.prop(island.random.choice(island.plants), e, 0, n, island.random.randrange(360))
+        if grown < PLANTS and free(e, n, 1.6) and all(island.at(e + a, 0, n + b) is None for a in (-1, 0, 1) for b in (-1, 0, 1)):
+            by_wall = any(island.at(e + a, 0, n + b) is not None for a in range(-2, 3) for b in range(-2, 3))
+            if not by_wall and island.random.random() < OPEN_GAP:
+                continue
+            kind = WALL_PLANT if by_wall and island.tree == "ForestTree" else island.random.choice(island.plants)
+            island.prop(kind, e, 0, n, island.random.randrange(360))
             taken.append((e, n))
             grown += 1
 
@@ -272,7 +279,7 @@ def ivy(island):
     for group in groups.values():
         first = group[0]
         island.entities.append({"name": "SparseTreeIvy", "x": first["x"], "y": first["y"], "z": first["z"], "treeType": island.ivy,
-                                "materials": ["Plant_Green"], "sparseParts": group})
+                                "sparseParts": group})
     return count
 
 
