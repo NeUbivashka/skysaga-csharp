@@ -1705,6 +1705,13 @@ applyperk Immobilise Perk_Action_Immobilise:0:Condition_OnEntityHitOrDeath Perk_
 applyperk SpitterlingSpit Perk_Action_Slow:10:-
 applyperk StampedeImpact Perk_StampedeImpact:20:-
 applyperk SuperAttack_Stun Perk_Vulnerable_Shield:1:-
+strikeperk Dagger_Super SuperAttack_Stun
+strikeperk Mace_Super SuperAttack_Stun
+strikeperk Spear_Super SuperAttack_Stun
+strikeperk Sword_Super_1 SuperAttack_Stun
+strikeperk Sword_Super_2 SuperAttack_Stun
+strikeperk Sword_Super_3 SuperAttack_Stun
+strikeperk TwoHanded_Super SuperAttack_Stun
 perkcondition Condition_OnEntityHitOrDeath or Condition_OnEntityDeath,Condition_OnEntityHit invert=0
 perkcondition Condition_OnEntityHit event=Hit hits=2 entity=SourceEntity invert=0
 perkcondition Condition_OnEntityDeath event=Death hits=1 entity=SourceEntity invert=0

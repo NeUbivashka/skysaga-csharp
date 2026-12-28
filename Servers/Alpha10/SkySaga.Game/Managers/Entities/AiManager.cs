@@ -43,7 +43,6 @@ public class AiManager
     private const float RecoveryTimeScale = 256f;
     private const float MaxRecoverySeconds = 10f;
     private const float EyeHeight = 1.2f;
-    private const float AttackedSpeedFactor = 0.5f;
     private const int TeleportAttempts = 24;
     private const int TeleportHeadroom = 2;
     private const float TeleportGap = 3f;
@@ -159,7 +158,6 @@ public class AiManager
         public int SummonerId;
         public DateTime LastTeleport = DateTime.MinValue;
         public uint? Audio;
-        public DateTime SlowUntil;
         public List<Vector3>? Path;
         public Vector3 PathGoal;
         public DateTime PathUntil;
@@ -323,12 +321,6 @@ public class AiManager
         => PlayerActions[player.Id] = (action, action.HasTag(BlockTag) ? DateTime.MaxValue : DateTime.UtcNow.AddSeconds(action.Duration));
 
     public void PlayerActionCancelled(Entity player) => PlayerActions.Remove(player.Id);
-
-    public void Slow(Entity creature, float seconds)
-    {
-        if (Brains.TryGetValue(creature.Id, out var brain))
-            brain.SlowUntil = DateTime.UtcNow.AddSeconds(seconds);
-    }
 
     public void Interrupt(Entity victim, AttackEffect effect)
     {
@@ -1754,7 +1746,14 @@ public class AiManager
             state = StateSwim;
         }
 
-        speed *= free.Length() * (DateTime.UtcNow < brain.SlowUntil ? AttackedSpeedFactor : 1f);
+        speed *= free.Length() * Perks.RunSpeedFactor(entity.Id);
+
+        if (speed <= 0f)
+        {
+            Stop(entity);
+            return;
+        }
+
         direction = Vector3.Normalize(free);
         Face(transform, direction);
 

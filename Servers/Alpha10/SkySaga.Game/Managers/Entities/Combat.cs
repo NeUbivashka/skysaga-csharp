@@ -166,7 +166,10 @@ public static class Combat
         Console.WriteLine($"[Combat] player {player.Id} hit {target.Name}#{target.Id} with {attacks[0].EquippedAction}/{string.Join("+", attacks.Select(a => a.EntityAction))}: weapon {weaponLevel:0.##} armour {armourLevel:0.##} damage {damage}, hp {health.SyncedFullHPValues}/{health.MaxHP}");
 
         Perks.Hit(target);
-        Recover(connection.Ai, target, damage);
+        Recover(target, damage);
+
+        foreach (var action in attacks.Select(attack => attack.EquippedAction).Distinct().SelectMany(PerkTable.AppliedByStrike).Distinct())
+            Perks.Apply(target, action, sourceId: player.Id);
 
         if (!isPlayer)
             JobChallengeProgress.Attacked(connection, target, attacks[0].EquippedAction, blast is null && IsInAir(connection.WorldManager, player), IsInAir(connection.WorldManager, target));
@@ -305,7 +308,7 @@ public static class Combat
         Console.WriteLine($"[Combat] {creature.Name}#{creature.Id} hit {(creatureVictim ? $"{player.Name}#{player.Id}" : $"player {player.Id}")} with {ability.Action}: weapon {weaponLevel:0.##} armour {armourLevel:0.##} damage {damage}, hp {health.SyncedFullHPValues}/{health.MaxHP}");
 
         Perks.Hit(player);
-        Recover(ai, player, damage);
+        Recover(player, damage);
 
         if (!health.IsDead)
         {
@@ -348,14 +351,13 @@ public static class Combat
     private static bool IsDodging(Entity player)
         => player.TryGetComponent<ClientCharacterStateComponent>(out var state) && state.CharacterStateId == CharacterStateDodge;
 
-    private static void Recover(AiManager ai, Entity victim, int damage)
+    private static void Recover(Entity victim, int damage)
     {
         if (damage <= 0)
             return;
 
         var (perk, seconds) = AttackEffectTable.AttackedRecovery;
         Perks.ApplyPerk(victim, perk, seconds);
-        ai.Slow(victim, seconds);
     }
 
     private static void Block(AiManager ai, PlayerConnectionManager connections, Entity attacker, Entity victim, uint? weaponCrc)
@@ -370,7 +372,7 @@ public static class Combat
 
         var (distance, strength) = AttackEffectTable.MinBlockKnockback;
         Push(connections, victim, PositionOf(attacker) ?? Vector3.Zero, 0f, Knockback.Distance(distance, strength, CharacterStats(victim).KnockbackResistance), 0f, 0f, true);
-        Recover(ai, victim, 1);
+        Recover(victim, 1);
     }
 
     private static bool Push(PlayerConnectionManager connections, Entity target, Vector3 from, float attackerYaw, float travel, float pitch, float yaw, bool recovery)

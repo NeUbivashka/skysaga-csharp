@@ -77,6 +77,13 @@ def main():
             entries.append(f"{value['Perk']}:{float(duration.get('DurationInSeconds', 0)):g}:{expiry}")
         rows.append(" ".join(["applyperk", action["Name"]] + entries))
 
+    applied = {a["Name"] for a in geo["EntityActions"] if a.get("Category") == "ApplyPerkAction"}
+    for equipped in geo["EquippedActions"]:
+        area = (equipped.get("AreaOfEffect") or {}).get("ContextCollectionParams") or {}
+        names = [e["ActionEntity"] for e in (area.get("Actions") or {}).get("EntityActions") or [] if e["ActionEntity"] in applied]
+        if names:
+            rows.append(" ".join(["strikeperk", equipped["Name"]] + names))
+
     pending = sorted(used)
     done = set()
     while pending:

@@ -116,6 +116,12 @@ public static class Perks
         }
     }
 
+    public static float RunSpeedFactor(int entityId)
+    {
+        lock (Gate)
+            return Active.TryGetValue(entityId, out var state) ? state.Perks.Aggregate(1f, (total, active) => total * PerkTable.RunSpeedFactor(active.Perk)) : 1f;
+    }
+
     public static bool HasAppliedAny(int sourceId)
     {
         lock (Gate)
