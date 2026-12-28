@@ -49,7 +49,17 @@ public static class Combat
     {
         if (ActionListAttackTable.Get(actionListId).Any(attack => ActionStatTable.Get(attack.EquippedAction).ConsumesChargeBar)
             && connection.PlayerEntity.TryGetComponent<ClientChargeBarComponent>(out var chargeBar))
+        {
+            var wasFull = chargeBar.IsFull;
             chargeBar.Empty();
+            JobChallengeProgress.PowerBarConsumed(connection, wasFull);
+        }
+    }
+
+    private static void DrainChargeBar(Entity player)
+    {
+        if (player.TryGetComponent<ClientChargeBarComponent>(out var chargeBar))
+            chargeBar.Struck();
     }
 
     public static void PlayerAttack(PlayerConnection connection, uint actionListId, int targetEntityId, uint? usedItemCrc, Entity? usedItem = null)
@@ -120,6 +130,7 @@ public static class Combat
         if (isPlayer)
         {
             ItemWear.ArmourHit(entityManager, target, damage);
+            DrainChargeBar(target);
             connection.WorldManager.Match?.Hurt(player.Id, target.Id, usedItemCrc);
             connection.WorldManager.IslandPvP.Struck(connection, target, usedItemCrc);
         }
@@ -127,8 +138,9 @@ public static class Combat
         if (usedItem is not null)
             ItemWear.WeaponHit(usedItem, damage);
 
-        if (blast is null && player.TryGetComponent<ClientChargeBarComponent>(out var chargeBar))
-            chargeBar.Gain(attacks.Max(attack => ChargeBarTable.HitGain(attack.EquippedAction, usedItemCrc)), DateTime.UtcNow);
+        if (blast is null && player.TryGetComponent<ClientChargeBarComponent>(out var chargeBar)
+            && chargeBar.Gain(attacks.Max(attack => ChargeBarTable.HitGain(attack.EquippedAction, usedItemCrc)), DateTime.UtcNow))
+            JobChallengeProgress.Simple(connection, "PowerBarFilled");
 
         connection.PlayerConnectionManager.BroadcastToAll(new HitOccurred
         {
@@ -260,7 +272,10 @@ public static class Combat
         health.Damage(damage, HealthComponent.DamageReasonAttack, creature.Id);
 
         if (!creatureVictim)
+        {
             ItemWear.ArmourHit(worldManager.EntityManager, player, damage);
+            DrainChargeBar(player);
+        }
 
         connections.BroadcastToAll(new HitOccurred
         {

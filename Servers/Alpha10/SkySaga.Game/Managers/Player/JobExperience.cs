@@ -70,6 +70,8 @@ public static class JobExperience
             LandmarkEntityId = landmarkEntityId
         });
 
+        JobChallengeProgress.EarnedExperience(connection, amount);
+
         if (after.Rank > before.Rank && connection.CharacterId is { } character)
             foreach (var other in connection.PlayerConnectionManager.GetAllConnections().Where(other => other != connection && other.IsPlayerInitialized))
                 other.Send(new DisplayPlayerJobRankUp { PlayerUuid = character, PlayerName = connection.CharacterName, JobId = Util.ComputeCrc32(job.Name), NewRank = after.Rank });

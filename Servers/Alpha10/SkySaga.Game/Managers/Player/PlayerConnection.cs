@@ -36,6 +36,7 @@ public class PlayerConnection
     public float MetresTravelled { get; set; }
     public DateTime FriendsCheckDueUtc { get; set; }
     public DateTime PhotoLikesCheckDueUtc { get; set; }
+    public DateTime EquipmentCheckDueUtc { get; set; }
 
     public int? LastUsedItemId { get; set; }
 
@@ -371,6 +372,7 @@ public class PlayerConnection
         JobChallenges.RefreshIfDue(this);
         JobChallengeProgress.CheckFriends(this);
         JobChallengeProgress.CheckPhotoLikes(this);
+        JobChallengeProgress.CheckEquipment(this);
         JobChallengeProgress.CheckDeadlines(this);
         ShopPurchases.RefreshIfDue(this);
         FtueScript.Tick(this);

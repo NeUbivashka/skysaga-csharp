@@ -8,6 +8,7 @@ public sealed record QuestVendorCamp(string Landmark, string Style);
 public sealed record QuestVendor(
     string Name,
     string Entity,
+    string? Adventure,
     Dictionary<string, int> Counts,
     bool StartsByItself,
     List<string> Quests,
@@ -41,7 +42,10 @@ public static class QuestVendorTable
 
     public static IReadOnlyList<QuestVendor> Vendors => Data.Value.Vendors;
 
-    public static QuestVendor? Of(string entity) => Data.Value.Vendors.Find(vendor => vendor.Entity.Equals(entity, StringComparison.OrdinalIgnoreCase));
+    public static QuestVendor? Of(string entity, string? adventure)
+        => Data.Value.Vendors.Where(vendor => vendor.Entity.Equals(entity, StringComparison.OrdinalIgnoreCase)
+                && (vendor.Adventure is null || vendor.Adventure.Equals(adventure, StringComparison.OrdinalIgnoreCase)))
+            .MaxBy(vendor => vendor.Adventure is not null);
 
     public static bool IsVendorQuest(string challenge) => Quests.Value.Contains(challenge);
 

@@ -76,23 +76,7 @@ public static class WorldCatalog
             if (island is not null)
                 return island;
 
-            var template = Template(dataDirectory, WorldKind.Island);
-
-            island = new World
-            {
-                Id = Guid.NewGuid(),
-                Kind = WorldKind.Island,
-                Template = template,
-                TemplateVersion = Snapshot(db, dataDirectory, template),
-                Seed = DefaultSeed,
-                OwnerCharacterId = characterId,
-                Name = HomeIslandName,
-                CreatedAt = DateTimeOffset.UtcNow
-            };
-            db.Worlds.Add(island);
-            AddOreVeins(db, island, ReadTemplateFile(dataDirectory, template), true);
-            db.SaveChanges();
-            InitialMailbox.AddToExisting(db, island, ReadTemplateFile(dataDirectory, template));
+            island = ExtraHomeIsland(db, dataDirectory, characterId, MapSpecCatalog.For(dataDirectory).InitialHomeIsland);
             db.SaveChanges();
             return island;
         }
@@ -206,9 +190,9 @@ public static class WorldCatalog
         }
     }
 
-    private static void AddOreVeins(SkySagaDbContext db, World island, byte[] template, bool addCaveDisplay = false)
+    private static void AddOreVeins(SkySagaDbContext db, World island, byte[] template)
     {
-        if (InitialOreVeins.AddToIsland(db, island, template, addCaveDisplay))
+        if (InitialOreVeins.AddToIsland(db, island, template))
             db.SaveChanges();
         else
             Console.WriteLine($"[WorldCatalog] No safe space found for ore veins on island {island.Id}.");

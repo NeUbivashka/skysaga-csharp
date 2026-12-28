@@ -37,15 +37,19 @@ public static class JobChallengeProgress
     public const string MakeAFriend = "MakeAFriend";
     private static readonly TimeSpan FriendsCheckInterval = TimeSpan.FromSeconds(10);
     private static readonly TimeSpan PhotoLikesCheckInterval = TimeSpan.FromSeconds(10);
+    private static readonly TimeSpan EquipmentCheckInterval = TimeSpan.FromSeconds(2);
+    private const string EnterEntityProximityArea = "EnterEntityProximityArea";
+    private const string EquipmentDamaged = "EquipmentDamaged";
 
     private static readonly HashSet<string> SupportedActions = new([Kill, Equip, Harvest, Possess, IslandVisits, IslandLikes, PhotoLikes, FindChest, DiscoverLandmark, KnowRecipe, MakeAFriend, "AcceptFriendRequest",
         "TakePhoto", "EnterBiome", "CompleteAdventure", "CompleteNarrative", "CompleteQuest", "CompleteRace", "PvPKill", "PvPMatchOrRoundEnd", "PvPWin", "KillAssist",
         "PVPFlagCaptured", "PVPLastKill", "BuildOff", "Repair", "SellItem", "BuyItem", "ConsumeItem", "Craft", "Place", "LearnRecipe", "EarnOrSpendCoins",
         "LogicNetworkCreateConnection", "InteractWithEntity", CompleteAllQuests, "Emote", Attack, CompleteDungeon,
-        "RaceLeaderboardEntries", "ShareIsland", "EngageWithHomeIsland", "UseVoxelCreationTool", LaunchProjectile, DigVoxel, ActivateBuildingGrid, EnterMovementState, "LikeIsland"], StringComparer.OrdinalIgnoreCase);
+        "RaceLeaderboardEntries", "ShareIsland", "EngageWithHomeIsland", "UseVoxelCreationTool", LaunchProjectile, DigVoxel, ActivateBuildingGrid, EnterMovementState, "LikeIsland",
+        "LootStorage", "OpenMenu", "CloseMenu", "BlueprintComplete", "OpenMysteryBox", EnterEntityProximityArea, "EarnXP", "CompleteFullScreenVideo", "PublishIsland", EquipmentDamaged, "WatchAnimatedSequence"], StringComparer.OrdinalIgnoreCase);
 
     private static readonly HashSet<string> PlaceBoundActions = new([Kill, Harvest, FindChest, DiscoverLandmark, "TakePhoto", "EnterBiome", "CompleteAdventure", CompleteAllQuests, Attack,
-        LaunchProjectile, DigVoxel, ActivateBuildingGrid, EnterMovementState], StringComparer.OrdinalIgnoreCase);
+        LaunchProjectile, DigVoxel, ActivateBuildingGrid, EnterMovementState, "CompleteRace", "BlueprintComplete", EnterEntityProximityArea], StringComparer.OrdinalIgnoreCase);
 
     public static bool IsSupported(JobChallengeInfo challenge)
         => SupportedActions.Contains(challenge.Action) && challenge.Action switch
@@ -116,7 +120,7 @@ public static class JobChallengeProgress
         var world = connection.WorldManager;
         var spec = world.Definition.Spec;
 
-        if (challenge.OnlyOnOwnIsland && !IsOnOwnIsland(connection) || challenge.NotOnOwnIsland && IsOnOwnIsland(connection))
+        if (challenge.OnlyOnOwnIsland && !IsOnOwnIsland(connection) || PlaceOf(connection) is { } place && !challenge.Places.Contains(place))
             return false;
 
         return (challenge.Adventure.Length == 0 || challenge.Adventure == MapSettings.AdventureOf(spec))
@@ -129,6 +133,14 @@ public static class JobChallengeProgress
                 _ => true
             };
     }
+
+    private static string? PlaceOf(PlayerConnection connection) => connection.WorldManager.Info switch
+    {
+        { Kind: Data.Entities.WorldKind.Hub } => "Hub",
+        { IsIsland: true } => IsOnOwnIsland(connection) ? "OwnIsland" : "Island",
+        { Kind: Data.Entities.WorldKind.BuildOff or Data.Entities.WorldKind.TeamDeathmatch or Data.Entities.WorldKind.CaptureTheFlag } => "Match",
+        _ => null
+    };
 
     private static bool IsOnOwnIsland(PlayerConnection connection)
         => connection.CharacterId is { } character && connection.WorldManager.Info is { IsIsland: true } info && info.IsOwnedBy(character);
@@ -334,7 +346,42 @@ public static class JobChallengeProgress
         => Advance(connection, "CompleteNarrative", challenge => Text(Property(Property(challenge.Params, "EntityNarrativeListData"), "NarrativeListParams"), "NarrativeList") == list, 1);
 
     public static void EnteredArea(PlayerConnection connection, string area)
-        => Advance(connection, "EnterEntityProximityArea", challenge => Text(challenge.Params, "ProximityComponentData") == area, 1);
+        => Advance(connection, EnterEntityProximityArea, challenge => Text(challenge.Params, "ProximityComponentData") == area, 1);
+
+    public static void CameNear(PlayerConnection connection, Vector3 position)
+    {
+        if (!connection.PlayerEntity.TryGetComponent<ClientJobRankComponent>(out var jobRank)
+            || !jobRank.ActiveJobChallengeList.Any(active => JobChallengeTable.TryGet(active.Name, out var challenge) && challenge.Action == EnterEntityProximityArea
+                && Text(challenge.Params, "EntityName") is { Length: > 0 }))
+            return;
+
+        Advance(connection, EnterEntityProximityArea, challenge => Text(challenge.Params, "EntityName") is { Length: > 0 } name
+            && FtueScript.RangeOf(name) is > 0 and var range
+            && connection.WorldManager.EntityManager.Entities.Any(entity => entity.Name.Equals(name, StringComparison.OrdinalIgnoreCase)
+                && Combat.PositionOf(entity) is Vector3 other && Vector3.Distance(other, position) <= range), 1);
+    }
+
+    public static void EarnedExperience(PlayerConnection connection, uint amount) => Advance(connection, "EarnXP", _ => true, amount);
+
+    public static void CheckEquipment(PlayerConnection connection)
+    {
+        if (DateTime.UtcNow < connection.EquipmentCheckDueUtc)
+            return;
+
+        connection.EquipmentCheckDueUtc = DateTime.UtcNow + EquipmentCheckInterval;
+
+        if (!connection.IsPlayerInitialized || !connection.PlayerEntity.TryGetComponent<ClientInventoryComponent>(out var inventory))
+            return;
+
+        float DamageAt(string? location)
+            => Enum.TryParse<ClientEquippedItemComponent.Slot>(location, out var slot) && (int)slot < inventory.InventoryEntityList.Count
+                && connection.WorldManager.EntityManager.TryGetEntity(inventory.InventoryEntityList[(int)slot], out var item)
+                && item.TryGetComponent<ClientDurabilityComponent>(out var durability) && durability is { Indestructible: false, DurabilityMax: > 0 }
+                    ? 1f - durability.Durability / (float)durability.DurabilityMax : 0f;
+
+        Advance(connection, EquipmentDamaged, challenge => Property(challenge.Params, "Locations") is { ValueKind: JsonValueKind.Array } locations
+            && locations.EnumerateArray().Any(location => DamageAt(location.GetString()) >= Number(challenge.Params, "DamageFactor")), 1);
+    }
 
     public static void Placed(PlayerConnection connection, string entity)
         => Advance(connection, "Place", challenge => Text(challenge.Params, "PlaceInEntity") == entity, 1);
@@ -571,6 +618,9 @@ public static class JobChallengeProgress
 
     public static void Simple(PlayerConnection connection, string action)
         => Advance(connection, action, _ => true, 1);
+
+    public static void PowerBarConsumed(PlayerConnection connection, bool wasFull)
+        => Advance(connection, "PowerBarConsumed", challenge => wasFull || !Flag(challenge.Params, "WasFull"), 1);
 
     public static void Equipped(PlayerConnection connection, uint itemCrc)
         => Advance(connection, Equip, challenge => ItemMatches(Property(challenge.Params, "ItemSpecFilter"), itemCrc), 1);
@@ -982,7 +1032,7 @@ public static class JobChallengeProgress
         JobChallenges.DropLocked(connection, challenge);
         JobChallenges.StartUnlockedBy(connection, challenge);
 
-        if (!JobChallenges.IsOldCity(challenge.Name))
+        if (!JobChallenges.IsInOldCity(challenge.Name))
             FtueScript.Run(connection, challenge.OnCompleted.Where(FtueScript.Knows));
 
         connection.SaveState();

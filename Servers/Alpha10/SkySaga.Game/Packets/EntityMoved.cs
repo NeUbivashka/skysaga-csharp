@@ -25,6 +25,8 @@ public static class EntityMoved
             else if (smoothedTransformComponent.Position.Y < FallLimitY)
                 RespawnAfterFall(connection, smoothedTransformComponent);
 
+            JobChallengeProgress.CameNear(connection, smoothedTransformComponent.Position);
+
             if (connection.WorldManager.Areas.Count > 0)
                 FtueScript.AreasMoved(connection, smoothedTransformComponent.Position);
 

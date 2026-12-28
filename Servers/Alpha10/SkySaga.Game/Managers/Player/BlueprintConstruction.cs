@@ -97,7 +97,7 @@ public static class BlueprintConstruction
 
     public static void PurchaseRow(PlayerConnection connection, uint projectorId, int row)
     {
-        if (Usable(connection, projectorId, "purchase") is not { } site || row >= site.Project.Rows.Count
+        if (Usable(connection, projectorId, "purchase") is not { } site || row >= site.Project.Rows.Count || TutorialBlueprint.IsProjector(site.Entity)
             || !connection.PlayerEntity.TryGetComponent<ClientWalletComponent>(out var wallet))
             return;
 
@@ -151,7 +151,7 @@ public static class BlueprintConstruction
         if (Usable(connection, projectorId, "completion") is not { } site)
             return;
 
-        if (site.Project.Rows.All(row => row.Delivered == 0) || !IsAreaEmpty(connection, site))
+        if (site.Project.Rows.All(row => row.Delivered == 0) || TutorialBlueprint.IsProjector(site.Entity) && !site.Project.IsComplete || !IsAreaEmpty(connection, site))
         {
             Console.WriteLine($"[Blueprints] {projectorId} not built: nothing delivered or the area is taken.");
             return;

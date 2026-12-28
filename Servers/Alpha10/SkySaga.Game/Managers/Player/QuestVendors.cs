@@ -7,7 +7,7 @@ public static class QuestVendors
 {
     private static IEnumerable<(Entity Entity, QuestVendor Vendor)> In(IWorldManager world)
         => world.Info.Kind != Data.Entities.WorldKind.Adventure ? []
-            : world.EntityManager.Entities.Select(entity => (entity, vendor: QuestVendorTable.Of(entity.Name)))
+            : world.EntityManager.Entities.Select(entity => (entity, vendor: QuestVendorTable.Of(entity.Name, MapSettings.AdventureOf(world.Definition.Spec))))
                 .Where(pair => pair.vendor is not null)
                 .Select(pair => (pair.entity, pair.vendor!));
 

@@ -4,6 +4,7 @@ namespace SkySaga.Game.Managers.World;
 
 public static partial class TerrainGenerator
 {
+    private const int KeystonesPerRoom = 3;
     private const string CaveLight = "Cave_Crystal_Clump_A_Lit";
     private const int MaxCaves = 4;
     private const int CaveAttempts = 6000;
@@ -241,6 +242,9 @@ public static partial class TerrainGenerator
 
                     foreach (var vein in WallVeins(room, random))
                         yield return vein;
+
+                    foreach (var vein in KeystoneVeins(room, random))
+                        yield return vein;
                 }
             }
         }
@@ -250,23 +254,35 @@ public static partial class TerrainGenerator
             var frequencies = MetalFrequencies();
 
             for (var vein = 0; vein < 2; vein++)
+                if (WallBlock(room, room.Floor + 1 + vein, random) is { } block)
+                    yield return new WorldMapEntityData { Name = OreEntity, X = block.X, Y = block.Y, Z = block.Z, Materials = [Metals[MetalTier(frequencies, random)]] };
+        }
+
+        private IEnumerable<WorldMapEntityData> KeystoneVeins(CaveRoom room, Random random)
+        {
+            var material = MapSettings.BiomeOf(_spec);
+            var used = new HashSet<Vector3Int>();
+
+            for (var vein = 0; vein < KeystonesPerRoom; vein++)
+                if (WallBlock(room, room.Floor + 1 + vein % 2, random) is { } block && used.Add(block))
+                    yield return new WorldMapEntityData { Name = KeystoneEntity, X = block.X, Y = block.Y, Z = block.Z, Materials = [material] };
+        }
+
+        private Vector3Int? WallBlock(CaveRoom room, int y, Random random)
+        {
+            var angle = random.NextSingle() * MathF.Tau;
+
+            for (var step = 3f; step < CaveRoomRadius + 4; step += 0.5f)
             {
-                var angle = random.NextSingle() * MathF.Tau;
-                var y = room.Floor + 1 + vein;
+                var (x, z) = (room.X + (int)MathF.Round(MathF.Cos(angle) * step), room.Z + (int)MathF.Round(MathF.Sin(angle) * step));
 
-                for (var step = 3f; step < CaveRoomRadius + 4; step += 0.5f)
-                {
-                    var (x, z) = (room.X + (int)MathF.Round(MathF.Cos(angle) * step), room.Z + (int)MathF.Round(MathF.Sin(angle) * step));
+                if (IsCarved(x, y, z))
+                    continue;
 
-                    if (IsCarved(x, y, z))
-                        continue;
-
-                    if (HeightAt(x, z) - 3 > y)
-                        yield return new WorldMapEntityData { Name = OreEntity, X = x, Y = y, Z = z, Materials = [Metals[MetalTier(frequencies, random)]] };
-
-                    break;
-                }
+                return HeightAt(x, z) - 3 > y ? new Vector3Int(x, y, z) : null;
             }
+
+            return null;
         }
     }
 }

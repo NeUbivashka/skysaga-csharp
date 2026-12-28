@@ -185,7 +185,7 @@ public class PlayerInitializer(IWorldManager worldManager)
         if (player.TryGetComponent<ClientJobRankComponent>(out var clientJobRankComponent))
         {
             var refreshIndex = JobChallenges.RefreshIndex(DateTime.UtcNow);
-            var completed = save?.CompletedChallenges ?? JobChallenges.TutorialCompleted();
+            var completed = save?.CompletedChallenges ?? (_worldManager.Info.Kind == Data.Entities.WorldKind.Ftue ? [] : JobChallenges.TutorialCompleted());
 
             if (save?.ChallengeRefreshIndex is { } savedIndex && savedIndex != refreshIndex)
                 completed = JobChallenges.ResetDailies(completed);
@@ -199,11 +199,11 @@ public class PlayerInitializer(IWorldManager worldManager)
                     && _worldManager.Info.Kind != Data.Entities.WorldKind.Ftue)
                 .Select(entry => JobChallengeProgress.Restore(new ActiveJobChallenge(entry.Name, entry.Progress) { Subjects = [.. entry.Subjects], ResetDeadline = entry.ResetDeadline }))];
 
-            active = [.. active.Where(entry => !JobChallenges.IsFirstVisit(entry.Name))];
+            active = [.. active.Where(entry => !JobChallenges.IsFirstVisit(entry.Name) || _worldManager.Info.Kind != Data.Entities.WorldKind.CharacterCreation && !completed.Contains(entry.Name, StringComparer.OrdinalIgnoreCase))];
 
             if (_worldManager.Info.Kind == Data.Entities.WorldKind.CharacterCreation)
                 active.AddRange(JobChallenges.FirstVisits().Select(name => new ActiveJobChallenge(name, 0)));
-            else if (_worldManager.Info.Kind != Data.Entities.WorldKind.Ftue)
+            else if (_worldManager.Info.Kind != Data.Entities.WorldKind.Ftue && !completed.Contains(JobChallenges.OldCityComplete, StringComparer.OrdinalIgnoreCase))
                 completed = [.. completed.Union(JobChallenges.TutorialCompleted(), StringComparer.OrdinalIgnoreCase)];
 
             clientJobRankComponent.CompletedJobChallengeList = _worldManager.Info.Kind == Data.Entities.WorldKind.CharacterCreation
@@ -248,13 +248,13 @@ public class PlayerInitializer(IWorldManager worldManager)
         }
 
         if (player.TryGetComponent<ClientFeatureUnlockComponent>(out var features))
-            features.UnlockedFeatures = Features.For(_worldManager.Info.Kind, player.TryGetComponent<ClientJobRankComponent>(out var featureRank) ? featureRank : null);
+            features.UnlockedFeatures = Features.For(_worldManager.Info, player.TryGetComponent<ClientJobRankComponent>(out var featureRank) ? featureRank : null, characterId);
 
         if (player.TryGetComponent<ClientWalletComponent>(out var clientWalletComponent))
         {
             foreach (var currency in save?.Currencies ?? [])
             {
-                if (StartingCurrencies.Any(entry => Util.ComputeCrc32(entry.Currency) == currency.NameHash))
+                if (WalletCurrencies.Any(name => Util.ComputeCrc32(name) == currency.NameHash))
                     clientWalletComponent.WalletCurrency.CurrencyList.Add(new WalletData.CurrencyData
                     {
                         NameHash = currency.NameHash,
@@ -262,10 +262,10 @@ public class PlayerInitializer(IWorldManager worldManager)
                     });
             }
 
-            foreach (var (currency, amount) in StartingCurrencies)
+            foreach (var currency in WalletCurrencies)
             {
                 if (!clientWalletComponent.WalletCurrency.CurrencyList.Any(entry => entry.NameHash == Util.ComputeCrc32(currency)))
-                    clientWalletComponent.WalletCurrency.CurrencyList.Add(new WalletData.CurrencyData { NameHash = Util.ComputeCrc32(currency), Value = amount });
+                    clientWalletComponent.WalletCurrency.CurrencyList.Add(new WalletData.CurrencyData { NameHash = Util.ComputeCrc32(currency), Value = 0 });
             }
         }
 
@@ -274,17 +274,20 @@ public class PlayerInitializer(IWorldManager worldManager)
             clientInventoryComponent.MaxInventorySlots = BackpackSlots;
             clientInventoryComponent.InventoryEntityList = [.. Enumerable.Repeat(0, clientInventoryComponent.SlotTotal)];
 
-            if (Environment.GetEnvironmentVariable("SKYSAGA_NO_INVENTORY") == "1")
+            var startsOver = save is not { Inventory.Count: > 0 }
+                || (!save.IsCharacterCustomised && _worldManager.Info.Kind == Data.Entities.WorldKind.Ftue);
+
+            if (startsOver && save?.IsCharacterCustomised != true)
             {
-            }
-            else if (save?.IsCharacterCustomised != true)
-            {
+                foreach (var (slot, item, materials) in InitialPlayerLoadout)
+                    CreateAndEquipInventoryItem(clientInventoryComponent, (int)slot, Util.ComputeCrc32(item), 1, null,
+                        [.. materials.Select(name => name is null ? null : (uint?)Util.ComputeCrc32(name))]);
             }
             else if (_worldManager.Info.HasTemporaryInventory)
             {
                 FillTemporaryInventory(player, clientInventoryComponent, save.Inventory);
             }
-            else if (save is { Inventory.Count: > 0 })
+            else if (save is not null)
             {
                 foreach (var entry in save.Inventory)
                 {
@@ -293,35 +296,7 @@ public class PlayerInitializer(IWorldManager worldManager)
 
                     CreateAndEquipInventoryItem(clientInventoryComponent, entry.Slot, entry.NameHash, entry.Count, entry.ItemUuid, entry.Materials, entry.Durability, entry.TeachItem, entry.IslandId, entry.Perks);
                 }
-
-                EnsureItem(clientInventoryComponent, save.Inventory, "Tool_Explorer_Generic_Pickaxe_1");
             }
-            else
-            {
-                CreateAndEquipInventoryItem(clientInventoryComponent, (int)ClientEquippedItemComponent.Slot.Head, "Armour_Explorer_Generic_Medium_1_Head");
-                CreateAndEquipInventoryItem(clientInventoryComponent, (int)ClientEquippedItemComponent.Slot.Torso, "Armour_Explorer_Generic_Medium_1_Torso");
-                CreateAndEquipInventoryItem(clientInventoryComponent, (int)ClientEquippedItemComponent.Slot.Legs, "Armour_Explorer_Generic_Medium_1_Legs");
-                CreateAndEquipInventoryItem(clientInventoryComponent, (int)ClientEquippedItemComponent.Slot.Arms, "Armour_Explorer_Generic_Medium_1_Arms");
-
-                CreateAndEquipInventoryItem(clientInventoryComponent, 9, "Dirt", 10);
-                CreateAndEquipInventoryItem(clientInventoryComponent, 10, "Tool_Explorer_Generic_Torch", 10);
-                CreateAndEquipInventoryItem(clientInventoryComponent, 11, "Anvil_2x1x1", 1);
-                CreateAndEquipInventoryItem(clientInventoryComponent, 13, "Camp_Fire", 1);
-                CreateAndEquipInventoryItem(clientInventoryComponent, 14, "Weapon_Forest_Royalist_Dagger_0", 1);
-                CreateAndEquipInventoryItem(clientInventoryComponent, 15, "Weapon_Forest_Royalist_Sword_0", 1);
-                CreateAndEquipInventoryItem(clientInventoryComponent, 16, "Tool_Explorer_Generic_Pickaxe_0", 1);
-                CreateAndEquipInventoryItem(clientInventoryComponent, 12, "Tool_Explorer_Generic_Pickaxe_1", 1);
-
-                CreateAndEquipInventoryItem(clientInventoryComponent, 17, "Stone", 10);
-                CreateAndEquipInventoryItem(clientInventoryComponent, 18, "Clay", 10);
-
-                CreateAndEquipInventoryItem(clientInventoryComponent, 19, "Flint_and_Tinder", 1);
-            }
-
-            if (save?.IsCharacterCustomised != true)
-                foreach (var (slot, item, materials) in InitialPlayerLoadout)
-                    CreateAndEquipInventoryItem(clientInventoryComponent, (int)slot, Util.ComputeCrc32(item), 1, null,
-                        [.. materials.Select(name => name is null ? null : (uint?)Util.ComputeCrc32(name))]);
 
             CreateVault(clientInventoryComponent);
 
@@ -754,20 +729,7 @@ public class PlayerInitializer(IWorldManager worldManager)
         };
     }
 
-    private static readonly (string Currency, int Amount)[] StartingCurrencies = [("Coins", 10000), ("SkySagaHardCurrency", 500), ("CrafterCurrency", 1000), ("ExplorerCurrency", 1000), ("GladiatorCurrency", 1000)];
-
-    private void EnsureItem(ClientInventoryComponent inventory, List<PlayerSaveData.InventoryEntry> saved, string itemName)
-    {
-        var crc = Util.ComputeCrc32(itemName);
-
-        if (saved.Any(e => e.NameHash == crc))
-            return;
-
-        var free = inventory.InventoryEntityList.IndexOf(0, (int)ClientEquippedItemComponent.SlotCount);
-
-        if (free >= 0)
-            CreateAndEquipInventoryItem(inventory, free, crc);
-    }
+    private static readonly string[] WalletCurrencies = ["Coins", "SkySagaHardCurrency", "CrafterCurrency", "ExplorerCurrency", "GladiatorCurrency"];
 
     private void CreateVault(ClientInventoryComponent inventory)
     {
@@ -837,7 +799,7 @@ public class PlayerInitializer(IWorldManager worldManager)
                 crafted.Reference = islandId;
 
             if (item.TryGetComponent<BlueprintDataStoreComponent>(out var blueprint))
-                blueprint.Project = BlueprintProject.Load(islandId);
+                blueprint.Project = BlueprintProject.Load(islandId ?? TutorialBlueprint.NewProjector(nameHash));
 
             if (item.TryGetComponent<InventoryItemComponent>(out var inventoryItemComponent))
             {

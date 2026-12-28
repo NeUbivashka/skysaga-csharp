@@ -131,6 +131,10 @@ public static class MapSettings
             : new(biome ?? BiomeOf(spec));
     }
 
+    public static List<uint> MapSizesOf(uint category)
+        => NamesByIndex.Value.GetValueOrDefault(("MapSizeCategories", category)) is { } name
+            ? [.. Names.Value.Where(entry => entry.Key.Table == $"MapSizes{name}").Select(entry => entry.Value).Order()] : [];
+
     public static string ToJson(MapSpec spec)
     {
         object Name(string table, int slot)

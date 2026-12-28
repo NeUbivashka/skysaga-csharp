@@ -65,6 +65,9 @@ def nested(name, landmarks):
     return max(enumerate(owners), key=lambda pair: (len(words & set(pair[1]["Name"].split("_"))), pair[0]))[1] if owners else None
 
 
+TUTORIAL = "FTUE_Adventure"
+
+
 class Plan:
     def __init__(self, geo, entities, adventure):
         self.geo, self.entities, self.adventure = geo, entities, adventure
@@ -294,12 +297,18 @@ def main():
         adventures[adventure["Name"]], seen = Plan(tables, entities, adventure).build()
         quests |= seen
 
+    tutorial = next(entry for entry in geo["Adventures"] if entry["Name"] == TUTORIAL)
+    plan = Plan(tables, entities, tutorial)
+    tutorial_steps = set()
+    plan.walk(tutorial["PrimaryAdventureQuest"], tutorial_steps)
+    adventures[TUTORIAL] = {"Quest": tutorial["PrimaryAdventureQuest"], "Steps": sorted(tutorial_steps), "Landmarks": []}
+
     others = {resource(challenge) for name, challenge in tables["JobChallenges"].items() if name not in quests}
     items = sorted({item for name in quests if (item := resource(tables["JobChallenges"][name])) and item.startswith("Quest_Item_")} - others)
     completion = {entry["Name"]: entry["XPForCompletingAdventure"] for entry in geo["Biomes"]}
 
     with open(OUT, "w", encoding="utf-8", newline="\n") as f:
-        json.dump({"SharedLandmarks": landmarks, "CompletionXp": completion, "Challenges": sorted(name for name in tables["JobChallenges"] if name.startswith("AQ_")), "QuestItems": items,
+        json.dump({"SharedLandmarks": landmarks, "CompletionXp": completion, "Challenges": sorted(name for name in tables["JobChallenges"] if name.startswith("AQ_") or name in tutorial_steps), "QuestItems": items,
                    "Adventures": adventures}, f, separators=(",", ":"))
 
     print(f"{len(adventures)} adventures, {len(quests)} quest steps, {sum(len(plan['Landmarks']) for plan in adventures.values())} landmarks, "

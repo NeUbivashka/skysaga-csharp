@@ -20,6 +20,7 @@ def main():
     rows = [
         f"player {stat(player, 'ChargeBar'):g} {stat(player, 'ChargeBarBoost'):g} {stat(player, 'ChargeBarRecoveryRate'):g}",
         f"pause {float(constants['PauseTime']):g}",
+        f"decrease {float(constants['DecreaseMultiplier']):g}",
     ]
     items = [(r["Name"], stat(properties.get(r.get("PhysicalProperties")), "ChargeBarBoost")) for r in geo["Resources"]]
     rows += [f"item {name} {boost:g}" for name, boost in items if boost]

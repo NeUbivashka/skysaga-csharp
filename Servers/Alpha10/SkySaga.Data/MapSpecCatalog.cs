@@ -32,6 +32,8 @@ public sealed class MapSpecCatalog
 
             if (parts is ["InitialGuildIsland", var biome, var spec])
                 _guildIslands[biome] = spec;
+            else if (parts is ["InitialHomeIsland", var first])
+                InitialHomeIsland = _homeIslands[first];
             else if (parts is ["HomeIslandDeed", var deed, var template, .. var name])
                 _homeIslands[deed] = new HomeIslandDeed(_specs[deed], template, string.Join(' ', name));
             else if (parts.Length == SearchableCount + 3)
@@ -44,6 +46,8 @@ public sealed class MapSpecCatalog
     public IEnumerable<string> GuildIslandBiomes => _guildIslands.Keys;
 
     public IEnumerable<MapSpecInfo> GuildIslands => _guildIslands.Values.Select(name => _specs[name]);
+
+    public HomeIslandDeed InitialHomeIsland { get; } = null!;
 
     public IEnumerable<HomeIslandDeed> HomeIslands => _homeIslands.Values;
 

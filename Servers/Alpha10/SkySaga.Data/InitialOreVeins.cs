@@ -97,7 +97,7 @@ public static class InitialOreVeins
         return new IslandSite(voxels, entities, edits, spawn.Value, airship ?? spawn.Value, (sizeX, sizeY, sizeZ), rock);
     }
 
-    public static bool AddToIsland(SkySagaDbContext db, World island, byte[] template, bool addCaveDisplay = false)
+    public static bool AddToIsland(SkySagaDbContext db, World island, byte[] template)
     {
         if (ReadSite(db, island, template) is not { } site)
             return false;
@@ -119,9 +119,6 @@ public static class InitialOreVeins
             var vein = Veins[i / VeinLength];
             db.OreVeins.Add(new OreVein { WorldId = island.Id, X = pos.X, Y = pos.Y, Z = pos.Z, Kind = vein.Kind, Material = NameCrc(vein.Material) });
         }
-        if (addCaveDisplay)
-            InitialCaveDisplay.Add(db, island, site, selected, VeinLength);
-
         return true;
     }
 

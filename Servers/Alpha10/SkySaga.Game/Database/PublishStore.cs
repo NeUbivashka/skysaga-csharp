@@ -22,6 +22,17 @@ public static class PublishStore
         new PublishSettings([.. island.Tags.Select(tag => (uint)tag)], island.Photos, island.Activity, island.Name),
         island.PublishedAt, island.Promotions, island.RewardStage, island.RewardProgress);
 
+    public static bool HasDemoIsland { get; private set; }
+
+    public static void EnsureDemoIsland()
+    {
+        using var context = GameDatabase.Context();
+        HasDemoIsland = DemoIsland.Ensure(context);
+
+        if (!HasDemoIsland)
+            Console.WriteLine($"[Publishing] The name {DemoIsland.OwnerName} is taken, there is no demo island.");
+    }
+
     public static PublishedView? Load(Guid worldId)
     {
         using var context = GameDatabase.Context();

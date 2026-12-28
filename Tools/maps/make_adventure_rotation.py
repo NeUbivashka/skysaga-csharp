@@ -5,6 +5,7 @@ from make_trees import crc32_name
 from targets import GAME, GEODATA
 OUT = os.path.join(GAME, "Data", "AdventureRotation.txt")
 NAMES_OUT = os.path.join(GAME, "Data", "MapSpecNames.txt")
+SCHEDULE_OUT = os.path.join(GAME, "Data", "AdventureSchedule.txt")
 COSTS_OUT = os.path.join(GAME, "Data", "AdventureCosts.txt")
 NAMED_TABLES = ("Biomes", "Regions", "Adventures", "BiomePalettes", "CreatureSets", "TimeOfDayPresets", "TimeOfDayPresetLists",
                 "MapSizeCategories", "MapSizes", "TerrainGenerators", "Events", "AdventureCosts")
@@ -23,32 +24,42 @@ def main():
         return next(e["Index"] for e in geo[table] if e["Name"] == name) + 1
 
     adventures = {a["Name"]: a for a in geo["Adventures"]}
-    rows = []
 
-    for biome in geo["Biomes"]:
-        for card in biome.get("Adventures", []):
-            spec = card["MapData"]["MapSpec"]
-            adventure = adventures[spec["Adventure"]]
-            time_of_day = spec["TimeOfDay"] if spec["TimeOfDay"]["TimeOfDayPreset"] or spec["TimeOfDay"]["TimeOfDayPresetList"] else adventure["TimeOfDay"]
-            searchable = [
-                wire("Biomes", spec["Biome"]),
-                wire("Regions", spec["Region"]),
-                wire("Adventures", spec["Adventure"]),
-                DIFFICULTIES.index(spec["Difficulty"]),
-                wire("BiomePalettes", adventure["BiomePalette"]),
-                wire("CreatureSets", spec["FeatureCreatureSet"]),
-                wire("CreatureSets", spec["TerrainCreatureSet"]),
-                wire("CreatureSets", spec["CaveCreatureSet"]),
-                wire("TimeOfDayPresets", time_of_day["TimeOfDayPreset"]),
-                wire("TimeOfDayPresetLists", time_of_day["TimeOfDayPresetList"]),
-                wire("MapSizeCategories", spec["MapSizeCategory"]),
-                wire("MapSizes", spec["MapSize"]),
-                wire("TerrainGenerators", spec["TerrainGenerator"]),
-                wire("Events", spec["ActiveEvent"]),
-            ]
-            cost = wire("AdventureCosts", card["MapData"]["Cost"])
-            rows.append(" ".join([spec["Adventure"], *map(str, searchable), str(cost),
-                                  adventure.get("AdventureType", "-"), adventure["RootFeature"]]))
+    def row(data):
+        spec = data["MapSpec"]
+        adventure = adventures[spec["Adventure"]]
+        time_of_day = spec.get("TimeOfDay") or adventure["TimeOfDay"]
+        if not time_of_day.get("TimeOfDayPreset") and not time_of_day.get("TimeOfDayPresetList"):
+            time_of_day = adventure["TimeOfDay"]
+        searchable = [
+            wire("Biomes", spec["Biome"]),
+            wire("Regions", spec["Region"]),
+            wire("Adventures", spec["Adventure"]),
+            DIFFICULTIES.index(spec["Difficulty"]),
+            wire("BiomePalettes", adventure["BiomePalette"] or spec.get("Palette")),
+            wire("CreatureSets", spec["FeatureCreatureSet"]),
+            wire("CreatureSets", spec["TerrainCreatureSet"]),
+            wire("CreatureSets", spec["CaveCreatureSet"]),
+            wire("TimeOfDayPresets", time_of_day["TimeOfDayPreset"]),
+            wire("TimeOfDayPresetLists", time_of_day["TimeOfDayPresetList"]),
+            wire("MapSizeCategories", spec["MapSizeCategory"]),
+            wire("MapSizes", spec.get("MapSize")),
+            wire("TerrainGenerators", spec.get("TerrainGenerator")),
+            wire("Events", spec["ActiveEvent"]),
+        ]
+        return " ".join([spec["Adventure"], *map(str, searchable), str(wire("AdventureCosts", data["Cost"])),
+                         adventure.get("AdventureType", "-"), adventure["RootFeature"]])
+
+    rows = [row(card["MapData"]) for biome in geo["Biomes"] for card in biome.get("Adventures", [])]
+
+    schedule = geo["ContentSchedule"][0]
+    first = schedule["AutoPopulateSettings"]["StartTime"]
+    days = [f"{(entry['StartTime'] - first) // 86400} {row(card['AdventureMapSpec'])}"
+            for entry in schedule["ScheduleEntries"] if entry["ContentType"] == "AdventureMaps" for card in entry["AdventureMapsData"]]
+
+    with open(SCHEDULE_OUT, "w", encoding="utf-8", newline="\n") as f:
+        f.write("\n".join(days) + "\n")
+    print(f"{len(days)} scheduled cards -> {SCHEDULE_OUT}")
 
     with open(OUT, "w", encoding="utf-8", newline="\n") as f:
         f.write("\n".join(rows) + "\n")
@@ -67,6 +78,7 @@ def main():
 
     names = [f"{table} {e['Name']} {e['Index'] + 1}" for table in NAMED_TABLES for e in sorted(geo[table], key=lambda e: e["Index"])]
     names += [f"TerrainTypes {a['Name']} {TERRAIN_TYPES.index(a['DefaultTerrainType'])}" for a in sorted(geo["Adventures"], key=lambda a: a["Index"])]
+    names += [f"MapSizes{size['Category']} {size['Name']} {size['Index'] + 1}" for size in sorted(geo["MapSizes"], key=lambda s: s["Index"])]
     voxels = {v["Name"]: v["VoxelIndex"] for v in geo["Voxels"]}
     for palette in sorted(geo["BiomePalettes"], key=lambda p: p["Index"]):
         names += [f"Palette{palette['Index'] + 1} {slot} {voxels[entry['Voxel']]}"

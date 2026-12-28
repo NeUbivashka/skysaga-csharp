@@ -1,3 +1,4 @@
+using SkySaga.Data;
 using SkySaga.Game.Database;
 using System.Diagnostics.CodeAnalysis;
 using System.Linq;
@@ -55,7 +56,7 @@ public sealed class WorldManager : IWorldManager, IDisposable
 
     private readonly Dictionary<int, List<Vector3Int>> _treeBlocks = [];
     private readonly Dictionary<int, (string Name, Dictionary<Vector3Int, LinkedVoxel> Cells)> _editableEntities = [];
-    private readonly List<(Vector3Int Block, string Metal)> _mapVeins = [];
+    private readonly List<(Vector3Int Block, Data.Entities.OreVeinKind Kind, string Material)> _mapVeins = [];
     private readonly Dictionary<Vector3Int, string> _treeLoot = [];
     private readonly List<MapArea> _areas = [];
 
@@ -892,12 +893,16 @@ public sealed class WorldManager : IWorldManager, IDisposable
 
         RestoreOreVeins();
 
-        foreach (var (block, metal) in _mapVeins)
-            if (MapSettings.PaletteVoxel(Definition.Spec, metal) is { } voxel && BlockCrcMapping.GetMaterial(voxel) is { } material)
-                SpawnOreVein(new Data.Entities.OreVein { X = block.X, Y = block.Y, Z = block.Z, Kind = Data.Entities.OreVeinKind.Metal, Material = material });
+        foreach (var (block, kind, name) in _mapVeins)
+            if (VeinMaterial(name) is { } material)
+                SpawnOreVein(new Data.Entities.OreVein { X = block.X, Y = block.Y, Z = block.Z, Kind = kind, Material = material });
 
         Console.WriteLine($"[WorldManager] Loaded {_oreVeins.Count} ore veins.");
     }
+
+    private uint? VeinMaterial(string metal)
+        => MapSettings.PaletteVoxel(Definition.Spec, metal) is { } voxel ? BlockCrcMapping.GetMaterial(voxel)
+            : TerrainGenerator.IsMetalSlot(metal) ? null : Util.ComputeCrc32(metal);
 
     public void RestoreOreVeins()
     {
@@ -938,7 +943,7 @@ public sealed class WorldManager : IWorldManager, IDisposable
 
         sparseTree.TreeType = Util.ComputeCrc32(treeType);
         sparseTree.IsVoxelOwner = true;
-        sparseTree.Description = [new SparseTreePart(pos, 0, OreVeinPart, OreVeinFacing, false, voxel)];
+        sparseTree.Description = [new SparseTreePart(pos, ClientSparseTreeComponent.SizeProfileFor(Definition.MapSizeChunks.X * ChunkSize, Definition.MapSizeChunks.Z * ChunkSize), OreVeinPart, OreVeinFacing, false, voxel)];
         sparseTree.PartsDestroyed = [false];
         material.MaterialList = [(uint)vein.Material];
         _oreVeins[pos] = entity.Id;
@@ -1226,9 +1231,9 @@ public sealed class WorldManager : IWorldManager, IDisposable
                 continue;
             }
 
-            if (spec.Name == TerrainGenerator.OreEntity && spec.SparseParts is null && spec.Materials is [var metal])
+            if (spec.Name is TerrainGenerator.OreEntity or TerrainGenerator.KeystoneEntity && spec.SparseParts is null && spec.Materials is [var veinMaterial])
             {
-                _mapVeins.Add((new Vector3Int(spec.X, spec.Y, spec.Z), metal));
+                _mapVeins.Add((new Vector3Int(spec.X, spec.Y, spec.Z), spec.Name == TerrainGenerator.OreEntity ? Data.Entities.OreVeinKind.Metal : Data.Entities.OreVeinKind.Keystone, veinMaterial));
                 continue;
             }
 
@@ -1700,6 +1705,10 @@ public sealed class WorldManager : IWorldManager, IDisposable
         SystemFriends.Entered(connection);
         Guilds.Refresh(connection);
         IslandPublishing.Entered(connection);
+
+        if (PublishStore.HasDemoIsland)
+            connection.Send(new SetUGCIslandListForFTUE { IslandUuids = [DemoIsland.WorldId] });
+
         Match?.Entered(connection);
         connection.Server.Queues.Entered(connection);
         connection.World?.SyncBeforeEntering(connection);

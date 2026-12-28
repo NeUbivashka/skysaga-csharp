@@ -17,14 +17,24 @@ public class ClientChargeBarComponent : Component
 
     public uint CurrentLockIndex { get; set => SetIfChanged(ref field, Math.Min(value, LockIndexMax)); }
 
-    public void Gain(float points, DateTime now)
+    public bool IsFull => ChargeBarTable.Max > 0 && _points >= ChargeBarTable.Max;
+
+    public bool Gain(float points, DateTime now)
     {
         if (points <= 0)
-            return;
+            return false;
 
+        var wasFull = IsFull;
         _points = Math.Min(_points + points, ChargeBarTable.Max);
         _lastGainUtc = now;
         _lastDecayUtc = now;
+        CurrentCharge = (uint)MathF.Round(_points * UnitsPerPoint);
+        return IsFull && !wasFull;
+    }
+
+    public void Struck()
+    {
+        _points = Math.Max(_points - ChargeBarTable.LossWhenStruck, 0);
         CurrentCharge = (uint)MathF.Round(_points * UnitsPerPoint);
     }
 

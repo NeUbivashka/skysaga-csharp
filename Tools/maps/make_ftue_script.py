@@ -63,6 +63,12 @@ def describe(action, loadouts, geo):
         info["blast"] = blast(action["TriggerAreaOfEffect"], geo)
     elif category == "RunMeandrosAction":
         info["client"] = action["RunMeandrosAction"]["Action"]
+    elif category == "ConditionalAction":
+        branch = action["ConditionalAction"]
+        info["condition"] = branch["Condition"]["Condition"]
+        info["invert"] = bool(branch["Condition"].get("Invert"))
+        info["nested"] = always(branch["ActionsIfTrue"])
+        info["otherwise"] = always(branch["ActionsIfFalse"])
     elif category == "Unequip":
         info["slot"] = action["UnequipAction"]["EquipLocation"]
     elif category == "RunActionListOnEntitiesAction":
@@ -113,17 +119,21 @@ def main():
     loadouts = loadout_items(geo)
     pending = [name for entry in sequences + narratives + lists for name in entry["actions"]]
     pending += [name for entry in proximity.values() for name in entry["enter"] + entry["first"]]
-    pending += [name for entry in geo["JobChallenges"] if entry["Name"].startswith("QC_") for name in always(entry["OnCompletedActions"])]
+    pending += [name for entry in geo["JobChallenges"] if entry["Name"].startswith(("QC_", "FTUE"))
+                for name in always(entry["OnCompletedActions"]) + always(entry["OnActivatedActions"])]
+    near = {entry["EnterEntityProximityAreaParams"].get("EntityName") for entry in geo["JobChallenges"] if entry["ActionName"] == "EnterEntityProximityArea"}
+    ranges = {entry["Name"]: entry["ProximityRange"] for entry in geo["ProximityComponentData"]
+              if entry["Name"] in near and entry["EntityInProximityTestType"] == "Distance"}
     actions = {}
     while pending:
         name = pending.pop()
         if name in actions or name not in table:
             continue
         actions[name] = describe(table[name], loadouts, geo)
-        pending += actions[name].get("nested", [])
+        pending += actions[name].get("nested", []) + actions[name].get("otherwise", [])
 
     data = {"sequences": sequences, "narratives": narratives, "lists": lists,
-            "proximity": proximity, "actions": actions}
+            "proximity": proximity, "ranges": ranges, "actions": actions}
     with open(OUT, "w", encoding="utf-8", newline="\n") as f:
         json.dump(data, f, separators=(",", ":"))
     print(f"{len(sequences)} sequences, {len(narratives)} narratives, {len(lists)} lists, "

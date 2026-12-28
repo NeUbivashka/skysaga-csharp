@@ -35,7 +35,7 @@ public static partial class TerrainGenerator
         private IEnumerable<WorldMapEntityData> Plants(Vector3Int arrival, List<WorldMapEntityData> placed)
         {
             var random = new Random(_seed ^ 0x504C414E);
-            var used = placed.Where(entity => entity.Name is not ("SeaLevel" or OreEntity)).Select(entity => (entity.X, entity.Z)).ToHashSet();
+            var used = placed.Where(entity => entity.Name is not ("SeaLevel" or OreEntity or KeystoneEntity)).Select(entity => (entity.X, entity.Z)).ToHashSet();
             var kinds = new[]
             {
                 (Type: "TerrainRock", Names: BiomeRocks.GetValueOrDefault(_biome) ?? BiomeRocks[""], Most: MaxRocks),

@@ -16,6 +16,7 @@ CAMPS = {
     "Scout": [("FeatureGroup_Secondary_LookoutTower", "Camp"), ("FeatureGroup_Secondary_Ranger_tower", "Camp")],
     "TravellingVendor": [("FeatureGroup_Secondary_FloatingTradingPost", "Camp"), ("FeatureGroup_Secondary_DeadCaravan", "Camp")],
 }
+ADVENTURES = {"Gatherer_FTUE": "FTUE_Adventure"}
 SLOTS = ("Primary", "Secondary", "Tertiary", "Quaternary")
 CRAFTING_DEVICE = "Crafting_Device"
 
@@ -59,9 +60,10 @@ def main():
 
     vendors, quest_biomes, names = [], {}, set()
     for entry in geo["QuestVendorComponentData"]:
-        if entry["Name"] not in CAMPS:
+        if entry["Name"] not in CAMPS and entry["Name"] not in ADVENTURES:
             continue
-        for camp, _ in CAMPS[entry["Name"]]:
+        camps = CAMPS.get(entry["Name"], [])
+        for camp, _ in camps:
             if camp not in shared:
                 raise ValueError(f"no landmark {camp}")
         quests = [quest["Quest"] for quest in entry["Quests"] if quest["Quest"] in challenges]
@@ -79,11 +81,12 @@ def main():
                 names.add(name)
         vendors.append({
             "Name": entry["Name"],
-            "Entity": npcs[entry["Name"].lower()],
+            "Entity": npcs[entry["Type"].lower()],
+            "Adventure": ADVENTURES.get(entry["Name"]),
             "Counts": {count["MapSizeCategory"]: count["Value"] for count in entry["NumQuestForAdventureSize"]},
             "StartsByItself": all(challenges[name]["ActionName"] == "CompleteNarrative" for name in quests),
             "Quests": quests,
-            "Camps": [{"Landmark": camp, "Style": style} for camp, style in CAMPS[entry["Name"]]],
+            "Camps": [{"Landmark": camp, "Style": style} for camp, style in camps],
             "Devices": [CRAFTING_DEVICE] if any(challenges[name]["ActionName"] == "Craft" for name in quests) else [],
         })
 

@@ -35,6 +35,8 @@ try
 {
     SkySaga.Game.Database.GameDatabase.Initialize();
     SkySaga.Game.Database.WorldStore.ClearOnline();
+    SkySaga.Game.Database.PublishStore.EnsureDemoIsland();
+    SkySaga.Game.TutorialBlueprint.Ensure();
     SkySaga.Game.Database.PublishStore.DeleteOutdatedCopies();
     SkySaga.Game.Database.BlueprintStore.DeleteDestroyedStudios();
 }

@@ -31,7 +31,10 @@ public sealed record FtueAction(
     bool OnSource,
     FtueBlast? Blast,
     string? Client,
-    string? Slot);
+    string? Slot,
+    string? Condition,
+    bool Invert,
+    List<string>? Otherwise);
 
 public sealed record FtueBlast(
     string Effect,
@@ -50,6 +53,7 @@ public sealed record FtueData(
     List<FtueNarrative> Narratives,
     List<FtueNarrativeList> Lists,
     Dictionary<string, FtueProximity> Proximity,
+    Dictionary<string, float> Ranges,
     Dictionary<string, FtueAction> Actions);
 
 public static class FtueScript
@@ -72,7 +76,7 @@ public static class FtueScript
 
         return File.Exists(path)
             ? JsonSerializer.Deserialize<FtueData>(File.ReadAllText(path), new JsonSerializerOptions { PropertyNameCaseInsensitive = true })!
-            : new FtueData([], [], [], [], []);
+            : new FtueData([], [], [], [], [], []);
     }
 
     public static uint SequenceWireMax => (uint)Data.Value.Sequences.Count;
@@ -98,6 +102,8 @@ public static class FtueScript
 
     public static bool TryGetProximity(string name, out FtueProximity proximity)
         => Data.Value.Proximity.TryGetValue(name, out proximity!);
+
+    public static float RangeOf(string entity) => Data.Value.Ranges.GetValueOrDefault(entity);
 
     private static void GiveLoadoutItem(PlayerConnection connection, string action, FtueLoadoutItem item)
     {
@@ -156,6 +162,9 @@ public static class FtueScript
                 break;
             case "Unequip" when Enum.TryParse<ClientEquippedItemComponent.Slot>(action.Slot, out var slot):
                 Packets.RequestUnEquipInventoryItem.Unequip(connection, (int)slot);
+                break;
+            case "ConditionalAction" when action.Condition is { } condition:
+                Run(connection, (JobChallenges.Holds(connection, condition) != action.Invert ? action.Nested : action.Otherwise) ?? [], target);
                 break;
             case "SetCheckpoint":
                 if (connection.CharacterId is { } character && Find(world, action.Checkpoint!) is { } checkpoint)

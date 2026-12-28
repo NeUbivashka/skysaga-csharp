@@ -47,6 +47,18 @@ public static class BlueprintStore
             return await context.SaveChangesAsync();
         });
 
+    public static void Ensure(Blueprint blueprint)
+    {
+        using var context = GameDatabase.Context();
+
+        if (context.Blueprints.SingleOrDefault(b => b.Id == blueprint.Id) is { } stored)
+            context.Entry(stored).CurrentValues.SetValues(blueprint);
+        else
+            context.Blueprints.Add(blueprint);
+
+        context.SaveChanges();
+    }
+
     public static BlueprintView? Load(Guid blueprintId)
     {
         using var context = GameDatabase.Context();

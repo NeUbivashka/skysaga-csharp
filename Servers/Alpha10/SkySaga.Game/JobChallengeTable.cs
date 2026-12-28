@@ -37,6 +37,7 @@ public record JobChallengeInfo(
     public bool AutoReactivates { get; init; }
     public List<EquipmentRequirement> Equipment { get; init; } = [];
     public List<string> OnCompleted { get; init; } = [];
+    public List<string> OnActivated { get; init; } = [];
     public int Weight { get; init; }
     public bool OnlyAtDay { get; init; }
     public bool OnlyAtNight { get; init; }
@@ -62,7 +63,7 @@ public record JobChallengeInfo(
     public bool ResetOnReturnHome { get; init; }
     public float ResetAfterSeconds { get; init; }
     public bool OnlyOnOwnIsland { get; init; }
-    public bool NotOnOwnIsland { get; init; }
+    public List<string> Places { get; init; } = [];
     public string LearnRecipeVariant { get; init; } = "";
 }
 

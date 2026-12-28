@@ -9,7 +9,7 @@ CONDITIONS_OUT = os.path.join(GAME, "Data", "Conditions.json")
 ITEM_COLOURS = {"QC_Decorator_03a": "Blue", "QC_Decorator_04a": "Purple", "QC_Decorator_05a": "Black"}
 SIGILS_OUT = os.path.join(GAME, "Data", "SigilAwards.txt")
 
-CONDITION_TESTS = {"JobChallengeComplete", "JobChallengeActive", "ConditionOrList", "ConditionAndList", "SigilLevel"}
+CONDITION_TESTS = {"JobChallengeComplete", "JobChallengeActive", "ConditionOrList", "ConditionAndList", "SigilLevel", "GameModeIs", "IsServerOwner", "IsOnPublishedIsland"}
 
 
 def valid_difficulties(settings):
@@ -17,8 +17,9 @@ def valid_difficulties(settings):
     return [] if len(valid) == 3 else valid
 
 
-def is_foreign_island(settings):
-    return settings.get("AdventureType") == "HomeIsland" and not settings.get("IsAllowedOnOwnHomeIsland") and not settings.get("OnlyAllowedOnOwnHomeIsland")
+def places(settings):
+    return [place for place, key in (("Hub", "IsAllowedOnSocialHub"), ("Island", "IsAllowedOnHomeIsland"), ("OwnIsland", "IsAllowedOnOwnHomeIsland"),
+                                     ("OwnIsland", "OnlyAllowedOnOwnHomeIsland"), ("Match", "IsAllowedInPvP")) if settings.get(key)]
 
 
 def equipment(requirements):
@@ -73,6 +74,7 @@ def challenge(c, geo):
         "AutoReactivates": bool(c.get("AutoReactivates")),
         "Equipment": equipment(c.get("EquipmentRequirements") or {}),
         "OnCompleted": [entry["ActionAlways"] for entry in (c.get("OnCompletedActions") or {}).get("AlwaysActions", [])],
+        "OnActivated": [entry["ActionAlways"] for entry in (c.get("OnActivatedActions") or {}).get("AlwaysActions", [])],
         "Weight": c.get("RandomFrequencyWeighting", 0),
         "OnlyAtDay": bool(time_of_day.get("OnlyAtDay")),
         "OnlyAtNight": bool(time_of_day.get("OnlyAtNight")),
@@ -93,7 +95,7 @@ def challenge(c, geo):
         "ResetOnLeave": bool((c.get("ResetProgressWhen") or {}).get("PlayerLeavesBiome")),
         "ResetTo": (c.get("Chain") or {}).get("ChallengeToResetTo", ""),
         "OnlyOnOwnIsland": bool((c.get("BiomeSettings") or {}).get("OnlyAllowedOnOwnHomeIsland")),
-        "NotOnOwnIsland": is_foreign_island(c.get("BiomeSettings") or {}),
+        "Places": places(c.get("BiomeSettings") or {}),
         "ResetOnDeath": bool((c.get("ResetProgressWhen") or {}).get("PlayerDies")),
         "ResetOnDamage": bool((c.get("ResetProgressWhen") or {}).get("PlayerTakesDamage")),
         "ResetOnHeal": bool((c.get("ResetProgressWhen") or {}).get("PlayerHealsDamage")),
@@ -112,6 +114,8 @@ def condition(c, awards):
     elif test in ("ConditionOrList", "ConditionAndList"):
         result["References"] = [{"Condition": r["ConditionReference"]["Condition"], "Invert": bool(r["ConditionReference"]["Invert"])}
                                 for r in c[test]["ConditionList"]["ConditionReferences"]]
+    elif test == "GameModeIs":
+        result["GameMode"] = c[test]["GameMode"]
     elif test == "SigilLevel":
         result["SigilAwards"] = awards.get(c[test]["Sigil"], [])
         result["Level"] = c[test]["SigilLevel"]

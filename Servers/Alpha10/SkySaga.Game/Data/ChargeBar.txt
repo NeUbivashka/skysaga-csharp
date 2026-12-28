@@ -1,5 +1,6 @@
 player 70 1 -7
 pause 7
+decrease 2
 item Armour_Arctic_Exile_Beastmaster_3_Head 1
 item Armour_Arctic_Exile_Heavy_1_Arms 1
 item Armour_Arctic_Exile_Heavy_1_Head 1

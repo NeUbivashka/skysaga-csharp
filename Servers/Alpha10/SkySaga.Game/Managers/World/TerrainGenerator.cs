@@ -7,6 +7,7 @@ public static partial class TerrainGenerator
     public const string RootFeature = "Adventure_Terrain";
     public const string FlyingFeature = "FeatureGroup_Overground_Satsu_Village_Island";
     public const string OreEntity = "SparseTreeMetalOre";
+    public const string KeystoneEntity = "SparseTreeKeystoneOre";
 
     private const string FlyingGenerator = "Jungle_Island_NoSea";
     private const int TerrainCreatureSlot = 6;
@@ -55,6 +56,8 @@ public static partial class TerrainGenerator
     private static readonly string[] ChestKinds = ["Cotton", "Gunpowder", "Knots", "Metal", "Pelt", "Sand", "Stone", "Wax", "Wood"];
 
     private static readonly string[] Metals = ["Metal_1", "Metal_2", "Metal_3"];
+
+    public static bool IsMetalSlot(string name) => Metals.Contains(name);
 
     public sealed record Result(Vector3Int SizeChunks, List<WorldMapEntityData> Entities, int Blocks);
 

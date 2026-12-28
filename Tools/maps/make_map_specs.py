@@ -7,6 +7,9 @@ TITLES = {"Empty": "Wilderness", "Ruins": "Ruins", "Bedrock": "Bedrock", "LumoLa
 BIOMES = {"Mountain": "Ice"}
 TEMPLATES = {"Empty": "FlatIsland", "LumoLand": "FlatIsland", "Bedrock": "MinimalIsland", "Ruins": "RuinIsland"}
 
+RUIN_BIOMES = {"Forest": "", "Mountain": "Arctic", "Desert": "Desert", "Jungle": "Jungle"}
+FIRST_ISLAND = "MapSpec_Home_Island_Ruin_Adventure_Forest"
+
 
 def main():
     with open(GEODATA, encoding="utf-8") as f:
@@ -33,7 +36,9 @@ def main():
         adventure = adventures.get(spec["Adventure"], {})
         title = adventure.get("InitialHomeIslandTitle")
         if adventure.get("WorldType") == "HomeIsland" and entry["Name"].startswith("MapSpec_Home_Island_") and title in TEMPLATES:
-            initial.append(f"HomeIslandDeed {entry['Name']} {TEMPLATES[title]} {BIOMES.get(spec['Biome'], spec['Biome'])} {TITLES[title]}")
+            template = TEMPLATES[title] + (RUIN_BIOMES[spec["Biome"]] if title == "Ruins" else "")
+            initial.append(f"HomeIslandDeed {entry['Name']} {template} {BIOMES.get(spec['Biome'], spec['Biome'])} {TITLES[title]}")
+    initial.append(f"InitialHomeIsland {FIRST_ISLAND}")
     with open(OUT, "w", encoding="utf-8", newline="\n") as f:
         f.write("\n".join(rows + initial) + "\n")
     print(f"{len(rows)} map specs, {len(initial)} island rows -> {OUT}")
